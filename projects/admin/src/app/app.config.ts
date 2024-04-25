@@ -26,7 +26,7 @@ export const appConfig: ApplicationConfig = {
       })
     ),
     importProvidersFrom(TablerIconsModule.pick(TablerIcons)),
-    importProvidersFrom(FeatherModule.pick(allIcons)),
+    importProvidersFrom(FeatherModule.pick(allIcons)), provideAnimationsAsync('noop'),
   ],
 };
 
