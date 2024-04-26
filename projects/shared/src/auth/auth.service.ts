@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import {HttpClient, HttpHeaders} from '@angular/common/http';
-import { Observable, lastValueFrom } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 
 @Injectable({
     providedIn: 'root'
@@ -8,6 +8,7 @@ import { Observable, lastValueFrom } from 'rxjs';
 
 export class AuthService {
     isLoggedIn = false;
+    private logoutSignal = new Subject<void>();
 
     constructor(private http: HttpClient) {}
     private httpOptions = {  headers: new HttpHeaders({ 'Content-Type': 'application/json' })};
@@ -23,12 +24,33 @@ export class AuthService {
       return this.http.post<User>(this.loginUrl, user, this.httpOptions);
    }
 
-    logout(): void {
+  triggerLogout() {
+    this.logoutSignal.next();
+  }
+
+  //observe logout event
+  onLogout () {
+    return this.logoutSignal.asObservable();
+
+  }
+
+  logout(): void {
       this.isLoggedIn = false;
-    }
+  }
+  
+  changePassword() {
+    //implement change password
+    console.log('password changed')
+  }  
 }
 
 export interface User {
     email: any,
     password: any,
+}
+
+export interface passwordObject {
+  password: any,
+  newPassword: any,
+  confirmNewPassword: any
 }
