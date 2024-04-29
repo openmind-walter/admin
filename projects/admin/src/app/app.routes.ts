@@ -8,5 +8,5 @@ export const routes: Routes = [
     { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard] },
     { path: 'login', component: UserLoginComponent },
     { path: 'profile', component: ProfileComponent, canActivate: [authGuard] },
-    { path: '', redirectTo: '/login', pathMatch: 'full' }
+    { path: '', redirectTo: '/app', pathMatch: 'full' }
 ];
