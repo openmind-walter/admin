@@ -1,0 +1,21 @@
+import { NgModule } from '@angular/core';
+import { RouterModule } from '@angular/router';
+import { ConfigurationRoutes } from './configuration.routing';
+import { ExchangeRateComponent } from './exchange-rate/exchange-rate.component';
+import { BetfairAccountsComponent } from './betfair-accounts/betfair-accounts.component';
+import { AddAccountComponent } from './betfair-accounts/add-account/add-account.component';
+
+
+@NgModule({
+    imports: [
+      RouterModule.forChild(ConfigurationRoutes),
+      ExchangeRateComponent,
+      BetfairAccountsComponent,
+      AddAccountComponent
+
+    ],
+    declarations: [],
+  })
+export class ConfigurationModule {
+
+}

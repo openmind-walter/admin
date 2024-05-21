@@ -1,0 +1,126 @@
+import { NavItem } from './nav-item/nav-item';
+export const navItems: NavItem[] = [
+  {
+    navCap: 'Home',
+  },
+  {
+    displayName: 'Starter',
+    iconName: 'home',
+    route: '/starter',
+  },
+  {
+    displayName: 'Users',
+    iconName: 'home',
+    route: 'home/users',
+  },
+  {
+    displayName: 'Reports',
+    iconName: 'home',
+    route: '/reports',
+  },
+  {
+    displayName: 'Betting P/L',
+    iconName: 'home',
+    route: '/reports',
+  },
+  {
+    displayName: 'Account Statement',
+    iconName: 'home',
+    route: '/reports',
+  },
+  {
+    displayName: 'Activity Report',
+    iconName: 'home',
+    route: '/reports',
+  },
+  {
+    displayName: 'Bet Status',
+    iconName: 'home',
+    route: '/reports',
+  },
+  {
+    displayName: 'White Labels',
+    iconName: 'home',
+    route: '/wl',
+  },
+  {
+    displayName: 'Notificaions',
+    iconName: 'home',
+    route: '/reports',
+  },
+  {
+    navCap: 'Funds',
+  },
+  {
+    displayName: 'Deposit',
+    iconName: 'home',
+    route: '/wl',
+  },
+  {
+    displayName: 'Withdraw',
+    iconName: 'home',
+    route: '/wl',
+  },
+  {
+    displayName: 'Transfer',
+    iconName: 'home',
+    route: '/wl',
+  },
+  {
+    navCap: 'Configuration',
+  },
+  {
+    displayName: 'Betfair Accounts',
+    iconName: 'home',
+    route: 'configuration/betfair-accounts',
+  },
+  {
+    displayName: 'Live Score',
+    iconName: 'home',
+    route: '/wl',
+  },
+  {
+    displayName: 'Live Stream',
+    iconName: 'home',
+    route: '/wl',
+  },
+  {
+    displayName: 'Commission',
+    iconName: 'home',
+    route: '/sample',
+  },
+  {
+    displayName: 'Risk Taking',
+    iconName: 'home',
+    route: '/sample',
+  },
+  {
+    displayName: 'Exchange Rate',
+    iconName: 'home',
+    route: 'configuration/exchange-rate',
+  },
+  {
+    navCap: 'Settings',
+  },
+
+  {
+    displayName: 'Supported Countries',
+    iconName: 'home',
+    route: 'settings/supported-countries',
+  },
+  {
+    displayName: 'Supported Sports',
+    iconName: 'home',
+    route: 'settings/supported-sports',
+  },
+  {
+    displayName: 'Roles',
+    iconName: 'home',
+    route: 'settings/roles',
+  },
+  // {
+  //   displayName: 'Permissions',
+  //   iconName: 'home',
+  //   route: '/sample',
+  // },
+];

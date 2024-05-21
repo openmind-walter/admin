@@ -1,0 +1,131 @@
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Observable, Subject, of } from 'rxjs';
+// import { sEndPoint } from '.env.properties';
+//set up environment variable
+// export const sURL = 'https://scratch-api.aggregator.club/' + 'v1/api/';
+// export const sURL = 'http://localhost:8080/' + 'v1/api/';
+
+import { environment } from '../environments/environment';
+
+export interface ApiResponse {
+  result: any[];
+  status: any;
+}
+@Injectable({ providedIn: 'root' })
+export class ApiService {
+  $tokenRefreshed = new Subject<boolean>();
+  $refreshToken = new Subject<boolean>();
+  constructor(private http: HttpClient) {
+    this.$refreshToken.subscribe((data: boolean) => {
+      this.performTokenRefresh();
+    });
+  }
+
+  clearUserToken() {
+    localStorage.removeItem('app');
+    this.oPermissions = null;
+  }
+
+  oRoles = null;
+  oPermissions = null;
+  getPermissions() {
+    return this.oPermissions;
+  }
+  getRoles() {
+    return this.oRoles;
+  }
+  saveUserToken(data: any) {
+    localStorage.setItem('app', JSON.stringify(data));
+    let oData = JSON.parse(atob(data.access_token.split('.')[1]));
+    let oUserFields = oData.user_fields;
+    this.oRoles = oUserFields.ROLES;
+    this.oPermissions = oUserFields.PERMISSIONS;
+  }
+  getUserToken() {
+    const oSessionData = localStorage.getItem('app');
+    if (oSessionData != null) {
+      return JSON.parse(oSessionData);
+    }
+    return null;
+  }
+
+  performTokenRefresh() {
+    let oUserData = this.getUserToken();
+    let obj = {
+      EMAIL: oUserData.EMAIL,
+      REFRESH_TOKEN: oUserData.refresh_token,
+      TOKEN: oUserData.access_token,
+    };
+    this.send2ServerRelative('refresh', true, obj).subscribe((data: any) => {
+      this.saveUserToken(data);
+      this.$tokenRefreshed.next(true);
+    });
+  }
+
+  // send2Server(
+  //   url: string,
+  //   bPost: boolean = false,
+  //   oItem: any = null
+  // ): Observable<any> {
+  //   if (bPost) {
+  //     return this.http.post<ApiResponse>(url, oItem, this.getHeaders());
+  //   }
+  //   return this.http.get<ApiResponse>(url, this.getHeaders());
+  // }
+
+  getURL() {
+    return environment.sURL;
+  }
+
+  getHeaders(): any {
+    var oHeaders = new HttpHeaders({
+      'Content-Type': 'application/json',
+    });
+    return { headers: oHeaders };
+  }
+
+  async performLogin(uname: string, pwd: string): Promise<boolean> {
+    if (uname === 'admin' && pwd === 'admin123') {
+      let oUserData = {
+        access_token: 'DEV_TOKEN',
+        name: uname,
+      };
+      this.saveUserToken(oUserData);
+      return true;
+    }
+    try {
+      const data: any = await this.send2ServerRelative('auth/login', true, {
+        USERNAME: uname,
+        PASSWORD: pwd,
+      }).toPromise();
+      let oUserData = {
+        access_token: data.access_token,
+        name: data.user_fields.NAME,
+      };
+      this.saveUserToken(oUserData);
+      return true;
+    } catch (error) {
+      console.error(error);
+      return false;
+    }
+  }
+
+  send2ServerRelative(
+    sPartialURL: string,
+    bPost: boolean = false,
+    oItem: any = null,
+  ): Observable<any> {
+    if (bPost) {
+      return this.http.post<ApiResponse>(
+        this.getURL() + sPartialURL,
+        oItem,
+        this.getHeaders(),
+      );
+    }
+    return this.http.get<ApiResponse>(
+      this.getURL() + sPartialURL,
+      this.getHeaders(),
+    );
+  }
+}

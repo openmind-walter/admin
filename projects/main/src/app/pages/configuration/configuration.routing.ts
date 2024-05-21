@@ -1,0 +1,31 @@
+import { Routes } from "@angular/router";
+import { ExchangeRateComponent } from "./exchange-rate/exchange-rate.component";
+import { BetfairAccountsComponent } from "./betfair-accounts/betfair-accounts.component";
+import { AddAccountComponent } from "./betfair-accounts/add-account/add-account.component";
+import { EditAccountComponent } from "./betfair-accounts/edit-account/edit-account.component";
+
+export const ConfigurationRoutes: Routes = [
+    {
+        path: '',
+        children: [
+          {
+            path: 'exchange-rate',
+            component: ExchangeRateComponent,
+          },
+          {
+            path: 'betfair-accounts',
+            component: BetfairAccountsComponent
+          },
+          {
+            path: 'add-account',
+            component: AddAccountComponent
+          },
+          {
+            path: 'edit-account',
+            component: EditAccountComponent
+          }
+        ]
+    }
+
+] 
+

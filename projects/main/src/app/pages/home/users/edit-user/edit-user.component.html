@@ -1,0 +1,33 @@
+<mat-card class="cardWithShadow theme-card">
+    <form [formGroup]="userFG" (submit)="updateUser()">
+    <mat-card-header>
+        <mat-card-title class="m-b-0">User Edit</mat-card-title>
+        <mat-card-subtitle>{{user}}</mat-card-subtitle>
+    </mat-card-header>
+    
+    <mat-card-content class="b-t-1">
+      <div class="row m-t-20">
+        <div class="col-lg-6">
+    
+          <!-- input -->
+          <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Email</mat-label>
+          <mat-form-field appearance="outline" class="w-100" color="primary">
+            <input matInput type="email" formControlName="email" required/>
+          </mat-form-field>
+
+          <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Password</mat-label>
+          <mat-form-field appearance="outline" class="w-100" color="primary">
+            <input matInput type="password" formControlName="password" required/>
+          </mat-form-field>
+          
+        </div>
+      </div>
+        
+    </mat-card-content>
+    
+    <mat-card-actions class="b-t-1">
+        <button mat-flat-button color="warn" [routerLink] ="['/home/users']">Cancel</button>
+        <button mat-flat-button color="primary" class="m-l-8" type="submit">Update</button>
+  </mat-card-actions>
+</form>
+</mat-card>
