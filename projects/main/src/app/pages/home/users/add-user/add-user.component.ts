@@ -36,7 +36,7 @@ import { RoleList } from '../../../../../../src/app/pages/settings/roles/roles.c
     RouterLink
   ],
   providers: [ApiService],
-  templateUrl: './users-tab.component.html',
+  templateUrl: './add-user.component.html',
 })
 export class AddUserComponent implements OnInit{
 
