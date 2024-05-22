@@ -54,6 +54,15 @@
                 {{ row.NAME }}
               </td>
             </ng-container>
+
+            <ng-container matColumnDef="role">
+              <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+                Role
+              </th>
+              <td mat-cell *matCellDef="let row">
+                {{ row.ROLE_NAME ? row.ROLE_NAME : '' }}
+              </td>
+            </ng-container>
   
             <ng-container matColumnDef="email">
               <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">

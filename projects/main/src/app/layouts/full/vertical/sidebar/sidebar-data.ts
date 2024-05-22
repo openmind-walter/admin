@@ -41,7 +41,7 @@ export const navItems: NavItem[] = [
   {
     displayName: 'White Labels',
     iconName: 'home',
-    route: '/wl',
+    route: 'home/white-label',
   },
   {
     displayName: 'Notificaions',

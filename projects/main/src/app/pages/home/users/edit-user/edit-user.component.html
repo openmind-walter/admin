@@ -2,13 +2,24 @@
     <form [formGroup]="userFG" (submit)="updateUser()">
     <mat-card-header>
         <mat-card-title class="m-b-0">User Edit</mat-card-title>
-        <mat-card-subtitle>{{user}}</mat-card-subtitle>
+        <mat-card-subtitle>{{user.NAME}}</mat-card-subtitle>
     </mat-card-header>
     
     <mat-card-content class="b-t-1">
       <div class="row m-t-20">
         <div class="col-lg-6">
     
+           <!-- input -->
+           <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Role</mat-label>
+           <mat-form-field appearance="outline" class="w-100">
+             <mat-select formControlName="role" required>
+                 @for(option of roles; track option) {
+                 <mat-option [value]="option.NAME">{{
+                   option.NAME
+                   }}</mat-option>
+                 }
+               </mat-select>
+           </mat-form-field>
           <!-- input -->
           <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Email</mat-label>
           <mat-form-field appearance="outline" class="w-100" color="primary">

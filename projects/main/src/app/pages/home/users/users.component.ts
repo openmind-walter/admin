@@ -3,10 +3,7 @@ import { MatPaginator } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { merge, Observable, of as observableOf } from 'rxjs';
 import { catchError, map, startWith, switchMap } from 'rxjs/operators';
-import {
-  ApiResponse,
-  ApiService,
-} from '../../../../../../shared/src/lib/services/api.service';
+import { ApiService, ApiResponse } from '../../../../../../shared/src/lib/services/api.service';
 import { Router, RouterLink } from '@angular/router';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -18,7 +15,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
 import { TablerIconsModule } from 'angular-tabler-icons';
-import { MaterialModule } from '../../../material.module';
+import { MaterialModule } from '../../../../../src/app/material.module';
 import {
   MatDialog,
   MatDialogRef,
@@ -42,16 +39,17 @@ import { ConfirmationDialogComponent } from '../../dialog/confirmation-dialog.co
     MatButton,
     MaterialModule,
     TablerIconsModule,
-    RouterLink,
+    RouterLink
   ],
   providers: [ApiService],
   templateUrl: './users.component.html',
 })
 export class UsersComponent implements AfterViewInit {
-  requestEP = 'users';
-  displayedColumns: string[] = ['name', 'email', 'is_active', 'action'];
-  data: User[] = [];
 
+  requestEP = 'users';
+  displayedColumns: string[] = ['name', 'role', 'email', 'is_active', 'action'];
+  data: User[] = [];
+ 
   isSearchResult = false;
   searchParam = new FormControl('');
   //Get this from client side
@@ -65,11 +63,7 @@ export class UsersComponent implements AfterViewInit {
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
 
   // tslint:disable-next-line - Disables all
-  constructor(
-    private apiService: ApiService,
-    private dialog: MatDialog,
-    private router: Router,
-  ) {
+  constructor(private apiService: ApiService, private dialog: MatDialog, private router: Router) {
     this.maxLength = 100;
     this.apiService
       .send2ServerRelative(`${this.requestEP}/count`)
@@ -100,7 +94,7 @@ export class UsersComponent implements AfterViewInit {
             this.requestEP + '/',
             this.sort.active,
             this.sort.direction,
-            this.paginator.pageIndex,
+            this.paginator.pageIndex
           );
         }),
         map((data) => {
@@ -115,7 +109,7 @@ export class UsersComponent implements AfterViewInit {
           this.isLoadingResults = false;
           this.isRateLimitReached = true;
           return observableOf([]);
-        }),
+        })
       )
       .subscribe((data) => {
         this.data = data;
@@ -126,7 +120,7 @@ export class UsersComponent implements AfterViewInit {
     url: string,
     sort: string,
     order: string,
-    page: number,
+    page: number
   ): Observable<ApiResponse> {
     let ep = `${url}${page}/${this.itemsPerPage}/${sort}/${order}`;
     return this.apiService.send2ServerRelative(ep);
@@ -142,7 +136,7 @@ export class UsersComponent implements AfterViewInit {
       return;
     }
     let resp = this.apiService.send2ServerRelative(
-      `${this.requestEP}/search/${this.searchParam.value}`,
+      `${this.requestEP}/search/${this.searchParam.value}`
     );
     resp.subscribe((data) => {
       console.log(data);
@@ -154,6 +148,7 @@ export class UsersComponent implements AfterViewInit {
     });
   }
 
+
   confirmDeleteDialog(username: string) {}
 
   deleteAccount(username: string) {
@@ -164,7 +159,7 @@ export class UsersComponent implements AfterViewInit {
     let resp = this.apiService.send2ServerRelative(
       `${this.requestEP}/delete`,
       true,
-      body,
+      body
     );
     resp.subscribe((data) => {
       if (data.status == 'ok') {
@@ -176,7 +171,7 @@ export class UsersComponent implements AfterViewInit {
   openDialog(
     username: string,
     enterAnimationDuration: string,
-    exitAnimationDuration: string,
+    exitAnimationDuration: string
   ): void {
     const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
       width: '290px',
@@ -200,7 +195,7 @@ export class UsersComponent implements AfterViewInit {
     let resp = this.apiService.send2ServerRelative(
       this.requestEP + '/enable_disable',
       true,
-      body,
+      body
     );
     resp.subscribe((data) => {
       if (data.status == 'ok') this.refreshData();
@@ -209,8 +204,11 @@ export class UsersComponent implements AfterViewInit {
 }
 
 export interface User {
-  NAME: string;
-  EMAIL: string;
-  CREATED_ON: string;
-  IS_ACTIVE: boolean;
+  ID: string,
+  NAME: string,
+  EMAIL: string,
+  CREATED_ON: string,
+  IS_ACTIVE: boolean,
+  ROLE_NAME: string
+
 }
