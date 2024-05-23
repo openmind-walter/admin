@@ -1,3 +1,3 @@
 export const environment = {
-  sURL: '<willbe replaced>',
+  sURL: 'http://localhost:8080/' + 'v1/api/',
 };

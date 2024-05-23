@@ -1,50 +1,64 @@
 <mat-card class="cardWithShadow theme-card">
-    <form [formGroup]="userFG" (submit)="addUser()">
-    <mat-card-header>
-        <mat-card-title class="m-b-0">User Form</mat-card-title>
-    </mat-card-header>
+  <mat-tab-group mat-stretch-tabs="true" mat-align-tabs="start" animationDuration="0ms" [selectedIndex]="selectedTabIndex" (selectedIndexChange)="onTabChange($event)">
     
-    <mat-card-content class="b-t-1">
-            <div class="row m-t-20">
-            <div class="col-lg-6">
-              <!-- input -->
-              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Name</mat-label>
-                <mat-form-field appearance="outline" class="w-100" color="primary">
-                  <input matInput type="text" formControlName="name" required/>
-                </mat-form-field>
-        
-              <!-- input -->
-              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Email</mat-label>
+    <mat-tab label="Personal Info">
+      <form [formGroup]="userFG">
+      <mat-card-content>
+        <div class="row">
+          <div class="col-lg-6">
+            <!-- input -->
+            <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Name</mat-label>
               <mat-form-field appearance="outline" class="w-100" color="primary">
-                <input matInput type="email" formControlName="email" required/>
+                <input matInput type="text" formControlName="name" required/>
               </mat-form-field>
+      
+            <!-- input -->
+            <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Email</mat-label>
+            <mat-form-field appearance="outline" class="w-100" color="primary">
+              <input matInput type="email" formControlName="email" required/>
+            </mat-form-field>
 
-              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Password</mat-label>
-              <mat-form-field appearance="outline" class="w-100" color="primary">
-                <input matInput type="password" formControlName="password" required/>
-              </mat-form-field>
-
-               <!-- input -->
-               <!-- <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Role</mat-label>
-               <mat-form-field appearance="outline" class="w-100">
-                 <mat-select formControlName="role">
-                     @for(option of roles; track option) {
-                     <mat-option [value]="option.NAME">{{
-                       option.NAME
-                       }}</mat-option>
-                     }
-                   </mat-select>
-               </mat-form-field> -->
-              
-            </div>
+            <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Password</mat-label>
+            <mat-form-field appearance="outline" class="w-100" color="primary">
+              <input matInput type="password" formControlName="password" required/>
+            </mat-form-field>
+            
           </div>
-       
+        </div>
         
-    </mat-card-content>
-    
-    <mat-card-actions class="b-t-1">
-        <button mat-flat-button color="warn" [routerLink] ="['/home/users']">Cancel</button>
-        <button mat-flat-button color="primary" class="m-l-8" type="submit">Submit</button>
-  </mat-card-actions>
-</form>
+        <div class="m-t-12 text-right">
+          <button mat-flat-button color="primary" (click)="addUser()">Submit</button>
+          <button mat-flat-button color="warn" class="m-l-8" [routerLink] ="['/home/users']">Cancel</button>
+        </div>
+      </mat-card-content>
+    </form>
+    </mat-tab>
+    <mat-tab label="Account Details">
+      <form [formGroup]="roleFG" (submit)="addRole()">
+      <mat-card-content>
+        <div class="row">
+          <div class="col-lg-6">
+               <!-- input -->
+             <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Role</mat-label>
+             <mat-form-field appearance="outline" class="w-100">
+               <mat-select formControlName="role" required>
+                   @for(option of roles; track option) {
+                   <mat-option [value]="option.NAME">{{
+                     option.NAME
+                     }}</mat-option>
+                   }
+                 </mat-select>
+             </mat-form-field>
+          </div> 
+          </div>
+        <div class="m-t-12 text-right">
+          <button mat-flat-button color="primary" type="submit">Submit</button>
+          <button mat-flat-button color="warn" class="m-l-8" [routerLink] ="['/home/users']">Cancel</button>
+        </div>
+      </mat-card-content>
+    </form>
+    </mat-tab>
+   
+   
+  </mat-tab-group>
 </mat-card>
