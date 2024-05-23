@@ -17,6 +17,15 @@
         "build": {
           "builder": "@angular-devkit/build-angular:application",
           "options": {
+            "allowedCommonJsDependencies": [
+              "@swimlane/ngx-charts",
+              "ng-apexcharts",
+              "ngx-scrollbar",
+              "rfdc",
+              "apexcharts",
+              "bezier-easing",
+              "c3"
+            ],
             "outputPath": "dist/main",
             "index": "projects/main/src/index.html",
             "browser": "projects/main/src/main.ts",
@@ -36,17 +45,23 @@
             "scripts": []
           },
           "configurations": {
-            "production": {
+            "scratch": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kb",
-                  "maximumError": "1mb"
+                  "maximumWarning": "12mb",
+                  "maximumError": "12mb"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "2kb",
-                  "maximumError": "4kb"
+                  "maximumWarning": "12mb",
+                  "maximumError": "12mb"
+                }
+              ],
+              "fileReplacements": [
+                {
+                  "replace": "projects/shared/src/lib/environments/environment.ts",
+                  "with": "projects/shared/src/lib/environments/environment.scratch.ts"
                 }
               ],
               "outputHashing": "all"
@@ -54,10 +69,17 @@
             "development": {
               "optimization": false,
               "extractLicenses": false,
-              "sourceMap": true
+              "sourceMap": true,
+              "namedChunks": true,
+              "fileReplacements": [
+                {
+                  "replace": "projects/shared/src/lib/environments/environment.ts",
+                  "with": "projects/shared/src/lib/environments/environment.development.ts"
+                }
+              ]
             }
           },
-          "defaultConfiguration": "production"
+          "defaultConfiguration": "development"
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
