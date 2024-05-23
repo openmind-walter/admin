@@ -16,7 +16,7 @@ steps:
   displayName: 'Install Node.js'
 
 - script: |
-    npm install -g @angular/cli
+    npm install -g @angular/cli@17.3
     npm install
     npm run  build-scratch
   displayName: 'npm install and build'
