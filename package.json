@@ -3,9 +3,10 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "build-main": "ng build --project main",
-    "main": "ng serve --project main",
-    "watch": "ng build --watch --configuration development"
+    "start": "ng serve --watch --project main --configuration development",
+    "main": "ng serve --watch --project main --configuration development",
+    "watch": "ng build --watch --project main --configuration development",
+    "build-scratch": "ng build --project main --configuration scratch"
   },
   "private": true,
   "dependencies": {

@@ -1,0 +1,29 @@
+# Node.js with Angular
+# Build a Node.js project that uses Angular.
+# Add steps that analyze code, save build artifacts, deploy, and more:
+# https://docs.microsoft.com/azure/devops/pipelines/languages/javascript
+
+trigger:
+- scratch
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+- task: NodeTool@0
+  inputs:
+    versionSpec: '20.9'
+  displayName: 'Install Node.js'
+
+- script: |
+    npm install -g @angular/cli
+    npm install
+    npm run  build-scratch
+  displayName: 'npm install and build'
+- task: S3Upload@1
+  inputs:
+    awsCredentials: 'scratch-aws'
+    regionName: 'eu-west-1'
+    bucketName: 'admin.aggregator.club'
+    sourceFolder: 'dist/main'
+    globExpressions: '**'
