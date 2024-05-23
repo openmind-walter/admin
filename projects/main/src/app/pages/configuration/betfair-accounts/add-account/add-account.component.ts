@@ -25,7 +25,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
 import { TablerIconsModule } from 'angular-tabler-icons';
 import { MaterialModule } from '../../../../material.module';
-import { BetfairAccountList } from '../betfair-accounts.component';
+import { BetfairAccount } from '../betfair-accounts.component';
 
 @Component({
   selector: 'add-account',
@@ -54,7 +54,7 @@ export class AddAccountComponent implements OnInit {
   accountEP = 'bf_account';
   countries: any[] = [];
   currencies: Currency[] = [];
-  data: BetfairAccountList[] = [];
+  data: BetfairAccount[] = [];
   accountFG = new FormGroup({
     selectedCountry: new FormControl('', Validators.required),
     selectedCurrency: new FormControl('', Validators.required),

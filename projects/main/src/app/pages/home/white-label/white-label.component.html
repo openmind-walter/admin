@@ -83,7 +83,7 @@
               </th>
               <td mat-cell *matCellDef="let row">
                 <span class="bg-light-primary text-primary rounded-pill p-x-8 p-y-4 f-s-12 f-w-500">
-                  <a>Configure...</a>
+                  <a [routerLink]="['/white-label/sports']">Configure...</a>
                 </span>
               </td>
             </ng-container>
@@ -94,7 +94,7 @@
                 </th>
                 <td mat-cell *matCellDef="let row">
                   <span class="bg-light-primary text-primary rounded-pill p-x-8 p-y-4 f-s-12 f-w-500">
-                    <a>Configure...</a>
+                    <a [routerLink]="['/white-label/countries']">Configure...</a>
                   </span>
                 </td>
               </ng-container>
@@ -105,7 +105,7 @@
                 </th>
                 <td mat-cell *matCellDef="let row">
                   <span class="bg-light-primary text-primary rounded-pill p-x-8 p-y-4 f-s-12 f-w-500">
-                    <a>Configure...</a>
+                    <a [routerLink]="['/home/accounts', row.ID]" [queryParams]="{ name: row.NAME }">Configure...</a>
                   </span>
                 </td>
               </ng-container>

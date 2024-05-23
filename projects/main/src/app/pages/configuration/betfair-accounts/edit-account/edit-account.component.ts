@@ -26,7 +26,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
 import { TablerIconsModule } from 'angular-tabler-icons';
 import { MaterialModule } from '../../../../material.module';
-import { BetfairAccountList } from '../betfair-accounts.component';
+import { BetfairAccount } from '../betfair-accounts.component';
 
 @Component({
   selector: 'edit-account',
@@ -55,7 +55,7 @@ export class EditAccountComponent implements OnInit, AfterViewInit {
   accountEP = 'bf_account';
   countries: any[] = [];
   currencies: Currency[] = [];
-  data: BetfairAccountList[] = [];
+  data: BetfairAccount[] = [];
   account: '';
   username: any;
   selfFunded: boolean = true;

@@ -56,7 +56,7 @@ export class BetfairAccountsComponent implements AfterViewInit {
     'is_active',
     'action',
   ];
-  data: BetfairAccountList[] = [];
+  data: BetfairAccount[] = [];
 
   isSearchResult = false;
   searchParam = new FormControl('');
@@ -214,7 +214,8 @@ export class BetfairAccountsComponent implements AfterViewInit {
   }
 }
 
-export interface BetfairAccountList {
+export interface BetfairAccount {
+  ID: number;
   USERNAME: string;
   CURRENCY_CODE: string;
   COUNTRY_CODE: string;
