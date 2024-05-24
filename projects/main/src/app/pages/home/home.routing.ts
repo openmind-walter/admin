@@ -5,6 +5,7 @@ import { EditUserComponent } from "./users/edit-user/edit-user.component";
 import { WhiteLabelComponent } from "./white-label/white-label.component";
 import { AddComponent } from "./white-label/add/add.component";
 import { AccountsComponent } from "./white-label/accounts/accounts.component";
+import { CountriesComponent } from "./white-label/countries/countries.component";
 
 export const HomeRoutes: Routes = [
     {
@@ -33,6 +34,10 @@ export const HomeRoutes: Routes = [
           {
             path: 'accounts/:ID',
             component: AccountsComponent
+          },
+          {
+            path: 'countries/:ID',
+            component: CountriesComponent
           }
         ]
     }
