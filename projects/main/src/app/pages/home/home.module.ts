@@ -8,6 +8,7 @@ import { EditUserComponent } from './users/edit-user/edit-user.component';
 import { WhiteLabelComponent } from './white-label/white-label.component';
 import { AccountsComponent } from './white-label/accounts/accounts.component';
 import { CountriesComponent } from './white-label/countries/countries.component';
+import { SportsComponent } from './white-label/sports/sports.component';
 
 @NgModule({
     imports: [
@@ -17,7 +18,8 @@ import { CountriesComponent } from './white-label/countries/countries.component'
       EditUserComponent,
       WhiteLabelComponent,
       AccountsComponent,
-      CountriesComponent
+      CountriesComponent,
+      SportsComponent
     ],
     declarations: [],
   })

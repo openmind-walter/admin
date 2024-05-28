@@ -112,6 +112,7 @@ export interface WhiteLabelCountry {
   ID: number,
   WHITE_LABEL_ID: number,
   COUNTRY_CODE: string,
+  NAME: string,
   IS_ACTIVE: boolean
 
 }
