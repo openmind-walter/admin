@@ -1,14 +1,15 @@
-import { Component, Output, EventEmitter, Input } from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnInit } from '@angular/core';
 import { CoreService } from '../../../../../../../shared/src/lib/services/core.service';
 import { MatDialog } from '@angular/material/dialog';
 import { navItems } from '../../vertical/sidebar/sidebar-data';
 import { TranslateService } from '@ngx-translate/core';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { TablerIconsModule } from 'angular-tabler-icons';
 import { BrandingComponent } from '../../vertical/sidebar/branding.component';
 import { FormsModule } from '@angular/forms';
 import { FeatherModule } from 'angular-feather';
 import { MaterialModule } from '../../../../material.module';
+import { ApiService } from '../../../../../../../shared/src/lib/services/api.service';
 
 interface notifications {
   id: number;
@@ -51,7 +52,7 @@ interface quicklinks {
   ],
   templateUrl: './header.component.html',
 })
-export class AppHorizontalHeaderComponent {
+export class AppHorizontalHeaderComponent implements OnInit{
   @Input() showToggle = true;
   @Input() toggleChecked = false;
   @Output() toggleMobileNav = new EventEmitter<void>();
@@ -59,6 +60,7 @@ export class AppHorizontalHeaderComponent {
   @Output() toggleCollapsed = new EventEmitter<void>();
 
   showFiller = false;
+  userData: any;
 
   public selectedLanguage: any = {
     language: 'English',
@@ -95,8 +97,15 @@ export class AppHorizontalHeaderComponent {
     private vsidenav: CoreService,
     public dialog: MatDialog,
     private translate: TranslateService,
+    private apiService: ApiService,
+    private router: Router
   ) {
     translate.setDefaultLang('en');
+  }
+
+  ngOnInit(): void {
+    let userData = this.getUserData();
+    this.userData = userData;
   }
 
   openDialog() {
@@ -112,6 +121,13 @@ export class AppHorizontalHeaderComponent {
     this.selectedLanguage = lang;
   }
 
+  getUserData() {
+    return this.apiService.getUserData();
+  }
+  logOut() {
+    this.apiService.clearUserToken();
+    this.router.navigate(['/authentication/login'])
+  }
   notifications: notifications[] = [
     {
       id: 1,
@@ -185,4 +201,5 @@ export class AppHorizontalSearchDialogComponent {
   // filtered = this.navItemsData.find((obj) => {
   //   return obj.displayName == this.searchinput;
   // });
+
 }

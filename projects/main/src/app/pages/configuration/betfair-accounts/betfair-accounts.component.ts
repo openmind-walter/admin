@@ -57,6 +57,8 @@ export class BetfairAccountsComponent implements AfterViewInit {
     'action',
   ];
   data: BetfairAccount[] = [];
+  uData: any;
+  disabled = false;
 
   isSearchResult = false;
   searchParam = new FormControl('');
@@ -88,6 +90,8 @@ export class BetfairAccountsComponent implements AfterViewInit {
   }
 
   ngAfterViewInit(): void {
+    let uData = this.apiService.getUserData();
+    this.uData = uData;
     console.log('INIT');
     // If the user changes the sort order, reset back to the first page.
     this.sort.sortChange.subscribe(() => {
@@ -95,6 +99,8 @@ export class BetfairAccountsComponent implements AfterViewInit {
     });
     this.refreshData();
   }
+
+  
   async refreshData() {
     merge(this.sort.sortChange, this.paginator.page)
       .pipe(
@@ -113,7 +119,12 @@ export class BetfairAccountsComponent implements AfterViewInit {
           // Flip flag to show that loading has finished.
           this.isLoadingResults = false;
           this.isRateLimitReached = false;
-          // this.resultsLength = data.result.length;
+        let activeAccount = data.result.filter(item => item.IS_ACTIVE == true).length > 0;
+        if(activeAccount) {
+          this.disabled = true;
+        } else {
+          this.disabled = false
+        }
 
           return data.result;
         }),
@@ -134,7 +145,7 @@ export class BetfairAccountsComponent implements AfterViewInit {
     order: string,
     page: number,
   ): Observable<ApiResponse> {
-    let ep = `${url}${page}/${this.itemsPerPage}/${sort}/${order}`;
+    let ep = `${url}${this.uData.ID}/${page}/${this.itemsPerPage}/${sort}/${order}`;
     return this.apiService.send2ServerRelative(ep);
   }
 
@@ -209,7 +220,8 @@ export class BetfairAccountsComponent implements AfterViewInit {
       body,
     );
     resp.subscribe((data) => {
-      if (data.status == 'ok') this.refreshData();
+      if (data.status == 'ok') 
+        this.refreshData();
     });
   }
 }

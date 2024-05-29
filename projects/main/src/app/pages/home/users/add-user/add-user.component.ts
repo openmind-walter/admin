@@ -16,6 +16,7 @@ import { TablerIconsModule } from 'angular-tabler-icons';
 import { MaterialModule } from '../../../../../../src/app/material.module';
 import { User } from '../users.component';
 import { RoleList } from '../../../../../../src/app/pages/settings/roles/roles.component';
+import { Currency } from '../../../configuration/betfair-accounts/add-account/add-account.component';
 
 @Component({
   selector: 'add-user',
@@ -41,10 +42,15 @@ import { RoleList } from '../../../../../../src/app/pages/settings/roles/roles.c
 export class AddUserComponent implements OnInit{
 
     requestEP = 'users';
+    currencyEP = 'currency';
+    walletEP = 'wallet';
     roleEP = 'roles'
     data: User[] = [];
     user: User;
     roles: RoleList[] = [];
+    uData: any;
+    isSubAccount = false;
+    currencies: Currency[] = [];
     selectedTabIndex: number = 0;
     userFG = new FormGroup({
         email: new FormControl('',[Validators.required, this.emailValidator()]),
@@ -52,7 +58,8 @@ export class AddUserComponent implements OnInit{
         password: new FormControl('', [Validators.required]),
     })
     roleFG = new FormGroup({
-      role: new FormControl('', Validators.required)
+      role: new FormControl('', Validators.required),
+      currency: new FormControl('', Validators.required)
     })
 
     onTabChange(index: number) {
@@ -90,12 +97,50 @@ export class AddUserComponent implements OnInit{
       }
 
      fetchRoles() {
+  
         let resp = this.apiService.send2ServerRelative(this.roleEP);
         resp.subscribe((data) => {
           if (data.status == 'ok') {
-            this.roles = data.result;
+            this.filterRoles(data.result)
+            // this.roles = data.result;
           }
         });
+      }
+
+      filterRoles(roles: RoleList[]) {
+        let uData = this.apiService.getUserData();
+        this.uData = uData;
+        if(uData.ROLE == 'admin') {
+          this.roles = roles;
+        } else if(uData.ROLE == 'super_master') {
+          let sm = ['master', 'sub_account']
+          let items = roles.filter(role => {
+            return sm.some(sm => role.NAME == sm)
+          })
+          this.roles = items
+        } else if (uData.ROLE == 'master') {
+          this.roles = roles.filter(role => role.NAME == 'sub_account')
+        } else {
+          this.roles = roles;
+        }
+      }
+
+      async fetchCurrencies() {
+        let resp = this.apiService.send2ServerRelative(this.currencyEP);
+        resp.subscribe((data) => {
+          if (data.status == 'ok') {
+            this.currencies = data.result;
+          }
+        });
+      }
+
+      onSelectRole(role: any) {
+        if(role == 'sub_account') {
+          this.isSubAccount = true;
+          this.fetchCurrencies();
+        } else {
+          this.isSubAccount = false;
+        }
       }
 
       addUser() {
@@ -105,6 +150,7 @@ export class AddUserComponent implements OnInit{
                 NAME: formValues.name,
                 PASSWORD: formValues.password,
                 EMAIL: formValues.email,
+                PARENT_ID: this.uData.ID
             }
 
             let resp = this.apiService.send2ServerRelative(
@@ -146,7 +192,32 @@ export class AddUserComponent implements OnInit{
                 //Show error
               }
             })
+
+            if(this.isSubAccount) {
+              this.addWallet();
+            }
         }
         
+      }
+
+      addWallet() {
+        let formValues = this.roleFG.value;
+        let body = {
+          USER_ID: this.user.ID,
+          CURRENCY_CODE: formValues.currency,
+        }
+
+        let resp = this.apiService.send2ServerRelative(
+            `${this.walletEP}`, true, body
+          );
+
+          resp.subscribe((data) => {
+            if (data.status == 'ok') {
+              console.log('walletadded yay')
+              this.router.navigate(['/home/users'])
+            } else {
+              //Show error
+            }
+          })
       }
 }

@@ -11,11 +11,12 @@ import { navItems } from '../sidebar/sidebar-data';
 import { TranslateService } from '@ngx-translate/core';
 import { TablerIconsModule } from 'angular-tabler-icons';
 import { MaterialModule } from '../../../../material.module';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgScrollbarModule } from 'ngx-scrollbar';
 import { FeatherModule } from 'angular-feather';
+import { ApiService } from '../../../../../../../shared/src/lib/services/api.service';
 
 interface notifications {
   id: number;
@@ -68,6 +69,7 @@ export class HeaderComponent {
   @Output() toggleCollapsed = new EventEmitter<void>();
 
   showFiller = false;
+  userData: any;
 
   public selectedLanguage: any = {
     language: 'English',
@@ -104,10 +106,25 @@ export class HeaderComponent {
     private vsidenav: CoreService,
     public dialog: MatDialog,
     private translate: TranslateService,
+    private apiService: ApiService,
+    private router: Router
+
   ) {
     translate.setDefaultLang('en');
   }
 
+  ngOnInit(): void {
+    let userData = this.getUserData();
+    this.userData = userData;
+  }
+
+  getUserData() {
+    return this.apiService.getUserData();
+  }
+  logOut() {
+    this.apiService.clearUserToken();
+    this.router.navigate(['/authentication/login'])
+  }
   openDialog() {
     const dialogRef = this.dialog.open(AppSearchDialogComponent);
 

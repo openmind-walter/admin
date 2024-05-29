@@ -30,6 +30,7 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
   userEP = 'users';
   data: WhiteLabel[]=[];
   users: User[] = [];
+  uData: any;
   displayedColumns: string[] = ['name', 'user', 'is_active', 'sports', 'countries', 'accounts'];
 
   isSearchResult = false;
@@ -40,7 +41,8 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
   constructor(private apiService: ApiService, private router: Router, private fb: FormBuilder) {}
 
   ngOnInit(): void {
-    
+    let uData = this.apiService.getUserData();
+    this.uData = uData
   }
 
   ngAfterViewInit(): void {
@@ -74,6 +76,7 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
         })
       )
       .subscribe((data) => {
+        console.log(data)
         this.data = data;
       });
 
@@ -82,7 +85,8 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
   fetch(
     url: string,
   ): Observable<ApiResponse> {
-    return this.apiService.send2ServerRelative(url);
+     let URL = this.uData.ROLE == 'admin' ? `${url}/${this.uData.ID}` : url
+    return this.apiService.send2ServerRelative(URL);
   }
 
   fetchUsers() {

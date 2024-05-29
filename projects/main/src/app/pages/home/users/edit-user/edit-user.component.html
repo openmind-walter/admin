@@ -2,7 +2,7 @@
     <form [formGroup]="userFG" (submit)="updateUser()">
     <mat-card-header>
         <mat-card-title class="m-b-0">User Edit</mat-card-title>
-        <mat-card-subtitle>{{user.NAME}}</mat-card-subtitle>
+        <mat-card-subtitle></mat-card-subtitle>
     </mat-card-header>
     
     <mat-card-content class="b-t-1">
@@ -20,16 +20,6 @@
                  }
                </mat-select>
            </mat-form-field>
-          <!-- input -->
-          <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Email</mat-label>
-          <mat-form-field appearance="outline" class="w-100" color="primary">
-            <input matInput type="email" formControlName="email" required/>
-          </mat-form-field>
-
-          <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Password</mat-label>
-          <mat-form-field appearance="outline" class="w-100" color="primary">
-            <input matInput type="password" formControlName="password" required/>
-          </mat-form-field>
           
         </div>
       </div>

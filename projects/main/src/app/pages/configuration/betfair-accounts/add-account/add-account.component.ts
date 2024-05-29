@@ -116,6 +116,7 @@ export class AddAccountComponent implements OnInit {
   addAccount() {
     if (this.accountFG.valid) {
       let formValues = this.accountFG.value;
+      let uData = this.apiService.getUserData();
       let body = {
         USERNAME: formValues.username,
         PASSWORD: formValues.password,
@@ -123,6 +124,7 @@ export class AddAccountComponent implements OnInit {
         COUNTRY_CODE: formValues.selectedCountry,
         APP_KEY: formValues.appKey,
         IS_SELF_FUNDED: formValues.isSelfFunded,
+        USER_ID: uData.ID
       };
 
       let resp = this.apiService.send2ServerRelative(

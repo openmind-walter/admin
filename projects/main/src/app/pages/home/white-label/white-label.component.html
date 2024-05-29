@@ -18,11 +18,14 @@
             </button>
           </div>
   
-          <div class="">
-            <button mat-stroked-button class="" color="primary" [routerLink]="['/home/add']">
-              Create New
-            </button>
-          </div>
+          @if (uData.ROLE == 'super_admin') {
+                <div class="">
+                  <button mat-stroked-button class="" color="primary" [routerLink]="['/home/add']">
+                    Create New
+                  </button>
+                </div>
+          }
+          
         </div>
   
       </div>
