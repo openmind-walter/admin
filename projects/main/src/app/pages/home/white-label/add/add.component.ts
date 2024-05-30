@@ -76,7 +76,9 @@ export class AddComponent implements OnInit{
         let resp = this.apiService.send2ServerRelative(this.userEP);
         resp.subscribe((data) => {
           if (data.status == 'ok') {
-            this.users = data.result.filter((user: User) => user.ROLE_NAME == 'admin' && this.data.findIndex(wl => wl.USER_ID == user.ID ));
+            this.users = data.result.filter((user: User) => 
+              user.ROLE_NAME == 'admin' && user.IS_ACTIVE && 
+            this.data.findIndex(wl => wl.USER_ID == user.ID && wl.IS_ACTIVE) == -1);
           }
         });
       }
