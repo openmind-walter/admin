@@ -20,6 +20,7 @@ import { MaterialModule } from '../../material.module';
 import { NavService } from '../../../../../shared/src/lib/services/nav.service';
 import { AppSettings } from '../../app.config';
 import { ApiService } from '../../../../../shared/src/lib/services/api.service';
+import { NavItem } from './vertical/sidebar/nav-item/nav-item';
 
 const MOBILE_VIEW = 'screen and (max-width: 768px)';
 const TABLET_VIEW = 'screen and (min-width: 769px) and (max-width: 1024px)';
@@ -100,30 +101,54 @@ export class FullComponent implements OnInit {
   validItems() {
     let udata = this.apiService.getUserData();
     let role = udata.ROLE;
+    let permissions = udata.PERMISSIONS.split(',');
+    let items: NavItem[] = [];
 
-    if(role !== 'super_master') {
-      let items = navItems.filter(item => item.displayName !== 'Betfair Accounts');
-      this.navItems = items;
-
-    } else if( role !== 'super_admin') {
-      let items = navItems.filter(item => 
-        item.displayName !=='Roles' && 
-        item.displayName !=='Account Statement' && 
-        item.displayName !=='Betting P/L' && 
-        item.displayName !=='Bet Status' &&
-        item.navCap !== 'Funds' &&
-        item.displayName !=='Deposit' &&
-        item.displayName !=='Withdraw' &&
-        item.displayName !=='Transfer' 
-        
-      ); 
-     
-      this.navItems = items;
-    } else if (role == 'super_master' || 'master') {
-      // let items = navItems.filter(item => item.displayName !== 'White Label')
-      // this.navItems = items
-
+    let item = navItems.filter(item => item.displayName == 'Users')
+    items = [...items, ...item];
+    if (permissions.includes('canSetCommission')){
+      let item = navItems.filter(item => item.displayName == 'Commission')
+      items = [...items, ...item]
+    }if (permissions.includes('canSetTakeRisk')){
+      let item = navItems.filter(item => item.displayName == 'Risk Taking')
+      items = [...items, ...item];
+    }if(permissions.includes('canConfigureCountry')){
+      let item = navItems.filter(item => item.displayName == 'Supported Countries')
+      items = [...items, ...item];
+    }if (permissions.includes('canConfigureCurrency')){
+      let item = navItems.filter(item => item.displayName == 'Exchange Rate')
+      items = [...items, ...item];
+    }if (permissions.includes('canConfigureSport')){
+      let item = navItems.filter(item => item.displayName == 'Supported Sports')
+      items = [...items, ...item];
+    }if (permissions.includes('canSetupBetFairAccounts')){
+      let item = navItems.filter(item => item.displayName == 'Betfair Accounts')
+      items = [...items, ...item];
+    }if (permissions.includes('canViewReports')){
+      let item = navItems.filter(item => item.displayName == 'Reports' || item.displayName == 'Activity Report')
+      items = [...items, ...item];
+    }if (permissions.includes('canEnableWhiteLabel')){
+      let item = navItems.filter(item => item.displayName == 'White Labels')
+      items = [...items, ...item];
+    }if (permissions.includes('canEnableLiveStream')){
+      let item = navItems.filter(item => item.displayName == 'Live Stream')
+      items = [...items, ...item];
+    }if (permissions.includes('canEnableLiveScore')){
+      let item = navItems.filter(item => item.displayName == 'Live Score')
+      items = [...items, ...item];
+    }if (permissions.includes('canSendNotifications')){
+      let item = navItems.filter(item => item.displayName == 'Notificaions')
+      items = [...items, ...item];
+    }if (permissions.includes('canHandleFunds')){
+      let item = navItems.filter(item => item.navCap == 'Funds' ||  item.displayName == 'Deposit' || item.displayName == 'Withdraw' || item.displayName == 'Transfer')
+      items = [...items, ...item];
+    }if (role == 'super_admin'){
+      let item = navItems.filter(item => item.displayName == 'Roles' || item.displayName == 'Bet Status' || item.displayName == 'Betting P/L')
+      items = [...items, ...item];
     }
+    
+    //set sidnav lists based on permissions
+    this.navItems = items;
   }
 
   ngOnDestroy() {
