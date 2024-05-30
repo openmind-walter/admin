@@ -46,7 +46,6 @@ export class EditUserComponent implements OnInit, AfterViewInit{
     roles: RoleList[] = [];
     username: any;
     userFG: FormGroup;
-    roleFG: FormGroup;
 
     customValidator(): ValidatorFn {
         return (control: AbstractControl): { [key: string]: any } | null => {
@@ -74,8 +73,7 @@ export class EditUserComponent implements OnInit, AfterViewInit{
             this.user = account;
             this.userFG.patchValue({
               role: account.ROLE_NAME
-            })
-            
+            })            
           }
         })
         
@@ -83,8 +81,6 @@ export class EditUserComponent implements OnInit, AfterViewInit{
 
     initForm() {
       this.userFG = this.fb.group({
-        email: ['', Validators.required],
-        password: ['', Validators.required],
         role: ['', Validators.required],
       
       })
@@ -102,7 +98,7 @@ export class EditUserComponent implements OnInit, AfterViewInit{
     filterRoles(roles: RoleList[]) {
       let uData = this.apiService.getUserData();
       if(uData.ROLE == 'admin') {
-        this.roles = roles;
+        this.roles = roles.filter(role => role.NAME == 'super_master')
       } else if(uData.ROLE == 'super_master') {
         let sm = ['master', 'sub_account']
         let items = roles.filter(role => {
@@ -114,20 +110,17 @@ export class EditUserComponent implements OnInit, AfterViewInit{
       } else {
         this.roles = roles;
       }
-
     }
 
     ngAfterViewInit(): void {
 
     }
 
+    //Currently no fields to be updated
       updateUser() {
         if(this.userFG.valid) {
             let formValues = this.userFG.value;
             let body = {
-                NAME: this.username,
-                PASSWORD: formValues.password,
-                EMAIL: formValues.email
             }
 
             let resp = this.apiService.send2ServerRelative(
@@ -136,6 +129,7 @@ export class EditUserComponent implements OnInit, AfterViewInit{
 
               resp.subscribe((data) => {
                 if (data.status == 'ok') {
+                  console.log(data.status)
                   this.updateRole();
                 }
               });

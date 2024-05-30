@@ -59,7 +59,7 @@ export class AddUserComponent implements OnInit{
     })
     roleFG = new FormGroup({
       role: new FormControl('', Validators.required),
-      currency: new FormControl('', Validators.required)
+      currency: new FormControl('')
     })
 
     onTabChange(index: number) {
@@ -111,7 +111,7 @@ export class AddUserComponent implements OnInit{
         let uData = this.apiService.getUserData();
         this.uData = uData;
         if(uData.ROLE == 'admin') {
-          this.roles = roles;
+          this.roles = roles.filter(role => role.NAME == 'super_master')
         } else if(uData.ROLE == 'super_master') {
           let sm = ['master', 'sub_account']
           let items = roles.filter(role => {
@@ -163,6 +163,7 @@ export class AddUserComponent implements OnInit{
                   let resp = this.apiService.send2ServerRelative(`${this.requestEP}/${name}`);
                   resp.subscribe((data) => {
                   if (data.status == 'ok') {
+                    console.log(data.result[0])
                     this.user = data.result[0];
                   }
                 });
@@ -193,7 +194,7 @@ export class AddUserComponent implements OnInit{
               }
             })
 
-            if(this.isSubAccount) {
+            if(this.isSubAccount && this.roleFG.value.currency !== '') {
               this.addWallet();
             }
         }
