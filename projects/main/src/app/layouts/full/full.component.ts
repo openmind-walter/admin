@@ -19,6 +19,7 @@ import { AppNavItemComponent } from './vertical/sidebar/nav-item/nav-item.compon
 import { MaterialModule } from '../../material.module';
 import { NavService } from '../../../../../shared/src/lib/services/nav.service';
 import { AppSettings } from '../../app.config';
+import { ApiService } from '../../../../../shared/src/lib/services/api.service';
 
 const MOBILE_VIEW = 'screen and (max-width: 768px)';
 const TABLET_VIEW = 'screen and (min-width: 769px) and (max-width: 1024px)';
@@ -71,6 +72,7 @@ export class FullComponent implements OnInit {
     private mediaMatcher: MediaMatcher,
     private navService: NavService,
     private breakpointObserver: BreakpointObserver,
+    private apiService: ApiService
   ) {
     this.htmlElement = document.querySelector('html')!;
     this.layoutChangesSubscription = this.breakpointObserver
@@ -91,10 +93,42 @@ export class FullComponent implements OnInit {
     this.receiveOptions(this.options);
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+   this.validItems();
+  }
+
+  validItems() {
+    let udata = this.apiService.getUserData();
+    let role = udata.ROLE;
+
+    if(role !== 'super_master') {
+      let items = navItems.filter(item => item.displayName !== 'Betfair Accounts');
+      this.navItems = items;
+
+    } else if( role !== 'super_admin') {
+      let items = navItems.filter(item => 
+        item.displayName !=='Roles' && 
+        item.displayName !=='Account Statement' && 
+        item.displayName !=='Betting P/L' && 
+        item.displayName !=='Bet Status' &&
+        item.navCap !== 'Funds' &&
+        item.displayName !=='Deposit' &&
+        item.displayName !=='Withdraw' &&
+        item.displayName !=='Transfer' 
+        
+      ); 
+     
+      this.navItems = items;
+    } else if (role == 'super_master' || 'master') {
+      // let items = navItems.filter(item => item.displayName !== 'White Label')
+      // this.navItems = items
+
+    }
+  }
 
   ngOnDestroy() {
     this.layoutChangesSubscription.unsubscribe();
+    this.navItems = navItems;
   }
 
   toggleCollapsed() {

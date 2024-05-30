@@ -49,6 +49,18 @@ export class ApiService {
     }
     return null;
   }
+  getUserData() {
+    let oUserData = this.getUserToken();
+    let oData = JSON.parse(atob(oUserData.access_token.split('.')[1]));
+    let oUserFields = oData.user_fields;
+    let id = oUserFields.ID;
+    let name = oUserFields.NAME;
+    let email = oUserFields.EMAIL;
+    let roles = oUserFields.ROLES;
+    let permissions = oUserFields.PERMISSIONS;
+    
+    return { ID: id, NAME: name, EMAIL: email, ROLE: roles, PERMISSIONS: permissions }
+  }
 
   performTokenRefresh() {
     let oUserData = this.getUserToken();

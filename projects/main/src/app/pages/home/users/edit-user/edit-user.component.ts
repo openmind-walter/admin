@@ -71,11 +71,11 @@ export class EditUserComponent implements OnInit, AfterViewInit{
         resp.subscribe((data) => {
           if (data.status == 'ok') {
             let account = data.result[0];
+            this.user = account;
             this.userFG.patchValue({
-              email: account.EMAIL,
               role: account.ROLE_NAME
             })
-            this.user = account;
+            
           }
         })
         
@@ -94,9 +94,27 @@ export class EditUserComponent implements OnInit, AfterViewInit{
       let resp = this.apiService.send2ServerRelative(this.roleEP);
       resp.subscribe((data) => {
         if (data.status == 'ok') {
-          this.roles = data.result;
+            this.filterRoles(data.result)
         }
       });
+    }
+
+    filterRoles(roles: RoleList[]) {
+      let uData = this.apiService.getUserData();
+      if(uData.ROLE == 'admin') {
+        this.roles = roles;
+      } else if(uData.ROLE == 'super_master') {
+        let sm = ['master', 'sub_account']
+        let items = roles.filter(role => {
+          return sm.some(sm => role.NAME == sm)
+        })
+        this.roles = items
+      } else if (uData.ROLE == 'master') {
+        this.roles = roles.filter(role => role.NAME == 'sub_account')
+      } else {
+        this.roles = roles;
+      }
+
     }
 
     ngAfterViewInit(): void {

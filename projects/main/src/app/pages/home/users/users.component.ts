@@ -49,6 +49,7 @@ export class UsersComponent implements AfterViewInit {
   requestEP = 'users';
   displayedColumns: string[] = ['name', 'role', 'email', 'is_active', 'action'];
   data: User[] = [];
+  uData: any;
  
   isSearchResult = false;
   searchParam = new FormControl('');
@@ -76,6 +77,8 @@ export class UsersComponent implements AfterViewInit {
   }
 
   ngAfterViewInit(): void {
+    let uData = this.apiService.getUserData();
+    this.uData = uData;
     console.log('INIT');
     // If the user changes the sort order, reset back to the first page.
     this.sort.sortChange.subscribe(() => {
@@ -122,7 +125,7 @@ export class UsersComponent implements AfterViewInit {
     order: string,
     page: number
   ): Observable<ApiResponse> {
-    let ep = `${url}${page}/${this.itemsPerPage}/${sort}/${order}`;
+    let ep = `${url}${this.uData.ID}/${page}/${this.itemsPerPage}/${sort}/${order}`;
     return this.apiService.send2ServerRelative(ep);
   }
 
