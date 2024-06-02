@@ -6,7 +6,8 @@
     "start": "ng serve --watch --project main --configuration development",
     "main": "ng serve --watch --project main --configuration development",
     "watch": "ng build --watch --project main --configuration development",
-    "build-scratch": "ng build --project main --configuration scratch"
+    "build-scratch": "ng build --project main --configuration scratch",
+    "run-scratch": "ng serve --project main --configuration scratch"
   },
   "private": true,
   "dependencies": {
