@@ -25,5 +25,5 @@ steps:
     awsCredentials: 'scratch-aws'
     regionName: 'eu-west-1'
     bucketName: 'admin.aggregator.club'
-    sourceFolder: 'dist/main'
+    sourceFolder: 'dist/main/browser'
     globExpressions: '**'
