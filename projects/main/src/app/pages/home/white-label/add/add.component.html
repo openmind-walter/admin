@@ -26,7 +26,7 @@
                        }}</mat-option>
                      }
                    </mat-select>
-                   @if (wlFG.get('user_id')?.hasError) {
+                   @if (error) {
                     <mat-error>All admin users are assigned. Create new user or deactivate existing one.</mat-error>
                   }
                </mat-form-field>

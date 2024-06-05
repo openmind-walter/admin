@@ -47,7 +47,7 @@ export class AddComponent implements OnInit{
     error: boolean=false
     wlFG = new FormGroup({
         name: new FormControl('', [Validators.required, this.customValidator()]),
-        user_id: new FormControl('', [Validators.required, this.validateUser()]),
+        user_id: new FormControl('', [Validators.required]),
     })
 
     customValidator(): ValidatorFn {

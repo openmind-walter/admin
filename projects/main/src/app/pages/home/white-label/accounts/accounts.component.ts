@@ -39,11 +39,11 @@ import { BetfairAccount } from '../../../configuration/betfair-accounts/betfair-
 })
 export class AccountsComponent implements OnInit{
 
-    requestEP = 'bf_account/white_label';
+    requestEP = 'wlbf';
     bfAccountEP = 'bf_account';
     wlID: number;
     wlName: any;
-    wlAccount: BetfairAccount;
+    wlAccount: WhiteLabelBF;
     accounts: BetfairAccount[]=[];
     accountFG: FormGroup;
 
@@ -61,7 +61,7 @@ export class AccountsComponent implements OnInit{
         })  
 
         //fetch white label account if there is already linked
-        let resp = this.apiService.send2ServerRelative(`${this.requestEP}/${this.wlID}`);
+        let resp = this.apiService.send2ServerRelative(`${this.requestEP}`);
         resp.subscribe((data) => {
           if (data.status == 'ok') {
             let account = data.result[0];
@@ -112,4 +112,13 @@ export interface WhiteLabelAccount {
   TYPE: string,
   IS_ACTIVE: boolean
 
+}
+
+export interface WhiteLabelBF {
+  BF_ACCOUNT_ID:number,
+  BF_ACCOUNT_NAME:string,
+  COUNTRY_CODE:string,
+  CURRENCY_CODE:string,
+  DOMAIN_NAME:string,
+  USER_ID:string
 }
