@@ -58,8 +58,9 @@ export class ApiService {
     let email = oUserFields.EMAIL;
     let roles = oUserFields.ROLES;
     let permissions = oUserFields.PERMISSIONS;
+    let parentId = oUserFields.PARENT_ID
     
-    return { ID: id, NAME: name, EMAIL: email, ROLE: roles, PERMISSIONS: permissions }
+    return { ID: id, NAME: name, EMAIL: email, PARERNT_ID: parentId, ROLE: roles, PERMISSIONS: permissions }
   }
 
   performTokenRefresh() {

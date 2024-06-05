@@ -39,11 +39,11 @@ import { BetfairAccount } from '../../../configuration/betfair-accounts/betfair-
 })
 export class AccountsComponent implements OnInit{
 
-    requestEP = 'white_label/bf_account';
+    requestEP = 'bf_account/white_label';
     bfAccountEP = 'bf_account';
     wlID: number;
     wlName: any;
-    wlAccount: WhiteLabelAccount;
+    wlAccount: BetfairAccount;
     accounts: BetfairAccount[]=[];
     accountFG: FormGroup;
 
@@ -65,10 +65,11 @@ export class AccountsComponent implements OnInit{
         resp.subscribe((data) => {
           if (data.status == 'ok') {
             let account = data.result[0];
+            this.wlAccount = account;
             this.accountFG.patchValue({
               account_id: account?.ACCOUNT_ID
             })
-            this.wlAccount = account;
+            
           }
         });
         

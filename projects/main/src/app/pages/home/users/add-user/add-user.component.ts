@@ -109,20 +109,26 @@ export class AddUserComponent implements OnInit{
 
       filterRoles(roles: RoleList[]) {
         let uData = this.apiService.getUserData();
+        console.log('user', uData)
+        let permissions = uData.PERMISSIONS.split(',')
         this.uData = uData;
-        if(uData.ROLE == 'admin') {
-          this.roles = roles.filter(role => role.NAME == 'super_master')
-        } else if(uData.ROLE == 'super_master') {
-          let sm = ['master', 'sub_account']
-          let items = roles.filter(role => {
-            return sm.some(sm => role.NAME == sm)
-          })
-          this.roles = items
-        } else if (uData.ROLE == 'master') {
-          this.roles = roles.filter(role => role.NAME == 'sub_account')
-        } else {
-          this.roles = roles;
+        let items: RoleList[] = [];
+
+        if(permissions.includes('canCreateSuperMaster')) {
+          let role = roles.filter(role => role.NAME == 'super_master')
+          items = [...items, ...role]
+        } if(permissions.includes('canCreateAdmin')) {
+          let role = roles.filter(role => role.NAME == 'admin')
+          items = [...items, ...role]
+        } if (permissions.includes('canCreateMaster')) {
+          let role = roles.filter(role => role.NAME == 'master')
+          items = [...items, ...role]
+        } if(permissions.includes('canCreateSub')) {
+          let role = roles.filter(role => role.NAME == 'sub_account')
+          items = [...items, ...role]
         }
+
+        this.roles = items;
       }
 
       async fetchCurrencies() {

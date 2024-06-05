@@ -117,11 +117,29 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
     });
   }
 
-  onCheckBoxClick(name: string, event: any) {
+  onCheckBoxClick(name: string, adminUser:string, event: any) {
     let body = {
       IS_ACTIVE: event.checked,
       DOMAIN_NAME: name,
     };
+
+    if(event.checked) {
+      let index = this.data.findIndex(wl => wl.NAME == adminUser && wl.IS_ACTIVE) == -1;
+      if(index) {
+        let resp = this.apiService.send2ServerRelative(
+        this.requestEP + '/enable_disable',
+        true,
+        body
+      );
+      resp.subscribe((data) => {
+        if (data.status == 'ok') 
+        this.fetchData();
+      });
+    } else {
+      console.log('There is acitve admin user')
+      this.fetchData();
+    }
+  } else {
     let resp = this.apiService.send2ServerRelative(
       this.requestEP + '/enable_disable',
       true,
@@ -129,8 +147,10 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
     );
     resp.subscribe((data) => {
       if (data.status == 'ok') 
-        this.fetchData();
+      this.fetchData();
     });
+  }
+   
   }
 
 }

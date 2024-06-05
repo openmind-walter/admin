@@ -3,13 +3,13 @@
       <div class="row justify-content-between" >
         <div>
         <mat-card-title class="m-b-0">
-          Link Sports For
+          Configure Sports For
         </mat-card-title>
         <mat-card-subtitle> {{wlName}}</mat-card-subtitle>
         </div>
         <div class=" d-flex text-right">
           <button class="m-r-8" mat-flat-button color="primary" (click)="setIsNew()">Add New</button>
-          <button mat-flat-button color="primary"  [routerLink] ="['/home/white-label']">Cancel</button>
+          <button mat-flat-button color="primary"  [routerLink] ="['/home/white-label']">Back</button>
         </div>
       </div>
         
@@ -55,7 +55,7 @@
                 </div>
                 <div>
                   <button mat-flat-button color="warn" [routerLink] ="['/home/white-label']">Cancel</button>
-                  <button mat-flat-button color="primary" class="m-l-8" type="submit">Link</button>
+                  <button mat-flat-button color="primary" class="m-l-8" type="submit">Add</button>
                 </div>
             </form>
           

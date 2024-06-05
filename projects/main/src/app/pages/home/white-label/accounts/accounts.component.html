@@ -1,35 +1,23 @@
 <mat-card class="cardWithShadow theme-card">
-    <mat-card-header>
+
+    <div class="p-30">
+      <div class="row justify-content-between" >
+        <div>
         <mat-card-title class="m-b-0">
-          Link Account For
+          Linked Account For
         </mat-card-title>
         <mat-card-subtitle> {{wlName}}</mat-card-subtitle>
-    </mat-card-header>
-    
-    <form [formGroup]="accountFG" (submit)="addAccount()">
-    <mat-card-content class="b-t-1">
-            <div class="row m-t-20">
-            <div class="col-lg-6">
+        </div>
+        <div class=" d-flex text-right">
+          <button mat-flat-button color="primary"  [routerLink] ="['/home/white-label']">Back</button>
+        </div>
+      </div>
         
-               <!-- input -->
-               <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Select Account</mat-label>
-               <mat-form-field appearance="outline" class="w-100">
-                 <mat-select formControlName="account_id">
-                     @for(option of accounts; track option) {
-                     <mat-option [value]="option.ID">{{
-                       option.USERNAME
-                       }}</mat-option>
-                     }
-                   </mat-select>
-               </mat-form-field>
-              
-            </div>
-          </div>        
-    </mat-card-content>
+    </div>
     
-    <mat-card-actions class="b-t-1">
-        <button mat-flat-button color="warn" [routerLink] ="['/home/white-label']">Cancel</button>
-        <button mat-flat-button color="primary" class="m-l-8" type="submit">Link</button>
-  </mat-card-actions>
-</form>
+    <mat-card-content class="b-t-1">
+      <div>Betfair account: {{wlAccount.USERNAME}}</div>
+      <div>Country Code: {{wlAccount.COUNTRY_CODE}}</div>
+      <div>Currency: {{wlAccount.CURRENCY_CODE}}</div>
+      </mat-card-content>
 </mat-card>

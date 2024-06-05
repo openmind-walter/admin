@@ -8,13 +8,16 @@
             <div class="row m-t-20">
             <div class="col-lg-6">
               <!-- input -->
-              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Name</mat-label>
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">White Label Name</mat-label>
                 <mat-form-field appearance="outline" class="w-100" color="primary">
                   <input matInput type="text" formControlName="name" required/>
+                  @if (wlFG.get('name')?.hasError) {
+                    <mat-error>White label name already exists.</mat-error>
+                  }
                 </mat-form-field>
         
                <!-- input -->
-               <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">User</mat-label>
+               <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Admin User</mat-label>
                <mat-form-field appearance="outline" class="w-100">
                  <mat-select formControlName="user_id">
                      @for(option of users; track option) {
@@ -23,6 +26,9 @@
                        }}</mat-option>
                      }
                    </mat-select>
+                   @if (wlFG.get('user_id')?.hasError) {
+                    <mat-error>All admin users are assigned. Create new user or deactivate existing one.</mat-error>
+                  }
                </mat-form-field>
               
             </div>

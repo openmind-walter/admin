@@ -26,6 +26,7 @@ import { MatButton } from '@angular/material/button';
 import { TablerIconsModule } from 'angular-tabler-icons';
 import { MaterialModule } from '../../../../material.module';
 import { BetfairAccount } from '../betfair-accounts.component';
+import { WhiteLabel } from '../../../home/white-label/white-label.component';
 
 @Component({
   selector: 'add-account',
@@ -52,6 +53,8 @@ export class AddAccountComponent implements OnInit {
   countryEP = 'country';
   currencyEP = 'currency';
   accountEP = 'bf_account';
+  whiteLabelEP = 'white_label';
+  wl: WhiteLabel;
   countries: any[] = [];
   currencies: Currency[] = [];
   data: BetfairAccount[] = [];
@@ -84,6 +87,7 @@ export class AddAccountComponent implements OnInit {
     this.fetchCountries();
     this.fetchCurrencies();
     this.fetchData();
+    this.fetchWl();
   }
 
   async fetchCountries() {
@@ -113,6 +117,16 @@ export class AddAccountComponent implements OnInit {
     });
   }
 
+  async fetchWl() {
+    let uData = this.apiService.getUserData();
+    let resp = this.apiService.send2ServerRelative(`${this.whiteLabelEP}/${uData.PARERNT_ID}`);
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+        this.wl = data.result[0];
+      }
+    });
+  }
+
   addAccount() {
     if (this.accountFG.valid) {
       let formValues = this.accountFG.value;
@@ -124,7 +138,8 @@ export class AddAccountComponent implements OnInit {
         COUNTRY_CODE: formValues.selectedCountry,
         APP_KEY: formValues.appKey,
         IS_SELF_FUNDED: formValues.isSelfFunded,
-        USER_ID: uData.ID
+        USER_ID: uData.ID,
+        WHITE_LABEL_ID: this.wl.ID
       };
 
       let resp = this.apiService.send2ServerRelative(
