@@ -87,7 +87,7 @@ export const navItems: NavItem[] = [
   {
     displayName: 'Commission',
     iconName: 'home',
-    route: '/sample',
+    route: '/commission',
   },
   {
     displayName: 'Risk Taking',
