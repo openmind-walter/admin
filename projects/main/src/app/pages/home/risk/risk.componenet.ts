@@ -39,7 +39,7 @@ export class RiskComponent implements OnInit {
     editingRowIndex = '';
 
     riskFG = new FormGroup({
-      rate: new FormControl('', [Validators.required, this.maxValueValidator(20)])
+      rate: new FormControl('', [Validators.required, this.maxValueValidator(70)])
     })
     user: any;
     riskHierarchy: any;
@@ -117,13 +117,12 @@ export class RiskComponent implements OnInit {
     }
 
    fetchRiskHierarchy() {
-    debugger
+
     let resp = this.apiService.send2ServerRelative(
         `${this.requestEP}/hierarchy/${this.user.PARERNT_ID}`
       );
 
       resp.subscribe((data) => {
-        debugger
         if (data.status == 'ok' && data.result.length > 0) {
             this.riskHierarchy = data.result;
             let total = data.result.reduce((sum:number, risk:any) => sum + Number(risk.RATE), 0);
