@@ -9,6 +9,7 @@ import { WhiteLabelComponent } from './white-label/white-label.component';
 import { AccountsComponent } from './white-label/accounts/accounts.component';
 import { CountriesComponent } from './white-label/countries/countries.component';
 import { SportsComponent } from './white-label/sports/sports.component';
+import { CommissionComponent } from './commission/commission.componenet';
 
 @NgModule({
     imports: [
@@ -19,10 +20,13 @@ import { SportsComponent } from './white-label/sports/sports.component';
       WhiteLabelComponent,
       AccountsComponent,
       CountriesComponent,
-      SportsComponent
+      SportsComponent,
+      CommissionComponent,
+      RiskComponent
     ],
     declarations: [],
   })
 export class HomeModule {
 
 }
+import { RiskComponent } from './risk/risk.componenet';

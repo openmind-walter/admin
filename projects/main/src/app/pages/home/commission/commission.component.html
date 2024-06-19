@@ -4,18 +4,25 @@
         <mat-card-subtitle></mat-card-subtitle>
     </mat-card-header>
     
-    @if (commission) {
-        <div>Setted Commission {{commission}}</div>
+    @if (userCommission) {
+        <mat-card-content class="b-t-1">
+        <div>Setted Commission {{userCommission.RATE}}</div>
+        </mat-card-content>
     }@else {
-        <form (submit)="setCommission()">
+    <form [formGroup]="commissionFG">
     <mat-card-content class="b-t-1">
+        <div class="row m-t-20">
+            <div class="col-lg-6">
+                Total commission under hierarchy: {{totalCommission}}
+            </div>
+        </div>
         <div class="row m-t-20">
             <div class="col-lg-6">
         
                <!-- input -->
                <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Commission</mat-label>
                <mat-form-field appearance="outline" class="w-100">
-                 <input matInput type="number" [formControl]="commission" required/>
+                 <input matInput type="number" formControlName="rate" required/>
                </mat-form-field>
               
             </div>
@@ -24,8 +31,8 @@
         </mat-card-content>
         
         <mat-card-actions class="b-t-1">
-            <button mat-flat-button color="warn" [routerLink] ="['/home']">Cancel</button>
-            <button mat-flat-button color="primary" class="m-l-8" type="submit">Set</button>
+            <button mat-flat-button color="warn" [routerLink] ="['/starter']">Cancel</button>
+            <button mat-flat-button color="primary" class="m-l-8" (click)="setCommission()">Set</button>
       </mat-card-actions>
     </form>
     }

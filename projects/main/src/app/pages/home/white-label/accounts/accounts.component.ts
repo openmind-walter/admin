@@ -64,10 +64,6 @@ export class AccountsComponent implements OnInit{
         let resp = this.apiService.send2ServerRelative(`${this.requestEP}`);
         resp.subscribe((data) => {
           if (data.status == 'ok') {
-
-            let result = data.result as WhiteLabelBF[]
-            console.log(this.wlName)
-            console.log(result.filter(item => item.DOMAIN_NAME == this.wlName))
             let account = data.result[0];
             this.wlAccount = account;
             this.accountFG.patchValue({
