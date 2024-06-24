@@ -62,7 +62,7 @@ export class AddUserComponent implements OnInit{
     roleFG = new FormGroup({
       role: new FormControl('', Validators.required),
       currency: new FormControl(''),
-      commission: new FormControl('', Validators.required)
+      commission: new FormControl('')
     })
 
     onTabChange(index: number) {

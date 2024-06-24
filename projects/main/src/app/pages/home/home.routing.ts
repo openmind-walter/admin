@@ -9,6 +9,9 @@ import { CountriesComponent } from "./white-label/countries/countries.component"
 import { SportsComponent } from "./white-label/sports/sports.component";
 import { CommissionComponent } from "./commission/commission.componenet";
 import { RiskComponent } from "./risk/risk.componenet";
+import { WalletComponent } from "./wallet/wallet.component";
+import { AddWalletComponent } from "./wallet/add/add-wallet.component";
+import { BetComponent } from "./bet/bet.component";
 
 export const HomeRoutes: Routes = [
     {
@@ -53,6 +56,18 @@ export const HomeRoutes: Routes = [
           {
             path: 'risk',
             component: RiskComponent
+          },
+          {
+            path: 'wallet',
+            component: WalletComponent
+          },
+          {
+            path: 'wallet/add',
+            component: AddWalletComponent
+          },
+          {
+            path: 'bet',
+            component: BetComponent
           }
         ]
     }

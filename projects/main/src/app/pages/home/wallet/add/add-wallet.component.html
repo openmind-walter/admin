@@ -1,0 +1,43 @@
+<mat-card class="cardWithShadow theme-card">
+    <form [formGroup]="wFG" (submit)="add()">
+    <mat-card-header>
+        <mat-card-title class="m-b-0">Wallet Form</mat-card-title>
+    </mat-card-header>
+    
+    <mat-card-content class="b-t-1">
+            <div class="row m-t-20">
+            <div class="col-lg-6">
+        
+               <!-- input -->
+               <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Currency</mat-label>
+               <mat-form-field appearance="outline" class="w-100">
+                 <mat-select formControlName="currency_code">
+                     @for(option of currencies; track option) {
+                     <mat-option [value]="option.CODE">{{
+                       option.NAME
+                       }}</mat-option>
+                     }
+                   </mat-select>
+                   @if (wFG.get('currency_code')?.errors?.['forbiddenValue']) {
+                    <mat-error>Currency already exists.</mat-error>
+                  }
+               </mat-form-field>
+
+               <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Is Fallback</mat-label>
+               <mat-radio-group aria-label="Select an option" formControlName="is_fallback">
+                 <mat-radio-button value="true" color="primary">Yes</mat-radio-button>
+                 <mat-radio-button value="false" color="primary">No</mat-radio-button>
+               </mat-radio-group>
+              
+            </div>
+          </div>
+       
+        
+    </mat-card-content>
+    
+    <mat-card-actions class="b-t-1">
+        <button mat-flat-button color="warn" [routerLink] ="['/home/wallet']">Cancel</button>
+        <button mat-flat-button color="primary" class="m-l-8" type="submit">Submit</button>
+  </mat-card-actions>
+</form>
+</mat-card>

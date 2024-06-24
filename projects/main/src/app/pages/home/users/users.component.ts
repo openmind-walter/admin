@@ -116,6 +116,8 @@ export class UsersComponent implements AfterViewInit {
       )
       .subscribe((data) => {
         this.data = data;
+        this.isLoadingResults = false;
+
       });
   }
 

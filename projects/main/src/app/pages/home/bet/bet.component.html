@@ -1,0 +1,78 @@
+<div class="example-action-buttons">
+    <!-- <button mat-button (click)="accordion().openAll()">Expand All</button>
+    <button mat-button (click)="accordion().closeAll()">Collapse All</button> -->
+  </div>
+
+  <mat-card class="cardWithShadow">
+    <div class="p-24">
+      <div class="row justify-content-between">
+        <div class="col-4 align-items-center">
+          <mat-card-title>Transactions</mat-card-title>
+        </div>
+     </div>
+    </div>
+    
+
+<mat-card-content>
+ <mat-accordion multi>
+    <mat-expansion-panel>
+      <mat-expansion-panel-header>
+        <mat-panel-title>Bets</mat-panel-title>
+        <mat-panel-description>
+        </mat-panel-description>
+      </mat-expansion-panel-header>
+  
+      <!-- Add bet placement data here -->
+      <bet-placement />
+    </mat-expansion-panel>
+    
+    <mat-expansion-panel>
+      <mat-expansion-panel-header>
+        <mat-panel-title> Bet Settlement </mat-panel-title>
+        <mat-panel-description>
+        </mat-panel-description>
+      </mat-expansion-panel-header>
+      <!-- Bet Settlements -->
+      <bet-settlement />
+    </mat-expansion-panel>
+  
+    <mat-expansion-panel>
+      <mat-expansion-panel-header>
+        <mat-panel-title>Bet Status</mat-panel-title>
+        <mat-panel-description>
+        </mat-panel-description>
+      </mat-expansion-panel-header>
+  
+      <!-- Bet Status -->
+      <bet-status />
+    </mat-expansion-panel>
+
+    <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-panel-title>Transactions</mat-panel-title>
+          <mat-panel-description>
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+    
+        <!-- Transactions -->
+        <transactions />
+      </mat-expansion-panel>
+
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-panel-title>Wallets</mat-panel-title>
+          <mat-panel-description>
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+    
+        <!-- Wallets -->
+        <wallets />
+      </mat-expansion-panel>
+
+
+  </mat-accordion>
+</mat-card-content>
+</mat-card>
+
+ 
+  

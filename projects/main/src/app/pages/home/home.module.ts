@@ -22,11 +22,18 @@ import { CommissionComponent } from './commission/commission.componenet';
       CountriesComponent,
       SportsComponent,
       CommissionComponent,
-      RiskComponent
+      RiskComponent,
+      WalletComponent,
+      AddWalletComponent,
+      BetComponent
+
     ],
     declarations: [],
   })
 export class HomeModule {
 
 }
-import { RiskComponent } from './risk/risk.componenet';
+import { RiskComponent } from './risk/risk.componenet';import { WalletComponent } from './wallet/wallet.component';
+import { AddWalletComponent } from './wallet/add/add-wallet.component';
+import { BetComponent } from './bet/bet.component';
+
