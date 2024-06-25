@@ -214,6 +214,25 @@ export class BetfairAccountsComponent implements AfterViewInit {
       IS_ACTIVE: event.checked,
       USERNAME: username,
     };
+
+    if(event.checked) {
+      let index = this.data.findIndex(bf => bf.IS_ACTIVE) == -1;
+      if(index) {
+        let resp = this.apiService.send2ServerRelative(
+          this.requestEP + '/enable_disable',
+          true,
+          body,
+        );
+        resp.subscribe((data) => {
+          if (data.status == 'ok') 
+            this.refreshData();
+        });
+      } else {
+        console.log('Active account already exists'); // show this to user as error
+        this.refreshData();
+      }
+
+    } else {
     let resp = this.apiService.send2ServerRelative(
       this.requestEP + '/enable_disable',
       true,
@@ -224,6 +243,7 @@ export class BetfairAccountsComponent implements AfterViewInit {
         this.refreshData();
     });
   }
+}
 }
 
 export interface BetfairAccount {
@@ -236,4 +256,5 @@ export interface BetfairAccount {
   APP_KEY: string;
   IS_ACTIVE: boolean;
   IS_SELF_FUNDED: boolean;
+  WHITE_LABEL_ID: number
 }

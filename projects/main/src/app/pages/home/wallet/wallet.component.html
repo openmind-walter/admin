@@ -1,0 +1,85 @@
+<mat-card class="cardWithShadow">
+    <div class="p-24">
+      <div class="row justify-content-between">
+        <div class="col-4 align-items-center">
+          <mat-card-title>Wallets</mat-card-title>
+        </div>
+  
+        <div class="d-flex text-right">
+          <div class="m-r-8">
+            <mat-form-field appearance="outline" color="primary" class="hide-hint">
+              <input matInput placeholder="Search here" [formControl]="searchParam" />
+            </mat-form-field>
+          </div>
+  
+          <div class="m-r-8">
+            <button mat-stroked-button class="" color="primary" (click)="search()">
+              Search
+            </button>
+          </div>
+          <div class="">
+            <button mat-stroked-button class="" color="primary" [routerLink]="['/home/wallet/add']">
+                Create New
+            </button>
+         </div>
+          
+        </div>
+  
+      </div>
+    </div>
+    <mat-card-content>
+      <div class="betkit-container m-t-30">
+        @if(isLoadingResults || isRateLimitReached) {
+        <div class="betkit-loading-shade">
+          @if(isLoadingResults) {
+          <mat-spinner></mat-spinner>
+          }
+          @if(isRateLimitReached) {
+          <div class="betkit-rate-limit-reached">
+          Unable to load Data.
+          </div>
+          }
+        </div>
+        }
+  
+        <div class="betkit-table-container responsive-table">
+          <table mat-table [dataSource]="data" matSort matSortActive="is_active" matSortDisableClear
+            matSortDirection="desc">
+  
+            <ng-container matColumnDef="currency">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+                Currency
+              </th>
+              <td mat-cell *matCellDef="let row">
+                {{ row.CURRENCY_CODE }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="is_active">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+                  Is Active
+                </th>
+                <td mat-cell *matCellDef="let row">
+                  <mat-checkbox [checked]="row.IS_ACTIVE" (change)="onCheckBoxClick(row.CURRENCY, $event)">
+                  </mat-checkbox>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="is_fallback">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+                  Is Fallback
+                </th>
+                <td mat-cell *matCellDef="let row">
+                  <mat-checkbox [checked]="row.IS_FALLBACK">
+                  </mat-checkbox>
+                </td>
+              </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+          </table>
+        </div>
+  
+      </div>
+    </mat-card-content>
+  </mat-card>

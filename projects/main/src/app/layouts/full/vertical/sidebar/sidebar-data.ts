@@ -36,7 +36,7 @@ export const navItems: NavItem[] = [
   {
     displayName: 'Bet Status',
     iconName: 'home',
-    route: '/reports',
+    route: 'home/bet',
   },
   {
     displayName: 'White Labels',
@@ -47,6 +47,11 @@ export const navItems: NavItem[] = [
     displayName: 'Notificaions',
     iconName: 'home',
     route: '/reports',
+  },
+  {
+    displayName: 'Wallets',
+    iconName: 'home',
+    route: 'home/wallet',
   },
   {
     navCap: 'Funds',
@@ -87,12 +92,12 @@ export const navItems: NavItem[] = [
   {
     displayName: 'Commission',
     iconName: 'home',
-    route: '/sample',
+    route: 'home/commission',
   },
   {
     displayName: 'Risk Taking',
     iconName: 'home',
-    route: '/sample',
+    route: 'home/risk',
   },
   {
     displayName: 'Exchange Rate',

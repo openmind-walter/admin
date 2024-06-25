@@ -140,7 +140,7 @@ export class FullComponent implements OnInit {
       let item = navItems.filter(item => item.displayName == 'Notificaions')
       items = [...items, ...item];
     }if (permissions.includes('canHandleFunds')){
-      let item = navItems.filter(item => item.navCap == 'Funds' ||  item.displayName == 'Deposit' || item.displayName == 'Withdraw' || item.displayName == 'Transfer')
+      let item = navItems.filter(item => item.navCap == 'Funds' ||  item.displayName == 'Deposit' || item.displayName == 'Withdraw' || item.displayName == 'Transfer' || item.displayName == 'Wallets')
       items = [...items, ...item];
     }if (role == 'super_admin'){
       let item = navItems.filter(item => item.displayName == 'Roles' || item.displayName == 'Bet Status' || item.displayName == 'Betting P/L')

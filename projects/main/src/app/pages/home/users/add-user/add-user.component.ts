@@ -44,6 +44,7 @@ export class AddUserComponent implements OnInit{
     requestEP = 'users';
     currencyEP = 'currency';
     walletEP = 'wallet';
+    commissionEP = 'commission';
     roleEP = 'roles'
     data: User[] = [];
     user: User;
@@ -52,6 +53,7 @@ export class AddUserComponent implements OnInit{
     isSubAccount = false;
     currencies: Currency[] = [];
     selectedTabIndex: number = 0;
+    totalCommission: number;
     userFG = new FormGroup({
         email: new FormControl('',[Validators.required, this.emailValidator()]),
         name: new FormControl('', [Validators.required, this.customValidator()]),
@@ -59,7 +61,8 @@ export class AddUserComponent implements OnInit{
     })
     roleFG = new FormGroup({
       role: new FormControl('', Validators.required),
-      currency: new FormControl('')
+      currency: new FormControl(''),
+      commission: new FormControl('')
     })
 
     onTabChange(index: number) {
@@ -109,20 +112,25 @@ export class AddUserComponent implements OnInit{
 
       filterRoles(roles: RoleList[]) {
         let uData = this.apiService.getUserData();
+        let permissions = uData.PERMISSIONS.split(',')
         this.uData = uData;
-        if(uData.ROLE == 'admin') {
-          this.roles = roles.filter(role => role.NAME == 'super_master')
-        } else if(uData.ROLE == 'super_master') {
-          let sm = ['master', 'sub_account']
-          let items = roles.filter(role => {
-            return sm.some(sm => role.NAME == sm)
-          })
-          this.roles = items
-        } else if (uData.ROLE == 'master') {
-          this.roles = roles.filter(role => role.NAME == 'sub_account')
-        } else {
-          this.roles = roles;
+        let items: RoleList[] = [];
+
+        if(permissions.includes('canCreateSuperMaster')) {
+          let role = roles.filter(role => role.NAME == 'super_master')
+          items = [...items, ...role]
+        } if(permissions.includes('canCreateAdmin')) {
+          let role = roles.filter(role => role.NAME == 'admin')
+          items = [...items, ...role]
+        } if (permissions.includes('canCreateMaster')) {
+          let role = roles.filter(role => role.NAME == 'master')
+          items = [...items, ...role]
+        } if(permissions.includes('canCreateSub')) {
+          let role = roles.filter(role => role.NAME == 'sub_account')
+          items = [...items, ...role]
         }
+
+        this.roles = items;
       }
 
       async fetchCurrencies() {
@@ -138,10 +146,27 @@ export class AddUserComponent implements OnInit{
         if(role == 'sub_account') {
           this.isSubAccount = true;
           this.fetchCurrencies();
+          this.fetchCommissionHierarchy();
         } else {
           this.isSubAccount = false;
         }
       }
+
+      fetchCommissionHierarchy() {
+        let resp = this.apiService.send2ServerRelative(
+            `${this.commissionEP}/hierarchy/${this.uData.PARERNT_ID}`
+          );
+    
+          resp.subscribe((data) => {
+            if (data.status == 'ok' && data.result.length > 0) {
+                let total = data.result.reduce((sum:number, commission:any) => sum + Number(commission.RATE), 0);
+                this.totalCommission = total;
+            } else {
+              //Show error
+            }
+          })
+    
+        }
 
       addUser() {
         if(this.userFG.valid) {
@@ -197,6 +222,11 @@ export class AddUserComponent implements OnInit{
             if(this.isSubAccount && this.roleFG.value.currency !== '') {
               this.addWallet();
             }
+
+            if(this.isSubAccount && this.roleFG.value.commission !== '') {
+              this.addCommission();
+            }
+
         }
         
       }
@@ -214,7 +244,30 @@ export class AddUserComponent implements OnInit{
 
           resp.subscribe((data) => {
             if (data.status == 'ok') {
-              console.log('walletadded yay')
+              this.router.navigate(['/home/users'])
+            } else {
+              //Show error
+            }
+          })
+      }
+
+      addCommission() {
+        debugger;
+        let formValues = this.roleFG.value;
+        let value = formValues.commission? Number(formValues.commission) : 0 ;
+        let rate = value + this.totalCommission;
+        
+        let body = {
+          USER_ID: this.user.ID,
+          RATE: rate,
+        }
+
+        let resp = this.apiService.send2ServerRelative(
+            `${this.commissionEP}`, true, body
+          );
+
+          resp.subscribe((data) => {
+            if (data.status == 'ok') {
               this.router.navigate(['/home/users'])
             } else {
               //Show error

@@ -44,6 +44,7 @@ export class AddComponent implements OnInit{
     userEP = 'users'
     data: WhiteLabel[] = [];
     users: User[] = [];
+    error: boolean=false
     wlFG = new FormGroup({
         name: new FormControl('', [Validators.required, this.customValidator()]),
         user_id: new FormControl('', [Validators.required]),
@@ -53,6 +54,11 @@ export class AddComponent implements OnInit{
         return (control: AbstractControl): { [key: string]: any } | null => {
           const forbidden = this.data.filter((d) => d.DOMAIN_NAME == control.value).length > 0; 
           return forbidden ? { 'forbiddenValue': { value: control.value } } : null;
+        };
+      }
+      validateUser(): ValidatorFn {
+        return (control: AbstractControl): { [key: string]: any } | null => {
+          return this.error ? { 'noValues': true } : null;
         };
       }
 
@@ -76,9 +82,14 @@ export class AddComponent implements OnInit{
         let resp = this.apiService.send2ServerRelative(this.userEP);
         resp.subscribe((data) => {
           if (data.status == 'ok') {
-            this.users = data.result.filter((user: User) => 
+            let users = data.result.filter((user: User) => 
               user.ROLE_NAME == 'admin' && user.IS_ACTIVE && 
             this.data.findIndex(wl => wl.USER_ID == user.ID && wl.IS_ACTIVE) == -1);
+
+            this.users = users;
+            if(users.length == 0) {
+              this.error = true;
+            }
           }
         });
       }
