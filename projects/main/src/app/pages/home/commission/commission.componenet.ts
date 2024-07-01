@@ -8,6 +8,9 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
 import { TablerIconsModule } from 'angular-tabler-icons';
+import { MatTableModule } from '@angular/material/table';
+import { Sport } from '../risk/risk.componenet';
+import { MatButtonModule } from '@angular/material/button';
 
 @Component({
     selector: 'commission',
@@ -19,7 +22,9 @@ import { TablerIconsModule } from 'angular-tabler-icons';
       MatInputModule,
       MatButton,
       TablerIconsModule,
-      RouterLink
+      RouterLink,
+      MatTableModule,
+      MatButtonModule
     ],
     providers: [ApiService],
     templateUrl: './commission.component.html',
@@ -27,20 +32,23 @@ import { TablerIconsModule } from 'angular-tabler-icons';
 export class CommissionComponent implements OnInit {
 
     requestEP = 'commission'
-    userCommission: any;
+    sportsEP = 'sports';
+    activeSports: Sport[]=[];
+    commissions: Commission[];
+    displayedColumns: string[] = ['name', 'rate', 'action', 'add_row'];
     commissionFG = new FormGroup({
       rate: new FormControl('', Validators.required)
     })
     user: any;
     commissionHierarchy: any;
     totalCommission: number;
+    editingRowIndex = '';
 
     constructor(private apiService: ApiService, private router: Router) {}
 
    ngOnInit(): void {
     this.fetchUser();
-    this.fetchCommission();
-    this.fetchCommissionHierarchy();
+    this.fetchSports();
    } 
 
    fetchUser() {
@@ -48,24 +56,57 @@ export class CommissionComponent implements OnInit {
     this.user = user;
    }
 
-   fetchCommission() {
+    async fetchSports() {
+      let resp = this.apiService.send2ServerRelative(
+          `${this.sportsEP}`
+        );
+  
+        resp.subscribe((data) => {
+          if (data.status == 'ok') {
+            this.fetchCommissions(data.result)
+          } else {
+            //Show error
+          }
+        })
+  
+      }
+  
+     fetchCommissions(sports: Sport[]) {
+      let resp = this.apiService.send2ServerRelative(
+          `${this.requestEP}/${this.user.ID}`
+        );
+  
+        resp.subscribe((data) => {
+          if (data.status == 'ok') {
+              let commissions = data.result;
+              
+              let activeSports = sports.reduce(
+                (sps: Sport[], currentItem1) => {
+                  let matchingItem = commissions.find(
+                    (item: Commission) => item.SPORT_ID === currentItem1.SPORT_ID,
+                  );
+                  if (matchingItem) {
+                    sps.push({ ...currentItem1, RATE: matchingItem.RATE });
+                  } else {
+                    sps.push({ ...currentItem1, RATE: null})
+                  }
+                  return sps;
+                },
+                [],
+              );
+              
+              this.activeSports = activeSports;
+          } else {
+            //Show error
+          }
+        })
+  
+      }
+
+   fetchCommissionHierarchy(sportId: string) {
+    debugger
     let resp = this.apiService.send2ServerRelative(
-        `${this.requestEP}/${this.user.ID}`
-      );
-
-      resp.subscribe((data) => {
-        if (data.status == 'ok' && data.result.length > 0) {
-            this.userCommission = data.result[0];
-        } else {
-          //Show error
-        }
-      })
-
-    }
-
-   fetchCommissionHierarchy() {
-    let resp = this.apiService.send2ServerRelative(
-        `${this.requestEP}/hierarchy/${this.user.PARERNT_ID}`
+        `${this.requestEP}/hierarchy/${this.user.PARERNT_ID}/${sportId}`
       );
 
       resp.subscribe((data) => {
@@ -79,18 +120,38 @@ export class CommissionComponent implements OnInit {
       })
 
     }
+
+
+    editRow(row: any) {
+      this.editingRowIndex = row.SPORT_ID;
+      this.fetchCommissionHierarchy(row.SPORT_ID);
+    }
+
+    updateRow(row: any) {
+      this.editingRowIndex = row.SPORT_ID;
+      this.fetchCommissionHierarchy(row.SPORT_ID);
+      this.commissionFG.setValue ({
+        rate: row.RATE
+      })
+    }
+
+    cancelUpdate() {
+      this.editingRowIndex = '';
+    }
+
     setCommission() {
         if(this.commissionFG.valid) {
-            let user = this.apiService.getUserData();
             let rate = this.commissionFG.value.rate
           
-            if(this.user.role == 'sub_account' && rate) {
+            if(this.user.ROLE == 'sub_account' && rate) {
               rate += this.totalCommission;
             }
+            
             let body = {
-              USER_ID: user.ID,
+              SPORT_ID: this.editingRowIndex,
+              USER_ID: this.user.ID,
               RATE: rate,
-            }
+          }
   
             let resp = this.apiService.send2ServerRelative(
                 `${this.requestEP}`, true, body
@@ -106,4 +167,39 @@ export class CommissionComponent implements OnInit {
     }
 }
 
+updateCommission() {
+  if(this.commissionFG.valid) {
+      let user = this.apiService.getUserData();
+      let rate = this.commissionFG.value.rate
+    
+      if(this.user.ROLE == 'sub_account' && rate) {
+        rate += this.totalCommission;
+      }
+      
+      let body = {
+        SPORT_ID: this.editingRowIndex,
+        USER_ID: this.user.ID,
+        RATE: rate,
+    }
+
+      let resp = this.apiService.send2ServerRelative(
+          `${this.requestEP}/update`, true, body
+        );
+
+        resp.subscribe((data) => {
+          if (data.status == 'ok') {
+            window.location.reload();
+          } else {
+            //Show error
+          }
+        })
+}
+}
+
+}
+
+export interface Commission {
+  USER_ID: string,
+  SPORT_ID: string,
+  RATE: number
 }

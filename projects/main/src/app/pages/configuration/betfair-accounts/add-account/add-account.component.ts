@@ -73,7 +73,7 @@ export class AddAccountComponent implements OnInit {
   customValidator(): ValidatorFn {
     return (control: AbstractControl): { [key: string]: any } | null => {
       const forbidden =
-        this.data.filter((d) => d.USERNAME == control.value).length > 0;
+        this.data.filter((d) => d.USERNAME == control.value && d.ACCOUNT_TYPE == 'BF').length > 0;
       return forbidden ? { forbiddenValue: { value: control.value } } : null;
     };
   }

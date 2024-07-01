@@ -162,6 +162,6 @@ export class CountriesTableComponent implements AfterViewInit {
 export interface CountryList {
   COUNTRY_CODE: string;
   NAME: string;
-  IS_ENABLED: string;
+  IS_ENABLED: boolean;
   WHITE_LIST: string;
 }
