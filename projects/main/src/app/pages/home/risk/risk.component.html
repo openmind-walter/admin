@@ -35,7 +35,7 @@
                   @if(editingRowIndex == row.SPORT_ID) {
   
                     <div class="f-s-14 d-flex">
-                      <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="setRisk()">
+                      <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="row.RATE? updateRisk(): setRisk()">
                         <i-tabler name="check" class="icon-18 d-flex align-items-center"></i-tabler>
                       </button>
             
@@ -45,8 +45,8 @@
                     </div>
                   }@else {
                     <div class="f-s-14 d-flex">
-                  <button mat-stroked-button class="d-flex align-items-center justify-content-center" (click)="editRow(row)">
-                    Set Risk
+                  <button mat-stroked-button class="d-flex align-items-center justify-content-center" (click)="row.RATE ? updateRow(row): editRow(row)">
+                    {{ row.RATE ? 'Update Risk' : 'Set Risk'}}
                 </button>
                 </div>
                   }
@@ -75,7 +75,7 @@
                     <mat-form-field>
                       <input type="number" matInput placeholder="Rate" formControlName="rate">
                       @if (riskFG.get('rate')?.errors?.['maxValue']) {
-                        <mat-error>Max allowed value is 20!</mat-error>
+                        <mat-error>Max allowed value:{{maxAllowedRisk}}</mat-error>
                       }
                    </mat-form-field>
   
