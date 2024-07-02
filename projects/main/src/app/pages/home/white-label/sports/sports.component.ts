@@ -8,14 +8,12 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCardModule } from '@angular/material/card';
 import { MatTableModule } from '@angular/material/table';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { FormControl, FormGroup, Validators, FormBuilder, ValidatorFn } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
 import { TablerIconsModule } from 'angular-tabler-icons';
 import { MaterialModule } from '../../../../material.module';
 import {MatListModule} from '@angular/material/list';
-import { CountryList } from '../../../settings/supported-countries/countries-table/countries-table.component';
 import { SportList } from '../../../settings/supported-sports/sports-table/sports-table.component';
 
 @Component({
@@ -43,17 +41,15 @@ import { SportList } from '../../../settings/supported-sports/sports-table/sport
 export class SportsComponent implements OnInit{
 
     requestEP = 'white_label/sports';
-    countryEP = 'sports';
+    sportEP = 'sports';
     wlID: number;
     wlName: any;
     addNew = false;
-    wlCountries: WhiteLabelSport[] = [];
-    countries: SportList[]=[];
-    countryFG = new FormGroup({
-        sport_id: new FormControl( ['', [Validators.required]])
-    })
+    wlSports: WhiteLabelSport[] = [];
+    sports: SportList[]=[];
+    
 
-    constructor(private apiService: ApiService, private router: Router,  private activatedRoute: ActivatedRoute, private fb: FormBuilder) {}
+    constructor(private apiService: ApiService, private router: Router,  private activatedRoute: ActivatedRoute) {}
 
     ngOnInit(): void {
       this.fetch(); 
@@ -61,51 +57,73 @@ export class SportsComponent implements OnInit{
       this.activatedRoute.queryParamMap.subscribe(p => {
         this.wlName = p.get('name');
       });
-      this.fetchWlCountries(this.wlID);
+      this.fetchWlSports(this.wlID);
 
     }
 
       async fetch() {
-        let resp = this.apiService.send2ServerRelative(this.countryEP);
+        let resp = this.apiService.send2ServerRelative(this.sportEP);
         resp.subscribe((data) => {
           if (data.status == 'ok') {
-            this.countries = data.result;
+            this.sports = data.result;
           }
         });
       }
 
-      fetchWlCountries(id: number) {
-         //fetch white label countries if there are already linked
+      fetchWlSports(id: number) {
+         //fetch white label sports if there are already linked
          let resp = this.apiService.send2ServerRelative(`${this.requestEP}/${id}`);
          resp.subscribe((data) => {
            if (data.status == 'ok') {
-             this.wlCountries = data.result;
+             this.wlSports = data.result;
+             let updatedSports = this.updateSportList(data.result);
+             this.sports = updatedSports;
            }
          });
       }
 
-      setIsNew() {
-        this.addNew = true;
+      updateSportList(wlSports: WhiteLabelSport[]) {
+        let sports = this.sports.reduce(
+          (sprts: SportList[], currentItem1) => {
+            let matchingItem = wlSports.find(
+              (item) => item.SPORT_ID === currentItem1.SPORT_ID,
+            );
+            if (matchingItem) {
+              sprts.push({ ...currentItem1, IS_ACTIVE: true });
+            } else {
+              sprts.push({ ...currentItem1, IS_ACTIVE: false });
+            }
+            return sprts;
+          },
+          [],
+        );
+    
+        return sports;
       }
 
-      addCountry() {
-        if(this.countryFG.valid) {
-            let formValues = this.countryFG.value;
-            let body = {
-                WHITE_LABEL_ID: this.wlID,
-                SPORT_ID: formValues.sport_id,
-            }
-
-            let resp = this.apiService.send2ServerRelative( `${this.requestEP}`, true, body );
-            resp.subscribe((data) => {
-              if (data.status == 'ok') {
-                this.fetchWlCountries(this.wlID);
-                this.addNew = false;
-              } else {
-                //Display error message
-              }  
-            });  
+      onCheckBoxClick(sportId: string, event: any) {
+        let body = {
+          WHITE_LABEL_ID: this.wlID,
+          SPORT_ID: sportId,
+        };
+    
+        let path = '';
+        if (event.checked) {
+          path = `${this.requestEP}`;
+        } else {
+          path = `${this.requestEP}/delete`;
         }
+    
+        let resp = this.apiService.send2ServerRelative(
+          path,
+          true,
+          body,
+        );
+        resp.subscribe((data) => {
+          if (data.status == 'ok')
+             this.fetchWlSports(this.wlID);
+
+        });
       }
 }
 

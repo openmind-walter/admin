@@ -37,19 +37,20 @@ export class RiskComponent implements OnInit {
     sportId: number;
     displayedColumns: string[] = ['name', 'rate', 'action', 'add_row'];
     editingRowIndex = '';
-
-    riskFG = new FormGroup({
-      rate: new FormControl('', [Validators.required, this.maxValueValidator(70)])
-    })
     user: any;
     riskHierarchy: any;
-    totalRisk: number;
+    totalRisk = 0;
+    maxAllowedRisk: number;
 
+    riskFG = new FormGroup({
+      rate: new FormControl('', [Validators.required, this.maxValueValidator()])
+    })
+    
     constructor(private apiService: ApiService, private router: Router) {}
 
-    maxValueValidator(maxValue: number): ValidatorFn {
+    maxValueValidator(): ValidatorFn {
       return (control: AbstractControl): ValidationErrors | null => {
-        if (control.value > maxValue) {
+        if (control.value > this.maxAllowedRisk) {
           return { maxValue: true };
         }
         return null;
@@ -59,7 +60,6 @@ export class RiskComponent implements OnInit {
    ngOnInit(): void {
     this.fetchUser();
     this.fetchSports();
-    this.fetchRiskHierarchy();
    } 
 
    fetchUser() {
@@ -116,51 +116,91 @@ export class RiskComponent implements OnInit {
 
     }
 
-   fetchRiskHierarchy() {
+   fetchRiskHierarchy(sport: any) {
+    if(this.user.ROLE == 'super_admin') {
+      this.maxAllowedRisk = sport.MAX_INTERNAL_RISK ;
+      return
+    } else {
 
-    let resp = this.apiService.send2ServerRelative(
-        `${this.requestEP}/hierarchy/${this.user.PARERNT_ID}`
+       let resp = this.apiService.send2ServerRelative(
+        `${this.requestEP}/hierarchy/${this.user.PARERNT_ID}/${sport.SPORT_ID}`
       );
 
       resp.subscribe((data) => {
         if (data.status == 'ok' && data.result.length > 0) {
             this.riskHierarchy = data.result;
-            let total = data.result.reduce((sum:number, risk:any) => sum + Number(risk.RATE), 0);
-            this.totalRisk = total;
+            data.result.shift(); // The first hierarchy is super admin which will not be added under max external risk.
+            if(data.result.length) {
+              let total = data.result.reduce((sum:number, risk:any) => sum + Number(risk.RATE), 0);
+              this.totalRisk = total;
+            }
+            this.maxAllowedRisk = sport.MAX_EXTERNAL_RISK - this.totalRisk;
+            
         } else {
           //Show error
         }
       })
-
     }
-    setRisk() {
-        if(this.riskFG.valid) {
-            let rate = this.riskFG.value.rate
+  }
+  setRisk() {
+      if(this.riskFG.valid) {
+          let rate = this.riskFG.value.rate
         
-            let body = {
+          let body = {
               SPORT_ID: this.editingRowIndex,
               USER_ID: this.user.ID,
               RATE: rate,
-            }
+          }
   
-            let resp = this.apiService.send2ServerRelative(
+          let resp = this.apiService.send2ServerRelative(
                 `${this.requestEP}`, true, body
-              );
+            );
   
-              resp.subscribe((data) => {
-                if (data.status == 'ok') {
+            resp.subscribe((data) => {
+              if (data.status == 'ok') {
                   window.location.reload();
-                } else {
+              } else {
                   //Show error
-                }
-              })
-    }
-}
+              }
+            })
+          }
+        }
 
+        updateRisk() {
+          if(this.riskFG.valid) {
+              let rate = this.riskFG.value.rate
+            
+              let body = {
+                  SPORT_ID: this.editingRowIndex,
+                  USER_ID: this.user.ID,
+                  RATE: rate,
+              }
+      
+              let resp = this.apiService.send2ServerRelative(
+                    `${this.requestEP}/update`, true, body
+                );
+      
+                resp.subscribe((data) => {
+                  if (data.status == 'ok') {
+                      window.location.reload();
+                  } else {
+                      //Show error
+                  }
+                })
+              }
+            }
 
 editRow(row: any) {
   this.editingRowIndex = row.SPORT_ID;
+  this.fetchRiskHierarchy(row);
+}
 
+updateRow(row: any) {
+  this.editingRowIndex = row.SPORT_ID;
+  this.fetchRiskHierarchy(row);
+  this.riskFG.setValue ({
+    rate: row.RATE
+  })
 }
 
 cancelUpdate() {
@@ -179,5 +219,7 @@ export interface Risk {
 export interface Sport {
   NAME: string
   SPORT_ID: string,
-  RATE: number | null
+  RATE: number | null,
+  MAX_INTERNAL_RISK: number,
+  MAX_EXTERNAL_RISK: number
 }

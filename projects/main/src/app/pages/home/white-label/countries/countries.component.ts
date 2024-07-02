@@ -8,7 +8,6 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCardModule } from '@angular/material/card';
 import { MatTableModule } from '@angular/material/table';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { FormControl, FormGroup, Validators, FormBuilder, ValidatorFn } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
@@ -48,11 +47,8 @@ export class CountriesComponent implements OnInit{
     addNew = false;
     wlCountries: WhiteLabelCountry[] = [];
     countries: CountryList[]=[];
-    countryFG = new FormGroup({
-        country_code: new FormControl( ['', [Validators.required]])
-    })
-
-    constructor(private apiService: ApiService, private router: Router,  private activatedRoute: ActivatedRoute, private fb: FormBuilder) {}
+   
+    constructor(private apiService: ApiService, private router: Router,  private activatedRoute: ActivatedRoute) {}
 
     ngOnInit(): void {
       this.fetch(); 
@@ -79,33 +75,56 @@ export class CountriesComponent implements OnInit{
          resp.subscribe((data) => {
            if (data.status == 'ok') {
              this.wlCountries = data.result;
+             let countries = this.updateCountryList(data.result);
+             this.countries = countries;
            }
          });
       }
 
-      setIsNew() {
-        this.addNew = true;
-      }
-
-      addCountry() {
-        if(this.countryFG.valid) {
-            let formValues = this.countryFG.value;
-            let body = {
-                WHITE_LABEL_ID: this.wlID,
-                COUNTRY_CODE: formValues.country_code,
+      updateCountryList(wlCountries: WhiteLabelCountry[]) {
+        let countries = this.countries.reduce(
+          (ctrs: CountryList[], currentItem1) => {
+            let matchingItem = wlCountries.find(
+              (item) => item.COUNTRY_CODE === currentItem1.COUNTRY_CODE,
+            );
+            if (matchingItem) {
+              ctrs.push({ ...currentItem1, IS_ENABLED: true });
+            } else {
+              ctrs.push({ ...currentItem1, IS_ENABLED: false });
             }
-
-            let resp = this.apiService.send2ServerRelative( `${this.requestEP}`, true, body );
-            resp.subscribe((data) => {
-              if (data.status == 'ok') {
-                this.fetchWlCountries(this.wlID);
-                this.addNew = false;
-              } else {
-                //Display error message
-              }  
-            });  
-        }
+            return ctrs;
+          },
+          [],
+        );
+    
+        return countries;
       }
+
+      onCheckBoxClick(countryCode: string, event: any) {
+        let body = {
+          WHITE_LABEL_ID: this.wlID,
+          COUNTRY_CODE: countryCode,
+        };
+    
+        let path = '';
+        if (event.checked) {
+          path = `${this.requestEP}`;
+        } else {
+          path = `${this.requestEP}/delete`;
+        }
+    
+        let resp = this.apiService.send2ServerRelative(
+          path,
+          true,
+          body,
+        );
+        resp.subscribe((data) => {
+          if (data.status == 'ok')
+             this.fetchWlCountries(this.wlID);
+
+        });
+      }
+    
 }
 
 export interface WhiteLabelCountry {

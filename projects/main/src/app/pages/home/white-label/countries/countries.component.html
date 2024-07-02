@@ -8,7 +8,6 @@
         <mat-card-subtitle> {{wlName}}</mat-card-subtitle>
         </div>
         <div class=" d-flex text-right">
-          <button class="m-r-8" mat-flat-button color="primary" (click)="setIsNew()">Add New</button>
           <button mat-flat-button color="primary"  [routerLink] ="['/home/white-label']">Back</button>
         </div>
       </div>
@@ -16,54 +15,25 @@
     </div>
 
     <mat-card-content class="b-t-1">
-      <div class="">
+      <div class="p-15 rounded b-1 m-b-16 m-x-18">
 
-        @if (!addNew) {
-          <div>
-            <mat-card-title>Countries List</mat-card-title>
-         </div>
-          
-         <div>
-           <mat-list>
-             @for (item of wlCountries; track $index) {
-               <mat-list-item>
-                 {{item.NAME}}
-               </mat-list-item>
-             }
-           </mat-list>
-         </div>
-        }
-          
-
-          @if (addNew) {
-            <div class="p-24">
-               <form [formGroup]="countryFG" (submit)="addCountry()">
-                <div class="row">
-            
-                   <!-- input -->
-                   <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Select Country</mat-label>
-                   <mat-form-field appearance="outline" class="w-100">
-                     <mat-select formControlName="country_code">
-                         @for(option of countries; track option) {
-                         <mat-option [value]="option.COUNTRY_CODE">{{
-                           option.NAME
-                           }}</mat-option>
-                         }
-                       </mat-select>
-                   </mat-form-field>
-                  
+        <mat-list #countryList>
+          @for (country of countries; track country) {
+            <mat-list-item>
+              <div class="row justify-content-between">
+                <div class="col-4">
+                  {{country.NAME}}
                 </div>
-                <div>
-                  <button mat-flat-button color="warn" [routerLink] ="['/home/white-label']">Cancel</button>
-                  <button mat-flat-button color="primary" class="m-l-8" type="submit">Add</button>
+                <div class="text-right col-8 ">
+                  <mat-checkbox [checked]="country.IS_ENABLED" (change)="onCheckBoxClick(country.COUNTRY_CODE, $event)"></mat-checkbox>
                 </div>
-            </form>
-          
-
-            </div>
+              </div>
+              
+            </mat-list-item>
           }
-           
-            </div>
+        </mat-list>
+      </div>
+      
     </mat-card-content>
     
    

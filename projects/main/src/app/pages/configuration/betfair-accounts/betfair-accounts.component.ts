@@ -1,4 +1,4 @@
-import { Component, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, ViewChild, AfterViewInit, OnInit } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { merge, Observable, of as observableOf } from 'rxjs';
@@ -47,7 +47,7 @@ import { ConfirmationDialogComponent } from '../../dialog/confirmation-dialog.co
   providers: [ApiService],
   templateUrl: './betfair-accounts.component.html',
 })
-export class BetfairAccountsComponent implements AfterViewInit {
+export class BetfairAccountsComponent implements AfterViewInit, OnInit {
   requestEP = 'bf_account';
   displayedColumns: string[] = [
     'username',
@@ -89,10 +89,12 @@ export class BetfairAccountsComponent implements AfterViewInit {
       });
   }
 
-  ngAfterViewInit(): void {
+  ngOnInit(): void {
     let uData = this.apiService.getUserData();
     this.uData = uData;
-    console.log('INIT');
+    this.disabled = uData.ROLE != 'super_master';
+  }
+  ngAfterViewInit(): void {
     // If the user changes the sort order, reset back to the first page.
     this.sort.sortChange.subscribe(() => {
       this.paginator.pageIndex = 0;
