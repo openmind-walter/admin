@@ -166,7 +166,6 @@ export class AddAccountComponent implements OnInit {
       }
 
     } else {
-      debugger
       let activeAccount = this.data.filter(account =>
           account.USERNAME == formValues.username && account.ACCOUNT_TYPE == formValues.type && account.IS_ACTIVE == true).length > 0;
       if(activeAccount) {

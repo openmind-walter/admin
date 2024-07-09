@@ -255,7 +255,6 @@ export class AddUserComponent implements OnInit{
       }
 
       addCommission() {
-        debugger;
         let formValues = this.roleFG.value;
         let value = formValues.commission? Number(formValues.commission) : 0 ;
         let rate = value + this.totalCommission;

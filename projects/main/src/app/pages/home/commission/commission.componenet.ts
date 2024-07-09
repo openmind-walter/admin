@@ -104,7 +104,6 @@ export class CommissionComponent implements OnInit {
       }
 
    fetchCommissionHierarchy(sportId: string) {
-    debugger
     let resp = this.apiService.send2ServerRelative(
         `${this.requestEP}/hierarchy/${this.user.PARERNT_ID}/${sportId}`
       );
