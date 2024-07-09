@@ -53,12 +53,12 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
     'username',
     'currency_code',
     'country_code',
+    'type',
     'is_active',
     'action',
   ];
   data: BetfairAccount[] = [];
   uData: any;
-  disabled = false;
 
   isSearchResult = false;
   searchParam = new FormControl('');
@@ -68,6 +68,7 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
   itemsPerPage = 10;
   isLoadingResults = true;
   isRateLimitReached = false;
+  isSuperAdmin = false;
 
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
@@ -92,7 +93,7 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
   ngOnInit(): void {
     let uData = this.apiService.getUserData();
     this.uData = uData;
-    this.disabled = uData.ROLE != 'super_master';
+    this.isSuperAdmin = uData.ROLE == 'super_admin';
   }
   ngAfterViewInit(): void {
     // If the user changes the sort order, reset back to the first page.
@@ -121,12 +122,6 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
           // Flip flag to show that loading has finished.
           this.isLoadingResults = false;
           this.isRateLimitReached = false;
-        let activeAccount = data.result.filter(item => item.IS_ACTIVE == true).length > 0;
-        if(activeAccount) {
-          this.disabled = true;
-        } else {
-          this.disabled = false
-        }
 
           return data.result;
         }),
@@ -211,14 +206,14 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
     });
   }
 
-  onCheckBoxClick(username: string, event: any) {
+  onCheckBoxClick(username: string, accountType: string, event: any) {
     let body = {
       IS_ACTIVE: event.checked,
       USERNAME: username,
     };
 
-    if(event.checked) {
-      let index = this.data.findIndex(bf => bf.IS_ACTIVE) == -1;
+    if(event.checked && accountType=='BF') {
+      let index = this.data.findIndex(bf => bf.IS_ACTIVE && bf.ACCOUNT_TYPE=='BF') == -1;
       if(index) {
         let resp = this.apiService.send2ServerRelative(
           this.requestEP + '/enable_disable',

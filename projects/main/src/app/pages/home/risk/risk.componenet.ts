@@ -137,7 +137,7 @@ export class RiskComponent implements OnInit {
             this.maxAllowedRisk = sport.MAX_EXTERNAL_RISK - this.totalRisk;
             
         } else {
-          //Show error
+           this.maxAllowedRisk = sport.MAX_EXTERNAL_RISK;
         }
       })
     }
