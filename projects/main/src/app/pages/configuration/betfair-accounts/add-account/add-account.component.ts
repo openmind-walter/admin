@@ -63,20 +63,20 @@ export class AddAccountComponent implements OnInit {
     selectedCurrency: new FormControl('', Validators.required),
     appKey: new FormControl(''),
     username: new FormControl('', [
-      Validators.required,
-      this.customValidator(),
+      Validators.required
     ]),
     password: new FormControl(''),
     isSelfFunded: new FormControl(''),
+    type: new FormControl(''),
   });
 
-  customValidator(): ValidatorFn {
-    return (control: AbstractControl): { [key: string]: any } | null => {
-      const forbidden =
-        this.data.filter((d) => d.USERNAME == control.value && d.ACCOUNT_TYPE == 'BF').length > 0;
-      return forbidden ? { forbiddenValue: { value: control.value } } : null;
-    };
-  }
+  // customValidator(): ValidatorFn {
+  //   return (control: AbstractControl): { [key: string]: any } | null => {
+  //     const forbidden =
+  //       this.data.filter((d) => d.USERNAME == control.value && d.ACCOUNT_TYPE == 'BF').length > 0;
+  //     return forbidden ? { forbiddenValue: { value: control.value } } : null;
+  //   };
+  // }
 
   constructor(
     private apiService: ApiService,
@@ -128,12 +128,14 @@ export class AddAccountComponent implements OnInit {
   }
 
   addAccount() {
+    this.validateAccount();
     if (this.accountFG.valid) {
       let formValues = this.accountFG.value;
       let uData = this.apiService.getUserData();
       let body = {
         USERNAME: formValues.username,
         PASSWORD: formValues.password,
+        ACCOUNT_TYPE: formValues.type,
         CURRENCY_CODE: formValues.selectedCurrency,
         COUNTRY_CODE: formValues.selectedCountry,
         APP_KEY: formValues.appKey,
@@ -152,6 +154,26 @@ export class AddAccountComponent implements OnInit {
         }
       });
     }
+  }
+
+  validateAccount() {
+    let formValues = this.accountFG.value;
+
+    if(formValues.type == 'BF') {
+      let activeBFAccount = this.data.filter(item => item.IS_ACTIVE == true && item.ACCOUNT_TYPE == 'BF').length > 0;
+      if(activeBFAccount) {
+        this.accountFG.get('type')?.setErrors({activeBFAccountExists: true})
+      }
+
+    } else {
+      debugger
+      let activeAccount = this.data.filter(account =>
+          account.USERNAME == formValues.username && account.ACCOUNT_TYPE == formValues.type && account.IS_ACTIVE == true).length > 0;
+      if(activeAccount) {
+        this.accountFG.get('username')?.setErrors({invalidUsername: true})
+      }
+    }
+
   }
 }
 

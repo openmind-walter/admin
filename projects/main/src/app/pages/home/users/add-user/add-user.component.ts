@@ -86,10 +86,15 @@ export class AddUserComponent implements OnInit{
     constructor(private apiService: ApiService, private router: Router) {}
 
     ngOnInit(): void {
+      this.fetchUser();
       this.fetchData(); 
       this.fetchRoles();
     }
 
+    fetchUser() {
+      let uData = this.apiService.getUserData();
+      this.uData = uData;
+    }
       async fetchData() {
         let resp = this.apiService.send2ServerRelative(this.requestEP);
         resp.subscribe((data) => {
@@ -111,9 +116,7 @@ export class AddUserComponent implements OnInit{
       }
 
       filterRoles(roles: RoleList[]) {
-        let uData = this.apiService.getUserData();
-        let permissions = uData.PERMISSIONS.split(',')
-        this.uData = uData;
+        let permissions = this.uData.PERMISSIONS.split(',')
         let items: RoleList[] = [];
 
         if(permissions.includes('canCreateSuperMaster')) {

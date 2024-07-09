@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CoreService } from '../../../../../../shared/src/lib/services/core.service';
 import {
   FormGroup,
@@ -29,7 +29,7 @@ import {
   templateUrl: './login.component.html',
   providers: [ApiService],
 })
-export class AppLoginComponent {
+export class AppLoginComponent implements OnInit{
   options = this.settings.getOptions();
   msg = '';
 
@@ -40,6 +40,18 @@ export class AppLoginComponent {
   ) {
     this.oApiService.clearUserToken();
   }
+
+  ngOnInit(): void {
+    this.getCountryCode();
+  }
+
+  getCountryCode(): any {
+    this.oApiService.send2ServerRelative('ip').subscribe((data) => {
+      localStorage.setItem('countryCode', data.country);
+    }
+    );
+  }
+
 
   async check(uname: string, p: string) {
     const isAuthenticated = await this.oApiService.performLogin(uname, p);

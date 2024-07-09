@@ -46,12 +46,25 @@
               <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">User Name</mat-label>
               <mat-form-field appearance="outline" class="w-100" color="primary">
                 <input matInput type="text" formControlName="username" required/>
-                @if(accountFG.get('username')?.hasError) {
-                  <mat-error>Username already exists.</mat-error>
+                @if(accountFG.get('username')?.hasError('invalidUsername')) {
+                  <mat-error>Username already used.</mat-error>
                 }
               </mat-form-field>
 
               <!-- input -->
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Type</mat-label>
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-select formControlName="type">
+                    <mat-option value="BF">BF</mat-option>
+                    <mat-option value="Quote">Quote</mat-option>
+                  </mat-select>
+
+                  @if(accountFG.get('type')?.hasError('activeBFAccountExists')) {
+                    <mat-error>There is already active BF account.</mat-error>
+                  }
+              </mat-form-field>
+
+
               <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Password</mat-label>
               <mat-form-field appearance="outline" class="w-100" color="primary">
                 <input matInput type="password" formControlName="password" required/>

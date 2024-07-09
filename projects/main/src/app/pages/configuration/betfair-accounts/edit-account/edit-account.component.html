@@ -60,8 +60,8 @@
               <!-- input -->
               <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Is self funded</mat-label>
               <mat-radio-group aria-label="Select an option" formControlName="isSelfFunded">
-                <mat-radio-button value="true" color="primary">Yes</mat-radio-button>
-                <mat-radio-button value="false" color="primary">No</mat-radio-button>
+                <mat-radio-button [value]="true" color="primary">Yes</mat-radio-button>
+                <mat-radio-button [value]="false" color="primary">No</mat-radio-button>
               </mat-radio-group>
 
             </div>
