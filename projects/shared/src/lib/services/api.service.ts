@@ -109,7 +109,7 @@ export class ApiService {
       return true;
     }
     try {
-      const data: any = await this.send2ServerRelative('auth/login', true, {
+      const data: any = await this.send2ServerRelative('auth/admin_login', true, {
         USERNAME: uname,
         PASSWORD: pwd,
         COUNTRY_CODE: code
