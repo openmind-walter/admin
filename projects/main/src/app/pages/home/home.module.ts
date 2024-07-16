@@ -25,7 +25,8 @@ import { CommissionComponent } from './commission/commission.componenet';
       RiskComponent,
       WalletComponent,
       AddWalletComponent,
-      BetComponent
+      BetComponent,
+      TransferComponent
 
     ],
     declarations: [],
@@ -36,4 +37,5 @@ export class HomeModule {
 import { RiskComponent } from './risk/risk.componenet';import { WalletComponent } from './wallet/wallet.component';
 import { AddWalletComponent } from './wallet/add/add-wallet.component';
 import { BetComponent } from './bet/bet.component';
+import { TransferComponent } from './transfer/transfer.component';
 

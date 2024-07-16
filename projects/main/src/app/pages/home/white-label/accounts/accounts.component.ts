@@ -15,6 +15,7 @@ import { MatButton } from '@angular/material/button';
 import { TablerIconsModule } from 'angular-tabler-icons';
 import { MaterialModule } from '../../../../material.module';
 import { BetfairAccount } from '../../../configuration/betfair-accounts/betfair-accounts.component';
+import { WhiteLabelComponent } from '../white-label.component';
 
 @Component({
   selector: 'accounts/:ID',
@@ -43,6 +44,7 @@ export class AccountsComponent implements OnInit{
     bfAccountEP = 'bf_account';
     wlID: number;
     wlName: any;
+    wlAdmin: any;
     wlAccount: WhiteLabelBF;
     accounts: BetfairAccount[]=[];
     accountFG: FormGroup;
@@ -50,10 +52,10 @@ export class AccountsComponent implements OnInit{
     constructor(private apiService: ApiService, private router: Router,  private activatedRoute: ActivatedRoute, private fb: FormBuilder) {}
 
     ngOnInit(): void {
-      this.fetchAccounts(); 
       this.wlID = this.activatedRoute.snapshot.params['ID'];
       this.activatedRoute.queryParamMap.subscribe(p => {
         this.wlName = p.get('name');
+        this.wlAdmin = p.get('user_id');
       });
         //initialize the account form
         this.accountFG = this.fb.group({
@@ -64,8 +66,8 @@ export class AccountsComponent implements OnInit{
         let resp = this.apiService.send2ServerRelative(`${this.requestEP}`);
         resp.subscribe((data) => {
           if (data.status == 'ok') {
-            let account = data.result[0];
-            this.wlAccount = account;
+            let account = data.result.filter((item : WhiteLabelBF) => item.PARENT_ID == this.wlAdmin);
+            this.wlAccount = account[0];
             this.accountFG.patchValue({
               account_id: account?.ACCOUNT_ID
             })
@@ -120,5 +122,6 @@ export interface WhiteLabelBF {
   COUNTRY_CODE:string,
   CURRENCY_CODE:string,
   DOMAIN_NAME:string,
-  USER_ID:string
+  USER_ID:string,
+  PARENT_ID:string
 }

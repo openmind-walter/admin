@@ -246,6 +246,7 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
 export interface BetfairAccount {
   ID: number;
   USERNAME: string;
+  USER_ID: string;
   CURRENCY_CODE: string;
   COUNTRY_CODE: string;
   ACCOUNT_TYPE: string;
