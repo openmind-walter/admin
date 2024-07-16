@@ -58,6 +58,7 @@ export class AddAccountComponent implements OnInit {
   countries: any[] = [];
   currencies: Currency[] = [];
   data: BetfairAccount[] = [];
+  uData: any;
   accountFG = new FormGroup({
     selectedCountry: new FormControl('', Validators.required),
     selectedCurrency: new FormControl('', Validators.required),
@@ -69,6 +70,7 @@ export class AddAccountComponent implements OnInit {
     isSelfFunded: new FormControl(''),
     type: new FormControl(''),
   });
+ 
 
   // customValidator(): ValidatorFn {
   //   return (control: AbstractControl): { [key: string]: any } | null => {
@@ -84,10 +86,16 @@ export class AddAccountComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.fetchUser();
     this.fetchCountries();
     this.fetchCurrencies();
     this.fetchData();
     this.fetchWl();
+  }
+
+  fetchUser() {
+    let uData = this.apiService.getUserData();
+    this.uData = uData;
   }
 
   async fetchCountries() {
@@ -160,7 +168,7 @@ export class AddAccountComponent implements OnInit {
     let formValues = this.accountFG.value;
 
     if(formValues.type == 'BF') {
-      let activeBFAccount = this.data.filter(item => item.IS_ACTIVE == true && item.ACCOUNT_TYPE == 'BF').length > 0;
+      let activeBFAccount = this.data.filter(item => item.IS_ACTIVE == true && item.ACCOUNT_TYPE == 'BF' && item.USER_ID == this.uData.ID).length > 0;
       if(activeBFAccount) {
         this.accountFG.get('type')?.setErrors({activeBFAccountExists: true})
       }

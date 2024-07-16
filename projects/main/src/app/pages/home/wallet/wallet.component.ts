@@ -170,6 +170,7 @@ export class WalletComponent implements AfterViewInit, OnInit {
 export interface Wallet{
     ID: string,
     CURRENCY_CODE: string,
+    BALANCE: number,
     USER_ID: string,
     CREATED_ON: string,
     IS_ACTIVE: boolean,

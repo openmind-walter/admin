@@ -12,6 +12,7 @@ import { RiskComponent } from "./risk/risk.componenet";
 import { WalletComponent } from "./wallet/wallet.component";
 import { AddWalletComponent } from "./wallet/add/add-wallet.component";
 import { BetComponent } from "./bet/bet.component";
+import { TransferComponent } from "./transfer/transfer.component";
 
 export const HomeRoutes: Routes = [
     {
@@ -68,6 +69,10 @@ export const HomeRoutes: Routes = [
           {
             path: 'bet',
             component: BetComponent
+          },
+          {
+            path: 'transfer',
+            component: TransferComponent
           }
         ]
     }
