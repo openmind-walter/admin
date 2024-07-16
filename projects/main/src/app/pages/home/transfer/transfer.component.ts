@@ -136,7 +136,8 @@ export class TransferComponent implements OnInit{
             let body = {
                 SOURCE_WALLET_ID: formValues.src_wallet_id,
                 DESTINATION_WALLET_ID: formValues.dest_wallet_id,
-                AMOUNT: formValues.amount
+                AMOUNT: formValues.amount,
+                IS_SELF_TRANSFER: formValues.is_self_transfer
             }
 
             let resp = this.apiService.send2ServerRelative(
