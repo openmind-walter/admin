@@ -46,7 +46,7 @@ export class WalletComponent implements AfterViewInit, OnInit {
   constructor(private apiService: ApiService, private router: Router, private fb: FormBuilder) {}
 
   ngOnInit(): void {
-    let uData = this.apiService.getUserData();
+    let uData = this.apiService.getUserToken();
     this.uData = uData
   }
 
@@ -88,7 +88,7 @@ export class WalletComponent implements AfterViewInit, OnInit {
   fetch(
     url: string,
   ): Observable<ApiResponse> {
-     let URL = `${url}/${this.uData.ID}`
+     let URL = `${url}/${this.uData.access_token}`
     return this.apiService.send2ServerRelative(URL);
   }
 
@@ -114,7 +114,7 @@ export class WalletComponent implements AfterViewInit, OnInit {
   onCheckBoxClick( code:string, event: any) {
     let body = {
       IS_ACTIVE: event.checked,
-      USER_ID: this.uData.ID,
+      USER_ID: this.uData.access_token,
       CURRENCY_CODE: code
     };
     let resp = this.apiService.send2ServerRelative(
@@ -132,7 +132,7 @@ export class WalletComponent implements AfterViewInit, OnInit {
   onFallbackUpdate( code:string, event: any) {
     let body = {
       IS_FALLBACK: event.checked,
-      USER_ID: this.uData.ID,
+      USER_ID: this.uData.access_token,
     };
 
     if(event.checked) {

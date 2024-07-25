@@ -18,7 +18,7 @@
             </button>
           </div>
   
-          @if (uData.ROLE == 'super_admin') {
+          @if (user.ROLE == 'super_admin') {
                 <div class="">
                   <button mat-stroked-button class="" color="primary" [routerLink]="['/home/add']">
                     Create New

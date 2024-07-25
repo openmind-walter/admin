@@ -39,7 +39,7 @@ export class CommissionComponent implements OnInit {
     commissionFG = new FormGroup({
       rate: new FormControl('', Validators.required)
     })
-    user: any;
+    uData: any;
     commissionHierarchy: any;
     totalCommission: number;
     editingRowIndex = '';
@@ -52,8 +52,8 @@ export class CommissionComponent implements OnInit {
    } 
 
    fetchUser() {
-    let user = this.apiService.getUserData();
-    this.user = user;
+    let user = this.apiService.getUserToken();
+    this.uData = user;
    }
 
     async fetchSports() {
@@ -73,7 +73,7 @@ export class CommissionComponent implements OnInit {
   
      fetchCommissions(sports: Sport[]) {
       let resp = this.apiService.send2ServerRelative(
-          `${this.requestEP}/${this.user.ID}`
+          `${this.requestEP}/${this.uData.access_token}`
         );
   
         resp.subscribe((data) => {
@@ -104,9 +104,8 @@ export class CommissionComponent implements OnInit {
       }
 
    fetchCommissionHierarchy(sportId: string) {
-    debugger
     let resp = this.apiService.send2ServerRelative(
-        `${this.requestEP}/hierarchy/${this.user.PARERNT_ID}/${sportId}`
+        `${this.requestEP}/hierarchy/${this.uData.access_token}/${sportId}`
       );
 
       resp.subscribe((data) => {
@@ -143,13 +142,14 @@ export class CommissionComponent implements OnInit {
         if(this.commissionFG.valid) {
             let rate = this.commissionFG.value.rate
           
-            if(this.user.ROLE == 'sub_account' && rate) {
+            let user = this.apiService.getUserData();
+            if(user.ROLE == 'sub_account' && rate) {
               rate += this.totalCommission;
             }
             
             let body = {
               SPORT_ID: this.editingRowIndex,
-              USER_ID: this.user.ID,
+              USER_ID: this.uData.access_token,
               RATE: rate,
           }
   
@@ -172,13 +172,13 @@ updateCommission() {
       let user = this.apiService.getUserData();
       let rate = this.commissionFG.value.rate
     
-      if(this.user.ROLE == 'sub_account' && rate) {
+      if(user.ROLE == 'sub_account' && rate) {
         rate += this.totalCommission;
       }
       
       let body = {
         SPORT_ID: this.editingRowIndex,
-        USER_ID: this.user.ID,
+        USER_ID: this.uData.access_token,
         RATE: rate,
     }
 

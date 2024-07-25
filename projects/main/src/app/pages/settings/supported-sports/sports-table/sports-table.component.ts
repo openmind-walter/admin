@@ -28,7 +28,7 @@ import { FormControl } from '@angular/forms';
 })
 export class SportsTableComponent implements AfterViewInit {
   requestEP = 'sports';
-  displayedColumns: string[] = ['name', 'is_active'];
+  displayedColumns: string[] = ['sport_id','name', 'is_active'];
   data: SportList[] = [];
   searchParam = new FormControl('');
   isSearchResult = false;

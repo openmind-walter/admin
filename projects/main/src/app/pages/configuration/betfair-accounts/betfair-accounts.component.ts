@@ -91,9 +91,10 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
   }
 
   ngOnInit(): void {
-    let uData = this.apiService.getUserData();
+    let uData = this.apiService.getUserToken();
     this.uData = uData;
-    this.isSuperAdmin = uData.ROLE == 'super_admin';
+    let user = this.apiService.getUserData();
+    this.isSuperAdmin = user.ROLE == 'super_admin';
   }
   ngAfterViewInit(): void {
     // If the user changes the sort order, reset back to the first page.
@@ -142,7 +143,7 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
     order: string,
     page: number,
   ): Observable<ApiResponse> {
-    let ep = `${url}${this.uData.ID}/${page}/${this.itemsPerPage}/${sort}/${order}`;
+    let ep = `${url}${this.uData.access_token}/${page}/${this.itemsPerPage}/${sort}/${order}`;
     return this.apiService.send2ServerRelative(ep);
   }
 

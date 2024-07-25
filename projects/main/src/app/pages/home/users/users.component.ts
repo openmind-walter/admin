@@ -77,7 +77,7 @@ export class UsersComponent implements AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    let uData = this.apiService.getUserData();
+    let uData = this.apiService.getUserToken();
     this.uData = uData;
     console.log('INIT');
     // If the user changes the sort order, reset back to the first page.
@@ -127,7 +127,7 @@ export class UsersComponent implements AfterViewInit {
     order: string,
     page: number
   ): Observable<ApiResponse> {
-    let ep = `${url}${this.uData.ID}/${page}/${this.itemsPerPage}/${sort}/${order}`;
+    let ep = `${url}${this.uData.access_token}/${page}/${this.itemsPerPage}/${sort}/${order}`;
     return this.apiService.send2ServerRelative(ep);
   }
 

@@ -13,7 +13,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCardModule } from '@angular/material/card';
 import { MatTableModule } from '@angular/material/table';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { FormControl, FormGroup } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
@@ -25,6 +25,7 @@ import {
 } from '@angular/material/dialog';
 import { ConfirmationDialogComponent } from '../../dialog/confirmation-dialog.component';
 import { MaterialModule } from '../../../material.module';
+import { Currency } from '../betfair-accounts/add-account/add-account.component';
 
 @Component({
   selector: 'exchange-rate',
@@ -48,8 +49,10 @@ import { MaterialModule } from '../../../material.module';
 })
 export class ExchangeRateComponent implements AfterViewInit {
   requestEP = 'exchange_rate';
+  currencyEP = 'currency';
   displayedColumns: string[] = ['code', 'rate', 'action', 'add_row'];
   data: ExchangeRateList[] = [];
+  currencies: Currency[];
   newRow: any = {
     CODE: '',
     RATE: '',
@@ -61,8 +64,8 @@ export class ExchangeRateComponent implements AfterViewInit {
 
   searchParam = new FormControl('');
   rateFormGroup = new FormGroup({
-    rate: new FormControl(''),
-    code: new FormControl(''),
+    rate: new FormControl('', Validators.required),
+    code: new FormControl('', Validators.required),
     source: new FormControl('self'),
   });
 
@@ -70,7 +73,6 @@ export class ExchangeRateComponent implements AfterViewInit {
   maxLength = 100;
   resultsLength = 20;
   itemsPerPage = 10;
-  userId = 1; //Get user id from logged in user
   isLoadingResults = true;
   isRateLimitReached = false;
 
@@ -94,7 +96,8 @@ export class ExchangeRateComponent implements AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    console.log('INIT');
+    this.fetchCurrencies();
+    console.log("adding row....",this.addingRow);
     // If the user changes the sort order, reset back to the first page.
     this.sort.sortChange.subscribe(() => {
       this.paginator.pageIndex = 0;
@@ -140,7 +143,7 @@ export class ExchangeRateComponent implements AfterViewInit {
     order: string,
     page: number,
   ): Observable<ApiResponse> {
-    let ep = `${url}${this.userId}/${page}/${this.itemsPerPage}`;
+    let ep = `${url}${page}/${this.itemsPerPage}`;
     console.log(ep);
     return this.apiService.send2ServerRelative(ep);
   }
@@ -155,7 +158,7 @@ export class ExchangeRateComponent implements AfterViewInit {
       return;
     }
     let resp = this.apiService.send2ServerRelative(
-      `${this.requestEP}/search/${this.userId}/${this.searchParam.value}`,
+      `${this.requestEP}/search/${this.searchParam.value}`,
     );
     resp.subscribe((data) => {
       console.log(data);
@@ -163,6 +166,15 @@ export class ExchangeRateComponent implements AfterViewInit {
         this.data = data.result;
         this.resultsLength = data.result.length;
         this.isSearchResult = true;
+      }
+    });
+  }
+
+  async fetchCurrencies() {
+    let resp = this.apiService.send2ServerRelative(this.currencyEP);
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+        this.currencies = data.result;
       }
     });
   }
