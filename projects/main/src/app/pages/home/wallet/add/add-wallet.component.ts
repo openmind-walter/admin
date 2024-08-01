@@ -51,8 +51,7 @@ export class AddWalletComponent implements OnInit{
     error: boolean=false;
     uData: any;
     wFG = new FormGroup({
-        currency_code: new FormControl('', [Validators.required, this.customValidator()]),
-        is_fallback: new FormControl(''),
+        currency_code: new FormControl('', [Validators.required, this.customValidator()])
     })
 
     customValidator(): ValidatorFn {
@@ -93,10 +92,11 @@ export class AddWalletComponent implements OnInit{
       add() {
         if(this.wFG.valid) {
             let formValues = this.wFG.value;
+            let is_fallback = this.data.length == 0;
             let body = {
                 CURRENCY_CODE: formValues.currency_code,
                 USER_ID: this.uData.access_token,
-                IS_FALLBACK: formValues.is_fallback
+                IS_FALLBACK: is_fallback
             }
 
             let resp = this.apiService.send2ServerRelative(

@@ -103,7 +103,6 @@ export class WalletComponent implements AfterViewInit, OnInit {
       `${this.requestEP}/search/${this.searchParam.value}`
     );
     resp.subscribe((data) => {
-      console.log(data);
       if (data.status == 'ok') {
         this.data = data.result;
         this.isSearchResult = true;
@@ -111,11 +110,16 @@ export class WalletComponent implements AfterViewInit, OnInit {
     });
   }
 
-  onCheckBoxClick( code:string, event: any) {
+  onCheckBoxClick( wallet:Wallet, event: any) {
+    if(!event.checked && wallet.IS_FALLBACK) {
+      console.log("you can not disable fallback wallet");
+      this.fetchData();
+      return;
+    }
     let body = {
       IS_ACTIVE: event.checked,
+      CURRENCY_CODE: wallet.CURRENCY_CODE,
       USER_ID: this.uData.access_token,
-      CURRENCY_CODE: code
     };
     let resp = this.apiService.send2ServerRelative(
       this.requestEP + '/enable_disable',
@@ -132,39 +136,48 @@ export class WalletComponent implements AfterViewInit, OnInit {
   onFallbackUpdate( code:string, event: any) {
     let body = {
       IS_FALLBACK: event.checked,
+      CURRENCY_CODE: code,
       USER_ID: this.uData.access_token,
     };
 
     if(event.checked) {
-      let index = this.data.findIndex(w => w.CURRENCY_CODE == code && w.IS_FALLBACK) == -1;
-      if(index) {
+      let fallbackWallet = this.data.filter((w) => w.CURRENCY_CODE !== code && w.IS_FALLBACK);
+      if(fallbackWallet.length) {
         let resp = this.apiService.send2ServerRelative(
-        this.requestEP + '/enable_disable',
+        this.requestEP + '/set_fallback',
         true,
         body
       );
       resp.subscribe((data) => {
-        if (data.status == 'ok') 
-        this.fetchData();
+        if (data.status == 'ok') {
+          this.resetFallBack(fallbackWallet[0])
+        } 
       });
-    } else {
-      console.log('There is active fallback account')
+    } 
+  } else {
+    console.log('There should be one active fallback account.')
+    this.fetchData();
+  }
+}
+
+resetFallBack(wallet: Wallet) {
+  let body = {
+    IS_FALLBACK: false,
+    CURRENCY_CODE: wallet.CURRENCY_CODE,
+    USER_ID: this.uData.access_token,
+  }
+  let resp = this.apiService.send2ServerRelative(
+    this.requestEP + '/set_fallback',
+    true,
+    body
+  );
+
+  resp.subscribe((data) => {
+    if (data.status == 'ok') {
       this.fetchData();
     }
-  } else {
-    let resp = this.apiService.send2ServerRelative(
-      this.requestEP + '/enable_disable',
-      true,
-      body
-    );
-    resp.subscribe((data) => {
-      if (data.status == 'ok') 
-      this.fetchData();
-    });
-  }
-   
-  }
-
+  });
+}
 }
 
 export interface Wallet{
