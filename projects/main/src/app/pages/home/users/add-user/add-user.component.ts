@@ -92,7 +92,7 @@ export class AddUserComponent implements OnInit{
     }
 
     fetchUser() {
-      let uData = this.apiService.getUserData();
+      let uData = this.apiService.getUserToken();
       this.uData = uData;
     }
       async fetchData() {
@@ -116,7 +116,8 @@ export class AddUserComponent implements OnInit{
       }
 
       filterRoles(roles: RoleList[]) {
-        let permissions = this.uData.PERMISSIONS.split(',')
+        let uData = this.apiService.getUserData();
+        let permissions = uData.PERMISSIONS.split(',')
         let items: RoleList[] = [];
 
         if(permissions.includes('canCreateSuperMaster')) {
@@ -157,7 +158,7 @@ export class AddUserComponent implements OnInit{
 
       fetchCommissionHierarchy() {
         let resp = this.apiService.send2ServerRelative(
-            `${this.commissionEP}/hierarchy/${this.uData.PARERNT_ID}`
+            `${this.commissionEP}/hierarchy/${this.uData.access_token}`
           );
     
           resp.subscribe((data) => {
@@ -178,7 +179,7 @@ export class AddUserComponent implements OnInit{
                 NAME: formValues.name,
                 PASSWORD: formValues.password,
                 EMAIL: formValues.email,
-                PARENT_ID: this.uData.ID
+                PARENT_ID: this.uData.access_token
             }
 
             let resp = this.apiService.send2ServerRelative(
@@ -255,7 +256,6 @@ export class AddUserComponent implements OnInit{
       }
 
       addCommission() {
-        debugger;
         let formValues = this.roleFG.value;
         let value = formValues.commission? Number(formValues.commission) : 0 ;
         let rate = value + this.totalCommission;

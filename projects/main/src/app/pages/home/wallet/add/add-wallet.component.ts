@@ -48,10 +48,10 @@ export class AddWalletComponent implements OnInit{
     currencyEP = 'currency'
     data: Wallet[] = [];
     currencies: Currency[] = [];
-    error: boolean=false
+    error: boolean=false;
+    uData: any;
     wFG = new FormGroup({
-        currency_code: new FormControl('', [Validators.required, this.customValidator()]),
-        is_fallback: new FormControl(''),
+        currency_code: new FormControl('', [Validators.required, this.customValidator()])
     })
 
     customValidator(): ValidatorFn {
@@ -69,8 +69,9 @@ export class AddWalletComponent implements OnInit{
     }
 
       async fetchData() {
-        let uData = this.apiService.getUserData();
-        let resp = this.apiService.send2ServerRelative(`this.requestEP/${uData.ID}`);
+        let uData = this.apiService.getUserToken();
+        this.uData = uData;
+        let resp = this.apiService.send2ServerRelative(`${this.requestEP}/${uData.access_token}`);
         resp.subscribe((data) => {
           if (data.status == 'ok') {
             this.data = data.result;
@@ -90,12 +91,12 @@ export class AddWalletComponent implements OnInit{
 
       add() {
         if(this.wFG.valid) {
-          let uData = this.apiService.getUserData();
             let formValues = this.wFG.value;
+            let is_fallback = this.data.length == 0;
             let body = {
                 CURRENCY_CODE: formValues.currency_code,
-                USER_ID: uData.ID,
-                IS_FALLBACK: formValues.is_fallback
+                USER_ID: this.uData.access_token,
+                IS_FALLBACK: is_fallback
             }
 
             let resp = this.apiService.send2ServerRelative(

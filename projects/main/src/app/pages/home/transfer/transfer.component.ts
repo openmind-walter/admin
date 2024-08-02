@@ -76,12 +76,12 @@ export class TransferComponent implements OnInit{
     }
 
       async fetchUser() {
-        let uData = this.apiService.getUserData();
+        let uData = this.apiService.getUserToken();
         this.uData = uData;
       }
 
      fetchSrcWallet() {
-        let resp = this.apiService.send2ServerRelative(`${this.requestEP}/${this.uData.ID}`);
+        let resp = this.apiService.send2ServerRelative(`${this.requestEP}/${this.uData.access_token}`);
         resp.subscribe((data) => {
           if (data.status == 'ok') {
             this.srcWallets = data.result;
@@ -91,7 +91,7 @@ export class TransferComponent implements OnInit{
       }
 
       fetchUsers() {
-        let resp = this.apiService.send2ServerRelative(`${this.userEP}/${this.uData.ID}`);
+        let resp = this.apiService.send2ServerRelative(`${this.userEP}/${this.uData.access_token}`);
         resp.subscribe((data) => {
           if (data.status == 'ok') {
             this.users = data.result;
@@ -101,8 +101,9 @@ export class TransferComponent implements OnInit{
       }
 
       fetchDestWallet() {
+        //Check how to encode selected user id to session id
         let selectedUserId = this.transferFG.value.user_id;
-        let resp = this.apiService.send2ServerRelative(`${this.requestEP}/${selectedUserId}`);
+        let resp = this.apiService.send2ServerRelative(`${this.requestEP}/get/${selectedUserId}`);
         resp.subscribe((data) => {
           if (data.status == 'ok') {
             this.destWallets = data.result;

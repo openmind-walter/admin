@@ -10,7 +10,7 @@
             <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Name</mat-label>
               <mat-form-field appearance="outline" class="w-100" color="primary">
                 <input matInput type="text" formControlName="name" required/>
-                @if(userFG.get('name')?.hasError) {
+                @if(userFG.get('name')?.hasError('forbiddenValue')) {
                   <mat-error>Name already exists.</mat-error>
                 }
               </mat-form-field>
@@ -19,7 +19,7 @@
             <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Email</mat-label>
             <mat-form-field appearance="outline" class="w-100" color="primary">
               <input matInput type="email" formControlName="email" required/>
-              @if(userFG.get('email')?.hasError) {
+              @if(userFG.get('email')?.hasError('forbiddenValue')) {
                 <mat-error>Email already used.</mat-error>
               }
             </mat-form-field>

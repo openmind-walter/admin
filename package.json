@@ -7,7 +7,10 @@
     "main": "ng serve --watch --project main --configuration development",
     "watch": "ng build --watch --project main --configuration development",
     "build-scratch": "ng build --project main --configuration scratch",
-    "run-scratch": "ng serve --project main --configuration scratch"
+    "run-scratch": "ng serve --project main --configuration scratch",
+    "build:dev": "ng build --configuration=development",
+    "build:uat": "ng build --configuration=uat",
+    "build:prod": "ng build --configuration=production"
   },
   "private": true,
   "dependencies": {

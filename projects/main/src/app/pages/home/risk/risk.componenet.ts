@@ -37,7 +37,7 @@ export class RiskComponent implements OnInit {
     sportId: number;
     displayedColumns: string[] = ['name', 'rate', 'action', 'add_row'];
     editingRowIndex = '';
-    user: any;
+    uData: any;
     riskHierarchy: any;
     totalRisk = 0;
     maxAllowedRisk: number;
@@ -63,8 +63,8 @@ export class RiskComponent implements OnInit {
    } 
 
    fetchUser() {
-    let user = this.apiService.getUserData();
-    this.user = user;
+    let user = this.apiService.getUserToken();
+    this.uData = user;
    }
 
    
@@ -86,7 +86,7 @@ export class RiskComponent implements OnInit {
    fetchRisks(sports: Sport[]) {
     let sportsWithRisk: Sport[]=[];
     let resp = this.apiService.send2ServerRelative(
-        `${this.requestEP}/${this.user.ID}`
+        `${this.requestEP}/${this.uData.access_token}`
       );
 
       resp.subscribe((data) => {
@@ -117,13 +117,14 @@ export class RiskComponent implements OnInit {
     }
 
    fetchRiskHierarchy(sport: any) {
-    if(this.user.ROLE == 'super_admin') {
+    let user = this.apiService.getUserData();
+    if(user.ROLE == 'super_admin') {
       this.maxAllowedRisk = sport.MAX_INTERNAL_RISK ;
       return
     } else {
 
        let resp = this.apiService.send2ServerRelative(
-        `${this.requestEP}/hierarchy/${this.user.PARERNT_ID}/${sport.SPORT_ID}`
+        `${this.requestEP}/hierarchy/${this.uData.access_token}/${sport.SPORT_ID}`
       );
 
       resp.subscribe((data) => {
@@ -148,7 +149,7 @@ export class RiskComponent implements OnInit {
         
           let body = {
               SPORT_ID: this.editingRowIndex,
-              USER_ID: this.user.ID,
+              USER_ID: this.uData.access_token,
               RATE: rate,
           }
   
@@ -172,7 +173,7 @@ export class RiskComponent implements OnInit {
             
               let body = {
                   SPORT_ID: this.editingRowIndex,
-                  USER_ID: this.user.ID,
+                  USER_ID: this.uData.access_token,
                   RATE: rate,
               }
       
