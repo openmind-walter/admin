@@ -57,6 +57,6 @@ steps:
   inputs:
     awsCredentials: 'dev-aws'
     regionName: 'eu-west-1'
-    bucketName: '$(bucketName)'
+    bucketName: $(bucketName)
     sourceFolder: 'dist/main/browser'
     globExpressions: '**'
