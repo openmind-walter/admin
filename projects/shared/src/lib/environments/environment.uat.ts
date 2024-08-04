@@ -1,4 +1,4 @@
 export const environment = {
-  production: false,
-  apiUrl: 'https://admin.aggregator.club'
+  production: true,
+  sURL: 'https://uat-api.bookiekit.net/v1/api/',  
 };

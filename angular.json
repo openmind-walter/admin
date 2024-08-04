@@ -66,7 +66,7 @@
               ],
               "outputHashing": "all"
             },
-            "development": {
+            "local": {
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true,
@@ -74,12 +74,48 @@
               "fileReplacements": [
                 {
                   "replace": "projects/shared/src/lib/environments/environment.ts",
-                  "with": "projects/shared/src/lib/environments/environment.development.ts"
+                  "with": "projects/shared/src/lib/environments/environment.local.ts"
+                }
+              ]
+            },
+            "dev": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true,
+              "fileReplacements": [
+                {
+                  "replace": "projects/shared/src/lib/environments/environment.ts",
+                  "with": "projects/shared/src/lib/environments/environment.dev.ts"
+                }
+              ]
+            },
+            "uat": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true,
+              "fileReplacements": [
+                {
+                  "replace": "projects/shared/src/lib/environments/environment.ts",
+                  "with": "projects/shared/src/lib/environments/environment.uat.ts"
+                }
+              ]
+            },
+            "prod": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true,
+              "fileReplacements": [
+                {
+                  "replace": "projects/shared/src/lib/environments/environment.ts",
+                  "with": "projects/shared/src/lib/environments/environment.prod.ts"
                 }
               ]
             }
           },
-          "defaultConfiguration": "development"
+          "defaultConfiguration": "local"
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
@@ -87,14 +123,14 @@
             "production": {
               "buildTarget": "main:build:production"
             },
-            "development": {
-              "buildTarget": "main:build:development"
+            "local": {
+              "buildTarget": "main:build:local"
             },
             "scratch": {
               "buildTarget": "main:build:scratch"
             }
           },
-          "defaultConfiguration": "development"
+          "defaultConfiguration": "local"
         },
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",

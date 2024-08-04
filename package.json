@@ -3,14 +3,14 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve --watch --project main --configuration development",
-    "main": "ng serve --watch --project main --configuration development",
-    "watch": "ng build --watch --project main --configuration development",
+    "start": "ng serve --watch --project main --configuration local",
+    "main": "ng serve --watch --project main --configuration local",
+    "watch": "ng build --watch --project main --configuration local",
     "build-scratch": "ng build --project main --configuration scratch",
     "run-scratch": "ng serve --project main --configuration scratch",
-    "build:dev": "ng build --configuration=development",
-    "build:uat": "ng build --configuration=uat",
-    "build:prod": "ng build --configuration=production"
+    "build-dev": "ng build --project main --configuration=dev",
+    "build-uat": "ng build --project main --configuration=uat",
+    "build-prod": "ng build --project main --configuration=prod"
   },
   "private": true,
   "dependencies": {
