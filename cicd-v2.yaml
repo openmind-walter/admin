@@ -49,14 +49,7 @@ steps:
     else
       domain_name="${dev_domain_name}"
     fi
-    bucket_name="${branch_name}-${domain_name}"
-    echo "##vso[task.setvariable variable=bucketName]$bucket_name"
-  displayName: 'Set bucket name'
-
-
-- script: |
-    branch_name=$(Build.SourceBranchName)
-    bucket_name="${branch_name}-${domain_name}"
+    bucket_name="${domain_name}"
     echo "##vso[task.setvariable variable=bucketName]$bucket_name"
   displayName: 'Set bucket name'
 
