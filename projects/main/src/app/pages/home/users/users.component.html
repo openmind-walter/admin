@@ -51,7 +51,7 @@
                 Name
               </th>
               <td mat-cell *matCellDef="let row">
-                {{ row.NAME }}
+                <a class="mat-icon-button" (click)="getUserDetails(row.ID)">{{row.NAME }}</a>
               </td>
             </ng-container>
 
@@ -95,7 +95,7 @@
                     <i-tabler name="eye" class="icon-18 d-flex align-items-center"></i-tabler>
                   </button>
         
-                  <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="openDialog(row.NAME, '0ms', '0ms')">
+                  <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="openDialog(row.NAME, true, '0ms', '0ms')">
                     <i-tabler name="trash" class="icon-18 d-flex align-items-center"></i-tabler>
                   </button>
                 </div>

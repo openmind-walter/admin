@@ -5,18 +5,21 @@ import {
   MatDialogRef,
   MAT_DIALOG_DATA,
 } from '@angular/material/dialog';
+import { MatListModule } from '@angular/material/list';
 
 @Component({
     selector: 'exchange-rate',
     standalone: true,
     imports: [
       MatDialogModule,
-      MatButtonModule
+      MatButtonModule,
+      MatListModule
     ],
     templateUrl: './confirmation-dialog.component.html',
   })
 
   export class ConfirmationDialogComponent {
-    constructor(@Inject(MAT_DIALOG_DATA) public data: any, public dialogRef: MatDialogRef<ConfirmationDialogComponent>) {}
+    constructor(@Inject(MAT_DIALOG_DATA) public data: any, public dialogRef: MatDialogRef<ConfirmationDialogComponent>) {
+    }
   }
 

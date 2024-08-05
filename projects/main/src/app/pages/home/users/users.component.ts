@@ -49,6 +49,7 @@ export class UsersComponent implements AfterViewInit {
   requestEP = 'users';
   displayedColumns: string[] = ['name', 'role', 'email', 'is_active', 'action'];
   data: User[] = [];
+  user: UserDetail;
   uData: any;
  
   isSearchResult = false;
@@ -154,7 +155,16 @@ export class UsersComponent implements AfterViewInit {
   }
 
 
-  confirmDeleteDialog(username: string) {}
+  getUserDetails(userId: string) {
+    let resp = this.apiService.send2ServerRelative(
+      `${this.requestEP}/get/${userId}`);
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+        this.user = data.result[0];
+        this.openDialog(userId, false, '0ms', '0ms');
+      }
+    });
+  }
 
   deleteAccount(username: string) {
     let body = {
@@ -175,6 +185,7 @@ export class UsersComponent implements AfterViewInit {
 
   openDialog(
     username: string,
+    confirmation: boolean,
     enterAnimationDuration: string,
     exitAnimationDuration: string
   ): void {
@@ -183,6 +194,8 @@ export class UsersComponent implements AfterViewInit {
       enterAnimationDuration,
       exitAnimationDuration,
       data: {
+        confirmation: confirmation,
+        user: this.user,
         onDelete: () => this.deleteAccount(username),
       },
     });
@@ -215,5 +228,15 @@ export interface User {
   CREATED_ON: string,
   IS_ACTIVE: boolean,
   ROLE_NAME: string
+
+}
+
+export interface UserDetail {
+  ID: string,
+  PATH: string,
+  EMAIL: string,
+  IS_ACTIVE: boolean,
+  LANGUAGE: string,
+  HIERARCHY: []
 
 }
