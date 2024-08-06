@@ -67,8 +67,9 @@ export class UsersComponent implements AfterViewInit {
   // tslint:disable-next-line - Disables all
   constructor(private apiService: ApiService, private dialog: MatDialog, private router: Router) {
     this.maxLength = 100;
+    let user = this.apiService.getUserToken();
     this.apiService
-      .send2ServerRelative(`${this.requestEP}/count`)
+      .send2ServerRelative(`${this.requestEP}/count/${user.access_token}`)
       .subscribe((data) => {
         if (data.status == 'ok') {
           this.maxLength = data.result[0]['COUNT'];
