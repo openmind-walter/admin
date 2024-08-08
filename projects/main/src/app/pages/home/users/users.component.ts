@@ -47,7 +47,7 @@ import { ConfirmationDialogComponent } from '../../dialog/confirmation-dialog.co
 export class UsersComponent implements AfterViewInit {
 
   requestEP = 'users';
-  displayedColumns: string[] = ['name', 'role', 'email', 'is_active', 'action'];
+  displayedColumns: string[] = ['name', 'id','role', 'email', 'is_active', 'action'];
   data: User[] = [];
   user: UserDetail;
   uData: any;
@@ -191,7 +191,7 @@ export class UsersComponent implements AfterViewInit {
     exitAnimationDuration: string
   ): void {
     const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      width: '290px',
+      width: '450px',
       enterAnimationDuration,
       exitAnimationDuration,
       data: {
@@ -206,10 +206,10 @@ export class UsersComponent implements AfterViewInit {
     });
   }
 
-  onCheckBoxClick(username: string, event: any) {
+  onCheckBoxClick(userId: string, event: any) {
     let body = {
       IS_ACTIVE: event.checked,
-      NAME: username,
+      ID: userId,
     };
     let resp = this.apiService.send2ServerRelative(
       this.requestEP + '/enable_disable',
