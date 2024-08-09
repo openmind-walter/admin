@@ -26,6 +26,7 @@ export const customInterceptor: HttpInterceptorFn = (req, next) => {
         }
       }
       console.log(err);
+      oApiService.logout();
       return throwError(err);
     })
   );

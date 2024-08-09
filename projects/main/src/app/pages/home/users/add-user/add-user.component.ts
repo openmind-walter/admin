@@ -17,6 +17,7 @@ import { MaterialModule } from '../../../../../../src/app/material.module';
 import { User } from '../users.component';
 import { RoleList } from '../../../../../../src/app/pages/settings/roles/roles.component';
 import { Currency } from '../../../configuration/betfair-accounts/add-account/add-account.component';
+import { BetfairAccount } from '../../../configuration/betfair-accounts/betfair-accounts.component';
 
 @Component({
   selector: 'add-user',
@@ -42,7 +43,7 @@ import { Currency } from '../../../configuration/betfair-accounts/add-account/ad
 export class AddUserComponent implements OnInit{
 
     requestEP = 'users';
-    currencyEP = 'currency';
+    bfEp = 'bf_account';
     walletEP = 'wallet';
     commissionEP = 'commission';
     roleEP = 'roles'
@@ -61,7 +62,6 @@ export class AddUserComponent implements OnInit{
     })
     roleFG = new FormGroup({
       role: new FormControl('', Validators.required),
-      currency: new FormControl(''),
       commission: new FormControl('')
     })
 
@@ -137,19 +137,9 @@ export class AddUserComponent implements OnInit{
         this.roles = items;
       }
 
-      async fetchCurrencies() {
-        let resp = this.apiService.send2ServerRelative(this.currencyEP);
-        resp.subscribe((data) => {
-          if (data.status == 'ok') {
-            this.currencies = data.result;
-          }
-        });
-      }
-
       onSelectRole(role: any) {
         if(role == 'sub_account') {
           this.isSubAccount = true;
-          this.fetchCurrencies();
           this.fetchCommissionHierarchy();
         } else {
           this.isSubAccount = false;
@@ -217,33 +207,31 @@ export class AddUserComponent implements OnInit{
 
             resp.subscribe((data) => {
               if (data.status == 'ok') {
+                if(this.isSubAccount) {
+                  this.fetchBfAccount();
+                }
                 this.router.navigate(['/home/users'])
               } else {
                 //Show error
               }
             })
 
-            if(this.isSubAccount && this.roleFG.value.currency !== '') {
-              this.addWallet();
-            }
-
             if(this.isSubAccount && this.roleFG.value.commission !== '') {
               this.addCommission();
             }
-
         }
         
       }
 
-      addWallet() {
-        let formValues = this.roleFG.value;
+      async addWallet(currency: string) {
         let body = {
           USER_ID: this.user.ID,
-          CURRENCY_CODE: formValues.currency,
+          CURRENCY_CODE: currency,
+          IS_FALLBACK: true
         }
 
         let resp = this.apiService.send2ServerRelative(
-            `${this.walletEP}`, true, body
+            `${this.walletEP}/add`, true, body
           );
 
           resp.subscribe((data) => {
@@ -253,6 +241,22 @@ export class AddUserComponent implements OnInit{
               //Show error
             }
           })
+        }
+      
+
+      fetchBfAccount() {
+        let user = this.apiService.getUserData()
+        console.log( `${this.bfEp}/get_by_user/${user.PARERNT_ID}`)
+        let resp = this.apiService.send2ServerRelative(
+          `${this.bfEp}/get_by_user/${user.PARERNT_ID}`
+        );
+
+        resp.subscribe((data) => {
+          if (data.status == 'ok') {
+            let bf = data.result[0] as BetfairAccount
+            this.addWallet(bf.CURRENCY_CODE);
+          }
+        })
       }
 
       addCommission() {

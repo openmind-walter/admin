@@ -202,7 +202,7 @@ export class UsersComponent implements AfterViewInit {
     });
 
     dialogRef.afterClosed().subscribe((result) => {
-      console.log(result);
+
     });
   }
 
