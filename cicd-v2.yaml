@@ -1,18 +1,17 @@
+
 trigger:
-- main
 - dev
 - uat
 - prod
-- '*'
 
 pool:
   vmImage: ubuntu-latest
 
 variables:
-  main_domain_name: 'dev-admin.aggregator.club'
-  dev_domain_name: 'dev-admin.bookiekit.net'
-  uat_domain_name: 'uat-admin.bookiekit.net'
-  prod_domain_name: 'prod-admin.bookiekit.net'
+  main_domain_name: 'dev-mobile.bookiekit.net'
+  dev_domain_name: 'dev-mobile.bookiekit.net'
+  uat_domain_name: 'uat-mobile.bookiekit.net'
+  prod_domain_name: 'mobile.bookiekit.net'
 
 steps:
 - task: NodeTool@0
@@ -37,26 +36,27 @@ steps:
     fi
   displayName: 'npm build based on branch'
 
-- script: |
-    branch_name=$(Build.SourceBranchName)
-    #TODO Change prod
-    if [[ "$branch_name" == "prod" ]]; then
-      domain_name="${prod_domain_name}"
-    elif [[ "$branch_name" == "dev" ]]; then
-      domain_name="${dev_domain_name}"
-    elif [[ "$branch_name" == "uat" ]]; then
-      domain_name="${uat_domain_name}"
-    else
-      domain_name="${dev_domain_name}"
-    fi
-    bucket_name="${domain_name}"
-    echo "##vso[task.setvariable variable=bucketName]$bucket_name"
-  displayName: 'Set bucket name'
-
-- task: S3Upload@1
-  inputs:
-    awsCredentials: 'dev-aws'
-    regionName: 'eu-west-1'
-    bucketName: $(dev_domain_name)
-    sourceFolder: 'dist/main/browser'
-    globExpressions: '**'
+- ${{ if eq(variables['Build.SourceBranchName'], 'dev') }}:
+  - task: S3Upload@1
+    inputs:
+      awsCredentials: 'dev-aws'
+      regionName: 'eu-west-1'
+      bucketName: $(dev_domain_name)
+      sourceFolder: 'www'
+      globExpressions: '**'
+- ${{ if eq(variables['Build.SourceBranchName'], 'uat') }}:
+  - task: S3Upload@1
+    inputs:
+      awsCredentials: 'uat-aws'
+      regionName: 'eu-west-1'
+      bucketName: $(uat_domain_name)
+      sourceFolder: 'www'
+      globExpressions: '**'
+- ${{ if eq(variables['Build.SourceBranchName'], 'prod') }}:
+  - task: S3Upload@1
+    inputs:
+      awsCredentials: 'uat-aws'
+      regionName: 'eu-west-1'
+      bucketName: $(prod_domain_name)
+      sourceFolder: 'www'
+      globExpressions: '**'
