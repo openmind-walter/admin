@@ -8,10 +8,10 @@ pool:
   vmImage: ubuntu-latest
 
 variables:
-  main_domain_name: 'dev-mobile.bookiekit.net'
-  dev_domain_name: 'dev-mobile.bookiekit.net'
-  uat_domain_name: 'uat-mobile.bookiekit.net'
-  prod_domain_name: 'mobile.bookiekit.net'
+  main_domain_name: 'dev-admin.bookiekit.net'
+  dev_domain_name: 'dev-admin.bookiekit.net'
+  uat_domain_name: 'uat-admin.bookiekit.net'
+  prod_domain_name: 'admin.bookiekit.net'
 
 steps:
 - task: NodeTool@0
@@ -42,7 +42,7 @@ steps:
       awsCredentials: 'dev-aws'
       regionName: 'eu-west-1'
       bucketName: $(dev_domain_name)
-      sourceFolder: 'www'
+      sourceFolder: 'dist/main/browser'
       globExpressions: '**'
 - ${{ if eq(variables['Build.SourceBranchName'], 'uat') }}:
   - task: S3Upload@1
@@ -50,7 +50,7 @@ steps:
       awsCredentials: 'uat-aws'
       regionName: 'eu-west-1'
       bucketName: $(uat_domain_name)
-      sourceFolder: 'www'
+      sourceFolder: 'dist/main/browser'
       globExpressions: '**'
 - ${{ if eq(variables['Build.SourceBranchName'], 'prod') }}:
   - task: S3Upload@1
@@ -58,5 +58,5 @@ steps:
       awsCredentials: 'uat-aws'
       regionName: 'eu-west-1'
       bucketName: $(prod_domain_name)
-      sourceFolder: 'www'
+      sourceFolder: 'dist/main/browser'
       globExpressions: '**'
