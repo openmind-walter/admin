@@ -15,6 +15,7 @@ import {
   ApiResponse,
   ApiService,
 } from '../../../../../../shared/src/lib/services/api.service';
+import { SessionTimeoutService } from '../../../../../../shared/src/lib/services/session-timeout.service';
 
 @Component({
   selector: 'app-login',
@@ -37,6 +38,7 @@ export class AppLoginComponent implements OnInit{
   constructor(
     private settings: CoreService,
     private routes: Router,
+    private sessionTimeoutService: SessionTimeoutService
   ) {
     this.oApiService.clearUserToken();
   }
@@ -55,7 +57,9 @@ export class AppLoginComponent implements OnInit{
 
   async check(uname: string, p: string) {
     const isAuthenticated = await this.oApiService.performLogin(uname, p);
-    if (isAuthenticated) this.routes.navigate(['/starter']);
+    if (isAuthenticated){
+      this.routes.navigate(['/starter']);
+    } 
     else this.msg = 'Invalid Username or Password';
   }
 }

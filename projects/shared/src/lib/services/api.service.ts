@@ -7,6 +7,7 @@ import { Observable, Subject, of } from 'rxjs';
 // export const sURL = 'http://localhost:8080/' + 'v1/api/';
 
 import { environment } from '../environments/environment';
+import { Router } from '@angular/router';
 
 export interface ApiResponse {
   result: any[];
@@ -16,7 +17,7 @@ export interface ApiResponse {
 export class ApiService {
   $tokenRefreshed = new Subject<boolean>();
   $refreshToken = new Subject<boolean>();
-  constructor(private http: HttpClient) {
+  constructor(private http: HttpClient, private router: Router) {
     this.$refreshToken.subscribe((data: boolean) => {
       this.performTokenRefresh();
     });
@@ -109,7 +110,7 @@ export class ApiService {
       return true;
     }
     try {
-      const data: any = await this.send2ServerRelative('auth/admin_login', true, {
+      const data: any = await this.send2ServerRelative('auth/login', true, {
         USERNAME: uname,
         PASSWORD: pwd,
         COUNTRY_CODE: code
@@ -124,6 +125,11 @@ export class ApiService {
       console.error(error);
       return false;
     }
+  }
+
+  logout() {
+    this.clearUserToken();
+    this.router.navigate(['authentication/login']);
   }
 
   send2ServerRelative(

@@ -57,18 +57,6 @@
              </mat-form-field>
 
              @if (isSubAccount) {
-
-             <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Currency</mat-label>
-             <mat-form-field appearance="outline" class="w-100">
-               <mat-select formControlName="currency" required>
-                   @for(option of currencies; track option) {
-                   <mat-option [value]="option.CODE">{{
-                     option.NAME
-                     }}</mat-option>
-                   }
-                 </mat-select>
-             </mat-form-field>
-
               <!-- input -->
               <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Commission</mat-label>
               <mat-form-field appearance="outline" class="w-100">

@@ -1,3 +1,4 @@
+@if (data.confirmation) {
 <h5 mat-dialog-title class="mat-subtitle-1">Delete Item</h5>
 <div mat-dialog-content class="mat-subtitle-2 lh-16">
   Are you sure you want to delete this item?
@@ -8,3 +9,27 @@
     Yes
   </button>
 </div>
+} @else {
+  <h5 mat-dialog-title class="mat-subtitle-1">User Hierarchy</h5>
+ <div mat-dialog-content class="mat-subtitle-2 lh-16">
+  <div>
+    <mat-list #userDetails>
+      @for (user of data.user.HIERARCHY; track user) {
+        <mat-list-item>
+          <div class="row justify-content-between">
+            <div class="col-4">
+              {{user.NAME}}
+            </div>
+            <div class="text-right col-8 ">
+              {{user.ROLE}}
+            </div>
+          </div>
+          
+        </mat-list-item>
+      }
+    </mat-list>
+  </div>
+ </div>
+  
+}
+

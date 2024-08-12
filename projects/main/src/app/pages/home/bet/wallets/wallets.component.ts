@@ -38,7 +38,7 @@ import { MatButton } from '@angular/material/button';
 })
 export class WalletsComponent implements AfterViewInit {
   requestEP = 'wallets';
-  displayedColumns: string[] = ['id', 'user_id', 'balance', 'currency_code', 'is_active', 'is_fallback', 'risk_exposure', 'created_at'];
+  displayedColumns: string[] = ['user_id', 'balance', 'currency_code', 'risk_exposure', 'username'];
   data: Wallets[] = [];
   searchParam = new FormControl('');
   isSearchResult = false;
@@ -152,6 +152,7 @@ export interface Wallets {
   IS_ACTIVE: boolean,
   IS_FALLBACK: boolean,
   RISK_EXPOSURE: number,
-  CREATED_AT: string
+  CREATED_AT: string,
+  NAME: string
   
 }

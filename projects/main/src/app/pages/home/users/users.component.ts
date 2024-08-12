@@ -47,8 +47,9 @@ import { ConfirmationDialogComponent } from '../../dialog/confirmation-dialog.co
 export class UsersComponent implements AfterViewInit {
 
   requestEP = 'users';
-  displayedColumns: string[] = ['name', 'role', 'email', 'is_active', 'action'];
+  displayedColumns: string[] = ['name', 'id','role', 'email', 'is_active', 'action'];
   data: User[] = [];
+  user: UserDetail;
   uData: any;
  
   isSearchResult = false;
@@ -66,8 +67,9 @@ export class UsersComponent implements AfterViewInit {
   // tslint:disable-next-line - Disables all
   constructor(private apiService: ApiService, private dialog: MatDialog, private router: Router) {
     this.maxLength = 100;
+    let user = this.apiService.getUserToken();
     this.apiService
-      .send2ServerRelative(`${this.requestEP}/count`)
+      .send2ServerRelative(`${this.requestEP}/count/${user.access_token}`)
       .subscribe((data) => {
         if (data.status == 'ok') {
           this.maxLength = data.result[0]['COUNT'];
@@ -154,7 +156,16 @@ export class UsersComponent implements AfterViewInit {
   }
 
 
-  confirmDeleteDialog(username: string) {}
+  getUserDetails(userId: string) {
+    let resp = this.apiService.send2ServerRelative(
+      `${this.requestEP}/get/${userId}`);
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+        this.user = data.result[0];
+        this.openDialog(userId, false, '0ms', '0ms');
+      }
+    });
+  }
 
   deleteAccount(username: string) {
     let body = {
@@ -175,27 +186,30 @@ export class UsersComponent implements AfterViewInit {
 
   openDialog(
     username: string,
+    confirmation: boolean,
     enterAnimationDuration: string,
     exitAnimationDuration: string
   ): void {
     const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      width: '290px',
+      width: '450px',
       enterAnimationDuration,
       exitAnimationDuration,
       data: {
+        confirmation: confirmation,
+        user: this.user,
         onDelete: () => this.deleteAccount(username),
       },
     });
 
     dialogRef.afterClosed().subscribe((result) => {
-      console.log(result);
+
     });
   }
 
-  onCheckBoxClick(username: string, event: any) {
+  onCheckBoxClick(userId: string, event: any) {
     let body = {
       IS_ACTIVE: event.checked,
-      NAME: username,
+      ID: userId,
     };
     let resp = this.apiService.send2ServerRelative(
       this.requestEP + '/enable_disable',
@@ -215,5 +229,15 @@ export interface User {
   CREATED_ON: string,
   IS_ACTIVE: boolean,
   ROLE_NAME: string
+
+}
+
+export interface UserDetail {
+  ID: string,
+  PATH: string,
+  EMAIL: string,
+  IS_ACTIVE: boolean,
+  LANGUAGE: string,
+  HIERARCHY: []
 
 }

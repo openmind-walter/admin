@@ -97,7 +97,6 @@ export class ExchangeRateComponent implements AfterViewInit {
 
   ngAfterViewInit(): void {
     this.fetchCurrencies();
-    console.log("adding row....",this.addingRow);
     // If the user changes the sort order, reset back to the first page.
     this.sort.sortChange.subscribe(() => {
       this.paginator.pageIndex = 0;

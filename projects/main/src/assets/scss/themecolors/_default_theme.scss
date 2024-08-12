@@ -1,6 +1,6 @@
 $mat-primary: (
   100: #f3c9bd,
-  500: #fb9778,
+  500: #2a3447,
   700: #dd7454,
   contrast: (
     100: white,
@@ -9,9 +9,9 @@ $mat-primary: (
   ),
 );
 $mat-secondary: (
-  100: #03c9d7,
-  500: #03c9d7,
-  700: #03c9d7,
+  100: #2a3447,
+  500: #2a3447,
+  700: #2a3447,
   contrast: (
     100: white,
     500: white,
@@ -100,4 +100,8 @@ $darkorangetheme: mat.define-dark-theme(
   &.mat-warn {
     border-color: mat.get-color-from-palette($theme-warn, 500) !important;
   }
+}
+
+a {
+  color: #2a3447;
 }
