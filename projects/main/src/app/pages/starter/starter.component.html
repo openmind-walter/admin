@@ -1,9 +1,144 @@
-<!-- ============================================================== -->
-<!-- Simple four boxes Row -->
-<!-- ============================================================== -->
 <mat-card class="cardWithShadow">
-  <mat-card-content>
-    <mat-card-title>Sample Page</mat-card-title>
-    <mat-card-subtitle class="mat-body-1">This is test page</mat-card-subtitle>
-  </mat-card-content>
+  <div class="p-24">
+    <div class="row justify-content-between">
+      <div class="col-4 align-items-center">
+        <mat-card-title>Reports</mat-card-title>
+      </div>
+
+      <div class="col-5 d-flex">
+        <div class="m-r-8">
+
+          <mat-form-field>
+            <mat-label>Enter a date range</mat-label>
+            <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
+              <input matStartDate formControlName="start" placeholder="Start date">
+              <input matEndDate formControlName="end" placeholder="End date">
+            </mat-date-range-input>
+            <mat-hint>MM/DD/YYYY – MM/DD/YYYY</mat-hint>
+            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-date-range-picker #picker></mat-date-range-picker>
+          
+            @if (range.controls.start.hasError('matStartDateInvalid')) {
+              <mat-error>Invalid start date</mat-error>
+            }
+            @if (range.controls.end.hasError('matEndDateInvalid')) {
+              <mat-error>Invalid end date</mat-error>
+            }
+          </mat-form-field>
+
+          <!-- <mat-form-field>
+            <select matNativeControl required>
+              <mat-option value="3">Last 3 hours</mat-option>
+              <mat-option value="6">Last 6 hours</mat-option>
+              <mat-option value="24">Today</mat-option>
+              <mat-option value="48">From Yesterday</mat-option>
+            </select>
+            <mat-hint>You can select time intervals</mat-hint>
+          </mat-form-field> -->
+         
+        </div>
+
+        <div class="col-3 m-r-8">
+          <button mat-stroked-button class="" color="primary" (click)="filterData()">
+            Filter
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+<mat-card-content>
+  <div class="m-t-30 table-responsive-sm">
+    <table mat-table [dataSource]="data" matSort multiTemplateDataRows>
+
+      <ng-container matColumnDef="event_name">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+          EVENT NAME
+        </th>
+        <td mat-cell *matCellDef="let row">
+          {{ row.EVENT_NAME }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="market_type">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+          MARKET TYPE
+        </th>
+        <td mat-cell *matCellDef="let row">
+          {{ row.MARKET_TYPE }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="market_start_time">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+          MARKET START TIME
+        </th>
+        <td mat-cell *matCellDef="let row">
+          {{ row.MARKET_START_TIME }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="settled_on">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+          SETTLED ON
+        </th>
+        <td mat-cell *matCellDef="let row">
+          {{ row.SETTLED_ON }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="sport">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+          SPORT
+        </th>
+        <td mat-cell *matCellDef="let row">
+          {{ row.SPORT }}
+        </td>
+      </ng-container>
+
+
+      <ng-container matColumnDef="expand">
+        <th mat-header-cell *matHeaderCellDef aria-label="row actions">
+          &nbsp;
+        </th>
+        <td mat-cell *matCellDef="let element">
+          <button mat-icon-button aria-label="expand row" (click)="
+              expandedElement = expandedElement === element ? null : element;
+              getMarketDetails(element.MARKET_ID);
+              $event.stopPropagation()
+            ">
+            @if(expandedElement !== element) {
+            <mat-icon>keyboard_arrow_down</mat-icon>
+            }
+            @if(expandedElement === element) {
+            <mat-icon>keyboard_arrow_up</mat-icon>
+            }
+
+          </button>
+        </td>
+      </ng-container>
+
+      <!-- Expanded Content Column - The detail row is made up of this one column that spans across all columns -->
+      <ng-container matColumnDef="expandedDetail">
+        <td mat-cell *matCellDef="let element" [attr.colspan]="columnsToDisplay.length">
+          <div [@detailExpand]="
+              element === expandedElement ? 'expanded' : 'collapsed'
+            ">
+
+            <div class="p-t-30 rounded">
+              <market-detail [data]="marketDetails"/>
+            </div>
+
+          </div>
+        </td>
+      </ng-container>
+
+
+
+      <tr mat-header-row *matHeaderRowDef="columnsToDisplayWithExpand"></tr>
+      <tr mat-row *matRowDef="let element; columns: columnsToDisplayWithExpand" class="example-element-row"
+        [class.example-expanded-row]="expandedElement === element" (click)="
+          expandedElement = expandedElement === element ? null : element
+        "></tr>
+      <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="example-detail-row"></tr>
+    </table>
+  </div>
+</mat-card-content>
 </mat-card>

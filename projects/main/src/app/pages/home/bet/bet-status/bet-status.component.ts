@@ -142,6 +142,17 @@ export class BetStatusComponent implements AfterViewInit {
       }
     });
   }
+
+  formatDate(dateString: string) {
+    const date = new Date(dateString);
+    return date.toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+      hour12: false
+    });
+  }
 }
 
 export interface BetStatus {
