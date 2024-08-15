@@ -124,7 +124,7 @@
   </button>
   <mat-menu #profilemenu="matMenu" class="topbar-dd cardWithShadow">
     <ng-scrollbar class="position-relative" style="height: 647px">
-      <div class="p-x-32 p-y-16">
+      <div class="p-x-16 p-y-16">
         <h6 class="f-s-16 f-w-600 m-0">User Profile</h6>
 
         <div class="d-flex align-items-center p-b-24 b-b-1 m-t-16">
@@ -139,7 +139,7 @@
           </div>
         </div>
       </div>
-      <div class="p-x-32">
+      <div class="p-x-16">
         @for(profile of profiledd; track profile) {
         <a class="p-y-16 text-decoration-none d-block text-hover-primary" [routerLink]="[profile.link]">
           <div class="d-flex align-items-center">
@@ -156,26 +156,9 @@
           </div>
         </a>
         }
-
-
-        <!-- upgrade -->
-        <div class="p-24 overflow-hidden bg-light-primary rounded position-relative m-y-16">
-          <div class="d-flex align-items-center">
-            <div>
-              <h5 class="f-s-18 m-0 f-w-600 m-b-12">
-                Unlimited <br />
-                Access
-              </h5>
-              <button mat-flat-button color="primary" class="text-white">Upgrade</button>
-            </div>
-            <div class="m-l-auto">
-              <img src="/assets/images/backgrounds/unlimited-bg.png" alt="upgrade-bg" class="upgrade-bg" />
-            </div>
-          </div>
-        </div>
       </div>
 
-      <div class="p-y-12 p-x-32">
+      <div class="p-x-16 p-y-16">
         <a (click)="logOut()" mat-stroked-button color="primary" class="w-100">Logout</a>
       </div>
     </ng-scrollbar>
