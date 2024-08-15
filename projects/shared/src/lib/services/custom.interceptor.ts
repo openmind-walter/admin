@@ -22,11 +22,15 @@ export const customInterceptor: HttpInterceptorFn = (req, next) => {
       if (err.status == 401) {
         const bRefresh = confirm('Session Expired.  Continue');
         if (bRefresh) {
-          oApiService.$refreshToken.next(true);
+          try {
+            oApiService.$refreshToken.next(true);
+          } catch {
+            oApiService.logout();
+          }
+          
         }
       }
       console.log(err);
-      oApiService.logout();
       return throwError(err);
     })
   );

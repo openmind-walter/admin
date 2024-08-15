@@ -228,7 +228,8 @@ export interface User {
   EMAIL: string,
   CREATED_ON: string,
   IS_ACTIVE: boolean,
-  ROLE_NAME: string
+  ROLE_NAME: string,
+  PARENT_ID: string
 
 }
 

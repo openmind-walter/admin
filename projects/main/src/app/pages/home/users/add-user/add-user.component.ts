@@ -140,27 +140,10 @@ export class AddUserComponent implements OnInit{
       onSelectRole(role: any) {
         if(role == 'sub_account') {
           this.isSubAccount = true;
-          this.fetchCommissionHierarchy();
         } else {
           this.isSubAccount = false;
         }
       }
-
-      fetchCommissionHierarchy() {
-        let resp = this.apiService.send2ServerRelative(
-            `${this.commissionEP}/hierarchy/${this.uData.access_token}`
-          );
-    
-          resp.subscribe((data) => {
-            if (data.status == 'ok' && data.result.length > 0) {
-                let total = data.result.reduce((sum:number, commission:any) => sum + Number(commission.RATE), 0);
-                this.totalCommission = total;
-            } else {
-              //Show error
-            }
-          })
-    
-        }
 
       addUser() {
         if(this.userFG.valid) {
@@ -193,7 +176,7 @@ export class AddUserComponent implements OnInit{
         }
       }
 
-      addRole() {
+      async addRole() {
         if(this.roleFG.valid) {
           let formValues = this.roleFG.value;
           let body = {
@@ -209,16 +192,12 @@ export class AddUserComponent implements OnInit{
               if (data.status == 'ok') {
                 if(this.isSubAccount) {
                   this.fetchBfAccount();
+                  this.addCommission();
                 }
-                this.router.navigate(['/home/users'])
               } else {
                 //Show error
               }
             })
-
-            if(this.isSubAccount && this.roleFG.value.commission !== '') {
-              this.addCommission();
-            }
         }
         
       }
@@ -244,7 +223,7 @@ export class AddUserComponent implements OnInit{
         }
       
 
-      fetchBfAccount() {
+      async fetchBfAccount() {
         let user = this.apiService.getUserData()
         console.log( `${this.bfEp}/get_by_user/${user.PARERNT_ID}`)
         let resp = this.apiService.send2ServerRelative(
@@ -259,18 +238,18 @@ export class AddUserComponent implements OnInit{
         })
       }
 
-      addCommission() {
+      async addCommission() {
         let formValues = this.roleFG.value;
-        let value = formValues.commission? Number(formValues.commission) : 0 ;
-        let rate = value + this.totalCommission;
+        let rate = formValues.commission? Number(formValues.commission) : 0 ;
         
         let body = {
           USER_ID: this.user.ID,
+          PARENT_ID: this.user.PARENT_ID,
           RATE: rate,
         }
 
         let resp = this.apiService.send2ServerRelative(
-            `${this.commissionEP}`, true, body
+            `${this.commissionEP}/sub_account`, true, body
           );
 
           resp.subscribe((data) => {

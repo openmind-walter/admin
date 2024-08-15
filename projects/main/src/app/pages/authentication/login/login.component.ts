@@ -15,7 +15,6 @@ import {
   ApiResponse,
   ApiService,
 } from '../../../../../../shared/src/lib/services/api.service';
-import { SessionTimeoutService } from '../../../../../../shared/src/lib/services/session-timeout.service';
 
 @Component({
   selector: 'app-login',
@@ -38,7 +37,6 @@ export class AppLoginComponent implements OnInit{
   constructor(
     private settings: CoreService,
     private routes: Router,
-    private sessionTimeoutService: SessionTimeoutService
   ) {
     this.oApiService.clearUserToken();
   }
