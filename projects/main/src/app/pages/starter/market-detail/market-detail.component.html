@@ -2,7 +2,7 @@
 <!-- <div class="betkit-table-container responsive-table"> -->
     <button mat-stroked-button (click)="exportTable()">Download CSV</button>
     <table mat-table [dataSource]="data" matSort matSortDisableClear
-      matSortDirection="desc">
+      matSortDirection="desc" id="market-detail">
 
       <ng-container matColumnDef="selection_name">
         <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">

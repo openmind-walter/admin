@@ -161,15 +161,15 @@ export class AddUserComponent implements OnInit{
             let resp = this.apiService.send2ServerRelative(
                 `${this.requestEP}`, true, body
               );
-              resp.subscribe((data) => {
+              resp.subscribe(async (data) => {
                 if (data.status == 'ok') {
-                  this.selectedTabIndex++;
                   let name = formValues.name
                   let resp = this.apiService.send2ServerRelative(`${this.requestEP}/${name}`);
                   resp.subscribe((data) => {
                   if (data.status == 'ok') {
                     console.log(data.result[0])
                     this.user = data.result[0];
+                    this.selectedTabIndex++;
                   }
                 });
                 } else {
@@ -180,7 +180,7 @@ export class AddUserComponent implements OnInit{
       }
 
       async addRole() {
-        if(this.roleFG.valid) {
+        if(this.roleFG.valid && this.user) {
           let formValues = this.roleFG.value;
           let body = {
             USER_ID: this.user.ID,
@@ -202,6 +202,9 @@ export class AddUserComponent implements OnInit{
                 //Show error
               }
             })
+        } else {
+          console.log('unable to create user role')
+          this.router.navigate(['/home/users'])
         }
         
       }
