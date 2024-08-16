@@ -161,7 +161,7 @@ export class AddUserComponent implements OnInit{
             let resp = this.apiService.send2ServerRelative(
                 `${this.requestEP}`, true, body
               );
-              resp.subscribe(async (data) => {
+              resp.subscribe((data) => {
                 if (data.status == 'ok') {
                   let name = formValues.name
                   let resp = this.apiService.send2ServerRelative(`${this.requestEP}/${name}`);
