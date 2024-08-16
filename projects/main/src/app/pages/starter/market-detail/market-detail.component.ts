@@ -3,6 +3,7 @@ import { MaterialModule } from '../../../material.module';
 import { CommonModule } from '@angular/common';
 import { MarketDetail } from '../starter.component';
 
+
 @Component({
     selector: 'market-detail',
     standalone: true,
@@ -16,8 +17,7 @@ export class MarketDetailComponent {
     displayedColumns: string[] = ['selection_name', 'side', 'size', 'stake', 'price_matched', 'result', 'profit'];
 
     exportTable() {
-        
+      
     }
-
 
 }
