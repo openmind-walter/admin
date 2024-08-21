@@ -140,7 +140,6 @@ export class AddAccountComponent implements OnInit {
     if (this.accountFG.valid) {
       let formValues = this.accountFG.value;
       let uData = this.apiService.getUserToken();
-      let oData = JSON.parse(atob(uData.access_token.split('.')[1]));
       let body = {
         USERNAME: formValues.username,
         PASSWORD: formValues.password,
@@ -148,8 +147,7 @@ export class AddAccountComponent implements OnInit {
         CURRENCY_CODE: formValues.selectedCurrency,
         COUNTRY_CODE: formValues.selectedCountry,
         APP_KEY: formValues.appKey,
-        IS_SELF_FUNDED: formValues.isSelfFunded,
-        session_id: uData.access_token      
+        IS_SELF_FUNDED: formValues.isSelfFunded     
       };
 
       let resp = this.apiService.send2ServerRelative(

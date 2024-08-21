@@ -114,7 +114,7 @@ export class StarterComponent implements AfterViewInit, OnInit{
   }
 
   getMarketDetails(market_id: string) {
-    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/market_detail/${market_id}`);
+    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/market_details/${market_id}`);
     resp.subscribe((data) => {
       if (data.status == 'ok') {
          this.marketDetails = data.result;
@@ -139,6 +139,7 @@ export class StarterComponent implements AfterViewInit, OnInit{
 
   }
 
+
 }
 
 export interface Market {
@@ -158,6 +159,6 @@ export interface MarketDetail {
   STAKE: number,
   PRICE_MATCHED: number,
   RESULT: string,
-  PROFIT: number,
+  PL: number,
   MARKET_ID: string,
 }

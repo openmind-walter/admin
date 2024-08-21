@@ -26,7 +26,8 @@ import { CommissionComponent } from './commission/commission.componenet';
       WalletComponent,
       AddWalletComponent,
       BetComponent,
-      TransferComponent
+      TransferComponent,
+      ReportComponent
 
     ],
     declarations: [],
@@ -38,4 +39,5 @@ import { RiskComponent } from './risk/risk.componenet';import { WalletComponent 
 import { AddWalletComponent } from './wallet/add/add-wallet.component';
 import { BetComponent } from './bet/bet.component';
 import { TransferComponent } from './transfer/transfer.component';
+import { ReportComponent } from './report/report.component';
 
