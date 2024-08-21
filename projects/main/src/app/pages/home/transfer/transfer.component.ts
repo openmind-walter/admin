@@ -91,17 +91,15 @@ export class TransferComponent implements OnInit{
       }
 
       fetchUsers() {
-        let resp = this.apiService.send2ServerRelative(`${this.userEP}/${this.uData.access_token}`);
+        let resp = this.apiService.send2ServerRelative(`${this.userEP}`);
         resp.subscribe((data) => {
           if (data.status == 'ok') {
             this.users = data.result;
-            
           }
         });
       }
 
       fetchDestWallet() {
-        //Check how to encode selected user id to session id
         let selectedUserId = this.transferFG.value.user_id;
         let resp = this.apiService.send2ServerRelative(`${this.requestEP}/get/${selectedUserId}`);
         resp.subscribe((data) => {

@@ -139,6 +139,7 @@ export class StarterComponent implements AfterViewInit, OnInit{
 
   }
 
+
 }
 
 export interface Market {
@@ -158,6 +159,6 @@ export interface MarketDetail {
   STAKE: number,
   PRICE_MATCHED: number,
   RESULT: string,
-  PROFIT: number,
+  PL: number,
   MARKET_ID: string,
 }
