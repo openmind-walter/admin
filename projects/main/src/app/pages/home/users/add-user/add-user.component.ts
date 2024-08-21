@@ -51,6 +51,7 @@ export class AddUserComponent implements OnInit{
     user: User;
     roles: RoleList[] = [];
     uData: any;
+    uDataFields: any;
     isSubAccount = false;
     currencies: Currency[] = [];
     selectedTabIndex: number = 0;
@@ -94,6 +95,8 @@ export class AddUserComponent implements OnInit{
     fetchUser() {
       let uData = this.apiService.getUserToken();
       this.uData = uData;
+      let uDataFields = this.apiService.getUserData();
+      this.uDataFields = uDataFields;
     }
       async fetchData() {
         let resp = this.apiService.send2ServerRelative(this.requestEP);
@@ -160,13 +163,13 @@ export class AddUserComponent implements OnInit{
               );
               resp.subscribe((data) => {
                 if (data.status == 'ok') {
-                  this.selectedTabIndex++;
                   let name = formValues.name
                   let resp = this.apiService.send2ServerRelative(`${this.requestEP}/${name}`);
                   resp.subscribe((data) => {
                   if (data.status == 'ok') {
                     console.log(data.result[0])
                     this.user = data.result[0];
+                    this.selectedTabIndex++;
                   }
                 });
                 } else {
@@ -177,7 +180,7 @@ export class AddUserComponent implements OnInit{
       }
 
       async addRole() {
-        if(this.roleFG.valid) {
+        if(this.roleFG.valid && this.user) {
           let formValues = this.roleFG.value;
           let body = {
             USER_ID: this.user.ID,
@@ -188,16 +191,20 @@ export class AddUserComponent implements OnInit{
               `${this.requestEP}/add_role`, true, body
             );
 
-            resp.subscribe((data) => {
+            resp.subscribe(async (data) => {
               if (data.status == 'ok') {
                 if(this.isSubAccount) {
-                  this.fetchBfAccount();
-                  this.addCommission();
+                  await this.fetchBfAccount();
+                  await this.addCommission();
                 }
+                this.router.navigate(['/home/users'])
               } else {
                 //Show error
               }
             })
+        } else {
+          console.log('unable to create user role')
+          this.router.navigate(['/home/users'])
         }
         
       }
@@ -244,7 +251,7 @@ export class AddUserComponent implements OnInit{
         
         let body = {
           USER_ID: this.user.ID,
-          PARENT_ID: this.user.PARENT_ID,
+          PARENT_ID: this.uDataFields.ID,
           RATE: rate,
         }
 
