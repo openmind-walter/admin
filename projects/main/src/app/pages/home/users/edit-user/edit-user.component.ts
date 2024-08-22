@@ -72,7 +72,9 @@ export class EditUserComponent implements OnInit, AfterViewInit{
             let account = data.result[0];
             this.user = account;
             this.userFG.patchValue({
-              role: account.ROLE_NAME
+              role: account.ROLE_NAME,
+              enableLossLimit: account.LOSS_LIMIT_ENABLED,
+              lossLimit: account.LOSS_LIMIT < 0 ? -account.LOSS_LIMIT : account.LOSS_LIMIT
             })            
           }
         })
@@ -82,7 +84,8 @@ export class EditUserComponent implements OnInit, AfterViewInit{
     initForm() {
       this.userFG = this.fb.group({
         role: ['', Validators.required],
-      
+        enableLossLimit: [false],
+        lossLimit: []
       })
     }
 
@@ -97,20 +100,26 @@ export class EditUserComponent implements OnInit, AfterViewInit{
 
     filterRoles(roles: RoleList[]) {
       let uData = this.apiService.getUserData();
-      if(uData.ROLE == 'admin') {
-        this.roles = roles.filter(role => role.NAME == 'super_master')
-      } else if(uData.ROLE == 'super_master') {
-        let sm = ['master', 'sub_account']
-        let items = roles.filter(role => {
-          return sm.some(sm => role.NAME == sm)
-        })
-        this.roles = items
-      } else if (uData.ROLE == 'master') {
-        this.roles = roles.filter(role => role.NAME == 'sub_account')
-      } else {
-        this.roles = roles;
+      let permissions = uData.PERMISSIONS.split(',')
+      let items: RoleList[] = [];
+
+      if(permissions.includes('canCreateSuperMaster')) {
+        let role = roles.filter(role => role.NAME == 'super_master')
+        items = [...items, ...role]
+      } if(permissions.includes('canCreateAdmin')) {
+        let role = roles.filter(role => role.NAME == 'admin')
+        items = [...items, ...role]
+      } if (permissions.includes('canCreateMaster')) {
+        let role = roles.filter(role => role.NAME == 'master')
+        items = [...items, ...role]
+      } if(permissions.includes('canCreateSub')) {
+        let role = roles.filter(role => role.NAME == 'sub_account')
+        items = [...items, ...role]
       }
+
+      this.roles = items;
     }
+
 
     ngAfterViewInit(): void {
 
@@ -120,7 +129,12 @@ export class EditUserComponent implements OnInit, AfterViewInit{
       updateUser() {
         if(this.userFG.valid) {
             let formValues = this.userFG.value;
+            let lossLimit = formValues.enableLossLimit ? formValues.lossLimit : 
+            this.user.LOSS_LIMIT !=null ? -this.user.LOSS_LIMIT : undefined;
             let body = {
+              USER_ID: this.user.ID,
+              LOSS_LIMIT_ENABLED: formValues.enableLossLimit,
+              LOSS_LIMIT: lossLimit
             }
 
             let resp = this.apiService.send2ServerRelative(

@@ -88,8 +88,7 @@ export class WalletComponent implements AfterViewInit, OnInit {
   fetch(
     url: string,
   ): Observable<ApiResponse> {
-     let URL = `${url}/${this.uData.access_token}`
-    return this.apiService.send2ServerRelative(URL);
+    return this.apiService.send2ServerRelative(url);
   }
 
   async search() {

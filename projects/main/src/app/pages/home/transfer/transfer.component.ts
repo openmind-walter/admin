@@ -81,7 +81,7 @@ export class TransferComponent implements OnInit{
       }
 
      fetchSrcWallet() {
-        let resp = this.apiService.send2ServerRelative(`${this.requestEP}/${this.uData.access_token}`);
+        let resp = this.apiService.send2ServerRelative(`${this.requestEP}`);
         resp.subscribe((data) => {
           if (data.status == 'ok') {
             this.srcWallets = data.result;
@@ -117,10 +117,19 @@ export class TransferComponent implements OnInit{
       }
 
       loadWallets(event: any) { 
+        this.transferFG.patchValue({
+          src_wallet_id: '',
+          dest_wallet_id: '',
+          user_id: '',
+          amount: ''
+        })
         if(event.value == false) {
             this.parentTransfer=true;
             this.fetchUsers();
-    }
+          } else {
+            this.parentTransfer=false;
+            this.users=[];
+          }
 }
 
       loadDestWallet() {

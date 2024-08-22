@@ -50,7 +50,6 @@ export class AddUserComponent implements OnInit{
     data: User[] = [];
     user: User;
     roles: RoleList[] = [];
-    uData: any;
     uDataFields: any;
     isSubAccount = false;
     currencies: Currency[] = [];
@@ -60,6 +59,8 @@ export class AddUserComponent implements OnInit{
         email: new FormControl('',[Validators.required, this.emailValidator()]),
         name: new FormControl('', [Validators.required, this.customValidator()]),
         password: new FormControl('', [Validators.required]),
+        enableLossLimit: new FormControl(false),
+        lossLimit: new FormControl()
     })
     roleFG = new FormGroup({
       role: new FormControl('', Validators.required),
@@ -93,8 +94,6 @@ export class AddUserComponent implements OnInit{
     }
 
     fetchUser() {
-      let uData = this.apiService.getUserToken();
-      this.uData = uData;
       let uDataFields = this.apiService.getUserData();
       this.uDataFields = uDataFields;
     }
@@ -155,7 +154,8 @@ export class AddUserComponent implements OnInit{
                 NAME: formValues.name,
                 PASSWORD: formValues.password,
                 EMAIL: formValues.email,
-                PARENT_ID: this.uData.access_token
+                LOSS_LIMIT_ENABLED: formValues.enableLossLimit,
+                LOSS_LIMIT: formValues.lossLimit
             }
 
             let resp = this.apiService.send2ServerRelative(

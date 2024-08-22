@@ -50,7 +50,6 @@ export class UsersComponent implements AfterViewInit {
   displayedColumns: string[] = ['name', 'id','role', 'email', 'is_active', 'action'];
   data: User[] = [];
   user: UserDetail;
-  uData: any;
  
   isSearchResult = false;
   searchParam = new FormControl('');
@@ -67,9 +66,8 @@ export class UsersComponent implements AfterViewInit {
   // tslint:disable-next-line - Disables all
   constructor(private apiService: ApiService, private dialog: MatDialog, private router: Router) {
     this.maxLength = 100;
-    let user = this.apiService.getUserToken();
     this.apiService
-      .send2ServerRelative(`${this.requestEP}/count/${user.access_token}`)
+      .send2ServerRelative(`${this.requestEP}/count`)
       .subscribe((data) => {
         if (data.status == 'ok') {
           this.maxLength = data.result[0]['COUNT'];
@@ -79,8 +77,6 @@ export class UsersComponent implements AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    let uData = this.apiService.getUserToken();
-    this.uData = uData;
     console.log('INIT');
     // If the user changes the sort order, reset back to the first page.
     this.sort.sortChange.subscribe(() => {
@@ -129,7 +125,7 @@ export class UsersComponent implements AfterViewInit {
     order: string,
     page: number
   ): Observable<ApiResponse> {
-    let ep = `${url}${this.uData.access_token}/${page}/${this.itemsPerPage}/${sort}/${order}`;
+    let ep = `${url}${page}/${this.itemsPerPage}/${sort}/${order}`;
     return this.apiService.send2ServerRelative(ep);
   }
 
@@ -146,7 +142,6 @@ export class UsersComponent implements AfterViewInit {
       `${this.requestEP}/search/${this.searchParam.value}`
     );
     resp.subscribe((data) => {
-      console.log(data);
       if (data.status == 'ok') {
         this.data = data.result;
         this.resultsLength = data.result.length;
@@ -229,7 +224,9 @@ export interface User {
   CREATED_ON: string,
   IS_ACTIVE: boolean,
   ROLE_NAME: string,
-  PARENT_ID: string
+  PARENT_ID: string,
+  LOSS_LIMIT_ENABLED: boolean,
+  LOSS_LIMIT: number
 
 }
 

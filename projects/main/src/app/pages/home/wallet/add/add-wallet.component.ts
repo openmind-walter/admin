@@ -71,7 +71,7 @@ export class AddWalletComponent implements OnInit{
       async fetchData() {
         let uData = this.apiService.getUserToken();
         this.uData = uData;
-        let resp = this.apiService.send2ServerRelative(`${this.requestEP}/${uData.access_token}`);
+        let resp = this.apiService.send2ServerRelative(`${this.requestEP}`);
         resp.subscribe((data) => {
           if (data.status == 'ok') {
             this.data = data.result;
