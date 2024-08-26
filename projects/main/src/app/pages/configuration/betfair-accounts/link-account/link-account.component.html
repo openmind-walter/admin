@@ -1,0 +1,38 @@
+<mat-card class="cardWithShadow theme-card">
+    <div class="p-30">
+      <div class="row justify-content-between" >
+        <div>
+        <mat-card-title class="m-b-0">
+          Link BF Account
+        </mat-card-title>
+        <mat-card-subtitle> {{bf_username}}</mat-card-subtitle>
+        </div>
+        <div class=" d-flex text-right">
+          <button mat-flat-button color="primary"  [routerLink] ="['/configuration/betfair-accounts']">Back</button>
+        </div>
+      </div>
+        
+    </div>
+
+    <mat-card-content class="b-t-1">
+      <div class="p-15 rounded b-1 m-b-16 m-x-18">
+
+        <mat-list #userList>
+          @for (user of users; track user) {
+            <mat-list-item>
+              <div class="row justify-content-between">
+                <div class="col-4">
+                  {{user.NAME}}
+                </div>
+                <div class="text-right col-8 ">
+                  <mat-checkbox [checked]="user.IS_ACTIVE" (change)="onCheckBoxClick(user.ID, $event)"></mat-checkbox>
+                </div>
+              </div>
+              
+            </mat-list-item>
+          }
+        </mat-list>
+      </div>
+      
+    </mat-card-content>
+</mat-card>
