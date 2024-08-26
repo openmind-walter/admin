@@ -139,7 +139,6 @@ export class AddAccountComponent implements OnInit {
     this.validateAccount();
     if (this.accountFG.valid) {
       let formValues = this.accountFG.value;
-      let uData = this.apiService.getUserToken();
       let body = {
         USERNAME: formValues.username,
         PASSWORD: formValues.password,
@@ -168,7 +167,7 @@ export class AddAccountComponent implements OnInit {
 
     if(formValues.type == 'BF') {
       let activeBFAccount = this.data.filter(item => item.IS_ACTIVE == true && item.ACCOUNT_TYPE == 'BF' && item.USER_ID == this.uData.ID).length > 0;
-      if(activeBFAccount) {
+      if(activeBFAccount && this.uData.ROLE == 'super_master') {
         this.accountFG.get('type')?.setErrors({activeBFAccountExists: true})
       }
 

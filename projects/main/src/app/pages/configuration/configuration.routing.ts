@@ -3,6 +3,7 @@ import { ExchangeRateComponent } from "./exchange-rate/exchange-rate.component";
 import { BetfairAccountsComponent } from "./betfair-accounts/betfair-accounts.component";
 import { AddAccountComponent } from "./betfair-accounts/add-account/add-account.component";
 import { EditAccountComponent } from "./betfair-accounts/edit-account/edit-account.component";
+import { LinkAccountComponent } from "./betfair-accounts/link-account/link-account.component";
 
 export const ConfigurationRoutes: Routes = [
     {
@@ -23,6 +24,10 @@ export const ConfigurationRoutes: Routes = [
           {
             path: 'edit-account',
             component: EditAccountComponent
+          },
+          {
+            path: 'link-account/:ID',
+            component: LinkAccountComponent
           }
         ]
     }

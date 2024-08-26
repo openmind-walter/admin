@@ -55,8 +55,14 @@
               <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Type</mat-label>
               <mat-form-field appearance="outline" class="w-100">
                 <mat-select formControlName="type">
-                    <mat-option value="BF">BF</mat-option>
-                    <mat-option value="Quote">Quote</mat-option>
+                  @if (uData.ROLE == 'super_admin') {
+                    <mat-option value="quote">Quote</mat-option>
+                  } @else {
+                     <mat-option value="BF">BF</mat-option>
+                  }
+                  
+                 
+                    
                   </mat-select>
 
                   @if(accountFG.get('type')?.hasError('activeBFAccountExists')) {

@@ -19,7 +19,7 @@
         </div>
 
         <div class="">
-          <button mat-stroked-button class="" color="primary" [routerLink]="['/configuration/add-account']" disabled={{isSuperAdmin}}>
+          <button mat-stroked-button class="" color="primary" [routerLink]="['/configuration/add-account']" disabled={{!canCreateAccount}}>
             Create New
           </button>
         </div>
@@ -108,9 +108,9 @@
                   <i-tabler name="eye" class="icon-18 d-flex align-items-center"></i-tabler>
                 </button>
       
-                <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="openDialog(row.USERNAME, '0ms', '0ms')">
-                  <i-tabler name="trash" class="icon-18 d-flex align-items-center"></i-tabler>
-                </button>
+                <a mat-icon-button class="" [routerLink]="['/configuration/link-account', row.ID]" [queryParams]="{ name: row.NAME }">
+                  <i-tabler name="link" class="icon-18 d-flex align-items-center"></i-tabler> 
+                </a>
               </div>
             </td>
           </ng-container>

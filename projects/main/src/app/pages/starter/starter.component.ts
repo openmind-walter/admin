@@ -63,6 +63,7 @@ export class StarterComponent implements AfterViewInit, OnInit{
   
   isLoadingResults = true;
   isRateLimitReached = false;
+  isSuperAdmin = false;
 
   readonly range = new FormGroup({
     start: new FormControl<Date | null>(null),
@@ -76,6 +77,8 @@ export class StarterComponent implements AfterViewInit, OnInit{
   ) {}
 
   ngOnInit(): void {
+    let user = this.apiService.getUserData();
+    this.isSuperAdmin = user.ROLE=='super_admin';
     this.fetchData();
   }
 

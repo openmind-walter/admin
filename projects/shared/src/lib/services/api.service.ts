@@ -71,7 +71,7 @@ export class ApiService {
       REFRESH_TOKEN: oUserData.refresh_token,
       TOKEN: oUserData.access_token,
     };
-    this.send2ServerRelative('refresh', true, obj).subscribe((data: any) => {
+    this.send2ServerRelative('auth/renew', true, obj).subscribe((data: any) => {
       this.saveUserToken(data);
       this.$tokenRefreshed.next(true);
     });

@@ -21,7 +21,7 @@ export const navItems: NavItem[] = [
   {
     displayName: 'Betting P/L',
     iconName: 'home',
-    route: '/reports',
+    route: '/starter',
   },
   {
     displayName: 'Account Statement',

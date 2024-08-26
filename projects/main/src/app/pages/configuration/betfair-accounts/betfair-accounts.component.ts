@@ -24,7 +24,6 @@ import {
   MatDialogRef,
   MAT_DIALOG_DATA,
 } from '@angular/material/dialog';
-import { ConfirmationDialogComponent } from '../../dialog/confirmation-dialog.component';
 
 @Component({
   selector: 'betfair-accounts',
@@ -69,6 +68,7 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
   isLoadingResults = true;
   isRateLimitReached = false;
   isSuperAdmin = false;
+  canCreateAccount = false;
 
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
@@ -91,10 +91,11 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
   }
 
   ngOnInit(): void {
-    let uData = this.apiService.getUserToken();
-    this.uData = uData;
     let user = this.apiService.getUserData();
+    this.uData = user;
     this.isSuperAdmin = user.ROLE == 'super_admin';
+    this.canCreateAccount = user.PERMISSIONS.includes('canCreateBetFairAccount') 
+    || user.PERMISSIONS.includes('canCreateQuoteAccount');
   }
   ngAfterViewInit(): void {
     // If the user changes the sort order, reset back to the first page.
@@ -143,7 +144,7 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
     order: string,
     page: number,
   ): Observable<ApiResponse> {
-    let ep = `${url}${this.uData.access_token}/${page}/${this.itemsPerPage}/${sort}/${order}`;
+    let ep = `${url}${page}/${this.itemsPerPage}/${sort}/${order}`;
     return this.apiService.send2ServerRelative(ep);
   }
 
@@ -188,24 +189,6 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
     });
   }
 
-  openDialog(
-    username: string,
-    enterAnimationDuration: string,
-    exitAnimationDuration: string,
-  ): void {
-    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      width: '290px',
-      enterAnimationDuration,
-      exitAnimationDuration,
-      data: {
-        onDelete: () => this.deleteAccount(username),
-      },
-    });
-
-    dialogRef.afterClosed().subscribe((result) => {
-      console.log(result);
-    });
-  }
 
   onCheckBoxClick(username: string, accountType: string, event: any) {
     let body = {
