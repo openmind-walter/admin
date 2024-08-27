@@ -48,6 +48,7 @@ import {
 })
 export class BetfairAccountsComponent implements AfterViewInit, OnInit {
   requestEP = 'bf_account';
+  linkedRequestEP = 'bf_account_link'
   displayedColumns: string[] = [
     'username',
     'currency_code',
@@ -69,6 +70,7 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
   isRateLimitReached = false;
   isSuperAdmin = false;
   canCreateAccount = false;
+  viewLinkedAccount = false;
 
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
@@ -96,6 +98,7 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
     this.isSuperAdmin = user.ROLE == 'super_admin';
     this.canCreateAccount = user.PERMISSIONS.includes('canCreateBetFairAccount') 
     || user.PERMISSIONS.includes('canCreateQuoteAccount');
+
   }
   ngAfterViewInit(): void {
     // If the user changes the sort order, reset back to the first page.
@@ -107,6 +110,7 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
 
   
   async refreshData() {
+    this.viewLinkedAccount=false;
     merge(this.sort.sortChange, this.paginator.page)
       .pipe(
         startWith({}),
@@ -159,6 +163,21 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
     }
     let resp = this.apiService.send2ServerRelative(
       `${this.requestEP}/search/${this.searchParam.value}`,
+    );
+    resp.subscribe((data) => {
+      console.log(data);
+      if (data.status == 'ok') {
+        this.data = data.result;
+        this.resultsLength = data.result.length;
+        this.isSearchResult = true;
+      }
+    });
+  }
+
+  fetchLinkedAccount() {
+    this.viewLinkedAccount = true;
+    let resp = this.apiService.send2ServerRelative(
+      `${this.linkedRequestEP}`,
     );
     resp.subscribe((data) => {
       console.log(data);

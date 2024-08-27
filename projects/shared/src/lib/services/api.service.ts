@@ -65,28 +65,33 @@ export class ApiService {
   }
 
   performTokenRefresh() {
-    let oUserData = this.getUserToken();
-    let obj = {
-      EMAIL: oUserData.EMAIL,
-      REFRESH_TOKEN: oUserData.refresh_token,
-      TOKEN: oUserData.access_token,
-    };
-    this.send2ServerRelative('auth/renew', true, obj).subscribe((data: any) => {
-      this.saveUserToken(data);
-      this.$tokenRefreshed.next(true);
-    });
+    let url = environment.bURL + '/v1/auth/renew';
+    this.send2Server(url, true).subscribe(
+      (response: any) => {
+        console.log(response);
+        if (response) {
+          let oUserData = {
+            access_token: response.access_token,
+            refresh_token: response.refresh_token,
+            user: response.user_fields,
+          };
+          this.saveUserToken(oUserData);
+          this.$tokenRefreshed.next(true);
+        }
+      },
+    );
   }
 
-  // send2Server(
-  //   url: string,
-  //   bPost: boolean = false,
-  //   oItem: any = null
-  // ): Observable<any> {
-  //   if (bPost) {
-  //     return this.http.post<ApiResponse>(url, oItem, this.getHeaders());
-  //   }
-  //   return this.http.get<ApiResponse>(url, this.getHeaders());
-  // }
+  send2Server(
+    url: string,
+    bPost: boolean = false,
+    oItem: any = null
+  ): Observable<any> {
+    if (bPost) {
+      return this.http.post<ApiResponse>(url, oItem, this.getHeaders());
+    }
+    return this.http.get<ApiResponse>(url, this.getHeaders());
+  }
 
   getURL() {
     return environment.sURL;
@@ -110,10 +115,10 @@ export class ApiService {
       return true;
     }
     try {
-      const data: any = await this.send2ServerRelative('auth/admin_login', true, {
+      const data: any = await this.send2ServerRelative('auth/login', true, {
         USERNAME: uname,
         PASSWORD: pwd,
-        COUNTRY_CODE: code
+        COUNTRY_CODE: 'ET'
       }).toPromise();
       let oUserData = {
         access_token: data.access_token,

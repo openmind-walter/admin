@@ -43,6 +43,13 @@
       }
 
       <div class="betkit-table-container responsive-table">
+        @if(viewLinkedAccount) {
+          <button mat-stroked-button (click)="refreshData()">Back</button>
+        } @else {
+         <button mat-stroked-button (click)="fetchLinkedAccount()">View Linked Account</button>
+
+        }
+
         <table mat-table [dataSource]="data" matSort matSortActive="is_active" matSortDisableClear
           matSortDirection="desc">
 
@@ -103,15 +110,21 @@
               Action
             </th>
             <td mat-cell *matCellDef="let row">
+              @if (!viewLinkedAccount) {
               <div class="f-s-14 d-flex">
                 <button mat-icon-button class="d-flex align-items-center justify-content-center" routerLink="/configuration/edit-account" [queryParams]="{ username: row.USERNAME }">
                   <i-tabler name="eye" class="icon-18 d-flex align-items-center"></i-tabler>
                 </button>
       
+                @if (uData.PERMISSIONS.includes('canLinkAccount')) {
                 <a mat-icon-button class="" [routerLink]="['/configuration/link-account', row.ID]" [queryParams]="{ name: row.NAME }">
                   <i-tabler name="link" class="icon-18 d-flex align-items-center"></i-tabler> 
                 </a>
+                }
+                
               </div>
+              }
+             
             </td>
           </ng-container>
 

@@ -5,6 +5,7 @@ import { ExchangeRateComponent } from './exchange-rate/exchange-rate.component';
 import { BetfairAccountsComponent } from './betfair-accounts/betfair-accounts.component';
 import { AddAccountComponent } from './betfair-accounts/add-account/add-account.component';
 import { LinkAccountComponent } from './betfair-accounts/link-account/link-account.component';
+import { ChangePasswordComponent } from './change-password/change-password.component';
 
 
 @NgModule({
@@ -13,7 +14,8 @@ import { LinkAccountComponent } from './betfair-accounts/link-account/link-accou
       ExchangeRateComponent,
       BetfairAccountsComponent,
       AddAccountComponent,
-      LinkAccountComponent
+      LinkAccountComponent,
+      ChangePasswordComponent
 
     ],
     declarations: [],
