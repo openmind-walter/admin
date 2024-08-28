@@ -53,12 +53,15 @@ export class AddAccountComponent implements OnInit {
   countryEP = 'country';
   currencyEP = 'currency';
   accountEP = 'bf_account';
+  linkedRequestEP = 'bf_account_link'
   whiteLabelEP = 'white_label';
   wl: WhiteLabel;
   countries: any[] = [];
   currencies: Currency[] = [];
   data: BetfairAccount[] = [];
+  linkedAccounts: BetfairAccount[] = [];
   uData: any;
+  isActive = true;
   accountFG = new FormGroup({
     selectedCountry: new FormControl('', Validators.required),
     selectedCurrency: new FormControl('', Validators.required),
@@ -90,7 +93,7 @@ export class AddAccountComponent implements OnInit {
     this.fetchCountries();
     this.fetchCurrencies();
     this.fetchData();
-    this.fetchWl();
+    this.fetchLinkedAccount();
   }
 
   fetchUser() {
@@ -125,12 +128,13 @@ export class AddAccountComponent implements OnInit {
     });
   }
 
-  async fetchWl() {
-    let uData = this.apiService.getUserData();
-    let resp = this.apiService.send2ServerRelative(`${this.whiteLabelEP}/${uData.PARERNT_ID}`);
+  fetchLinkedAccount() {
+    let resp = this.apiService.send2ServerRelative(
+      `${this.linkedRequestEP}`,
+    );
     resp.subscribe((data) => {
       if (data.status == 'ok') {
-        this.wl = data.result[0];
+        this.linkedAccounts = data.result;
       }
     });
   }
@@ -146,7 +150,8 @@ export class AddAccountComponent implements OnInit {
         CURRENCY_CODE: formValues.selectedCurrency,
         COUNTRY_CODE: formValues.selectedCountry,
         APP_KEY: formValues.appKey,
-        IS_SELF_FUNDED: formValues.isSelfFunded     
+        IS_SELF_FUNDED: formValues.isSelfFunded,
+        IS_ACTIVE: this.isActive     
       };
 
       let resp = this.apiService.send2ServerRelative(
@@ -167,8 +172,10 @@ export class AddAccountComponent implements OnInit {
 
     if(formValues.type == 'BF') {
       let activeBFAccount = this.data.filter(item => item.IS_ACTIVE == true && item.ACCOUNT_TYPE == 'BF' && item.USER_ID == this.uData.ID).length > 0;
-      if(activeBFAccount && this.uData.ROLE == 'super_master') {
-        this.accountFG.get('type')?.setErrors({activeBFAccountExists: true})
+
+      if((activeBFAccount && this.uData.ROLE == 'super_master') || this.linkedAccounts.length > 0) {
+        this.isActive = false;
+        // this.accountFG.get('type')?.setErrors({activeBFAccountExists: true})
       }
 
     } else {

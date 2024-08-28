@@ -58,6 +58,8 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
     'action',
   ];
   data: BetfairAccount[] = [];
+  linkedAccounts: BetfairAccount[] = [];
+
   uData: any;
 
   isSearchResult = false;
@@ -98,6 +100,7 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
     this.isSuperAdmin = user.ROLE == 'super_admin';
     this.canCreateAccount = user.PERMISSIONS.includes('canCreateBetFairAccount') 
     || user.PERMISSIONS.includes('canCreateQuoteAccount');
+    this.fetchLinkedAccount();
 
   }
   ngAfterViewInit(): void {
@@ -175,19 +178,23 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
   }
 
   fetchLinkedAccount() {
-    this.viewLinkedAccount = true;
     let resp = this.apiService.send2ServerRelative(
       `${this.linkedRequestEP}`,
     );
     resp.subscribe((data) => {
-      console.log(data);
       if (data.status == 'ok') {
-        this.data = data.result;
-        this.resultsLength = data.result.length;
-        this.isSearchResult = true;
+        this.linkedAccounts = data.result;
       }
     });
   }
+
+  showLinkedAccounts() {
+    this.viewLinkedAccount = true;
+    this.resultsLength = this.linkedAccounts.length;
+    this.isSearchResult = true;
+  }
+
+
 
   confirmDeleteDialog(username: string) {}
 
@@ -209,38 +216,43 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
   }
 
 
-  onCheckBoxClick(username: string, accountType: string, event: any) {
+  onCheckBoxClick(username: string, id:number, accountType: string, event: any) {
     let body = {
       IS_ACTIVE: event.checked,
       USERNAME: username,
+      BF_ACCOUNT_ID: id
     };
+    let url = this.viewLinkedAccount ? this.linkedRequestEP: this.requestEP;
 
-    if(event.checked && accountType=='BF') {
-      let index = this.data.findIndex(bf => bf.IS_ACTIVE && bf.ACCOUNT_TYPE=='BF') == -1;
+    if(event.checked) {
+      let index = this.data.findIndex(bf => bf.IS_ACTIVE) == -1 && this.linkedAccounts.findIndex(bl => bl.IS_ACTIVE) == -1;
       if(index) {
         let resp = this.apiService.send2ServerRelative(
-          this.requestEP + '/enable_disable',
+          `${url}/enable_disable`,
           true,
           body,
         );
         resp.subscribe((data) => {
           if (data.status == 'ok') 
-            this.refreshData();
+            this.viewLinkedAccount ?this.fetchLinkedAccount() : this.refreshData();
+            console.log('success')
         });
       } else {
         console.log('Active account already exists'); // show this to user as error
-        this.refreshData();
+        this.viewLinkedAccount?this.fetchLinkedAccount() : this.refreshData();
+
       }
 
     } else {
     let resp = this.apiService.send2ServerRelative(
-      this.requestEP + '/enable_disable',
+      `${url}/enable_disable`,
       true,
       body,
     );
     resp.subscribe((data) => {
       if (data.status == 'ok') 
-        this.refreshData();
+        this.viewLinkedAccount?this.fetchLinkedAccount() : this.refreshData();
+        console.log('success')
     });
   }
 }
@@ -257,5 +269,6 @@ export interface BetfairAccount {
   APP_KEY: string;
   IS_ACTIVE: boolean;
   IS_SELF_FUNDED: boolean;
-  WHITE_LABEL_ID: number
+  WHITE_LABEL_ID: number,
+  BF_ACCOUNT_ID: number
 }

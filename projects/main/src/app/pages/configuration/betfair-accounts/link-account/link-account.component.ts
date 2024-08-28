@@ -47,18 +47,18 @@ export class LinkAccountComponent implements OnInit{
     addNew = false;
     accountUsers: BFUser[] = [];
     users: User[]=[];
+    usersList: User[]=[];
     
 
     constructor(private apiService: ApiService, private router: Router,  private activatedRoute: ActivatedRoute) {}
 
     ngOnInit(): void {
-      this.fetch(); 
       this.bf_id = this.activatedRoute.snapshot.params['ID'];
       this.activatedRoute.queryParamMap.subscribe(p => {
         this.bf_username = p.get('name');
       });
+      this.fetch();
       this.fetchAccountUsers();
-
     }
 
       async fetch() {
@@ -70,36 +70,26 @@ export class LinkAccountComponent implements OnInit{
         });
       }
 
-       fetchAccountUsers() {
-         //fetch users from bf account link
+       async fetchAccountUsers() {
+         //fetch users from bf account link where is active
          let resp = this.apiService.send2ServerRelative(`${this.requestEP}/get/${this.bf_id}`);
-         console.log(`${this.requestEP}/get/${this.bf_id}`)
-         resp.subscribe((data) => {
+         resp.subscribe(async (data) => {
            if (data.status == 'ok') {
              this.accountUsers = data.result;
-             let filteredUsers = this.filterUserList(data.result);
-             this.users = filteredUsers;
+             await this.filterUserList();
            }
          });
       }
 
-      filterUserList(accountUsers: BFUser[]) {
-        let users = this.users.reduce(
-          (urs: User[], currentItem1) => {
-            let matchingItem = accountUsers.find(
-              (item) => item.USER_ID === currentItem1.ID,
-            );
-            if (matchingItem) {
-              urs.push({ ...currentItem1, IS_ACTIVE: true });
-            } else {
-              urs.push({ ...currentItem1, IS_ACTIVE: false });
-            }
-            return urs;
-          },
-          [],
-        );
-    
-        return users;
+      async filterUserList() {
+        const activeUserIds = new Set(this.accountUsers.map(item => item.USER_ID));
+        // Map through users and determine if they are linked
+        const mapedUsers = this.users.map(currentItem1 => ({
+          ...currentItem1,
+          IS_LINKED: activeUserIds.has(currentItem1.ID),
+        }));
+      
+        this.usersList=mapedUsers;
       }
 
       onCheckBoxClick(userId: string, event: any) {
@@ -112,7 +102,7 @@ export class LinkAccountComponent implements OnInit{
         if (event.checked) {
           path = `${this.requestEP}`;
         } else {
-          path = `${this.requestEP}/deactivate`;
+          path = `${this.requestEP}/unlink`;
         }
     
         let resp = this.apiService.send2ServerRelative(

@@ -226,7 +226,8 @@ export interface User {
   ROLE_NAME: string,
   PARENT_ID: string,
   LOSS_LIMIT_ENABLED: boolean,
-  LOSS_LIMIT: number
+  LOSS_LIMIT: number,
+  IS_LINKED: boolean
 
 }
 
