@@ -39,7 +39,6 @@ export class CommissionComponent implements OnInit {
     commissionFG = new FormGroup({
       rate: new FormControl('', Validators.required)
     })
-    uData: any;
     commissionHierarchy: any;
     totalCommission: number;
     editingRowIndex = '';
@@ -47,15 +46,8 @@ export class CommissionComponent implements OnInit {
     constructor(private apiService: ApiService, private router: Router) {}
 
    ngOnInit(): void {
-    this.fetchUser();
     this.fetchSports();
    } 
-
-   fetchUser() {
-    let user = this.apiService.getUserToken();
-    this.uData = user;
-   }
-
     async fetchSports() {
       let resp = this.apiService.send2ServerRelative(
           `${this.sportsEP}`
@@ -73,29 +65,28 @@ export class CommissionComponent implements OnInit {
   
      fetchCommissions(sports: Sport[]) {
       let resp = this.apiService.send2ServerRelative(
-          `${this.requestEP}/${this.uData.access_token}`
+          `${this.requestEP}`
         );
   
         resp.subscribe((data) => {
           if (data.status == 'ok') {
-              let commissions = data.result;
-              
-              let activeSports = sports.reduce(
-                (sps: Sport[], currentItem1) => {
-                  let matchingItem = commissions.find(
-                    (item: Commission) => item.SPORT_ID === currentItem1.SPORT_ID,
-                  );
-                  if (matchingItem) {
-                    sps.push({ ...currentItem1, RATE: matchingItem.RATE });
-                  } else {
-                    sps.push({ ...currentItem1, RATE: null})
-                  }
-                  return sps;
-                },
-                [],
-              );
-              
-              this.activeSports = activeSports;
+
+            let commissions = data.result;
+            // Create a map for quick lookup of commissions by SPORT_ID
+            const commissionMap = new Map<string, Commission>();
+            commissions.forEach((commission: Commission) => {
+              commissionMap.set(commission.SPORT_ID, commission);
+            });
+
+            let activeSports = sports.map((currentItem1: Sport) => {
+              const matchingItem = commissionMap.get(currentItem1.SPORT_ID);
+              return {
+                ...currentItem1,
+                RATE: matchingItem ? matchingItem.RATE : null,
+              };
+            });
+
+            this.activeSports = activeSports;
           } else {
             //Show error
           }
@@ -105,7 +96,7 @@ export class CommissionComponent implements OnInit {
 
    fetchCommissionHierarchy(sportId: string) {
     let resp = this.apiService.send2ServerRelative(
-        `${this.requestEP}/hierarchy/${this.uData.access_token}/${sportId}`
+        `${this.requestEP}/hierarchy/${sportId}`
       );
 
       resp.subscribe((data) => {
@@ -149,7 +140,6 @@ export class CommissionComponent implements OnInit {
             
             let body = {
               SPORT_ID: this.editingRowIndex,
-              USER_ID: this.uData.access_token,
               RATE: rate,
           }
   
@@ -178,7 +168,6 @@ updateCommission() {
       
       let body = {
         SPORT_ID: this.editingRowIndex,
-        USER_ID: this.uData.access_token,
         RATE: rate,
     }
 

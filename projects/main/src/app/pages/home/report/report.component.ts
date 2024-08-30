@@ -49,7 +49,6 @@ export class ReportComponent implements OnInit{
     walletEP = 'wallet';
     wallets: Wallet[] = [];
     users: User[] = [];
-    uData: any;
     error: boolean=false;
     errorMsg: string;
 
@@ -66,14 +65,8 @@ export class ReportComponent implements OnInit{
     constructor(private apiService: ApiService, private router: Router) {}
 
     ngOnInit(): void {
-      this.fetchUser(); 
       this.fetchUsers();
     }
-
-      async fetchUser() {
-        let uData = this.apiService.getUserToken();
-        this.uData = uData;
-      }
 
       fetchUsers() {
         let resp = this.apiService.send2ServerRelative(`${this.userEP}`);
@@ -105,6 +98,10 @@ export class ReportComponent implements OnInit{
             
           }
         });
+      }
+
+      formatNumber(value:number) {
+        return Number(value).toFixed(2);
       }
 }
 

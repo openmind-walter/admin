@@ -28,11 +28,11 @@ export const navItems: NavItem[] = [
     iconName: 'home',
     route: '/reports',
   },
-  {
-    displayName: 'Activity Report',
-    iconName: 'home',
-    route: '/reports',
-  },
+  // {
+  //   displayName: 'Activity Report',
+  //   iconName: 'home',
+  //   route: '/reports',
+  // },
   {
     displayName: 'Bet Status',
     iconName: 'home',
@@ -43,11 +43,11 @@ export const navItems: NavItem[] = [
     iconName: 'home',
     route: 'home/white-label',
   },
-  {
-    displayName: 'Notificaions',
-    iconName: 'home',
-    route: '/reports',
-  },
+  // {
+  //   displayName: 'Notificaions',
+  //   iconName: 'home',
+  //   route: '/reports',
+  // },
   {
     displayName: 'Wallets',
     iconName: 'home',
@@ -79,16 +79,16 @@ export const navItems: NavItem[] = [
     iconName: 'home',
     route: 'configuration/betfair-accounts',
   },
-  {
-    displayName: 'Live Score',
-    iconName: 'home',
-    route: '/wl',
-  },
-  {
-    displayName: 'Live Stream',
-    iconName: 'home',
-    route: '/wl',
-  },
+  // {
+  //   displayName: 'Live Score',
+  //   iconName: 'home',
+  //   route: '/wl',
+  // },
+  // {
+  //   displayName: 'Live Stream',
+  //   iconName: 'home',
+  //   route: '/wl',
+  // },
   {
     displayName: 'Commission',
     iconName: 'home',

@@ -47,6 +47,8 @@ export class SportsComponent implements OnInit{
     addNew = false;
     wlSports: WhiteLabelSport[] = [];
     sports: SportList[]=[];
+    data: SportList[]=[];
+
     
 
     constructor(private apiService: ApiService, private router: Router,  private activatedRoute: ActivatedRoute) {}
@@ -73,32 +75,22 @@ export class SportsComponent implements OnInit{
       fetchWlSports(id: number) {
          //fetch white label sports if there are already linked
          let resp = this.apiService.send2ServerRelative(`${this.requestEP}/${id}`);
-         resp.subscribe((data) => {
+         resp.subscribe(async(data) => {
            if (data.status == 'ok') {
              this.wlSports = data.result;
-             let updatedSports = this.updateSportList(data.result);
-             this.sports = updatedSports;
+             await this.updateSportList();
            }
          });
       }
 
-      updateSportList(wlSports: WhiteLabelSport[]) {
-        let sports = this.sports.reduce(
-          (sprts: SportList[], currentItem1) => {
-            let matchingItem = wlSports.find(
-              (item) => item.SPORT_ID === currentItem1.SPORT_ID,
-            );
-            if (matchingItem) {
-              sprts.push({ ...currentItem1, IS_ACTIVE: true });
-            } else {
-              sprts.push({ ...currentItem1, IS_ACTIVE: false });
-            }
-            return sprts;
-          },
-          [],
-        );
-    
-        return sports;
+      async updateSportList() {
+        const activeSportIds = new Set(this.wlSports.map(item => item.SPORT_ID));
+        const mapedSports = this.sports.map(currentItem1 => ({
+          ...currentItem1,
+          IS_ACTIVE: activeSportIds.has(currentItem1.SPORT_ID),
+        }));
+      
+        this.data=mapedSports;
       }
 
       onCheckBoxClick(sportId: string, event: any) {

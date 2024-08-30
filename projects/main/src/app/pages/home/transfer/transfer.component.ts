@@ -71,14 +71,8 @@ export class TransferComponent implements OnInit{
     constructor(private apiService: ApiService, private router: Router) {}
 
     ngOnInit(): void {
-      this.fetchUser(); 
       this.fetchSrcWallet();
     }
-
-      async fetchUser() {
-        let uData = this.apiService.getUserToken();
-        this.uData = uData;
-      }
 
      fetchSrcWallet() {
         let resp = this.apiService.send2ServerRelative(`${this.requestEP}`);
@@ -161,5 +155,9 @@ export class TransferComponent implements OnInit{
                 }
               });
         }
+      }
+
+      formatNumber(value:number) {
+        return Number(value).toFixed(2);
       }
 }

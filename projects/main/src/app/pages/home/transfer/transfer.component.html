@@ -24,7 +24,7 @@
                   @for(option of srcWallets; track option) {
                   <mat-option [value]="option.ID">{{
                     option.CURRENCY_CODE 
-                    }}({{option.BALANCE}})</mat-option>
+                    }} {{ formatNumber(option.BALANCE) }}</mat-option>
                   }
                 </mat-select>
               </mat-form-field>
@@ -51,7 +51,7 @@
                     @for(option of destWallets; track option) {
                     <mat-option [value]="option.ID">{{
                       option.CURRENCY_CODE
-                      }}({{option.BALANCE}})</mat-option>
+                      }} {{ formatNumber(option.BALANCE) }}</mat-option>
                     }
                   </mat-select>
               </mat-form-field>

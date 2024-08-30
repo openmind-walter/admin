@@ -155,6 +155,7 @@ export interface Market {
 }
 
 export interface MarketDetail {
+  NAME: string, //user name
   SELECTION_NAME: string,
   EVENT_NAME: string,
   SIDE: string,

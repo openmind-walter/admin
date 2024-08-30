@@ -30,7 +30,6 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
   userEP = 'users';
   data: WhiteLabel[]=[];
   users: User[] = [];
-  uData: any;
   user: any;
   displayedColumns: string[] = ['name', 'user', 'is_active', 'sports', 'countries', 'accounts'];
 
@@ -42,8 +41,6 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
   constructor(private apiService: ApiService, private router: Router, private fb: FormBuilder) {}
 
   ngOnInit(): void {
-    let uData = this.apiService.getUserToken();
-    this.uData = uData;
     let user = this.apiService.getUserData();
     this.user = user;
   }
@@ -88,7 +85,7 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
   fetch(
     url: string,
   ): Observable<ApiResponse> {
-    let URL = this.user.ROLE == 'admin' ? `${url}/${this.uData.access_token}` : url //Admin should only see the white label assigned to it.
+    let URL = this.user.ROLE == 'admin' ? `${url}/user` : url //Admin should only see the white label assigned to it.
     return this.apiService.send2ServerRelative(URL);
   }
 

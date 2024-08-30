@@ -36,12 +36,11 @@
         }
         @if(isRateLimitReached) {
         <div class="betkit-rate-limit-reached">
-        Unable to load Accounts.
+          Unable To Load Accounts.
         </div>
         }
       </div>
       }
-
       <div class="betkit-table-container responsive-table">
         @if(viewLinkedAccount) {
           <button mat-stroked-button (click)="refreshData()">Back</button>

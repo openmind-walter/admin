@@ -7,20 +7,6 @@
    
         <mat-card-content class="b-t-1">
             <div class="betkit-container m-t-30">
-                <!-- @if(isLoadingResults || isRateLimitReached) {
-                <div class="betkit-loading-shade">
-                  @if(isLoadingResults) {
-                  <mat-spinner></mat-spinner>
-                  }
-                  @if(isRateLimitReached) {
-                  <div class="betkit-rate-limit-reached">
-                    Exchange Rates' API rate limit has been reached. It will be reset in one
-                    minute.
-                  </div>
-                  }
-                </div>
-                } -->
-          
                 <div class="betkit-table-container responsive-table" [formGroup]="commissionFG">
                   <table mat-table [dataSource]="activeSports" matSort matSortActive="name" matSortDisableClear
                     matSortDirection="desc">

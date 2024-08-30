@@ -37,7 +37,6 @@ export class RiskComponent implements OnInit {
     sportId: number;
     displayedColumns: string[] = ['name', 'rate', 'action', 'add_row'];
     editingRowIndex = '';
-    uData: any;
     riskHierarchy: any;
     totalRisk = 0;
     maxAllowedRisk: number;
@@ -58,15 +57,8 @@ export class RiskComponent implements OnInit {
     }
 
    ngOnInit(): void {
-    this.fetchUser();
     this.fetchSports();
    } 
-
-   fetchUser() {
-    let user = this.apiService.getUserToken();
-    this.uData = user;
-   }
-
    
    async fetchSports() {
     let resp = this.apiService.send2ServerRelative(
@@ -84,31 +76,29 @@ export class RiskComponent implements OnInit {
     }
 
    fetchRisks(sports: Sport[]) {
-    let sportsWithRisk: Sport[]=[];
     let resp = this.apiService.send2ServerRelative(
-        `${this.requestEP}/${this.uData.access_token}`
+        `${this.requestEP}`
       );
 
       resp.subscribe((data) => {
         if (data.status == 'ok') {
-            let risks = data.result;
-            
-            let activeSports = sports.reduce(
-              (sps: Sport[], currentItem1) => {
-                let matchingItem = risks.find(
-                  (item: Risk) => item.SPORT_ID === currentItem1.SPORT_ID,
-                );
-                if (matchingItem) {
-                  sps.push({ ...currentItem1, RATE: matchingItem.RATE });
-                } else {
-                  sps.push({ ...currentItem1, RATE: null})
-                }
-                return sps;
-              },
-              [],
-            );
-            
-            this.activeSports = activeSports;
+
+          let risks = data.result;
+          // Create a map for quick lookup of risks by SPORT_ID
+          const riskMap = new Map<string, Risk>();
+          risks.forEach((risk: Risk) => {
+            riskMap.set(risk.SPORT_ID, risk);
+          });
+
+          // Reduce sports to activeSports using the riskMap
+          let activeSports = sports.map((currentItem1: Sport) => {
+            const matchingItem = riskMap.get(currentItem1.SPORT_ID);
+            return {
+              ...currentItem1,
+              RATE: matchingItem ? matchingItem.RATE : null,
+            };
+          });
+          this.activeSports = activeSports;
         } else {
           //Show error
         }
@@ -124,7 +114,7 @@ export class RiskComponent implements OnInit {
     } else {
 
        let resp = this.apiService.send2ServerRelative(
-        `${this.requestEP}/hierarchy/${this.uData.access_token}/${sport.SPORT_ID}`
+        `${this.requestEP}/hierarchy/${sport.SPORT_ID}`
       );
 
       resp.subscribe((data) => {
@@ -149,7 +139,6 @@ export class RiskComponent implements OnInit {
         
           let body = {
               SPORT_ID: this.editingRowIndex,
-              USER_ID: this.uData.access_token,
               RATE: rate,
           }
   
@@ -173,7 +162,6 @@ export class RiskComponent implements OnInit {
             
               let body = {
                   SPORT_ID: this.editingRowIndex,
-                  USER_ID: this.uData.access_token,
                   RATE: rate,
               }
       

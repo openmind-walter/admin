@@ -45,8 +45,9 @@ export class CountriesComponent implements OnInit{
     wlID: number;
     wlName: any;
     addNew = false;
-    wlCountries: WhiteLabelCountry[] = [];
-    countries: CountryList[]=[];
+    wlCountries:WhiteLabelCountry[] = [];
+    countries:CountryList[]=[];
+    data:CountryList[]=[];
    
     constructor(private apiService: ApiService, private router: Router,  private activatedRoute: ActivatedRoute) {}
 
@@ -72,33 +73,21 @@ export class CountriesComponent implements OnInit{
       fetchWlCountries(id: number) {
          //fetch white label countries if there are already linked
          let resp = this.apiService.send2ServerRelative(`${this.requestEP}/${id}`);
-         resp.subscribe((data) => {
+         resp.subscribe(async(data) => {
            if (data.status == 'ok') {
              this.wlCountries = data.result;
-             let countries = this.updateCountryList(data.result);
-             this.countries = countries;
+             await this.updateCountryList();
            }
          });
       }
 
-      updateCountryList(wlCountries: WhiteLabelCountry[]) {
-        let countries = this.countries.reduce(
-          (ctrs: CountryList[], currentItem1) => {
-            let matchingItem = wlCountries.find(
-              (item) => item.COUNTRY_CODE === currentItem1.COUNTRY_CODE,
-            );
-            if (matchingItem) {
-              ctrs.push({ ...currentItem1, IS_ENABLED: true });
-            } else {
-              ctrs.push({ ...currentItem1, IS_ENABLED: false });
-            }
-            return ctrs;
-          },
-          [],
-        );
-    
-        return countries;
-      }
+      async updateCountryList() {
+        const activeCountryIds = new Set(this.wlCountries?.map(item => item.COUNTRY_CODE) || []);
+        this.data = this.countries.map(currentItem => ({
+          ...currentItem,
+          IS_ENABLED: activeCountryIds.has(currentItem.COUNTRY_CODE),
+        }));
+    }
 
       onCheckBoxClick(countryCode: string, event: any) {
         let body = {

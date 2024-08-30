@@ -35,7 +35,6 @@ import { MatButton } from '@angular/material/button';
 export class WalletComponent implements AfterViewInit, OnInit {
   requestEP = 'wallet';
   data: Wallet[]=[];
-  uData: any;
   displayedColumns: string[] = ['currency', 'is_active', 'is_fallback'];
 
   isSearchResult = false;
@@ -46,8 +45,7 @@ export class WalletComponent implements AfterViewInit, OnInit {
   constructor(private apiService: ApiService, private router: Router, private fb: FormBuilder) {}
 
   ngOnInit(): void {
-    let uData = this.apiService.getUserToken();
-    this.uData = uData
+    
   }
 
   ngAfterViewInit(): void {
@@ -118,7 +116,6 @@ export class WalletComponent implements AfterViewInit, OnInit {
     let body = {
       IS_ACTIVE: event.checked,
       CURRENCY_CODE: wallet.CURRENCY_CODE,
-      USER_ID: this.uData.access_token,
     };
     let resp = this.apiService.send2ServerRelative(
       this.requestEP + '/enable_disable',
@@ -135,8 +132,7 @@ export class WalletComponent implements AfterViewInit, OnInit {
   onFallbackUpdate( code:string, event: any) {
     let body = {
       IS_FALLBACK: event.checked,
-      CURRENCY_CODE: code,
-      USER_ID: this.uData.access_token,
+      CURRENCY_CODE: code
     };
 
     if(event.checked) {
@@ -162,8 +158,7 @@ export class WalletComponent implements AfterViewInit, OnInit {
 resetFallBack(wallet: Wallet) {
   let body = {
     IS_FALLBACK: false,
-    CURRENCY_CODE: wallet.CURRENCY_CODE,
-    USER_ID: this.uData.access_token,
+    CURRENCY_CODE: wallet.CURRENCY_CODE
   }
   let resp = this.apiService.send2ServerRelative(
     this.requestEP + '/set_fallback',

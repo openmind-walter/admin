@@ -22,9 +22,7 @@
               <mat-form-field appearance="outline" class="w-100">
                 <mat-select formControlName="wallet_id" (selectionChange)="fetchAccountStatement()">
                     @for(option of wallets; track option) {
-                    <mat-option [value]="option.ID">{{
-                      option.CURRENCY_CODE
-                      }}({{option.BALANCE}})</mat-option>
+                    <mat-option [value]="option.ID">{{ option.CURRENCY_CODE }} {{ formatNumber(option.BALANCE)}}</mat-option>
                     }
                   </mat-select>
               </mat-form-field>
@@ -60,7 +58,7 @@
               </th>
               <td mat-cell *matCellDef="let row">
                 <span>
-                  {{ row.AMOUNT }}
+                  {{ formatNumber(row.AMOUNT) }}
                 </span>
               </td>
             </ng-container>
@@ -71,7 +69,7 @@
               </th>
               <td mat-cell *matCellDef="let row">
                 <span>
-                  {{ row.PREVIOUS_BALANCE }}
+                  {{ formatNumber(row.PREVIOUS_BALANCE) }}
                 </span>
               </td>
             </ng-container>
@@ -82,7 +80,7 @@
               </th>
               <td mat-cell *matCellDef="let row">
                 <span>
-                  {{ row.CURRENT_BALANCE }}
+                  {{ formatNumber(row.CURRENT_BALANCE) }}
                 </span>
               </td>
             </ng-container>
@@ -93,7 +91,7 @@
               </th>
               <td mat-cell *matCellDef="let row">
                 <span>
-                  {{ row.DEBIT_CREDIT }}
+                  {{ formatNumber(row.DEBIT_CREDIT) }}
                 </span>
               </td>
             </ng-container>
