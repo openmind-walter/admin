@@ -1,9 +1,8 @@
-import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
-import { catchError } from 'rxjs/operators';
-import { ApiService } from './api.service';
-import { inject } from '@angular/core';
-import { throwError } from 'rxjs';
-import { Router } from '@angular/router';
+import {HttpErrorResponse, HttpInterceptorFn} from '@angular/common/http';
+import {catchError} from 'rxjs/operators';
+import {ApiService} from './api.service';
+import {inject} from '@angular/core';
+import {throwError} from 'rxjs';
 
 export const customInterceptor: HttpInterceptorFn = (req, next) => {
   const oApiService = inject(ApiService);
@@ -17,21 +16,19 @@ export const customInterceptor: HttpInterceptorFn = (req, next) => {
     },
   });
   return next(cloneReq).pipe(
-    catchError((err: HttpErrorResponse) => {
-      console.log(err);
-      if (err.status == 401) {
-        const bRefresh = confirm('Session Expired.  Continue');
+    catchError((err: any) => {
+      if (req.headers.has('Refresh-Token')) {
+        oApiService.logout()
+      }else if (err instanceof HttpErrorResponse && err.status === 401 && !req.url.includes('logout')) {
+        const bRefresh = confirm('Session Expired. Continue?');
         if (bRefresh) {
-          try {
-            oApiService.$refreshToken.next(true);
-          } catch {
-            oApiService.logout();
-          }
-          
+          oApiService.performTokenRefresh();
+        } else {
+          oApiService.logout();
         }
       }
-      console.log(err);
-      return throwError(err);
+
+      return throwError(() => err);
     })
   );
 };

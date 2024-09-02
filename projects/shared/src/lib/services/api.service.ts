@@ -1,26 +1,26 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { Observable, Subject, of } from 'rxjs';
+import {HttpClient, HttpHeaders} from '@angular/common/http';
+import {Injectable} from '@angular/core';
+import {Observable, Subject} from 'rxjs';
 // import { sEndPoint } from '.env.properties';
 //set up environment variable
 // export const sURL = 'https://scratch-api.aggregator.club/' + 'v1/api/';
 // export const sURL = 'http://localhost:8080/' + 'v1/api/';
-
-import { environment } from '../environments/environment';
-import { Router } from '@angular/router';
+import {environment} from '../environments/environment';
+import {Router} from '@angular/router';
 
 export interface ApiResponse {
   result: any[];
   status: any;
 }
-@Injectable({ providedIn: 'root' })
+
+@Injectable({providedIn: 'root'})
 export class ApiService {
   $tokenRefreshed = new Subject<boolean>();
   $refreshToken = new Subject<boolean>();
+  oRoles = null;
+  oPermissions = null;
+
   constructor(private http: HttpClient, private router: Router) {
-    this.$refreshToken.subscribe((data: boolean) => {
-      this.performTokenRefresh();
-    });
   }
 
   clearUserToken() {
@@ -28,14 +28,14 @@ export class ApiService {
     this.oPermissions = null;
   }
 
-  oRoles = null;
-  oPermissions = null;
   getPermissions() {
     return this.oPermissions;
   }
+
   getRoles() {
     return this.oRoles;
   }
+
   saveUserToken(data: any) {
     localStorage.setItem('app', JSON.stringify(data));
     let oData = JSON.parse(atob(data.access_token.split('.')[1]));
@@ -43,6 +43,7 @@ export class ApiService {
     this.oRoles = oUserFields.ROLES;
     this.oPermissions = oUserFields.PERMISSIONS;
   }
+
   getUserToken() {
     const oSessionData = localStorage.getItem('app');
     if (oSessionData != null) {
@@ -50,6 +51,7 @@ export class ApiService {
     }
     return null;
   }
+
   getUserData() {
     let oUserData = this.getUserToken();
     let oData = JSON.parse(atob(oUserData.access_token.split('.')[1]));
@@ -60,35 +62,45 @@ export class ApiService {
     let roles = oUserFields.ROLES;
     let permissions = oUserFields.PERMISSIONS;
     let parentId = oUserFields.PARENT_ID
-    
-    return { ID: id, NAME: name, EMAIL: email, PARERNT_ID: parentId, ROLE: roles, PERMISSIONS: permissions }
+
+    return {ID: id, NAME: name, EMAIL: email, PARERNT_ID: parentId, ROLE: roles, PERMISSIONS: permissions}
   }
 
   performTokenRefresh() {
     let url = environment.bURL + '/v1/auth/renew';
-    this.send2Server(url, true).subscribe(
-      (response: any) => {
-        console.log(response);
-        if (response) {
-          let oUserData = {
-            access_token: response.access_token,
-            refresh_token: response.refresh_token,
-            user: response.user_fields,
-          };
-          this.saveUserToken(oUserData);
-          this.$tokenRefreshed.next(true);
+    const refreshToken = JSON.parse(localStorage.getItem("app") ?? "{}")?.refresh_token
+
+    if (refreshToken) {
+      this.send2Server(url, true, null, {"refresh-token": refreshToken}).subscribe({
+        next: (response: any) => {
+          console.log(response);
+          if (response) {
+            let oUserData = {
+              access_token: response.access_token,
+              refresh_token: response.refresh_token,
+              user: response.user_fields,
+            };
+            this.saveUserToken(oUserData);
+            window.location.reload();
+          }
+        },
+        error: () => {
+          this.logout()
         }
-      },
-    );
+      });
+    } else {
+      this.logout()
+    }
   }
 
   send2Server(
     url: string,
     bPost: boolean = false,
-    oItem: any = null
+    oItem: any = null,
+    extraHeaders?: Record<string, string | number>
   ): Observable<any> {
     if (bPost) {
-      return this.http.post<ApiResponse>(url, oItem, this.getHeaders());
+      return this.http.post<ApiResponse>(url, oItem, this.getHeaders(extraHeaders));
     }
     return this.http.get<ApiResponse>(url, this.getHeaders());
   }
@@ -97,11 +109,12 @@ export class ApiService {
     return environment.sURL;
   }
 
-  getHeaders(): any {
+  getHeaders(extraHeaders?: Record<string, string | number>): any {
     var oHeaders = new HttpHeaders({
       'Content-Type': 'application/json',
+      ...extraHeaders
     });
-    return { headers: oHeaders };
+    return {headers: oHeaders};
   }
 
   async performLogin(uname: string, pwd: string): Promise<boolean> {
@@ -122,6 +135,7 @@ export class ApiService {
       }).toPromise();
       let oUserData = {
         access_token: data.access_token,
+        refresh_token: data.refresh_token,
         name: data.user_fields.NAME,
       };
       this.saveUserToken(oUserData);
