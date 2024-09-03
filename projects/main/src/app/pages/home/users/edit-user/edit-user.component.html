@@ -22,6 +22,13 @@
                   <input matInput type="number" formControlName="lossLimit" required/>
                 </mat-form-field>
             }
+
+            @if (userFG.value.role == 'sub_account') {
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Risk</mat-label>
+                <mat-form-field appearance="outline" class="w-100" color="primary">
+                  <input matInput type="number" formControlName="risk" required/>
+                </mat-form-field>
+            }
            <!-- input -->
            <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Role</mat-label>
            <mat-form-field appearance="outline" class="w-100">

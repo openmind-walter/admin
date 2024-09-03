@@ -67,7 +67,7 @@ export class AddAccountComponent implements OnInit {
     selectedCurrency: new FormControl('', Validators.required),
     appKey: new FormControl(''),
     username: new FormControl('', [
-      Validators.required
+      Validators.required, this.customValidator()
     ]),
     password: new FormControl(''),
     isSelfFunded: new FormControl(''),
@@ -75,13 +75,13 @@ export class AddAccountComponent implements OnInit {
   });
  
 
-  // customValidator(): ValidatorFn {
-  //   return (control: AbstractControl): { [key: string]: any } | null => {
-  //     const forbidden =
-  //       this.data.filter((d) => d.USERNAME == control.value && d.ACCOUNT_TYPE == 'BF').length > 0;
-  //     return forbidden ? { forbiddenValue: { value: control.value } } : null;
-  //   };
-  // }
+  customValidator(): ValidatorFn {
+    return (control: AbstractControl): { [key: string]: any } | null => {
+      const forbidden =
+        this.data.filter((d) => d.USERNAME == control.value && d.IS_ACTIVE).length > 0;
+      return forbidden ? { invalidUsername: { value: control.value } } : null;
+    };
+  }
 
   constructor(
     private apiService: ApiService,

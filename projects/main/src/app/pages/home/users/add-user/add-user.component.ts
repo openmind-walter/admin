@@ -46,6 +46,7 @@ export class AddUserComponent implements OnInit{
     bfEp = 'bf_account';
     walletEP = 'wallet';
     commissionEP = 'commission';
+    riskEP = 'risk';
     roleEP = 'roles'
     data: User[] = [];
     user: User;
@@ -64,7 +65,9 @@ export class AddUserComponent implements OnInit{
     })
     roleFG = new FormGroup({
       role: new FormControl('', Validators.required),
-      commission: new FormControl('')
+      commission: new FormControl(''),
+      risk: new FormControl('')
+
     })
 
     onTabChange(index: number) {
@@ -107,7 +110,6 @@ export class AddUserComponent implements OnInit{
       }
 
      fetchRoles() {
-  
         let resp = this.apiService.send2ServerRelative(this.roleEP);
         resp.subscribe((data) => {
           if (data.status == 'ok') {
@@ -196,6 +198,7 @@ export class AddUserComponent implements OnInit{
                 if(this.isSubAccount) {
                   await this.fetchBfAccount();
                   await this.addCommission();
+                  await this.addRisk();
                 }
                 this.router.navigate(['/home/users'])
               } else {
@@ -257,6 +260,29 @@ export class AddUserComponent implements OnInit{
 
         let resp = this.apiService.send2ServerRelative(
             `${this.commissionEP}/sub_account`, true, body
+          );
+
+          resp.subscribe((data) => {
+            if (data.status == 'ok') {
+              this.router.navigate(['/home/users'])
+            } else {
+              //Show error
+            }
+          })
+      }
+
+      async addRisk() {
+        let formValues = this.roleFG.value;
+        let risk = formValues.risk? Number(formValues.risk) : 0 ;
+        
+        let body = {
+          SPORT_ID: 0,
+          RATE: risk,
+          USER_ID: this.user.ID,
+        }
+
+        let resp = this.apiService.send2ServerRelative(
+            `${this.riskEP}/sub_account`, true, body
           );
 
           resp.subscribe((data) => {

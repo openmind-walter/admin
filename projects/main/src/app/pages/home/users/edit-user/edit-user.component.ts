@@ -18,7 +18,7 @@ import { User } from '../users.component';
 import { RoleList } from '../../../../../../src/app/pages/settings/roles/roles.component';
 
 @Component({
-  selector: 'edit-user',
+  selector: 'edit-user/:ID',
   standalone: true,
   imports: [
     MatCardModule,
@@ -41,6 +41,7 @@ import { RoleList } from '../../../../../../src/app/pages/settings/roles/roles.c
 export class EditUserComponent implements OnInit, AfterViewInit{
     requestEP = 'users';
     roleEP='roles';
+    riskEP='risk';
     data: User[] = [];
     user: User;
     roles: RoleList[] = [];
@@ -62,19 +63,23 @@ export class EditUserComponent implements OnInit, AfterViewInit{
         this.initForm();
         this.fetchRoles();
 
+        let userId = this.activatedRoute.snapshot.params['ID'];
         this.activatedRoute.queryParamMap.subscribe(p => {
           this.username = p.get('name');
         });
 
         let resp = this.apiService.send2ServerRelative(`${this.requestEP}/${this.username}`);
-        resp.subscribe((data) => {
+        resp.subscribe(async (data) => {
           if (data.status == 'ok') {
             let account = data.result[0];
             this.user = account;
+            if(account.ROLE_NAME == 'sub_account') {
+              await this.fetchRisk(userId);
+            }
             this.userFG.patchValue({
               role: account.ROLE_NAME,
               enableLossLimit: account.LOSS_LIMIT_ENABLED,
-              lossLimit: account.LOSS_LIMIT < 0 ? -account.LOSS_LIMIT : account.LOSS_LIMIT
+              lossLimit: account.LOSS_LIMIT < 0 ? -account.LOSS_LIMIT : account.LOSS_LIMIT,
             })            
           }
         })
@@ -85,7 +90,8 @@ export class EditUserComponent implements OnInit, AfterViewInit{
       this.userFG = this.fb.group({
         role: ['', Validators.required],
         enableLossLimit: [false],
-        lossLimit: []
+        lossLimit: [],
+        risk: []
       })
     }
 
@@ -94,6 +100,18 @@ export class EditUserComponent implements OnInit, AfterViewInit{
       resp.subscribe((data) => {
         if (data.status == 'ok') {
             this.filterRoles(data.result)
+        }
+      });
+    }
+
+    async fetchRisk(userId:string) {
+      let resp = this.apiService.send2ServerRelative(`${this.riskEP}/${userId}`);
+      resp.subscribe((data) => {
+        if (data.status == 'ok') {
+          this.userFG.patchValue({
+            risk: data.result[0]['RATE']
+          })      
+          // this.risk = Number(data.result[0]['RATE'])
         }
       });
     }
@@ -162,7 +180,29 @@ export class EditUserComponent implements OnInit, AfterViewInit{
             requestUrl, true, body
           );
 
-          resp.subscribe((data) => {
+          resp.subscribe(async (data) => {
+            if (data.status == 'ok') {
+              if(formValues.role == 'sub_account') {
+                await this.updateRisk();
+              }
+              this.router.navigate(['/home/users'])
+            }
+          });
+
+      }
+
+      async updateRisk() {
+        let formValues = this.userFG.value;
+        let body = {
+          USER_ID: this.user.ID,
+          RATE: formValues.risk,
+        }
+
+        let resp = this.apiService.send2ServerRelative(
+            `${this.riskEP}/update/sub_account`, true, body
+          );
+
+          resp.subscribe(async (data) => {
             if (data.status == 'ok') {
               this.router.navigate(['/home/users'])
             }

@@ -50,7 +50,7 @@ import { Currency } from '../betfair-accounts/add-account/add-account.component'
 export class ExchangeRateComponent implements AfterViewInit {
   requestEP = 'exchange_rate';
   currencyEP = 'currency';
-  displayedColumns: string[] = ['code', 'rate', 'action', 'add_row'];
+  displayedColumns: string[] = ['code', 'rate', 'reference_code', 'action', 'add_row'];
   data: ExchangeRateList[] = [];
   currencies: Currency[];
   newRow: any = {

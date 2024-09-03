@@ -144,6 +144,17 @@
             }
             
           </ng-container>
+
+          <ng-container matColumnDef="reference_code">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+              Reference Code
+            </th>
+            @if(addingRow) {
+              <td mat-cell *matCellDef="let row"></td>
+            }@else{
+              <td mat-cell *matCellDef="let row">{{row.REFERENCE_CODE}}</td>
+            }
+          </ng-container>
             
 
           @if (addingRow) {

@@ -100,7 +100,7 @@
               </th>
               <td mat-cell *matCellDef="let row">
                 <div class="f-s-14 d-flex">
-                  <button mat-icon-button class="d-flex align-items-center justify-content-center" routerLink="/home/edit-user" [queryParams]="{ name: row.NAME }">
+                  <button mat-icon-button class="d-flex align-items-center justify-content-center" [routerLink]="['/home/edit-user', row.ID]" [queryParams]="{ name: row.NAME }">
                     <i-tabler name="eye" class="icon-18 d-flex align-items-center"></i-tabler>
                   </button>
         

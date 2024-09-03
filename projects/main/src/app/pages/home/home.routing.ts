@@ -28,7 +28,7 @@ export const HomeRoutes: Routes = [
             component: AddUserComponent,
           },
           {
-            path: 'edit-user',
+            path: 'edit-user/:ID',
             component: EditUserComponent,
           },
           {
