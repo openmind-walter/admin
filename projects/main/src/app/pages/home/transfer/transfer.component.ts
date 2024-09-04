@@ -58,7 +58,8 @@ export class TransferComponent implements OnInit{
         user_id: new FormControl(''),
         dest_wallet_id: new FormControl('', Validators.required),
         amount: new FormControl('', [Validators.required]),
-        is_self_transfer: new FormControl(true, Validators.required)
+        is_self_transfer: new FormControl(true, Validators.required),
+        description: new FormControl('')
     })
 
     // customValidator(): ValidatorFn {
@@ -139,7 +140,8 @@ export class TransferComponent implements OnInit{
                 SOURCE_WALLET_ID: formValues.src_wallet_id,
                 DESTINATION_WALLET_ID: formValues.dest_wallet_id,
                 AMOUNT: formValues.amount,
-                IS_SELF_TRANSFER: formValues.is_self_transfer
+                IS_SELF_TRANSFER: formValues.is_self_transfer,
+                DESCRIPTION: formValues.description
             }
 
             let resp = this.apiService.send2ServerRelative(
