@@ -58,16 +58,15 @@ export class WalletsComponent implements AfterViewInit {
     private apiService: ApiService,
     private router: Router,
   ) {
-    this.maxLength = 100;
-    this.apiService
-      .send2ServerRelative(`${this.requestEP}/count`)
-      .subscribe((data) => {
-        if (data.status == 'ok') {
-          this.maxLength = data.result[0]['COUNT'];
-          this.resultsLength = this.maxLength;
-        }
-      });
-  }
+    
+    this.searchParam.valueChanges.subscribe(value => {
+     if(value?.length == 0) {
+      this.refreshData();
+      this.isSearchResult = false;
+    }   
+       
+  })  
+}
 
   ngAfterViewInit(): void {
     console.log('INIT');
@@ -78,6 +77,7 @@ export class WalletsComponent implements AfterViewInit {
     this.refreshData();
   }
   async refreshData() {
+    this.fetchCount()
     merge(this.sort.sortChange, this.paginator.page)
       .pipe(
         startWith({}),
@@ -120,7 +120,17 @@ export class WalletsComponent implements AfterViewInit {
     console.log(ep);
     return this.apiService.send2ServerRelative(ep);
   }
-
+  fetchCount() {
+    this.maxLength = 100;
+    this.apiService
+      .send2ServerRelative(`${this.requestEP}/count`)
+      .subscribe((data) => {
+        if (data.status == 'ok') {
+          this.maxLength = data.result[0]['COUNT'];
+          this.resultsLength = this.maxLength;
+        }
+      });
+  }
   async search() {
     if (this.searchParam.value?.length == 0) {
       // Search Cleared

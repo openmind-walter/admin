@@ -42,20 +42,19 @@ import {MatRadioModule} from '@angular/material/radio';
   providers: [ApiService],
   templateUrl: './report.component.html',
 })
-export class ReportComponent implements OnInit{
+export class ReportComponent implements AfterViewInit{
 
     requestEP = 'reports/account_statement';
   
     username = new FormControl('');
     betId = new FormControl('');
-    amount = new FormControl('');
     data: AccountStatement[] = [];
     displayedColumns: string[] = ['name','bet_id','transaction_date', 'amount', 'previous_balance', 'current_balance', 'wallet', 'debit_credit', 'remarks'];
     
     error: boolean=false;
     errorMsg: string;
     maxLength = 100;
-    resultsLength = 20;
+    resultsLength = 0;
     itemsPerPage = 10;
     isLoadingResults = true;
     isRateLimitReached = false;
@@ -64,19 +63,18 @@ export class ReportComponent implements OnInit{
     @ViewChild(MatSort) sort: MatSort = Object.create(null);
   
     constructor(private apiService: ApiService, private router: Router) {
-      this.apiService
-      .send2ServerRelative(`${this.requestEP}/count`)
-      .subscribe((data) => {
-        if (data.status == 'ok') {
-          this.maxLength = data.result[0]['COUNT'];
-          this.resultsLength = this.maxLength;
-        }
-      });
     }
 
-    ngOnInit(): void {
-      
-    }
+   fetchCount(body: any) {
+    this.apiService
+    .send2ServerRelative(`${this.requestEP}/count`, true,body)
+    .subscribe((data) => {
+      if (data.status == 'ok') {
+        this.maxLength = data.result[0]['COUNT'];
+        this.resultsLength = this.maxLength;
+      }
+    });
+   }
 
     ngAfterViewInit(): void {
       console.log('INIT');
@@ -84,9 +82,11 @@ export class ReportComponent implements OnInit{
       this.sort.sortChange.subscribe(() => {
         this.paginator.pageIndex = 0;
       });
-      this.refreshData(false,null);
+      let body = { USERNAME: '', BET_ID: ''};
+      this.refreshData(body);
     }
-    async refreshData(action:boolean, body:any) {
+    async refreshData(body:any) {
+      this.fetchCount(body);
       merge(this.sort.sortChange, this.paginator.page)
         .pipe(
           startWith({}),
@@ -98,7 +98,6 @@ export class ReportComponent implements OnInit{
               this.sort.active,
               this.sort.direction,
               this.paginator.pageIndex,
-              action,
               body
             );
           }),
@@ -128,32 +127,27 @@ export class ReportComponent implements OnInit{
       sort: string,
       order: string,
       page: number,
-      action: boolean,
       body: any
     ): Observable<ApiResponse> {
       let ep = `${url}${page}/${this.itemsPerPage}/${sort}/${order}`;
-      return this.apiService.send2ServerRelative(ep, action, body);
+      return this.apiService.send2ServerRelative(ep, true, body);
     }
 
     search() {
-      let action = this.username.value || this.betId.value || this.amount.value ? true: false;
+      let action = this.username.value || this.betId.value ? true: false;
       if(action) {
         let name = this.username.value ? this.username.value : null;
         let betId = this.betId.value ? this.betId.value : null;
-        let amount = this.amount.value ? Number(this.amount.value) : null;
-        let body = { USERNAME: name, BET_ID: betId, AMOUNT: amount};
-
-        this.apiService
-        .send2ServerRelative(`${this.requestEP}/count`, action, body)
-        .subscribe((data) => {
-          if (data.status == 'ok') {
-            this.maxLength = data.result[0]['COUNT'];
-            this.resultsLength = this.maxLength;
-          }
-        });
-
-        this.refreshData(action, body);
+        let body = { USERNAME: name, BET_ID: betId};
+        this.refreshData(body);
       }
+    }
+
+    clearSearch() {
+      this.username.reset();
+      this.betId.reset();
+      let body = { USERNAME: '', BET_ID: ''};
+      this.refreshData(body);
     }
 
     formatNumber(value:number) {

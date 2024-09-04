@@ -4,25 +4,29 @@
     </mat-card-header>
     
        <mat-card-content class="b-t-1">
-            <div class="row m-t-20">
-            <div class="col-lg-6 m-b-8" >
+            
+        <div class="row d-flex">
+                <div class="col-lg-6">
+                  <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">User</mat-label>
+                  <mat-form-field appearance="outline" class="w-100" color="primary">
+                    <input matInput type="text" [formControl]="username" placeholder="Type user name to search"/>
+                  </mat-form-field>
+                </div>
 
-              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">User</mat-label>
-              <mat-form-field appearance="outline" class="w-100" color="primary">
-                <input matInput type="text" [formControl]="username" (keyup)="search()" placeholder="Type user name to search"/>
-              </mat-form-field>
+                <div class="col-lg-6">
+                  <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Bet ID</mat-label>
+                  <mat-form-field appearance="outline" class="w-100" color="primary">
+                    <input matInput type="text" [formControl]="betId" placeholder="Type bet Id to search"/>
+                  </mat-form-field>
+                </div>
+                </div>
+             
 
-              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Bet ID</mat-label>
-              <mat-form-field appearance="outline" class="w-100" color="primary">
-                <input matInput type="text" [formControl]="betId" (keyup)="search()" placeholder="Type bet Id to search"/>
-              </mat-form-field>
-
-              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Amount</mat-label>
-              <mat-form-field appearance="outline" class="w-100" color="primary">
-                <input matInput type="number" [formControl]="amount" (keyup)="search()" placeholder="Amount"/>
-              </mat-form-field>
- 
-            </div>
+              <div class="m-b-20">
+                <button mat-stroked-button color="primary" (click)="search()">Search</button>
+                <button mat-stroked-button color="warn" class="m-l-8" (click)="clearSearch()">clear</button>
+              </div>   
+              
 
             <div class="betkit-container">
               @if(isLoadingResults || isRateLimitReached) {
@@ -140,7 +144,7 @@
           </table>
           </div>
           </div>
-          </div>
+          
        
           <div>
             <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage"></mat-paginator>
