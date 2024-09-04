@@ -78,11 +78,11 @@ export class ReportComponent implements AfterViewInit{
 
     ngAfterViewInit(): void {
       console.log('INIT');
+      let body = { USERNAME: this.username.value, BET_ID: this.betId.value};
       // If the user changes the sort order, reset back to the first page.
       this.sort.sortChange.subscribe(() => {
         this.paginator.pageIndex = 0;
       });
-      let body = { USERNAME: '', BET_ID: ''};
       this.refreshData(body);
     }
     async refreshData(body:any) {
@@ -139,6 +139,8 @@ export class ReportComponent implements AfterViewInit{
         let name = this.username.value ? this.username.value : null;
         let betId = this.betId.value ? this.betId.value : null;
         let body = { USERNAME: name, BET_ID: betId};
+        
+        this.paginator.pageIndex = 0;
         this.refreshData(body);
       }
     }
@@ -147,6 +149,7 @@ export class ReportComponent implements AfterViewInit{
       this.username.reset();
       this.betId.reset();
       let body = { USERNAME: '', BET_ID: ''};
+      this.paginator.pageIndex = 0;
       this.refreshData(body);
     }
 
