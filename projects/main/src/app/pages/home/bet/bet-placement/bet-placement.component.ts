@@ -38,14 +38,14 @@ import { MatButton } from '@angular/material/button';
 })
 export class BetPlacementComponent implements AfterViewInit {
   requestEP = 'bf_placement';
-  displayedColumns: string[] = ['bf_bet_id', 'market_id', 'sport_id', 'price', 'matched_on','placed_on','settled_on', 'ex_rate', 'status', 'fully_processed'];
+  displayedColumns: string[] = ['id','bf_bet_id', 'market_id', 'user_name', 'price','placed_on','settled_on', 'ex_rate', 'status'];
   data: BetPlacement[] = [];
   searchParam = new FormControl('');
   isSearchResult = false;
 
   //Get this from client side
   maxLength = 100;
-  resultsLength = 20;
+  resultsLength = 0;
   itemsPerPage = 10;
   isLoadingResults = true;
   isRateLimitReached = false;
@@ -58,15 +58,15 @@ export class BetPlacementComponent implements AfterViewInit {
     private apiService: ApiService,
     private router: Router,
   ) {
-    this.maxLength = 100;
-    this.apiService
-      .send2ServerRelative(`${this.requestEP}/count`)
-      .subscribe((data) => {
-        if (data.status == 'ok') {
-          this.maxLength = data.result[0]['COUNT'];
-          this.resultsLength = this.maxLength;
-        }
-      });
+
+    this.searchParam.valueChanges.subscribe(value => {
+      if(value?.length == 0) {
+       this.refreshData();
+       this.isSearchResult = false;
+     } else {
+       this.search();
+     } 
+    })
   }
 
   ngAfterViewInit(): void {
@@ -78,6 +78,7 @@ export class BetPlacementComponent implements AfterViewInit {
     this.refreshData();
   }
   async refreshData() {
+    this.fetchCount();
     merge(this.sort.sortChange, this.paginator.page)
       .pipe(
         startWith({}),
@@ -95,7 +96,7 @@ export class BetPlacementComponent implements AfterViewInit {
           // Flip flag to show that loading has finished.
           this.isLoadingResults = false;
           this.isRateLimitReached = false;
-          // this.resultsLength = data.result.length;
+          this.isSearchResult = false;
 
           return data.result;
         }),
@@ -107,6 +108,9 @@ export class BetPlacementComponent implements AfterViewInit {
       )
       .subscribe((data) => {
         this.data = data;
+        this.isLoadingResults = false;
+        this.isSearchResult = false;
+
       });
   }
 
@@ -121,15 +125,19 @@ export class BetPlacementComponent implements AfterViewInit {
     return this.apiService.send2ServerRelative(ep);
   }
 
+  fetchCount() {
+    this.maxLength = 100;
+    this.apiService
+      .send2ServerRelative(`${this.requestEP}/count`)
+      .subscribe((data) => {
+        if (data.status == 'ok') {
+          this.maxLength = data.result[0]['COUNT'];
+          this.resultsLength = this.maxLength;
+        }
+      });
+  }
+
   async search() {
-    if (this.searchParam.value?.length == 0) {
-      // Search Cleared
-      this.isSearchResult = false;
-      this.sort.sortChange.emit();
-      this.resultsLength = this.maxLength;
-      this.refreshData();
-      return;
-    }
     let resp = this.apiService.send2ServerRelative(
       `${this.requestEP}/search/${this.searchParam.value}`,
     );
@@ -144,14 +152,19 @@ export class BetPlacementComponent implements AfterViewInit {
   }
 
   formatDate(dateString: string) {
-    const date = new Date(dateString);
-    return date.toLocaleString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: 'numeric',
-      hour12: false
-    });
+    if(dateString.length == 0) {
+      return '';
+    } else {
+       const date = new Date(dateString);
+      return date.toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: 'numeric',
+        hour12: false
+      });
+    }
+   
   }
 }
 
@@ -182,5 +195,8 @@ export interface BetPlacement {
   BF_ACCOUNT_ID: number,
   BF_BET_ID: string,
   BF_MESSAGE: string,
-  STATUS: string
+  STATUS: string,
+  COMPETITION_NAME: string,
+  EVENT_NAME: string,
+  USER_NAME: string
 }

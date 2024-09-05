@@ -85,7 +85,7 @@ export class CountriesComponent implements OnInit{
         const activeCountryIds = new Set(this.wlCountries?.map(item => item.COUNTRY_CODE) || []);
         this.data = this.countries.map(currentItem => ({
           ...currentItem,
-          IS_ENABLED: activeCountryIds.has(currentItem.COUNTRY_CODE),
+          IS_ENABLED: activeCountryIds?.has(currentItem.COUNTRY_CODE),
         }));
     }
 

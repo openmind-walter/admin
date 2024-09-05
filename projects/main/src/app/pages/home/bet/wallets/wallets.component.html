@@ -3,14 +3,8 @@
         <div class="d-flex justify-content-end">
           <div class="m-r-8">
             <mat-form-field appearance="outline" color="primary" class="hide-hint">
-              <input matInput placeholder="Search here" [formControl]="searchParam" />
+              <input matInput placeholder="Search here" [formControl]="searchParam"/>
             </mat-form-field>
-          </div>
-  
-          <div class="">
-            <button mat-stroked-button class="" color="primary" (click)="search()">
-              Search
-            </button>
           </div>
         </div>
   
@@ -31,14 +25,14 @@
         <div class="betkit-table-container responsive-table">
           <table mat-table [dataSource]="data" matSort matSortActive="id" matSortDisableClear
             matSortDirection="desc">
-  
-            <ng-container matColumnDef="user_id">
+
+            <ng-container matColumnDef="username">
               <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
-                User ID
+                User Name
               </th>
               <td mat-cell *matCellDef="let row">
                 <span>
-                  {{ row.USER_ID }}
+                  {{ row.NAME }}
                 </span>
               </td>
             </ng-container>
@@ -49,7 +43,7 @@
               </th>
               <td mat-cell *matCellDef="let row">
                 <span>
-                  {{ row.BALANCE }}
+                  {{ formatNumber(row.BALANCE) }}
                 </span>
               </td>
             </ng-container>
@@ -75,14 +69,14 @@
                 </span>
               </td>
             </ng-container>
-  
-            <ng-container matColumnDef="username">
+
+            <ng-container matColumnDef="user_id">
               <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
-                User Name
+                User ID
               </th>
               <td mat-cell *matCellDef="let row">
                 <span>
-                  {{ row.NAME }}
+                  {{ row.USER_ID }}
                 </span>
               </td>
             </ng-container>

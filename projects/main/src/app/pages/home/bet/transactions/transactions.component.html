@@ -1,4 +1,11 @@
 
+<div class="text-right">
+  <div class="m-r-8">
+    <mat-form-field appearance="outline" color="primary" class="hide-hint">
+      <input matInput placeholder="Search here" [formControl]="searchParam" />
+    </mat-form-field>
+  </div>
+</div>
       <div class="betkit-container m-t-30">
         @if(isLoadingResults || isRateLimitReached) {
         <div class="betkit-loading-shade">
@@ -25,14 +32,36 @@
                 {{ row.ID }}
               </td>
             </ng-container>
-  
-            <ng-container matColumnDef="wallet_id">
+
+            <ng-container matColumnDef="bet_reference">
               <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
-                Wallet ID
+                Bet Reference
               </th>
               <td mat-cell *matCellDef="let row">
                 <span>
-                  {{ row.WALLET_ID }}
+                  {{ row.BET_REFERENCE }}
+                </span>
+              </td>
+            </ng-container>
+  
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+                User
+              </th>
+              <td mat-cell *matCellDef="let row">
+                <span>
+                  {{ row.NAME }}
+                </span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="currency_code">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+                Wallet Currency
+              </th>
+              <td mat-cell *matCellDef="let row">
+                <span>
+                  {{ row.CURRENCY_CODE }}
                 </span>
               </td>
             </ng-container>
@@ -43,7 +72,7 @@
               </th>
               <td mat-cell *matCellDef="let row">
                 <span>
-                  {{ row.AMOUNT }}
+                  {{ formatNumber(row.AMOUNT) }}
                 </span>
               </td>
             </ng-container>
@@ -59,16 +88,7 @@
               </td>
             </ng-container>
   
-            <ng-container matColumnDef="bet_reference">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
-                Bet Reference
-              </th>
-              <td mat-cell *matCellDef="let row">
-                <span>
-                  {{ row.BET_REFERENCE }}
-                </span>
-              </td>
-            </ng-container>
+           
   
             <ng-container matColumnDef="created_at">
               <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">

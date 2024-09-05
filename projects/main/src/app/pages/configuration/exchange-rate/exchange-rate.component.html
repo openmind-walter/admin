@@ -5,25 +5,10 @@
         <mat-card-title>Exchange Rate</mat-card-title>
       </div>
 
-      <div class="d-flex text-right">
-        <div class="m-r-8">
-          <mat-form-field appearance="outline" color="primary" class="hide-hint">
-            <input matInput placeholder="Search here" [formControl]="searchParam" />
-          </mat-form-field>
-        </div>
-
-        <div class="m-r-8">
-          <button mat-stroked-button class="" color="primary" (click)="search()">
-            Search
-          </button>
-        </div>
-
-        <div class="">
+      <div class="d-flex text-right m-r-10">
           <button mat-stroked-button class="" color="primary" (click)="addNewRow()" disabled={{addingRow}}>
             Create New
           </button>
-        </div>
-
       </div>
 
     </div>
@@ -68,15 +53,18 @@
                     </button>
                   </div>
                 }@else {
-                  <div class="f-s-14 d-flex">
-                <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="editRow(row)">
-                  <i-tabler name="eye" class="icon-18 d-flex align-items-center"></i-tabler>
-                </button>
-      
-                <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="openDialog(row.CODE, '0ms', '0ms')">
-                  <i-tabler name="trash" class="icon-18 d-flex align-items-center"></i-tabler>
-                </button>
-              </div>
+
+                  @if(row.SOURCE == 'self') {
+                    <div class="f-s-14 d-flex">
+                    <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="editRow(row)">
+                      <i-tabler name="eye" class="icon-18 d-flex align-items-center"></i-tabler>
+                    </button>
+                    <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="openDialog(row.CODE, '0ms', '0ms')">
+                      <i-tabler name="trash" class="icon-18 d-flex align-items-center"></i-tabler>
+                    </button>
+                  </div>
+                  }
+                  
                 }
               
 
@@ -150,9 +138,30 @@
               Reference Code
             </th>
             @if(addingRow) {
-              <td mat-cell *matCellDef="let row"></td>
+              <td mat-cell *matCellDef="let row">
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-select formControlName="reference_code">
+                      @for(option of currencies; track option) {
+                      <mat-option [value]="option.CODE">{{
+                        option.CODE
+                        }}</mat-option>
+                      }
+                    </mat-select>
+                </mat-form-field>
+              </td>
             }@else{
               <td mat-cell *matCellDef="let row">{{row.REFERENCE_CODE}}</td>
+            }
+          </ng-container>
+
+          <ng-container matColumnDef="source">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+              Source
+            </th>
+            @if(addingRow) {
+              <td mat-cell *matCellDef="let row"></td>
+            }@else{
+              <td mat-cell *matCellDef="let row">{{row.SOURCE}}</td>
             }
           </ng-container>
             

@@ -18,6 +18,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
 
+
 @Component({
   selector: 'wallets',
   standalone: true,
@@ -38,17 +39,18 @@ import { MatButton } from '@angular/material/button';
 })
 export class WalletsComponent implements AfterViewInit {
   requestEP = 'wallets';
-  displayedColumns: string[] = ['user_id', 'balance', 'currency_code', 'risk_exposure', 'username'];
+  displayedColumns: string[] = ['username', 'balance', 'currency_code', 'risk_exposure','user_id'];
   data: Wallets[] = [];
   searchParam = new FormControl('');
   isSearchResult = false;
 
   //Get this from client side
   maxLength = 100;
-  resultsLength = 20;
+  resultsLength = 0;
   itemsPerPage = 10;
-  isLoadingResults = true;
+  isLoadingResults = false;
   isRateLimitReached = false;
+
 
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
@@ -63,9 +65,11 @@ export class WalletsComponent implements AfterViewInit {
      if(value?.length == 0) {
       this.refreshData();
       this.isSearchResult = false;
-    }   
-       
-  })  
+
+    } else {
+      this.search();
+    }
+  });  
 }
 
   ngAfterViewInit(): void {
@@ -73,11 +77,13 @@ export class WalletsComponent implements AfterViewInit {
     // If the user changes the sort order, reset back to the first page.
     this.sort.sortChange.subscribe(() => {
       this.paginator.pageIndex = 0;
+
     });
     this.refreshData();
   }
+
   async refreshData() {
-    this.fetchCount()
+    this.fetchCount();
     merge(this.sort.sortChange, this.paginator.page)
       .pipe(
         startWith({}),
@@ -88,14 +94,14 @@ export class WalletsComponent implements AfterViewInit {
             this.requestEP + '/',
             this.sort.active,
             this.sort.direction,
-            this.paginator.pageIndex,
+            this.paginator.pageIndex
           );
         }),
         map((data) => {
           // Flip flag to show that loading has finished.
           this.isLoadingResults = false;
           this.isRateLimitReached = false;
-          // this.resultsLength = data.result.length;
+          this.isSearchResult = false;
 
           return data.result;
         }),
@@ -103,10 +109,13 @@ export class WalletsComponent implements AfterViewInit {
           this.isLoadingResults = false;
           this.isRateLimitReached = true;
           return observableOf([]);
-        }),
+        })
       )
       .subscribe((data) => {
         this.data = data;
+        this.isLoadingResults = false;
+        this.isSearchResult = false;
+
       });
   }
 
@@ -132,14 +141,6 @@ export class WalletsComponent implements AfterViewInit {
       });
   }
   async search() {
-    if (this.searchParam.value?.length == 0) {
-      // Search Cleared
-      this.isSearchResult = false;
-      this.sort.sortChange.emit();
-      this.resultsLength = this.maxLength;
-      this.refreshData();
-      return;
-    }
     let resp = this.apiService.send2ServerRelative(
       `${this.requestEP}/search/${this.searchParam.value}`,
     );
@@ -149,9 +150,16 @@ export class WalletsComponent implements AfterViewInit {
         this.data = data.result;
         this.resultsLength = data.result.length;
         this.isSearchResult = true;
+        this.isLoadingResults = false;
+
       }
     });
   }
+
+  formatNumber(value:number) {
+    return value != null ? Number(value).toFixed(2): value;
+  }  
+
 }
 
 export interface Wallets {

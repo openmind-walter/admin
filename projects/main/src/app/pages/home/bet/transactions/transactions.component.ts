@@ -38,7 +38,7 @@ import { MatButton } from '@angular/material/button';
 })
 export class TransactionsComponent implements AfterViewInit {
   requestEP = 'transactions';
-  displayedColumns: string[] = ['id', 'wallet_id', 'amount', 'type', 'bet_reference', 'created_at'];
+  displayedColumns: string[] = ['id', 'bet_reference', 'name','currency_code', 'amount', 'type', 'created_at'];
   data: Transaction[] = [];
   searchParam = new FormControl('');
   isSearchResult = false;
@@ -58,15 +58,15 @@ export class TransactionsComponent implements AfterViewInit {
     private apiService: ApiService,
     private router: Router,
   ) {
-    this.maxLength = 100;
-    this.apiService
-      .send2ServerRelative(`${this.requestEP}/count`)
-      .subscribe((data) => {
-        if (data.status == 'ok') {
-          this.maxLength = data.result[0]['COUNT'];
-          this.resultsLength = this.maxLength;
-        }
-      });
+    this.searchParam.valueChanges.subscribe(value => {
+      if(value?.length == 0) {
+       this.refreshData();
+       this.isSearchResult = false;
+     } else {
+       this.search();
+     } 
+    })
+
   }
 
   ngAfterViewInit(): void {
@@ -78,6 +78,7 @@ export class TransactionsComponent implements AfterViewInit {
     this.refreshData();
   }
   async refreshData() {
+    this.fetchCount();
     merge(this.sort.sortChange, this.paginator.page)
       .pipe(
         startWith({}),
@@ -95,7 +96,7 @@ export class TransactionsComponent implements AfterViewInit {
           // Flip flag to show that loading has finished.
           this.isLoadingResults = false;
           this.isRateLimitReached = false;
-          // this.resultsLength = data.result.length;
+          this.isSearchResult = false;
 
           return data.result;
         }),
@@ -107,6 +108,8 @@ export class TransactionsComponent implements AfterViewInit {
       )
       .subscribe((data) => {
         this.data = data;
+        this.isLoadingResults = false;
+        this.isSearchResult = false;
       });
   }
 
@@ -121,15 +124,19 @@ export class TransactionsComponent implements AfterViewInit {
     return this.apiService.send2ServerRelative(ep);
   }
 
+  fetchCount() {
+    this.maxLength = 100;
+    this.apiService
+      .send2ServerRelative(`${this.requestEP}/count`)
+      .subscribe((data) => {
+        if (data.status == 'ok') {
+          this.maxLength = data.result[0]['COUNT'];
+          this.resultsLength = this.maxLength;
+        }
+      });
+  }
+
   async search() {
-    if (this.searchParam.value?.length == 0) {
-      // Search Cleared
-      this.isSearchResult = false;
-      this.sort.sortChange.emit();
-      this.resultsLength = this.maxLength;
-      this.refreshData();
-      return;
-    }
     let resp = this.apiService.send2ServerRelative(
       `${this.requestEP}/search/${this.searchParam.value}`,
     );
@@ -143,6 +150,9 @@ export class TransactionsComponent implements AfterViewInit {
     });
   }
 
+  formatNumber(value:number) {
+    return value != null ? Number(value).toFixed(2): value;
+  }  
   formatDate(dateString: string) {
     const date = new Date(dateString);
     return date.toLocaleString('en-US', {
@@ -161,6 +171,8 @@ export interface Transaction {
   AMOUNT: number,
   CREATED_AT: string,
   BET_REFERENCE: string,
-  TYPE: string
+  TYPE: string,
+  NAME: string,
+  CURRENCY_CODE: string
   
 }

@@ -7,14 +7,7 @@
             <input matInput placeholder="Search here" [formControl]="searchParam" />
           </mat-form-field>
         </div>
-
-        <div class="">
-          <button mat-stroked-button class="" color="primary" (click)="search()">
-            Search
-          </button>
-        </div>
       </div>
-
     </div>
  
   
@@ -33,12 +26,20 @@
       }
 
       <div class="betkit-table-container responsive-table">
-        <table mat-table [dataSource]="data" matSort matSortActive="bf_bet_id" matSortDisableClear
+        <table mat-table [dataSource]="data" matSort matSortActive="id" matSortDisableClear
           matSortDirection="desc">
 
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+              Bet ID
+            </th>
+            <td mat-cell *matCellDef="let row">
+              {{ row.ID }}
+            </td>
+          </ng-container>
           <ng-container matColumnDef="bf_bet_id">
             <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
-              BetID
+              Bet Ref
             </th>
             <td mat-cell *matCellDef="let row">
               {{ row.BF_BET_ID }}
@@ -52,17 +53,20 @@
             <td mat-cell *matCellDef="let row">
               <span>
                 {{ row.MARKET_ID }}
+              </span><br/>
+              <span class="f-s-9">
+                {{row.COMPETITION_NAME}}/{{row.EVENT_NAME}}
               </span>
             </td>
           </ng-container>
 
-          <ng-container matColumnDef="sport_id">
+          <ng-container matColumnDef="user_name">
             <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
-              Sport
+              User
             </th>
             <td mat-cell *matCellDef="let row">
               <span>
-                {{ row.SPORT_ID }}
+                {{ row.USER_NAME }}
               </span>
             </td>
           </ng-container>
@@ -78,16 +82,6 @@
             </td>
           </ng-container>
 
-          <ng-container matColumnDef="matched_on">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
-              MatchedOn
-            </th>
-            <td mat-cell *matCellDef="let row">
-              <span>
-                {{ formatDate(row.MATCHED_ON) }}
-              </span>
-            </td>
-          </ng-container>
 
           <ng-container matColumnDef="placed_on">
             <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
@@ -130,16 +124,6 @@
               <span>
                 {{ row.STATUS }}
               </span>
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="fully_processed">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
-              Fully Processed
-            </th>
-            <td mat-cell *matCellDef="let row">
-              <mat-checkbox [checked]="row.FULLY_PROCESSED">
-              </mat-checkbox>
             </td>
           </ng-container>
 

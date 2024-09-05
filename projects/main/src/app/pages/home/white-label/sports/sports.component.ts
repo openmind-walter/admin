@@ -84,10 +84,10 @@ export class SportsComponent implements OnInit{
       }
 
       async updateSportList() {
-        const activeSportIds = new Set(this.wlSports.map(item => item.SPORT_ID));
+        const activeSportIds = new Set(this.wlSports.map(item => item.SPORT_ID)) || [];
         const mapedSports = this.sports.map(currentItem1 => ({
           ...currentItem1,
-          IS_ACTIVE: activeSportIds.has(currentItem1.SPORT_ID),
+          IS_ACTIVE: activeSportIds?.has(currentItem1.SPORT_ID),
         }));
       
         this.data=mapedSports;

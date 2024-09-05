@@ -107,6 +107,8 @@ export class BetSettlementComponent implements AfterViewInit {
       )
       .subscribe((data) => {
         this.data = data;
+        this.isLoadingResults = false;
+
       });
   }
 
@@ -143,6 +145,9 @@ export class BetSettlementComponent implements AfterViewInit {
     });
   }
 
+  formatNumber(value:number) {
+    return value != null ? Number(value).toFixed(2): value;
+  }  
   formatDate(dateString: string) {
     const date = new Date(dateString);
     return date.toLocaleString('en-US', {

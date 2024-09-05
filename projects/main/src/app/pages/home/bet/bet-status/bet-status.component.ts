@@ -107,6 +107,8 @@ export class BetStatusComponent implements AfterViewInit {
       )
       .subscribe((data) => {
         this.data = data;
+        this.isLoadingResults = false;
+
       });
   }
 

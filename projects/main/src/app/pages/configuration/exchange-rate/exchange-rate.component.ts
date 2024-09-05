@@ -50,12 +50,13 @@ import { Currency } from '../betfair-accounts/add-account/add-account.component'
 export class ExchangeRateComponent implements AfterViewInit {
   requestEP = 'exchange_rate';
   currencyEP = 'currency';
-  displayedColumns: string[] = ['code', 'rate', 'reference_code', 'action', 'add_row'];
+  displayedColumns: string[] = ['code', 'rate', 'reference_code','source', 'action', 'add_row'];
   data: ExchangeRateList[] = [];
   currencies: Currency[];
   newRow: any = {
     CODE: '',
     RATE: '',
+    REFERENCE_CODE:'',
     SOURCE: 'self',
   };
   addingRow = false;
@@ -66,6 +67,7 @@ export class ExchangeRateComponent implements AfterViewInit {
   rateFormGroup = new FormGroup({
     rate: new FormControl('', Validators.required),
     code: new FormControl('', Validators.required),
+    reference_code: new FormControl('', Validators.required),
     source: new FormControl('self'),
   });
 
@@ -133,6 +135,7 @@ export class ExchangeRateComponent implements AfterViewInit {
       )
       .subscribe((data) => {
         this.data = data;
+        this.isLoadingResults = false;
       });
   }
 
@@ -180,6 +183,7 @@ export class ExchangeRateComponent implements AfterViewInit {
 
   addNewRow() {
     this.addingRow = true;
+    this.rateFormGroup.reset();
     //add new empty row to the existing list
     let newData = [...this.data, this.newRow];
     this.data = newData;
@@ -191,7 +195,8 @@ export class ExchangeRateComponent implements AfterViewInit {
     let body = {
       CODE: formValues.code,
       RATE: formValues.rate,
-      SOURCE: formValues.source,
+      REFERENCE_CODE: formValues.reference_code,
+      SOURCE: 'self',
     };
 
     let resp = this.apiService.send2ServerRelative(
@@ -217,6 +222,7 @@ export class ExchangeRateComponent implements AfterViewInit {
     this.rateFormGroup.setValue({
       code: row.CODE,
       rate: row.RATE,
+      reference_code: row.REFERENCE_CODE,
       source: row.SOURCE,
     });
   }
@@ -273,6 +279,7 @@ export class ExchangeRateComponent implements AfterViewInit {
       enterAnimationDuration,
       exitAnimationDuration,
       data: {
+        confirmation: true,
         onDelete: () => this.deleteRate(code),
       },
     });
@@ -286,4 +293,5 @@ export class ExchangeRateComponent implements AfterViewInit {
 export interface ExchangeRateList {
   CODE: string;
   RATE: string;
+  REFERENCE_CODE: string
 }
