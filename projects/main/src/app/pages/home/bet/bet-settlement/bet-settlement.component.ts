@@ -39,7 +39,7 @@ import { MatButton } from '@angular/material/button';
 export class BetSettlementComponent implements AfterViewInit {
   @Input() searchParam:any;
   requestEP = 'bf_settlement';
-  displayedColumns: string[] = ['bf_bet_id', 'result', 'bf_size', 'pl', 'settled_on', 'commission'];
+  displayedColumns: string[] = ['bet_id', 'bf_bet_id', 'result', 'bf_size', 'pl', 'settled_on', 'commission'];
   data: BetSettlement[] = [];
   isSearchResult = false;
 
@@ -142,7 +142,7 @@ export class BetSettlementComponent implements AfterViewInit {
   }
   async search() {
     let resp = this.apiService.send2ServerRelative(
-      `${this.requestEP}/search/${this.searchParam.value}`,
+      `${this.requestEP}/search/${this.searchParam}`,
     );
     resp.subscribe((data) => {
       console.log(data);
@@ -177,5 +177,6 @@ export interface BetSettlement {
   COMMISSION: any,
   SETTLED_ON: string,
   BF_BET_ID: string,
+  BET_ID: number
   
 }
