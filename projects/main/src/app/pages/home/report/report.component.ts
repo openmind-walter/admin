@@ -49,7 +49,7 @@ export class ReportComponent implements AfterViewInit{
     username = new FormControl('');
     betId = new FormControl('');
     data: AccountStatement[] = [];
-    displayedColumns: string[] = ['name','bet_id','transaction_date', 'amount', 'previous_balance', 'current_balance', 'wallet', 'debit_credit', 'remarks'];
+    displayedColumns: string[] = ['name','bet_id','transaction_date', 'amount', 'previous_balance', 'current_balance', 'currency_code', 'debit_credit', 'remarks'];
     
     error: boolean=false;
     errorMsg: string;
