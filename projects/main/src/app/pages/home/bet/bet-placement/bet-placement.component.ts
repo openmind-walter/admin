@@ -1,4 +1,4 @@
-import { Component, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, ViewChild, AfterViewInit, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { merge, Observable, of as observableOf } from 'rxjs';
@@ -36,11 +36,13 @@ import { MatButton } from '@angular/material/button';
   providers: [ApiService],
   templateUrl: './bet-placement.component.html',
 })
-export class BetPlacementComponent implements AfterViewInit {
+export class BetPlacementComponent implements AfterViewInit, OnChanges {
+
+  @Input() searchParam:any;
   requestEP = 'bf_placement';
   displayedColumns: string[] = ['id','bf_bet_id', 'market_id', 'user_name', 'price','placed_on','settled_on', 'ex_rate', 'status'];
   data: BetPlacement[] = [];
-  searchParam = new FormControl('');
+  // searchParam = new FormControl('');
   isSearchResult = false;
 
   //Get this from client side
@@ -59,15 +61,22 @@ export class BetPlacementComponent implements AfterViewInit {
     private router: Router,
   ) {
 
-    this.searchParam.valueChanges.subscribe(value => {
-      if(value?.length == 0) {
-       this.refreshData();
-       this.isSearchResult = false;
-     } else {
-       this.search();
-     } 
-    })
   }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['searchParam']) {
+
+      if(changes['searchParam'].currentValue.length == 0) {
+        this.refreshData();
+        this.isSearchResult = false;
+      } else {
+        this.search();
+      } 
+     }
+      
+    }
+  
+
 
   ngAfterViewInit(): void {
     console.log('INIT');
@@ -139,7 +148,7 @@ export class BetPlacementComponent implements AfterViewInit {
 
   async search() {
     let resp = this.apiService.send2ServerRelative(
-      `${this.requestEP}/search/${this.searchParam.value}`,
+      `${this.requestEP}/search/${this.searchParam}`,
     );
     resp.subscribe((data) => {
       console.log(data);

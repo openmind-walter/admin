@@ -13,7 +13,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCardModule } from '@angular/material/card';
 import { MatTableModule } from '@angular/material/table';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormControl, FormGroup, Validators, AbstractControl, ValidatorFn } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
@@ -51,7 +51,7 @@ export class ExchangeRateComponent implements AfterViewInit {
   requestEP = 'exchange_rate';
   currencyEP = 'currency';
   displayedColumns: string[] = ['code', 'rate', 'reference_code','source', 'action', 'add_row'];
-  data: ExchangeRateList[] = [];
+  data: ExchangeRate[] = [];
   currencies: Currency[];
   newRow: any = {
     CODE: '',
@@ -61,7 +61,7 @@ export class ExchangeRateComponent implements AfterViewInit {
   };
   addingRow = false;
   isSearchResult = false;
-  editingRowIndex = '';
+  editingRowIndex: ExchangeRate;
 
   searchParam = new FormControl('');
   rateFormGroup = new FormGroup({
@@ -69,7 +69,7 @@ export class ExchangeRateComponent implements AfterViewInit {
     code: new FormControl('', Validators.required),
     reference_code: new FormControl('', Validators.required),
     source: new FormControl('self'),
-  });
+  }, {validators: this.customValidator()});
 
   //Get this from client side
   maxLength = 100;
@@ -80,6 +80,15 @@ export class ExchangeRateComponent implements AfterViewInit {
 
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
+
+  customValidator(): ValidatorFn {
+    return (control: AbstractControl): { [key: string]: any } | null => {
+      const code = control.get('code')?.value;
+      const refCode = control.get('reference_code')?.value;
+      const forbidden = this.data.filter((d) => d.CODE == code && d.REFERENCE_CODE == refCode && d.SOURCE == 'self').length > 0; 
+      return code && refCode && forbidden ? { 'forbiddenValue': true } : null;
+    };
+  }
 
   // tslint:disable-next-line - Disables all
   constructor(
@@ -191,6 +200,7 @@ export class ExchangeRateComponent implements AfterViewInit {
   }
 
   saveRow() {
+    if(this.rateFormGroup.valid) {
     let formValues = this.rateFormGroup.value;
     let body = {
       CODE: formValues.code,
@@ -211,6 +221,8 @@ export class ExchangeRateComponent implements AfterViewInit {
       }
     });
   }
+   
+  }
 
   cancelRow() {
     this.addingRow = false;
@@ -218,7 +230,7 @@ export class ExchangeRateComponent implements AfterViewInit {
   }
 
   editRow(row: any) {
-    this.editingRowIndex = row.CODE;
+    this.editingRowIndex = row;
     this.rateFormGroup.setValue({
       code: row.CODE,
       rate: row.RATE,
@@ -229,8 +241,10 @@ export class ExchangeRateComponent implements AfterViewInit {
 
   updateRow() {
     let body = {
-      CODE: this.editingRowIndex,
+      CODE: this.editingRowIndex.CODE,
+      REFERENCE_CODE: this.editingRowIndex.REFERENCE_CODE,
       RATE: this.rateFormGroup.value.rate,
+      SOURCE: this.editingRowIndex.SOURCE
     };
 
     let resp = this.apiService.send2ServerRelative(
@@ -241,20 +255,22 @@ export class ExchangeRateComponent implements AfterViewInit {
     resp.subscribe((data) => {
       if (data.status == 'ok') {
         this.refreshData();
-        this.editingRowIndex = '';
+        this.editingRowIndex = {CODE: '', REFERENCE_CODE: '', RATE: '', SOURCE: ''};
       }
     });
   }
 
   cancelUpdate() {
-    this.editingRowIndex = '';
+    this.editingRowIndex = {CODE: '', REFERENCE_CODE: '', RATE: '', SOURCE: ''};
   }
 
   confirmDeleteDialog(code: string) {}
 
-  deleteRate(code: string) {
+  deleteRate(row: ExchangeRate) {
     let body = {
-      CODE: code,
+      CODE: row.CODE,
+      REFERENCE_CODE: row.REFERENCE_CODE,
+      SOURCE: row.SOURCE
     };
 
     let resp = this.apiService.send2ServerRelative(
@@ -270,7 +286,7 @@ export class ExchangeRateComponent implements AfterViewInit {
   }
 
   openDialog(
-    code: string,
+    row: ExchangeRate,
     enterAnimationDuration: string,
     exitAnimationDuration: string,
   ): void {
@@ -280,7 +296,7 @@ export class ExchangeRateComponent implements AfterViewInit {
       exitAnimationDuration,
       data: {
         confirmation: true,
-        onDelete: () => this.deleteRate(code),
+        onDelete: () => this.deleteRate(row),
       },
     });
 
@@ -290,8 +306,9 @@ export class ExchangeRateComponent implements AfterViewInit {
   }
 }
 
-export interface ExchangeRateList {
+export interface ExchangeRate {
   CODE: string;
   RATE: string;
-  REFERENCE_CODE: string
+  REFERENCE_CODE: string,
+  SOURCE: string
 }

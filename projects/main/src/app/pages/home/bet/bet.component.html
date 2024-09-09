@@ -4,7 +4,19 @@
   </div>
 
  <mat-accordion multi>
+  
+
     <mat-expansion-panel>
+      <div class="row justify-content-between">
+    <div class="col-4 align-items-center"></div>
+    <div class="d-flex text-right">
+      <div class="m-r-8">
+        <mat-form-field appearance="outline" color="primary" class="hide-hint">
+          <input matInput placeholder="Search here" [formControl]="searchParam"/>
+        </mat-form-field>
+      </div>
+    </div>
+  </div>
       <mat-expansion-panel-header>
         <mat-panel-title>Bets</mat-panel-title>
         <mat-panel-description>
@@ -12,7 +24,7 @@
       </mat-expansion-panel-header>
   
       <!-- Add bet placement data here -->
-      <bet-placement />
+      <bet-placement [searchParam]="searchParam.value" />
     </mat-expansion-panel>
     
     <mat-expansion-panel>
@@ -22,7 +34,7 @@
         </mat-panel-description>
       </mat-expansion-panel-header>
       <!-- Bet Settlements -->
-      <bet-settlement />
+      <bet-settlement [searchParam]="searchParam.value"/>
     </mat-expansion-panel>
   
     <mat-expansion-panel>
@@ -33,7 +45,7 @@
       </mat-expansion-panel-header>
   
       <!-- Bet Status -->
-      <bet-status />
+      <bet-status [searchParam]="searchParam.value"/>
     </mat-expansion-panel>
 
     <mat-expansion-panel>
@@ -44,7 +56,7 @@
         </mat-expansion-panel-header>
     
         <!-- Transactions -->
-        <transactions />
+        <transactions [searchParam]="searchParam.value" />
       </mat-expansion-panel>
 
       <mat-expansion-panel>

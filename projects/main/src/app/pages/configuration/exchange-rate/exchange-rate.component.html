@@ -41,7 +41,7 @@
             }@else{
               <td mat-cell *matCellDef="let row">
 
-                @if(editingRowIndex == row.CODE) {
+                @if(editingRowIndex == row) {
 
                   <div class="f-s-14 d-flex">
                     <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="updateRow()">
@@ -59,7 +59,7 @@
                     <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="editRow(row)">
                       <i-tabler name="eye" class="icon-18 d-flex align-items-center"></i-tabler>
                     </button>
-                    <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="openDialog(row.CODE, '0ms', '0ms')">
+                    <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="openDialog(row, '0ms', '0ms')">
                       <i-tabler name="trash" class="icon-18 d-flex align-items-center"></i-tabler>
                     </button>
                   </div>
@@ -117,7 +117,7 @@
             } @else{
               <td mat-cell *matCellDef="let row;">
 
-                @if(editingRowIndex == row.CODE) {
+                @if(editingRowIndex == row) {
                   <mat-form-field>
                     <input type="number" matInput placeholder="Rate" formControlName="rate">
                  </mat-form-field>
@@ -148,6 +148,9 @@
                       }
                     </mat-select>
                 </mat-form-field>
+                @if (rateFormGroup.hasError('forbiddenValue') && (rateFormGroup.touched || rateFormGroup.dirty)) {
+                  <mat-error>Exchage rate exists.</mat-error>
+              }
               </td>
             }@else{
               <td mat-cell *matCellDef="let row">{{row.REFERENCE_CODE}}</td>

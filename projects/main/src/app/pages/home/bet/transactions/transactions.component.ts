@@ -1,4 +1,4 @@
-import { Component, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, ViewChild, AfterViewInit, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { merge, Observable, of as observableOf } from 'rxjs';
@@ -37,10 +37,11 @@ import { MatButton } from '@angular/material/button';
   templateUrl: './transactions.component.html',
 })
 export class TransactionsComponent implements AfterViewInit {
+  @Input() searchParam: any;
   requestEP = 'transactions';
   displayedColumns: string[] = ['id', 'bet_reference', 'name','currency_code', 'amount', 'type', 'created_at'];
   data: Transaction[] = [];
-  searchParam = new FormControl('');
+  // searchParam = new FormControl('');
   isSearchResult = false;
 
   //Get this from client side
@@ -58,16 +59,22 @@ export class TransactionsComponent implements AfterViewInit {
     private apiService: ApiService,
     private router: Router,
   ) {
-    this.searchParam.valueChanges.subscribe(value => {
-      if(value?.length == 0) {
-       this.refreshData();
-       this.isSearchResult = false;
-     } else {
-       this.search();
-     } 
-    })
-
+    
   }
+
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['searchParam']) {
+
+      if(changes['searchParam'].currentValue.length == 0) {
+        this.refreshData();
+        this.isSearchResult = false;
+      } else {
+        this.search();
+      } 
+     }
+      
+    }
 
   ngAfterViewInit(): void {
     console.log('INIT');
@@ -138,7 +145,7 @@ export class TransactionsComponent implements AfterViewInit {
 
   async search() {
     let resp = this.apiService.send2ServerRelative(
-      `${this.requestEP}/search/${this.searchParam.value}`,
+      `${this.requestEP}/search/${this.searchParam}`,
     );
     resp.subscribe((data) => {
       console.log(data);

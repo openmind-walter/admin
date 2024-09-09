@@ -7,7 +7,8 @@ import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatIconModule} from '@angular/material/icon';
 import {MatInputModule} from '@angular/material/input';
 import { MatCardModule } from '@angular/material/card';
-import { UsersComponent } from '../users/users.component';
+import { FormControl } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
 import { BetPlacementComponent } from './bet-placement/bet-placement.component';
 import { BetSettlementComponent } from './bet-settlement/bet-settlement.component';
 import { BetStatusComponent } from './bet-status/bet-status.component';
@@ -34,7 +35,8 @@ import { WalletsComponent } from './wallets/wallets.component';
     BetSettlementComponent,
     BetStatusComponent,
     TransactionsComponent,
-    WalletsComponent
+    WalletsComponent,
+    ReactiveFormsModule
 
   ],
   templateUrl: './bet.component.html',
@@ -42,4 +44,6 @@ import { WalletsComponent } from './wallets/wallets.component';
 })
 export class BetComponent {
   accordion = viewChild.required(MatAccordion);
+  searchParam = new FormControl('');
+
 }

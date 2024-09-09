@@ -1,4 +1,4 @@
-import { Component, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, ViewChild, AfterViewInit, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { merge, Observable, of as observableOf } from 'rxjs';
@@ -37,10 +37,10 @@ import { MatButton } from '@angular/material/button';
   templateUrl: './bet-settlement.component.html',
 })
 export class BetSettlementComponent implements AfterViewInit {
+  @Input() searchParam:any;
   requestEP = 'bf_settlement';
   displayedColumns: string[] = ['bf_bet_id', 'result', 'bf_size', 'pl', 'settled_on', 'commission'];
   data: BetSettlement[] = [];
-  searchParam = new FormControl('');
   isSearchResult = false;
 
   //Get this from client side
@@ -58,16 +58,20 @@ export class BetSettlementComponent implements AfterViewInit {
     private apiService: ApiService,
     private router: Router,
   ) {
-    this.maxLength = 100;
-    this.apiService
-      .send2ServerRelative(`${this.requestEP}/count`)
-      .subscribe((data) => {
-        if (data.status == 'ok') {
-          this.maxLength = data.result[0]['COUNT'];
-          this.resultsLength = this.maxLength;
-        }
-      });
   }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['searchParam']) {
+
+      if(changes['searchParam'].currentValue.length == 0) {
+        this.refreshData();
+        this.isSearchResult = false;
+      } else {
+        this.search();
+      } 
+     }
+      
+    }
 
   ngAfterViewInit(): void {
     console.log('INIT');
@@ -78,6 +82,7 @@ export class BetSettlementComponent implements AfterViewInit {
     this.refreshData();
   }
   async refreshData() {
+    this.fetchCount();
     merge(this.sort.sortChange, this.paginator.page)
       .pipe(
         startWith({}),
@@ -95,7 +100,7 @@ export class BetSettlementComponent implements AfterViewInit {
           // Flip flag to show that loading has finished.
           this.isLoadingResults = false;
           this.isRateLimitReached = false;
-          // this.resultsLength = data.result.length;
+          this.isSearchResult = false;
 
           return data.result;
         }),
@@ -108,6 +113,7 @@ export class BetSettlementComponent implements AfterViewInit {
       .subscribe((data) => {
         this.data = data;
         this.isLoadingResults = false;
+        this.isSearchResult = false;
 
       });
   }
@@ -123,15 +129,18 @@ export class BetSettlementComponent implements AfterViewInit {
     return this.apiService.send2ServerRelative(ep);
   }
 
+  fetchCount() {
+    this.maxLength = 100;
+    this.apiService
+      .send2ServerRelative(`${this.requestEP}/count`)
+      .subscribe((data) => {
+        if (data.status == 'ok') {
+          this.maxLength = data.result[0]['COUNT'];
+          this.resultsLength = this.maxLength;
+        }
+      });
+  }
   async search() {
-    if (this.searchParam.value?.length == 0) {
-      // Search Cleared
-      this.isSearchResult = false;
-      this.sort.sortChange.emit();
-      this.resultsLength = this.maxLength;
-      this.refreshData();
-      return;
-    }
     let resp = this.apiService.send2ServerRelative(
       `${this.requestEP}/search/${this.searchParam.value}`,
     );
