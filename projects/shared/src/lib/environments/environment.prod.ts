@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
-  sURL: 'https://api.bookiekit.net/v1/api/', 
-  bURL: 'https://api.bookiekit.net' 
+  sURL: 'https://prod-api.bookiekit.net/v1/api/',
+  bURL: 'https://prod-api.bookiekit.net'
 };
