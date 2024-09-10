@@ -28,12 +28,12 @@
       </div>
       }
 
-      <div class="betkit-table-container responsive-table" [formGroup]="rateFormGroup">
-        <table mat-table [dataSource]="data" matSort matSortActive="is_enabled" matSortDisableClear
+      <div class="betkit-table-container responsive-table" style="overflow: visible; margin-bottom: 40px;" [formGroup]="rateFormGroup">
+        <table mat-table [dataSource]="data" matSort matSortActive="code" matSortDisableClear
           matSortDirection="desc">
 
           <ng-container matColumnDef="action">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
               Action
             </th>
             @if(addingRow) {
@@ -84,7 +84,7 @@
                   <mat-select formControlName="code">
                       @for(option of currencies; track option) {
                       <mat-option [value]="option.CODE">{{
-                        option.NAME
+                        option.CODE
                         }}</mat-option>
                       }
                     </mat-select>
@@ -173,8 +173,11 @@
             <ng-container  matColumnDef="add_row">
             <th mat-header-cell *matHeaderCellDef></th>
             <td mat-cell *matCellDef="let row" class="d-flex">
-              <button mat-raised-button color="primary" (click)="saveRow()" class="m-r-8">Save</button>
+              <div class="f-s-14 d-flex">
+                 <button mat-raised-button color="primary" (click)="saveRow()" class="m-r-8">Save</button>
               <button mat-raised-button color="warn" (click)="cancelRow()">Cancel</button>
+              </div>
+             
             </td>
           </ng-container>
           }@else{
@@ -192,7 +195,7 @@
       </div>
 
       <div [hidden]="isSearchResult">
-        <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage"></mat-paginator>
+        <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage" (page)="onPageChange()"></mat-paginator>
       </div>
     </div>
   </mat-card-content>

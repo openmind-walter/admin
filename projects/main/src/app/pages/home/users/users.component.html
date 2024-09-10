@@ -12,12 +12,6 @@
             </mat-form-field>
           </div>
   
-          <div class="m-r-8">
-            <button mat-stroked-button class="" color="primary" (click)="search()">
-              Search
-            </button>
-          </div>
-  
           <div class="">
             <button mat-stroked-button class="" color="primary" [routerLink]="['/home/add-user']">
               Create New
@@ -116,7 +110,7 @@
           </table>
         </div>
   
-        <div [hidden]="isSearchResult">
+        <div>
           <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage"></mat-paginator>
         </div>
       </div>

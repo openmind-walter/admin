@@ -154,7 +154,7 @@ export class ExchangeRateComponent implements AfterViewInit {
     order: string,
     page: number,
   ): Observable<ApiResponse> {
-    let ep = `${url}${page}/${this.itemsPerPage}`;
+    let ep = `${url}${page}/${this.itemsPerPage}/${sort}/${order}`;
     console.log(ep);
     return this.apiService.send2ServerRelative(ep);
   }
@@ -261,6 +261,11 @@ export class ExchangeRateComponent implements AfterViewInit {
   }
 
   cancelUpdate() {
+    this.editingRowIndex = {CODE: '', REFERENCE_CODE: '', RATE: '', SOURCE: ''};
+  }
+
+  onPageChange() {
+    this.addingRow = false;
     this.editingRowIndex = {CODE: '', REFERENCE_CODE: '', RATE: '', SOURCE: ''};
   }
 

@@ -12,11 +12,6 @@
           </mat-form-field>
         </div>
 
-        <div class="m-r-8">
-          <button mat-stroked-button class="" color="primary" (click)="search()">
-            Search
-          </button>
-        </div>
 
         <div class="">
           <button mat-stroked-button class="" color="primary" [routerLink]="['/configuration/add-account']" disabled={{!canCreateAccount}}>
@@ -84,7 +79,7 @@
           </ng-container>
 
           <ng-container matColumnDef="type">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
               Type
             </th>
             <td mat-cell *matCellDef="let row">
@@ -132,7 +127,7 @@
         </table>
       </div>
 
-      <div [hidden]="isSearchResult">
+      <div >
         <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage"></mat-paginator>
       </div>
     </div>

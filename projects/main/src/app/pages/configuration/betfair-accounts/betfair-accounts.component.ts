@@ -66,7 +66,7 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
   searchParam = new FormControl('');
   //Get this from client side
   maxLength = 100;
-  resultsLength = 20;
+  resultsLength = 0;
   itemsPerPage = 10;
   isLoadingResults = true;
   isRateLimitReached = false;
@@ -83,15 +83,16 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
     private dialog: MatDialog,
     private router: Router,
   ) {
-    this.maxLength = 100;
-    this.apiService
-      .send2ServerRelative(`${this.requestEP}/count`)
-      .subscribe((data) => {
-        if (data.status == 'ok') {
-          this.maxLength = data.result[0]['COUNT'];
-          this.resultsLength = this.maxLength;
-        }
-      });
+
+    this.searchParam.valueChanges.subscribe(value => {
+      if(value?.length == 0) {
+       this.sort.sortChange.emit();
+       this.refreshData();
+       this.isSearchResult = false;
+     } else {
+       this.search();
+     } 
+    })
   }
 
   ngOnInit(): void {
@@ -111,8 +112,20 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
     this.refreshData();
   }
 
+  fetchCount() {
+    this.maxLength = 100;
+    this.apiService
+      .send2ServerRelative(`${this.requestEP}/count`)
+      .subscribe((data) => {
+        if (data.status == 'ok') {
+          this.maxLength = data.result[0]['COUNT'];
+          this.resultsLength = this.maxLength;
+        }
+      });
+  }
   
   async refreshData() {
+    this.fetchCount();
     this.viewLinkedAccount=false;
     merge(this.sort.sortChange, this.paginator.page)
       .pipe(
@@ -142,6 +155,7 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
       )
       .subscribe((data) => {
         this.data = data;
+        this.isLoadingResults = false;
       });
   }
 
@@ -156,14 +170,6 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
   }
 
   async search() {
-    if (this.searchParam.value?.length == 0) {
-      // Search Cleared
-      this.isSearchResult = false;
-      this.sort.sortChange.emit();
-      this.resultsLength = this.maxLength;
-      this.refreshData();
-      return;
-    }
     let resp = this.apiService.send2ServerRelative(
       `${this.requestEP}/search/${this.searchParam.value}`,
     );

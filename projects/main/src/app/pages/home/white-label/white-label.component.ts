@@ -1,11 +1,6 @@
-import { Component, AfterViewInit, OnInit } from '@angular/core';
-import {
-  animate,
-  state,
-  style,
-  transition,
-  trigger,
-} from '@angular/animations';
+import { Component, ViewChild, AfterViewInit, OnInit } from '@angular/core';
+import { MatPaginator } from '@angular/material/paginator';
+import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MaterialModule } from '../../../material.module';
 import { CommonModule } from '@angular/common';
 import { merge, Observable, of as observableOf } from 'rxjs';
@@ -22,7 +17,7 @@ import { ApiService, ApiResponse } from '../../../../../../shared/src/lib/servic
 @Component({
   selector: 'white-label',
   standalone: true,
-  imports:[MaterialModule, CommonModule, MatFormFieldModule, ReactiveFormsModule, MatInputModule, RouterLink],
+  imports:[MaterialModule, CommonModule, MatFormFieldModule, ReactiveFormsModule, MatInputModule, RouterLink, MatPaginator, MatSortModule],
   templateUrl: './white-label.component.html',
 })
 export class WhiteLabelComponent implements AfterViewInit, OnInit {
@@ -31,41 +26,79 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
   data: WhiteLabel[]=[];
   users: User[] = [];
   user: any;
-  displayedColumns: string[] = ['name', 'user', 'is_active', 'sports', 'countries', 'accounts'];
+  displayedColumns: string[] = ['domain_name', 'name', 'is_active', 'sports', 'countries', 'accounts'];
 
   isSearchResult = false;
   searchParam = new FormControl('');
+  //Get this from client side
+  maxLength = 100;
+  resultsLength = 0;
+  itemsPerPage = 10;
   isLoadingResults = true;
   isRateLimitReached = false;
 
-  constructor(private apiService: ApiService, private router: Router, private fb: FormBuilder) {}
+  @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
+  @ViewChild(MatSort) sort: MatSort = Object.create(null);
+
+  // tslint:disable-next-line - Disables all
+  constructor(private apiService: ApiService, private router: Router, private fb: FormBuilder) {
+
+      this.searchParam.valueChanges.subscribe(value => {
+        if(value?.length == 0) {
+         this.refreshData();
+         this.isSearchResult = false;
+       } else {
+         this.search();
+       } 
+      })
+  }
 
   ngOnInit(): void {
     let user = this.apiService.getUserData();
     this.user = user;
   }
-
   ngAfterViewInit(): void {
-    this.fetchData();
+    console.log('INIT');
+    // If the user changes the sort order, reset back to the first page.
+    this.sort.sortChange.subscribe(() => {
+      this.paginator.pageIndex = 0;
+    });
+    this.refreshData();
     this.fetchUsers();
   }
 
-  async fetchData() {
-    merge()
+  fetchAccount() {
+    this.maxLength = 100;
+    let URL = this.user.ROLE == 'admin' ? `${this.requestEP}/user/count` : `${this.requestEP}/count` //Admin should only see the white label assigned to it.
+    this.apiService
+      .send2ServerRelative(URL)
+      .subscribe((data) => {
+        if (data.status == 'ok') {
+          this.maxLength = data.result[0]['COUNT'];
+          this.resultsLength = this.maxLength;
+        }
+      });
+  }
+  async refreshData() {
+    this.fetchAccount();
+    merge(this.sort.sortChange, this.paginator.page)
       .pipe(
         startWith({}),
         switchMap(() => {
           this.isLoadingResults = true;
+          // tslint:disable-next-line - Disables all
           return this.fetch(
-            this.requestEP
-          
+            this.requestEP + '/',
+            this.sort.active,
+            this.sort.direction,
+            this.paginator.pageIndex
           );
         }),
         map((data) => {
           // Flip flag to show that loading has finished.
           this.isLoadingResults = false;
           this.isRateLimitReached = false;
-          // this.resultsLength = data.result.length;
+          this.isSearchResult = false;
 
           return data.result;
         }),
@@ -76,17 +109,21 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
         })
       )
       .subscribe((data) => {
-        console.log(data)
         this.data = data;
+        this.isLoadingResults = false;
+        this.isSearchResult = false;
       });
-
   }
 
   fetch(
     url: string,
+    sort: string,
+    order: string,
+    page: number
   ): Observable<ApiResponse> {
-    let URL = this.user.ROLE == 'admin' ? `${url}/user` : url //Admin should only see the white label assigned to it.
-    return this.apiService.send2ServerRelative(URL);
+    let URL = this.user.ROLE == 'admin' ? `${url}user/` : url //Admin should only see the white label assigned to it.
+    let ep = `${URL}${page}/${this.itemsPerPage}/${sort}/${order}`;
+    return this.apiService.send2ServerRelative(ep);
   }
 
   fetchUsers() {
@@ -99,12 +136,6 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
   }
 
   async search() {
-    if (this.searchParam.value?.length == 0) {
-      // Search Cleared
-      this.isSearchResult = false;
-      this.fetchData();
-      return;
-    }
     let resp = this.apiService.send2ServerRelative(
       `${this.requestEP}/search/${this.searchParam.value}`
     );
@@ -133,11 +164,11 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
       );
       resp.subscribe((data) => {
         if (data.status == 'ok') 
-        this.fetchData();
+        this.refreshData();
       });
     } else {
       console.log('There is acitve admin user')
-      this.fetchData();
+      this.refreshData();
     }
   } else {
     let resp = this.apiService.send2ServerRelative(
@@ -147,7 +178,7 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
     );
     resp.subscribe((data) => {
       if (data.status == 'ok') 
-      this.fetchData();
+      this.refreshData();
     });
   }
    

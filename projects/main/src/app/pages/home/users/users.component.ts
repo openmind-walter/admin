@@ -65,15 +65,16 @@ export class UsersComponent implements AfterViewInit {
 
   // tslint:disable-next-line - Disables all
   constructor(private apiService: ApiService, private dialog: MatDialog, private router: Router) {
-    this.maxLength = 100;
-    this.apiService
-      .send2ServerRelative(`${this.requestEP}/count`)
-      .subscribe((data) => {
-        if (data.status == 'ok') {
-          this.maxLength = data.result[0]['COUNT'];
-          this.resultsLength = this.maxLength;
-        }
-      });
+
+      this.searchParam.valueChanges.subscribe(value => {
+        if(value?.length == 0) {
+         this.sort.sortChange.emit();
+         this.refreshData();
+         this.isSearchResult = false;
+       } else {
+         this.search();
+       } 
+      })
   }
 
   ngAfterViewInit(): void {
@@ -84,7 +85,20 @@ export class UsersComponent implements AfterViewInit {
     });
     this.refreshData();
   }
+
+  fetchAccount() {
+    this.maxLength = 100;
+    this.apiService
+      .send2ServerRelative(`${this.requestEP}/count`)
+      .subscribe((data) => {
+        if (data.status == 'ok') {
+          this.maxLength = data.result[0]['COUNT'];
+          this.resultsLength = this.maxLength;
+        }
+      });
+  }
   async refreshData() {
+    this.fetchAccount();
     merge(this.sort.sortChange, this.paginator.page)
       .pipe(
         startWith({}),
@@ -130,14 +144,6 @@ export class UsersComponent implements AfterViewInit {
   }
 
   async search() {
-    if (this.searchParam.value?.length == 0) {
-      // Search Cleared
-      this.isSearchResult = false;
-      this.sort.sortChange.emit();
-      this.resultsLength = this.maxLength;
-      this.refreshData();
-      return;
-    }
     let resp = this.apiService.send2ServerRelative(
       `${this.requestEP}/search/${this.searchParam.value}`
     );
