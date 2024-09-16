@@ -222,34 +222,13 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
   }
 
 
-  onCheckBoxClick(username: string, id:number, accountType: string, event: any) {
+  onCheckBoxClick(row:BetfairAccount, event: any) {
     let body = {
       IS_ACTIVE: event.checked,
-      USERNAME: username,
-      BF_ACCOUNT_ID: id
+      ID: row.ID,
+      BF_ACCOUNT_ID : row.BF_ACCOUNT_ID //BF_ACCOUNT_ID for linked bf accounts
     };
     let url = this.viewLinkedAccount ? this.linkedRequestEP: this.requestEP;
-
-    if(event.checked) {
-      let index = this.data.findIndex(bf => bf.IS_ACTIVE) == -1 && this.linkedAccounts.findIndex(bl => bl.IS_ACTIVE) == -1;
-      if(index) {
-        let resp = this.apiService.send2ServerRelative(
-          `${url}/enable_disable`,
-          true,
-          body,
-        );
-        resp.subscribe((data) => {
-          if (data.status == 'ok') 
-            this.viewLinkedAccount ?this.fetchLinkedAccount() : this.refreshData();
-            console.log('success')
-        });
-      } else {
-        console.log('Active account already exists'); // show this to user as error
-        this.viewLinkedAccount?this.fetchLinkedAccount() : this.refreshData();
-
-      }
-
-    } else {
     let resp = this.apiService.send2ServerRelative(
       `${url}/enable_disable`,
       true,
@@ -257,12 +236,13 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
     );
     resp.subscribe((data) => {
       if (data.status == 'ok') 
-        this.viewLinkedAccount?this.fetchLinkedAccount() : this.refreshData();
+        this.refreshData();
+        this.fetchLinkedAccount();
         console.log('success')
     });
   }
 }
-}
+
 
 export interface BetfairAccount {
   ID: number;

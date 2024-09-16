@@ -57,7 +57,7 @@ export class EditAccountComponent implements OnInit, AfterViewInit {
   currencies: Currency[] = [];
   data: BetfairAccount[] = [];
   account: '';
-  username: any;
+  bf_id: any;
   selfFunded: boolean = true;
   accountFG: FormGroup;
 
@@ -83,11 +83,11 @@ export class EditAccountComponent implements OnInit, AfterViewInit {
     this.initForm();
 
     this.activatedRoute.queryParamMap.subscribe((p) => {
-      this.username = p.get('username');
+      this.bf_id = p.get('id');
     });
 
     let resp = this.apiService.send2ServerRelative(
-      `${this.accountEP}/${this.username}`,
+      `${this.accountEP}/${this.bf_id}`,
     );
     resp.subscribe((data) => {
       if (data.status == 'ok') {
@@ -145,7 +145,7 @@ export class EditAccountComponent implements OnInit, AfterViewInit {
     if (this.accountFG.valid) {
       let formValues = this.accountFG.value;
       let body = {
-        USERNAME: this.username,
+        ID: this.bf_id,
         CURRENCY_CODE: formValues.selectedCurrency,
         COUNTRY_CODE: formValues.selectedCountry,
         APP_KEY: formValues.appKey,

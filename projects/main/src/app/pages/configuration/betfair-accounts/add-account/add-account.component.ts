@@ -170,21 +170,12 @@ export class AddAccountComponent implements OnInit {
   validateAccount() {
     let formValues = this.accountFG.value;
 
-    if(formValues.type == 'BF') {
-      let activeBFAccount = this.data.filter(item => item.IS_ACTIVE == true && item.ACCOUNT_TYPE == 'BF' && item.USER_ID == this.uData.ID).length > 0;
-
-      if((activeBFAccount && this.uData.ROLE == 'super_master') || this.linkedAccounts.length > 0) {
-        this.isActive = false;
-        // this.accountFG.get('type')?.setErrors({activeBFAccountExists: true})
-      }
-
-    } else {
-      let activeAccount = this.data.filter(account =>
-          account.USERNAME == formValues.username && account.ACCOUNT_TYPE == formValues.type && account.IS_ACTIVE == true).length > 0;
-      if(activeAccount) {
-        this.accountFG.get('username')?.setErrors({invalidUsername: true})
-      }
-    }
+    let activeAccount = this.data.filter(account =>
+        account.USERNAME == formValues.username && account.ACCOUNT_TYPE == formValues.type && account.IS_ACTIVE == true).length > 0;
+    if(activeAccount) {
+      this.accountFG.get('username')?.setErrors({invalidUsername: true})
+    }  
+   
 
   }
 }

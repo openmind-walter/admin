@@ -38,7 +38,7 @@ import { User } from '../../../home/users/users.component';
   providers: [ApiService],
   templateUrl: './link-account.component.html',
 })
-export class LinkAccountComponent implements OnInit{
+export class LinkAccountComponent implements OnInit, AfterViewInit{
 
     requestEP = 'bf_account_link';
     userEP = 'users';
@@ -61,6 +61,10 @@ export class LinkAccountComponent implements OnInit{
       this.fetchAccountUsers();
     }
 
+    ngAfterViewInit(): void {
+      this.fetchAccountUsers();
+    }
+
       async fetch() {
         let resp = this.apiService.send2ServerRelative(`${this.userEP}/getByParent`);
         resp.subscribe((data) => {
@@ -76,17 +80,17 @@ export class LinkAccountComponent implements OnInit{
          resp.subscribe(async (data) => {
            if (data.status == 'ok') {
              this.accountUsers = data.result;
-             await this.filterUserList();
+             this.filterUserList();
            }
          });
       }
 
-      async filterUserList() {
-        const activeUserIds = new Set(this.accountUsers.map(item => item.USER_ID));
+       filterUserList() {
+        const activeUserIds = new Set(this.accountUsers?.map(item => item.USER_ID));
         // Map through users and determine if they are linked
         const mapedUsers = this.users.map(currentItem1 => ({
           ...currentItem1,
-          IS_LINKED: activeUserIds.has(currentItem1.ID),
+          IS_LINKED: activeUserIds?.has(currentItem1.ID),
         }));
       
         this.usersList=mapedUsers;
