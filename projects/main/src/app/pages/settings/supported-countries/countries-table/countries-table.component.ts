@@ -58,6 +58,19 @@ export class CountriesTableComponent implements AfterViewInit {
     private apiService: ApiService,
     private router: Router,
   ) {
+
+    this.searchParam.valueChanges.subscribe(value => {
+      if(value?.length == 0) {
+       this.sort.sortChange.emit();
+       this.refreshData();
+       this.isSearchResult = false;
+     } else {
+       this.search();
+     } 
+    })
+  }
+
+  fetchAccount() {
     this.maxLength = 100;
     this.apiService
       .send2ServerRelative(`${this.requestEP}/count`)
@@ -68,7 +81,6 @@ export class CountriesTableComponent implements AfterViewInit {
         }
       });
   }
-
   ngAfterViewInit(): void {
     console.log('INIT');
     // If the user changes the sort order, reset back to the first page.
@@ -78,6 +90,7 @@ export class CountriesTableComponent implements AfterViewInit {
     this.refreshData();
   }
   async refreshData() {
+    this.fetchAccount();
     merge(this.sort.sortChange, this.paginator.page)
       .pipe(
         startWith({}),
@@ -137,14 +150,6 @@ export class CountriesTableComponent implements AfterViewInit {
   }
 
   async search() {
-    if (this.searchParam.value?.length == 0) {
-      // Search Cleared
-      this.isSearchResult = false;
-      this.sort.sortChange.emit();
-      this.resultsLength = this.maxLength;
-      this.refreshData();
-      return;
-    }
     let resp = this.apiService.send2ServerRelative(
       `${this.requestEP}/search/${this.searchParam.value}`,
     );

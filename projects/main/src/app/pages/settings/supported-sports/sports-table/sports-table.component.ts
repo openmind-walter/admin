@@ -13,6 +13,7 @@ import {
 } from '../../../../../../../shared/src/lib/services/api.service';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { FormControl } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   selector: 'sports-table',
@@ -22,6 +23,7 @@ import { FormControl } from '@angular/forms';
     CommonModule,
     TablerIconsModule,
     MatSlideToggleModule,
+    ReactiveFormsModule
   ],
   providers: [ApiService],
   templateUrl: './sports-table.component.html',
@@ -31,7 +33,6 @@ export class SportsTableComponent implements AfterViewInit {
   displayedColumns: string[] = ['sport_id','name', 'is_active'];
   data: SportList[] = [];
   searchParam = new FormControl('');
-  isSearchResult = false;
 
   //Get this from client side
   maxLength = 100;
@@ -44,6 +45,27 @@ export class SportsTableComponent implements AfterViewInit {
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
   // tslint:disable-next-line - Disables all
   constructor(private apiService: ApiService) {
+
+    this.searchParam.valueChanges.subscribe(value => {
+      if(value?.length == 0) {
+       this.sort.sortChange.emit();
+       this.refreshData();
+     } else {
+       this.search();
+     } 
+    })
+  }
+
+  ngAfterViewInit(): void {
+    console.log('INIT');
+    // If the user changes the sort order, reset back to the first page.
+    this.sort.sortChange.subscribe(() => {
+      this.paginator.pageIndex = 0;
+    });
+    this.refreshData();
+  }
+
+  fetchAccount() {
     this.maxLength = 100;
     console.log(`${this.requestEP}/count`);
     this.apiService
@@ -56,16 +78,8 @@ export class SportsTableComponent implements AfterViewInit {
       });
   }
 
-  ngAfterViewInit(): void {
-    console.log('INIT');
-    // If the user changes the sort order, reset back to the first page.
-    this.sort.sortChange.subscribe(() => {
-      this.paginator.pageIndex = 0;
-    });
-    this.refreshData();
-  }
-
   async refreshData() {
+    this.fetchAccount();
     merge(this.sort.sortChange, this.paginator.page)
       .pipe(
         startWith({}),
@@ -107,6 +121,19 @@ export class SportsTableComponent implements AfterViewInit {
     let ep = `${url}${page}/${this.itemsPerPage}/${sort}/${order}`;
     console.log(ep);
     return this.apiService.send2ServerRelative(ep);
+  }
+
+  async search() {
+    let resp = this.apiService.send2ServerRelative(
+      `${this.requestEP}/search/${this.searchParam.value}`,
+    );
+    resp.subscribe((data) => {
+      console.log(data);
+      if (data.status == 'ok') {
+        this.data = data.result;
+        this.resultsLength = data.result.length;
+      }
+    });
   }
 
   onCheckBoxClick(name: string, event: any) {
