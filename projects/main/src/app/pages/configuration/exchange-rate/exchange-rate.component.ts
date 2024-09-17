@@ -95,6 +95,10 @@ export class ExchangeRateComponent implements AfterViewInit {
     private apiService: ApiService,
     private dialog: MatDialog,
   ) {
+    
+  }
+
+  fetchAccount() {
     this.maxLength = 100;
     this.apiService
       .send2ServerRelative(`${this.requestEP}/count`)
@@ -115,6 +119,7 @@ export class ExchangeRateComponent implements AfterViewInit {
     this.refreshData();
   }
   async refreshData() {
+    this.fetchAccount();
     merge(this.sort.sortChange, this.paginator.page)
       .pipe(
         startWith({}),

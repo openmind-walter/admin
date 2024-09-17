@@ -66,20 +66,19 @@ export class AddAccountComponent implements OnInit {
     selectedCountry: new FormControl('', Validators.required),
     selectedCurrency: new FormControl('', Validators.required),
     appKey: new FormControl(''),
-    username: new FormControl('', [
-      Validators.required, this.customValidator()
-    ]),
+    username: new FormControl('', [Validators.required]),
     password: new FormControl(''),
-    isSelfFunded: new FormControl(''),
+    isSelfFunded: new FormControl(null, Validators.required),
     type: new FormControl(''),
-  });
+  }, {validators: this.customValidator()});
  
 
   customValidator(): ValidatorFn {
     return (control: AbstractControl): { [key: string]: any } | null => {
-      const forbidden =
-        this.data.filter((d) => d.USERNAME == control.value && d.IS_ACTIVE).length > 0;
-      return forbidden ? { invalidUsername: { value: control.value } } : null;
+      const username = control.get('username')?.value;
+      const type = control.get('type')?.value;
+      const forbidden = this.data.filter((d) => d.USERNAME == username && d.ACCOUNT_TYPE == type && d.IS_ACTIVE).length > 0;
+      return username && type && forbidden ? { invalidUsername: true } : null;
     };
   }
 
@@ -140,7 +139,7 @@ export class AddAccountComponent implements OnInit {
   }
 
   addAccount() {
-    this.validateAccount();
+    // this.validateAccount();
     if (this.accountFG.valid) {
       let formValues = this.accountFG.value;
       let body = {
@@ -151,7 +150,7 @@ export class AddAccountComponent implements OnInit {
         COUNTRY_CODE: formValues.selectedCountry,
         APP_KEY: formValues.appKey,
         IS_SELF_FUNDED: formValues.isSelfFunded,
-        IS_ACTIVE: this.isActive     
+        IS_ACTIVE: false     
       };
 
       let resp = this.apiService.send2ServerRelative(
