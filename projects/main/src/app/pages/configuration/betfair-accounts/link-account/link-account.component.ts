@@ -15,6 +15,7 @@ import { TablerIconsModule } from 'angular-tabler-icons';
 import { MaterialModule } from '../../../../material.module';
 import {MatListModule} from '@angular/material/list';
 import { User } from '../../../home/users/users.component';
+import { BetfairAccount } from '../betfair-accounts.component';
 
 @Component({
   selector: 'link-account/:ID',
@@ -40,12 +41,12 @@ import { User } from '../../../home/users/users.component';
 })
 export class LinkAccountComponent implements OnInit, AfterViewInit{
 
-    requestEP = 'bf_account_link';
+    requestEP = 'bf_account';
     userEP = 'users';
     bf_id: number;
     bf_username: any;
     addNew = false;
-    accountUsers: BFUser[] = [];
+    accountUsers: BetfairAccount[] = [];
     users: User[]=[];
     usersList: User[]=[];
     
@@ -96,29 +97,52 @@ export class LinkAccountComponent implements OnInit, AfterViewInit{
         this.usersList=mapedUsers;
       }
 
-      onCheckBoxClick(userId: string, event: any) {
-        let body = {
-          BF_ACCOUNT_ID: this.bf_id,
-          USER_ID: userId,
-        };
+      // onCheckBoxClick(userId: string, event: any) {
+      //   let body = {
+      //     BF_ACCOUNT_ID: this.bf_id,
+      //     USER_ID: userId,
+      //   };
     
-        let path = '';
-        if (event.checked) {
-          path = `${this.requestEP}`;
-        } else {
-          path = `${this.requestEP}/unlink`;
-        }
+      //   let path = '';
+      //   if (event.checked) {
+      //     path = `${this.requestEP}`;
+      //   } else {
+      //     path = `${this.requestEP}/unlink`;
+      //   }
     
-        let resp = this.apiService.send2ServerRelative(
-          path,
-          true,
-          body,
-        );
-        resp.subscribe((data) => {
-          if (data.status == 'ok')
-             this.fetchAccountUsers();
+      //   let resp = this.apiService.send2ServerRelative(
+      //     path,
+      //     true,
+      //     body,
+      //   );
+      //   resp.subscribe((data) => {
+      //     if (data.status == 'ok')
+      //        this.fetchAccountUsers();
 
-        });
+      //   });
+      // }
+
+
+      onCheckBoxClick(userId: string, event: any) {
+        if(event.checked) {
+            let body = {
+            REF_ID: this.bf_id,
+            USER_ID: userId,
+            IS_ACTIVE: false,     
+          };
+    
+          let resp = this.apiService.send2ServerRelative(
+            `${this.requestEP}/add_link`,
+            true,
+            body,
+          );
+          resp.subscribe((data) => {
+            if (data.status == 'ok') {
+              this.router.navigate(['/configuration/betfair-accounts']);
+            }
+          });
+        }
+       
       }
 }
 

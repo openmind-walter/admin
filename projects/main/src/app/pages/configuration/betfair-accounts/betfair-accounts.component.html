@@ -37,14 +37,14 @@
       </div>
       }
       <div class="betkit-table-container responsive-table">
-        @if(viewLinkedAccount) {
+        <!-- @if(viewLinkedAccount) {
           <button mat-stroked-button (click)="refreshData()">Back</button>
         } @else {
          <button mat-stroked-button (click)="showLinkedAccounts()">View Linked Account</button>
 
-        }
+        } -->
 
-        <table mat-table [dataSource]="viewLinkedAccount?linkedAccounts: data" matSort matSortActive="is_active" matSortDisableClear
+        <table mat-table [dataSource]="data" matSort matSortActive="is_active" matSortDisableClear
           matSortDirection="desc">
 
           <ng-container matColumnDef="username">
@@ -96,6 +96,19 @@
             <td mat-cell *matCellDef="let row">
               <mat-checkbox [checked]="row.IS_ACTIVE" (change)="onCheckBoxClick(row, $event)">
               </mat-checkbox>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="ref_id">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+              IS Linked Account
+            </th>
+            <td mat-cell *matCellDef="let row">
+              @if (row.REF_ID!=0) {
+                YES
+              }@else {
+                NO
+              }
             </td>
           </ng-container>
 

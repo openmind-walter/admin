@@ -55,6 +55,7 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
     'country_code',
     'type',
     'is_active',
+    'ref_id',
     'action',
   ];
   data: BetfairAccount[] = [];
@@ -256,5 +257,6 @@ export interface BetfairAccount {
   IS_ACTIVE: boolean;
   IS_SELF_FUNDED: boolean;
   WHITE_LABEL_ID: number,
-  BF_ACCOUNT_ID: number
+  BF_ACCOUNT_ID: number,
+  REF_ID: number
 }
