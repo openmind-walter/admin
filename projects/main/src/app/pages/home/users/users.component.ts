@@ -47,7 +47,7 @@ import { ConfirmationDialogComponent } from '../../dialog/confirmation-dialog.co
 export class UsersComponent implements AfterViewInit {
 
   requestEP = 'users';
-  displayedColumns: string[] = ['name', 'id','role', 'email', 'is_active', 'action'];
+  displayedColumns: string[] = ['name', 'id','role_name', 'email', 'is_active', 'action'];
   data: User[] = [];
   user: UserDetail;
  

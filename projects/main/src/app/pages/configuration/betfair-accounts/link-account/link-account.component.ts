@@ -97,52 +97,31 @@ export class LinkAccountComponent implements OnInit, AfterViewInit{
         this.usersList=mapedUsers;
       }
 
-      // onCheckBoxClick(userId: string, event: any) {
-      //   let body = {
-      //     BF_ACCOUNT_ID: this.bf_id,
-      //     USER_ID: userId,
-      //   };
-    
-      //   let path = '';
-      //   if (event.checked) {
-      //     path = `${this.requestEP}`;
-      //   } else {
-      //     path = `${this.requestEP}/unlink`;
-      //   }
-    
-      //   let resp = this.apiService.send2ServerRelative(
-      //     path,
-      //     true,
-      //     body,
-      //   );
-      //   resp.subscribe((data) => {
-      //     if (data.status == 'ok')
-      //        this.fetchAccountUsers();
-
-      //   });
-      // }
-
-
       onCheckBoxClick(userId: string, event: any) {
-        if(event.checked) {
-            let body = {
-            REF_ID: this.bf_id,
-            USER_ID: userId,
-            IS_ACTIVE: false,     
-          };
-    
-          let resp = this.apiService.send2ServerRelative(
-            `${this.requestEP}/add_link`,
-            true,
-            body,
-          );
-          resp.subscribe((data) => {
-            if (data.status == 'ok') {
-              this.router.navigate(['/configuration/betfair-accounts']);
-            }
-          });
+        let path = '';
+        if (event.checked) {
+          path = `${this.requestEP}/add_link`;
+        } else {
+          path = `${this.requestEP}/unlink`;
         }
-       
+    
+        let body = {
+          REF_ID: this.bf_id,
+          USER_ID: userId,
+          IS_ACTIVE: false,     
+        };    
+    
+        let resp = this.apiService.send2ServerRelative(
+          path,
+          true,
+          body,
+        );  
+        resp.subscribe((data) => {
+          if (data.status == 'ok') {
+            window.location.reload();
+          }
+        });
+
       }
 }
 

@@ -20,7 +20,7 @@ import { User } from '../users/users.component';
 
 
 @Component({
-  selector: 'transfer',
+  selector: 'wallet-transfer',
   standalone: true,
   imports: [
     MatCardModule,
@@ -40,9 +40,9 @@ import { User } from '../users/users.component';
 
   ],
   providers: [ApiService],
-  templateUrl: './transfer.component.html',
+  templateUrl: './wallet-transfer.component.html',
 })
-export class TransferComponent implements OnInit{
+export class WalletTransferComponent implements OnInit{
 
     requestEP = 'wallet';
     userEP = 'users/getByParent';

@@ -1,0 +1,68 @@
+<mat-card class="cardWithShadow theme-card">
+    <form [formGroup]="transferFG" (submit)="transfer()">
+    <mat-card-header>
+        <mat-card-title class="m-b-0">Transfer</mat-card-title>
+    </mat-card-header>
+    
+       <mat-card-content class="b-t-1">
+
+        @if (error) {
+            <mat-error>{{errorMsg}}</mat-error>
+        }
+            <div class="row m-t-20">
+            <div class="col-lg-6">
+                
+              <!-- input -->
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">From</mat-label>
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-select formControlName="src_wallet_id">
+                  @for(option of srcWallets; track option) {
+                  <mat-option [value]="option.ID">{{
+                    option.CURRENCY_CODE 
+                    }} {{ formatNumber(option.BALANCE) }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">To User</mat-label>
+              <mat-form-field appearance="outline" class="w-100" color="primary">
+                <input matInput type="text" [value]="userName" readonly [disabled]="true"/>
+              </mat-form-field>
+             
+              <!-- input -->
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">User Wallets</mat-label>
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-select formControlName="dest_wallet_id">
+                    @for(option of destWallets; track option) {
+                    <mat-option [value]="option.ID">{{
+                      option.CURRENCY_CODE
+                      }} {{ formatNumber(option.BALANCE) }}</mat-option>
+                    }
+                  </mat-select>
+              </mat-form-field>
+
+               <!-- input -->
+               <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Amount</mat-label>
+               <mat-form-field appearance="outline" class="w-100" color="primary">
+                 <input matInput type="number" formControlName="amount" />
+               </mat-form-field>
+
+               <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Description</mat-label>
+               <mat-form-field appearance="outline" class="w-100" color="primary">
+                 <input matInput type="text" formControlName="description" />
+               </mat-form-field>
+      
+            
+            </div>
+            
+          </div>
+       
+        
+    </mat-card-content>
+    
+    <mat-card-actions class="b-t-1">
+        <button mat-flat-button color="warn" [routerLink] ="['/home/users']">Cancel</button>
+        <button mat-flat-button color="primary" class="m-l-8" type="submit">Submit</button>
+  </mat-card-actions>
+</form>
+</mat-card>

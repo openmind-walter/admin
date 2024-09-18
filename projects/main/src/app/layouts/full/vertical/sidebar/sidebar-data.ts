@@ -69,7 +69,7 @@ export const navItems: NavItem[] = [
   {
     displayName: 'Transfer',
     iconName: 'home',
-    route: 'home/transfer',
+    route: 'home/wallet-transfer',
   },
   {
     navCap: 'Configuration',

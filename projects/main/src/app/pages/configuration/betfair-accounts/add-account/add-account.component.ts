@@ -150,7 +150,8 @@ export class AddAccountComponent implements OnInit {
         COUNTRY_CODE: formValues.selectedCountry,
         APP_KEY: formValues.appKey,
         IS_SELF_FUNDED: formValues.isSelfFunded,
-        IS_ACTIVE: false     
+        IS_ACTIVE: false,
+        REF_ID: 0     
       };
 
       let resp = this.apiService.send2ServerRelative(
