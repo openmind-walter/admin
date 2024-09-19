@@ -48,21 +48,17 @@ import {
 })
 export class BetfairAccountsComponent implements AfterViewInit, OnInit {
   requestEP = 'bf_account';
-  linkedRequestEP = 'bf_account_link'
   displayedColumns: string[] = [
     'username',
     'currency_code',
     'country_code',
     'type',
     'is_active',
-    'ref_id',
     'action',
   ];
   data: BetfairAccount[] = [];
   linkedAccounts: BetfairAccount[] = [];
-
   uData: any;
-
   isSearchResult = false;
   searchParam = new FormControl('');
   //Get this from client side
@@ -73,8 +69,7 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
   isRateLimitReached = false;
   isSuperAdmin = false;
   canCreateAccount = false;
-  viewLinkedAccount = false;
-
+ 
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
 
@@ -99,10 +94,13 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
   ngOnInit(): void {
     let user = this.apiService.getUserData();
     this.uData = user;
+    if(user.ROLE == 'super_master') {
+      this.displayedColumns.push('ref_id')
+    }
+
     this.isSuperAdmin = user.ROLE == 'super_admin';
     this.canCreateAccount = user.PERMISSIONS.includes('canCreateBetFairAccount') 
     || user.PERMISSIONS.includes('canCreateQuoteAccount');
-    this.fetchLinkedAccount();
 
   }
   ngAfterViewInit(): void {
@@ -127,7 +125,6 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
   
   async refreshData() {
     this.fetchCount();
-    this.viewLinkedAccount=false;
     merge(this.sort.sortChange, this.paginator.page)
       .pipe(
         startWith({}),
@@ -155,7 +152,8 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
         }),
       )
       .subscribe((data) => {
-        this.data = data;
+        let filteredData= data.filter(item => item.REF_ID == 0 || item.IS_LINKED)
+        this.data = filteredData;
         this.isLoadingResults = false;
       });
   }
@@ -184,25 +182,6 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
     });
   }
 
-  fetchLinkedAccount() {
-    let resp = this.apiService.send2ServerRelative(
-      `${this.linkedRequestEP}`,
-    );
-    resp.subscribe((data) => {
-      if (data.status == 'ok') {
-        this.linkedAccounts = data.result;
-      }
-    });
-  }
-
-  showLinkedAccounts() {
-    this.viewLinkedAccount = true;
-    this.resultsLength = this.linkedAccounts.length;
-    this.isSearchResult = true;
-  }
-
-
-
   confirmDeleteDialog(username: string) {}
 
   deleteAccount(username: string) {
@@ -227,18 +206,16 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
     let body = {
       IS_ACTIVE: event.checked,
       ID: row.ID,
-      BF_ACCOUNT_ID : row.BF_ACCOUNT_ID //BF_ACCOUNT_ID for linked bf accounts
     };
-    let url = this.viewLinkedAccount ? this.linkedRequestEP: this.requestEP;
+   
     let resp = this.apiService.send2ServerRelative(
-      `${url}/enable_disable`,
+      `${this.requestEP}/enable_disable`,
       true,
       body,
     );
     resp.subscribe((data) => {
       if (data.status == 'ok') 
         this.refreshData();
-        this.fetchLinkedAccount();
         console.log('success')
     });
   }
@@ -258,5 +235,6 @@ export interface BetfairAccount {
   IS_SELF_FUNDED: boolean;
   WHITE_LABEL_ID: number,
   BF_ACCOUNT_ID: number,
-  REF_ID: number
+  REF_ID: number,
+  IS_LINKED: boolean
 }

@@ -99,38 +99,44 @@
             </td>
           </ng-container>
 
-          <ng-container matColumnDef="ref_id">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
-              IS Linked Account
-            </th>
-            <td mat-cell *matCellDef="let row">
-              @if (row.REF_ID!=0) {
-                YES
-              }@else {
-                NO
-              }
-            </td>
-          </ng-container>
+          @if (uData.ROLE == 'super_master') {
+            <ng-container matColumnDef="ref_id">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+                IS Linked Account
+              </th>
+              <td mat-cell *matCellDef="let row">
+                @if (row.REF_ID!=0) {
+                  YES
+                }@else {
+                  NO
+                }
+              </td>
+            </ng-container>
+          }
+          
+        
 
           <ng-container matColumnDef="action">
             <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
               Action
             </th>
             <td mat-cell *matCellDef="let row">
-              @if (!viewLinkedAccount) {
               <div class="f-s-14 d-flex">
+
+                @if (row.REF_ID == 0) {
                 <button mat-icon-button class="d-flex align-items-center justify-content-center" routerLink="/configuration/edit-account" [queryParams]="{ id: row.ID }">
                   <i-tabler name="eye" class="icon-18 d-flex align-items-center"></i-tabler>
                 </button>
+              }
       
-                @if (uData.PERMISSIONS.includes('canLinkAccount')) {
+                @if (uData.PERMISSIONS.includes('canLinkAccount') && row.IS_ACTIVE) {
                 <a mat-icon-button class="" [routerLink]="['/configuration/link-account', row.ID]" [queryParams]="{ name: row.NAME }">
                   <i-tabler name="link" class="icon-18 d-flex align-items-center"></i-tabler> 
                 </a>
                 }
                 
               </div>
-              }
+              
              
             </td>
           </ng-container>

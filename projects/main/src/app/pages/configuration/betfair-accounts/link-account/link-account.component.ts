@@ -87,11 +87,13 @@ export class LinkAccountComponent implements OnInit, AfterViewInit{
       }
 
        filterUserList() {
-        const activeUserIds = new Set(this.accountUsers?.map(item => item.USER_ID));
+        const activeUsersMap = new Map(
+          this.accountUsers?.map(item => [item.USER_ID, item.IS_LINKED])
+        );
         // Map through users and determine if they are linked
         const mapedUsers = this.users.map(currentItem1 => ({
           ...currentItem1,
-          IS_LINKED: activeUserIds?.has(currentItem1.ID),
+          IS_LINKED: activeUsersMap.get(currentItem1.ID) || false,
         }));
       
         this.usersList=mapedUsers;
@@ -118,7 +120,7 @@ export class LinkAccountComponent implements OnInit, AfterViewInit{
         );  
         resp.subscribe((data) => {
           if (data.status == 'ok') {
-            window.location.reload();
+             window.location.reload();
           }
         });
 
