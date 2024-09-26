@@ -15,6 +15,7 @@ import { BetComponent } from "./bet/bet.component";
 import { WalletTransferComponent } from "./wallet-transfer/wallet-transfer.component";
 import { ReportComponent } from "./report/report.component";
 import { TransferComponent } from "./users/transfer/transfer.component";
+import { UserDetailsComponent } from "./users/user-details/user-details.component";
 
 export const HomeRoutes: Routes = [
     {
@@ -84,6 +85,10 @@ export const HomeRoutes: Routes = [
             path: 'transfer/:ID',
             component: TransferComponent
           },
+          {
+            path: 'user-details/:ID',
+            component: UserDetailsComponent
+          }
         ]
     }
 

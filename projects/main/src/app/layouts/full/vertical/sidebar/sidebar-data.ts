@@ -56,20 +56,17 @@ export const navItems: NavItem[] = [
   {
     navCap: 'Funds',
   },
+ 
   {
     displayName: 'Deposit',
     iconName: 'home',
-    route: '/wl',
+    route: 'home/wallet-transfer',
   },
+
   {
     displayName: 'Withdraw',
     iconName: 'home',
     route: '/wl',
-  },
-  {
-    displayName: 'Transfer',
-    iconName: 'home',
-    route: 'home/wallet-transfer',
   },
   {
     navCap: 'Configuration',

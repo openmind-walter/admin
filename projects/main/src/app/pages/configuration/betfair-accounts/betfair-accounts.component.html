@@ -130,8 +130,12 @@
               }
       
                 @if (uData.PERMISSIONS.includes('canLinkAccount') && row.IS_ACTIVE) {
-                <a mat-icon-button class="" [routerLink]="['/configuration/link-account', row.ID]" [queryParams]="{ name: row.NAME }">
-                  <i-tabler name="link" class="icon-18 d-flex align-items-center"></i-tabler> 
+                <a mat-icon-button class="f-s-14" [routerLink]="['/configuration/link-account', row.ID]" [queryParams]="{ name: row.USERNAME, linkToAdmin: false }">
+                  LS 
+                </a>
+
+                <a mat-icon-button class="f-s-14" [routerLink]="['/configuration/link-account', row.ID]" [queryParams]="{ name: row.USERNAME, linkToAdmin: true }">
+                  LA
                 </a>
                 }
                 

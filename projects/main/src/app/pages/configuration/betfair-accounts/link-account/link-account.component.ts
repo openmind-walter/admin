@@ -8,7 +8,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCardModule } from '@angular/material/card';
 import { MatTableModule } from '@angular/material/table';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
 import { TablerIconsModule } from 'angular-tabler-icons';
@@ -49,6 +49,10 @@ export class LinkAccountComponent implements OnInit, AfterViewInit{
     accountUsers: BetfairAccount[] = [];
     users: User[]=[];
     usersList: User[]=[];
+    name = new FormControl('', Validators.required)
+    linkToAdmin: any;
+    error: boolean=false;
+    errorMsg:string;
     
 
     constructor(private apiService: ApiService, private router: Router,  private activatedRoute: ActivatedRoute) {}
@@ -57,6 +61,7 @@ export class LinkAccountComponent implements OnInit, AfterViewInit{
       this.bf_id = this.activatedRoute.snapshot.params['ID'];
       this.activatedRoute.queryParamMap.subscribe(p => {
         this.bf_username = p.get('name');
+        this.linkToAdmin = p.get('linkToAdmin');
       });
       this.fetch();
       this.fetchAccountUsers();
@@ -124,6 +129,27 @@ export class LinkAccountComponent implements OnInit, AfterViewInit{
           }
         });
 
+      }
+
+      linkAccount() {
+        let body = {
+          REF_ID: this.bf_id,
+          USERNAME: this.name.value,
+          IS_ACTIVE: false,     
+        };   
+        let resp = this.apiService.send2ServerRelative(
+          `${this.requestEP}/link_account`,
+          true,
+          body,
+        );  
+        resp.subscribe((data) => {
+          if (data.status == 'ok') {
+            this.router.navigate(['/configuration/betfair-accounts']);
+          } else {
+            this.error = true;
+            this.errorMsg = data.result[0];
+          }
+        });
       }
 }
 

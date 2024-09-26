@@ -4,18 +4,19 @@ import { MatSort, MatSortModule } from '@angular/material/sort';
 import { merge, Observable, of as observableOf } from 'rxjs';
 import { catchError, map, startWith, switchMap } from 'rxjs/operators';
 import { ApiService, ApiResponse } from '../../../../../../shared/src/lib/services/api.service';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCardModule } from '@angular/material/card';
 import { MatTableModule } from '@angular/material/table';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { FormControl, FormGroup } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
 import { TablerIconsModule } from 'angular-tabler-icons';
 import { MaterialModule } from '../../../../../src/app/material.module';
+
 import {
   MatDialog,
   MatDialogRef,
@@ -44,15 +45,29 @@ import { ConfirmationDialogComponent } from '../../dialog/confirmation-dialog.co
   providers: [ApiService],
   templateUrl: './users.component.html',
 })
-export class UsersComponent implements AfterViewInit {
+export class UsersComponent implements OnInit, AfterViewInit {
 
   requestEP = 'users';
-  displayedColumns: string[] = ['name', 'id','role_name', 'email', 'is_active', 'action'];
+  walletEP = 'wallet';
+  displayedColumns: string[] = ['name', 'balance','exposure','deposit', 'action'];
   data: User[] = [];
-  user: UserDetail;
- 
+  hiddenData: User[] = [];
+  uData: any;
+  userId: any;
+  accountType:string;
+  selectedTab= new FormControl('active');
+  selectedParent = new FormControl('');
+  parents: User[] = [];
+  parentUser: User;
+  canAddNewUser = true;
   isSearchResult = false;
   searchParam = new FormControl('');
+  amount = new FormControl('', Validators.required);
+  description = new FormControl('', Validators.required);
+  error: boolean=false;
+  errorMsg:string;
+  selectedRow: User;
+ 
   //Get this from client side
   maxLength = 100;
   resultsLength = 20;
@@ -64,7 +79,7 @@ export class UsersComponent implements AfterViewInit {
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
 
   // tslint:disable-next-line - Disables all
-  constructor(private apiService: ApiService, private dialog: MatDialog, private router: Router) {
+  constructor(private apiService: ApiService, private dialog: MatDialog, private router: Router, private activatedRoute: ActivatedRoute) {
 
       this.searchParam.valueChanges.subscribe(value => {
         if(value?.length == 0) {
@@ -77,6 +92,15 @@ export class UsersComponent implements AfterViewInit {
       })
   }
 
+
+  ngOnInit(): void {
+    let u = this.apiService.getUserData();
+    this.uData = u;
+    this.userId = u.ID;
+    this.accountType = this.checkAccountType(u.ROLE);
+    this.getParentUserDetail(u.ID);
+
+  }
   ngAfterViewInit(): void {
     console.log('INIT');
     // If the user changes the sort order, reset back to the first page.
@@ -86,10 +110,95 @@ export class UsersComponent implements AfterViewInit {
     this.refreshData();
   }
 
+  reload(id:string, role:string) {
+    this.userId = id ;
+    this.canAddNewUser = false;
+    this.accountType = this.checkAccountType(role);
+    this.refreshData();
+    this.getParentUserDetail(id);
+  }
+
+  checkAccountType(role:string) {
+    let type;
+    switch (role) {
+      case 'super_admin':
+        type = "Admin Accounts";
+        break;
+      case 'admin':
+        type = "Super Master Accounts";
+        break;
+      case 'super_master':
+        type = "Master Accounts";
+        break;
+      default:
+        type = "Sub Accounts";
+    }
+    return type;
+
+  }
+
+  switchTab() {
+    let value = this.selectedTab.value;
+    if(value=='hidden') {
+      this.data = this.hiddenData;
+      this.resultsLength = this.hiddenData.length;
+    } else {
+      this.refreshData();
+    }
+  }
+
+  getParentUserDetail(id:string) {
+    let resp = this.apiService.send2ServerRelative(
+      `${this.requestEP}/get/${id}`
+    );
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+        let user = data.result[0];
+        this.parentUser = user;
+        this.parents = [...this.parents, user];
+        this.selectedParent.setValue(user.ID);
+      }
+    });
+  }
+
+  updateParentDetails(id:string) {
+    let resp = this.apiService.send2ServerRelative(
+      `${this.requestEP}/get/${id}`
+    );
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+        let user = data.result[0];
+        this.parentUser = user;
+        this.accountType = this.checkAccountType(user.ROLE_NAME);
+        this.selectedTab.setValue('active');
+
+        let updatedParent = this.parents.slice(0, (this.parents.findIndex(item => item.ID == id)) + 1);
+        this.parents = updatedParent;
+
+        if(this.uData.ID == id) {
+          this.canAddNewUser = true;
+        }
+      }
+    });
+  }
+
+  switchParent() {
+    let uID = this.selectedParent.value;
+    this.userId = uID;
+    this.updateParentDetails(this.userId);
+    this.refreshData();
+
+  }
+
+  setSelectedRow(row: User) {
+    this.selectedRow = row;
+  }
+
   fetchAccount() {
+    //add is_hidden no to the query
     this.maxLength = 100;
     this.apiService
-      .send2ServerRelative(`${this.requestEP}/count`)
+      .send2ServerRelative(`${this.requestEP}/count/${this.userId}`)
       .subscribe((data) => {
         if (data.status == 'ok') {
           this.maxLength = data.result[0]['COUNT'];
@@ -127,8 +236,11 @@ export class UsersComponent implements AfterViewInit {
         })
       )
       .subscribe((data) => {
-        this.data = data;
+        this.data = data.filter(d => !d.IS_HIDDEN);
+        this.hiddenData = data.filter(d => d.IS_HIDDEN);
         this.isLoadingResults = false;
+        this.amount.reset();
+        this.description.reset();
 
       });
   }
@@ -139,13 +251,13 @@ export class UsersComponent implements AfterViewInit {
     order: string,
     page: number
   ): Observable<ApiResponse> {
-    let ep = `${url}${page}/${this.itemsPerPage}/${sort}/${order}`;
+    let ep = `${url}${this.userId}/${page}/${this.itemsPerPage}/${sort}/${order}`;
     return this.apiService.send2ServerRelative(ep);
   }
 
   async search() {
     let resp = this.apiService.send2ServerRelative(
-      `${this.requestEP}/search/${this.searchParam.value}`
+      `${this.requestEP}/search/${this.userId}/${this.searchParam.value}`
     );
     resp.subscribe((data) => {
       if (data.status == 'ok') {
@@ -156,17 +268,6 @@ export class UsersComponent implements AfterViewInit {
     });
   }
 
-
-  getUserDetails(userId: string) {
-    let resp = this.apiService.send2ServerRelative(
-      `${this.requestEP}/get/${userId}`);
-    resp.subscribe((data) => {
-      if (data.status == 'ok') {
-        this.user = data.result[0];
-        this.openDialog(userId, false, '0ms', '0ms');
-      }
-    });
-  }
 
   deleteAccount(username: string) {
     let body = {
@@ -197,7 +298,6 @@ export class UsersComponent implements AfterViewInit {
       exitAnimationDuration,
       data: {
         confirmation: confirmation,
-        user: this.user,
         onDelete: () => this.deleteAccount(username),
       },
     });
@@ -207,9 +307,9 @@ export class UsersComponent implements AfterViewInit {
     });
   }
 
-  onCheckBoxClick(userId: string, event: any) {
+  onCheckBoxClick(userId: string, active: boolean) {
     let body = {
-      IS_ACTIVE: event.checked,
+      IS_ACTIVE: !active,
       ID: userId,
     };
     let resp = this.apiService.send2ServerRelative(
@@ -218,8 +318,64 @@ export class UsersComponent implements AfterViewInit {
       body
     );
     resp.subscribe((data) => {
-      if (data.status == 'ok') this.refreshData();
+      if (data.status == 'ok') 
+        this.refreshData();
     });
+  }
+
+  hideAccount(userId: string, hidden: boolean) {
+    let body = {
+      IS_HIDDEN: !hidden,
+      ID: userId,
+    };
+    let resp = this.apiService.send2ServerRelative(
+      this.requestEP + '/hide_unhide',
+      true,
+      body
+    );
+    resp.subscribe((data) => {
+      if (data.status == 'ok') 
+        this.refreshData();
+        this.selectedTab.setValue('active');
+    });
+
+  }
+
+  transfer(walletId: number, deposit: boolean) {
+    debugger
+    if(this.amount.valid && this.description.valid) {
+      let from = deposit ? this.parentUser.WALLET_ID : walletId;
+      let to = deposit ? walletId : this.parentUser.WALLET_ID;
+        let body = {
+            SOURCE_WALLET_ID: from,
+            DESTINATION_WALLET_ID: to,
+            AMOUNT: this.amount.value,
+            IS_SELF_TRANSFER: false,
+            DESCRIPTION: this.description.value
+        }
+
+        let resp = this.apiService.send2ServerRelative(
+            `${this.walletEP}/transfer`, true, body
+          );
+          resp.subscribe((data) => {
+            if (data.status == 'ok') {
+                window.location.reload();
+            } else {
+              this.error = true;
+              this.errorMsg = data.result[0];
+              //Display error message
+            }
+
+            this.amount.reset();
+            this.description.reset();
+
+          });
+    }
+  }
+
+  formatNumber(value:number) {
+    let v = value < 0 ? Math.abs(value) : value;
+    return v ? Number(v).toFixed(2) : v;
   }
 }
 
@@ -233,16 +389,11 @@ export interface User {
   PARENT_ID: string,
   LOSS_LIMIT_ENABLED: boolean,
   LOSS_LIMIT: number,
-  IS_LINKED: boolean
-
-}
-
-export interface UserDetail {
-  ID: string,
-  PATH: string,
-  EMAIL: string,
-  IS_ACTIVE: boolean,
-  LANGUAGE: string,
-  HIERARCHY: []
+  IS_LINKED: boolean,
+  WALLET_ID: number,
+  BALANCE: number,
+  EXPOSURE: number,
+  CURRENCY: string,
+  IS_HIDDEN: boolean 
 
 }

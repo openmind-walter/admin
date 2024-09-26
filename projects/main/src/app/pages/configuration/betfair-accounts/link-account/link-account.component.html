@@ -8,16 +8,26 @@
         <mat-card-subtitle> {{bf_username}}</mat-card-subtitle>
         </div>
         <div class=" d-flex text-right">
-          <button mat-flat-button color="primary"  [routerLink] ="['/configuration/betfair-accounts']">Back</button>
+          <button mat-stroked-button color="primary"  [routerLink] ="['/configuration/betfair-accounts']">Back</button>
         </div>
       </div>
         
     </div>
 
     <mat-card-content class="b-t-1">
-      <div class="p-15 rounded b-1 m-b-16 m-x-18">
 
-        <mat-list #userList>
+        @if (linkToAdmin == 'true') {
+
+          @if (error) {
+            <mat-error class="m-b-8">{{errorMsg}}</mat-error>
+          }
+          <mat-form-field appearance="outline" class="w-50" color="primary">
+            <input matInput type="text" [formControl]="name" required placeholder="Admin username"/>
+          </mat-form-field>
+          <button mat-flat-button color="primary" class="m-l-8" type="submit" (click)="linkAccount()">Submit</button>
+
+        }@else {
+          <mat-list #userList>
           @for (user of usersList; track user) {
             <mat-list-item>
               <div class="row justify-content-between">
@@ -32,7 +42,8 @@
             </mat-list-item>
           }
         </mat-list>
-      </div>
+        }
+
       
     </mat-card-content>
 </mat-card>
