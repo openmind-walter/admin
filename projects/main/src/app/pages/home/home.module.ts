@@ -29,7 +29,7 @@ import { CommissionComponent } from './commission/commission.componenet';
       WalletTransferComponent,
       ReportComponent,
       TransferComponent,
-      UserDetailsComponent
+      UserDetailsComponent,
       ChangePasswordComponent
 
     ],
