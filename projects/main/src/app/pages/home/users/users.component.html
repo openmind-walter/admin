@@ -135,6 +135,10 @@
                   <button mat-icon-button class="d-flex align-items-center justify-content-center f-s-14" (click)="onCheckBoxClick(row.ID, row.IS_ACTIVE)">
                     <span >{{row.IS_ACTIVE ? 'S' : 'A'}}</span>
                   </button>
+
+                  <button mat-icon-button class="d-flex align-items-center justify-content-center f-s-14" [routerLink]="['/home/change-password', row.ID]" [queryParams]="{ name: row.NAME }">
+                    P
+                  </button>
                   }
 
                   @if (!row.IS_ACTIVE) {
@@ -142,6 +146,7 @@
                       <span >{{row.IS_HIDDEN ? 'U' : 'H'}}</span>
                     </button>
                   }
+                  
                  
                 </div>
               </td>

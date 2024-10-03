@@ -43,6 +43,7 @@ import { BetfairAccount } from '../../../configuration/betfair-accounts/betfair-
 export class AddUserComponent implements OnInit{
 
     requestEP = 'users';
+    currencyEP = 'currency';
     bfEp = 'bf_account';
     walletEP = 'wallet';
     commissionEP = 'commission';
@@ -60,13 +61,14 @@ export class AddUserComponent implements OnInit{
         email: new FormControl('',[Validators.required, this.emailValidator()]),
         name: new FormControl('', [Validators.required, this.customValidator()]),
         password: new FormControl('', [Validators.required]),
-        enableLossLimit: new FormControl(false),
-        lossLimit: new FormControl()
     })
     roleFG = new FormGroup({
       role: new FormControl('', Validators.required),
       commission: new FormControl(''),
-      risk: new FormControl('')
+      risk: new FormControl(''),
+      currency: new FormControl(''),
+      enableLossLimit: new FormControl(false),
+      lossLimit: new FormControl()
 
     })
 
@@ -142,11 +144,19 @@ export class AddUserComponent implements OnInit{
       }
 
       onSelectRole(role: any) {
-        if(role == 'sub_account') {
-          this.isSubAccount = true;
-        } else {
-          this.isSubAccount = false;
+        if(role == 'admin') {
+          this.fetchCurrencies();
         }
+      }
+
+      fetchCurrencies() {
+        let resp = this.apiService.send2ServerRelative(this.currencyEP);
+        resp.subscribe((data) => {
+          if (data.status == 'ok') {
+            this.currencies = data.result;
+            
+          }
+        });
       }
 
       addUser() {
@@ -156,8 +166,6 @@ export class AddUserComponent implements OnInit{
                 NAME: formValues.name,
                 PASSWORD: formValues.password,
                 EMAIL: formValues.email,
-                LOSS_LIMIT_ENABLED: formValues.enableLossLimit,
-                LOSS_LIMIT: formValues.lossLimit
             }
 
             let resp = this.apiService.send2ServerRelative(
@@ -195,8 +203,12 @@ export class AddUserComponent implements OnInit{
 
             resp.subscribe(async (data) => {
               if (data.status == 'ok') {
-                if(this.isSubAccount) {
-                  await this.fetchBfAccount();
+                debugger
+                if(formValues.role == 'admin') {
+                  this.addWallet(formValues.currency as string)
+                }
+                if(formValues.role == 'sub_account') {
+                  await this.addLossLimit();
                   await this.addCommission();
                   await this.addRisk();
                 }
@@ -231,22 +243,6 @@ export class AddUserComponent implements OnInit{
             }
           })
         }
-      
-
-      async fetchBfAccount() {
-        let user = this.apiService.getUserData()
-        console.log( `${this.bfEp}/get_by_user/${user.PARERNT_ID}`)
-        let resp = this.apiService.send2ServerRelative(
-          `${this.bfEp}/get_by_user/${user.PARERNT_ID}`
-        );
-
-        resp.subscribe((data) => {
-          if (data.status == 'ok') {
-            let bf = data.result[0] as BetfairAccount
-            this.addWallet(bf.CURRENCY_CODE);
-          }
-        })
-      }
 
       async addCommission() {
         let formValues = this.roleFG.value;
@@ -283,6 +279,27 @@ export class AddUserComponent implements OnInit{
 
         let resp = this.apiService.send2ServerRelative(
             `${this.riskEP}/sub_account`, true, body
+          );
+
+          resp.subscribe((data) => {
+            if (data.status == 'ok') {
+              this.router.navigate(['/home/users'])
+            } else {
+              //Show error
+            }
+          })
+      }
+
+      async addLossLimit() {
+        let formValues = this.roleFG.value;
+        let body = {
+          USER_ID: this.user.ID,
+          LOSS_LIMIT_ENABLED: formValues.enableLossLimit,
+          LOSS_LIMIT: formValues.lossLimit
+        }
+
+        let resp = this.apiService.send2ServerRelative(
+            `${this.requestEP}/update`, true, body
           );
 
           resp.subscribe((data) => {

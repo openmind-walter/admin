@@ -16,6 +16,7 @@ import { WalletTransferComponent } from "./wallet-transfer/wallet-transfer.compo
 import { ReportComponent } from "./report/report.component";
 import { TransferComponent } from "./users/transfer/transfer.component";
 import { UserDetailsComponent } from "./users/user-details/user-details.component";
+import { ChangePasswordComponent } from "./users/change-password/change-password.component";
 
 export const HomeRoutes: Routes = [
     {
@@ -24,6 +25,11 @@ export const HomeRoutes: Routes = [
           {
             path: 'users',
             component: UsersComponent,
+          },
+
+          {
+            path: 'change-password/:ID',
+            component: ChangePasswordComponent
           },
           {
             path: 'add-user',

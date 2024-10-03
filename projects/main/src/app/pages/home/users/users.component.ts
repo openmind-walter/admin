@@ -342,7 +342,6 @@ export class UsersComponent implements OnInit, AfterViewInit {
   }
 
   transfer(walletId: number, deposit: boolean) {
-    debugger
     if(this.amount.valid && this.description.valid) {
       let from = deposit ? this.parentUser.WALLET_ID : walletId;
       let to = deposit ? walletId : this.parentUser.WALLET_ID;
