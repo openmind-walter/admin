@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, OnInit } from '@angular/core';
+import { Component, ViewChild,AfterViewInit, OnInit } from '@angular/core';
 import {
   animate,
   state,
@@ -24,6 +24,8 @@ import { MatButton } from '@angular/material/button';
 import {MatDatepickerModule} from '@angular/material/datepicker';
 import {provideNativeDateAdapter} from '@angular/material/core';
 import { MarketDetailComponent } from './market-detail/market-detail.component';
+import { MatPaginator } from '@angular/material/paginator';
+import { MatSort, MatSortModule } from '@angular/material/sort';
 @Component({
   selector: 'app-starter',
   standalone: true,
@@ -36,7 +38,9 @@ import { MarketDetailComponent } from './market-detail/market-detail.component';
     MarketDetailComponent,
     MatButton,
     MatTableModule,
-    MatDatepickerModule
+    MatDatepickerModule,
+    MatPaginator,
+    MatSortModule,
     
   ],
   providers: [provideNativeDateAdapter()],
@@ -62,10 +66,13 @@ export class StarterComponent implements AfterViewInit, OnInit{
   expandedElement: MarketDetail | null = null;
   marketDetails: MarketDetail[] = [];
   uData:any;
-  
+  maxLength = 500;
+  resultsLength = 0;
+  itemsPerPage = 100;
   isLoadingResults = true;
   isRateLimitReached = false;
-  isSuperAdmin = false;
+  selectedSport = new FormControl('');
+  sports:Sport[];
 
   readonly range = new FormGroup({
     start: new FormControl<Date | null>(null),
@@ -73,6 +80,9 @@ export class StarterComponent implements AfterViewInit, OnInit{
   });
   interval = new FormControl('');
 
+
+ @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
+  @ViewChild(MatSort) sort: MatSort = Object.create(null);
   constructor(
     private apiService: ApiService,
     private router: Router,
@@ -80,27 +90,66 @@ export class StarterComponent implements AfterViewInit, OnInit{
 
   ngOnInit(): void {
     let user = this.apiService.getUserData();
-    this.uData = user,
-    this.isSuperAdmin = user.ROLE=='super_admin';
-    this.fetchData();
+    this.uData = user;
+    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/settled_market_details/sports`);
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+         this.sports = data.result
+         this.selectedSport.setValue(data.result[0]['SPORT'])
+         this.refreshData();
+      }
+    });
   }
 
   ngAfterViewInit(): void {
+    this.refreshData();
   }
 
-  async fetchData() {
-    merge()
+  // fetchCount() {
+  //   this.maxLength = 100;
+  //   this.apiService
+  //     .send2ServerRelative(`${this.requestEP}/settled_market_details/count`)
+  //     .subscribe((data) => {
+  //       if (data.status == 'ok') {
+  //         this.maxLength = data.result[0]['COUNT'];
+  //         this.resultsLength = this.maxLength;
+  //       }
+  //     });
+  // }
+
+
+  async fetchSports() {
+    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/settled_market_details/sports`);
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+         this.sports = data.result
+         this.selectedSport.setValue(data.result[0]['SPORT'])
+      }
+    });
+  }
+
+  switchSport() {
+    this.refreshData();
+  }
+  
+  async refreshData() {
+    merge(this.sort.sortChange,this.paginator.page)
       .pipe(
         startWith({}),
         switchMap(() => {
           this.isLoadingResults = true;
-          return this.fetch(this.requestEP);
+          // tslint:disable-next-line - Disables all
+          return this.fetch(
+            this.requestEP + '/',
+            this.sort.active,
+            this.sort.direction,
+            this.paginator.pageIndex,
+          );
         }),
         map((data) => {
           // Flip flag to show that loading has finished.
           this.isLoadingResults = false;
           this.isRateLimitReached = false;
-          // this.resultsLength = data.result.length;
 
           return data.result;
         }),
@@ -111,30 +160,34 @@ export class StarterComponent implements AfterViewInit, OnInit{
         }),
       )
       .subscribe((data) => {
-         this.data = data;
-         this.filterMarkets(data as MarketDetail[]);
+        this.data = data;
+        this.filterMarkets(data as MarketDetail[]);
+        this.isLoadingResults = false;
       });
   }
 
-  fetch(url: string): Observable<ApiResponse> {
-    return this.apiService.send2ServerRelative(`${url}/settled_market_details`);
+  fetch(
+    url: string,
+    sort: string,
+    order: string,
+    page: number,
+  ): Observable<ApiResponse> {
+    let ep = `${url}settled_market_details/${this.selectedSport.value}/${page}/${this.itemsPerPage}`;
+    return this.apiService.send2ServerRelative(ep);
   }
 
   filterMarkets(data: MarketDetail[]) {
-
     const groupedData = data.reduce((mt:Market[], current) => {
-
       let found = mt.find(item => item.MARKET_ID === current.MARKET_ID);
-      
       if (found) {
-          found.PNL += current.PNL;
+          found.PNL = (Number(found.PNL) || 0) + (Number(current.PNL) || 0);
       } else {
         mt.push({
               MARKET_ID: current.MARKET_ID,
               EVENT_NAME: current.EVENT_NAME,
               MARKET_TYPE: current.MARKET_TYPE,
               MARKET_START_TIME: current.MARKET_START_TIME,
-              SETTLED_ON: current.SELECTION_ID,
+              SETTLED_ON: current.SETTLED_ON,
               SPORT: current.SPORT,
               PNL: current.PNL
           });
@@ -144,6 +197,7 @@ export class StarterComponent implements AfterViewInit, OnInit{
     }, []);
     
     this.markets = groupedData;
+    this.resultsLength = groupedData.length;
     
     }
 
@@ -159,13 +213,18 @@ export class StarterComponent implements AfterViewInit, OnInit{
       DATE_TO: formValues.end
     }
 
-    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/settled_market_filter`, true, body);
+    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/market_filter`, true, body);
     resp.subscribe((data) => {
       if (data.status == 'ok') {
         this.data = data.result;
+        this.filterMarkets(data.result as MarketDetail[]);
       } 
     });
 
+  }
+
+  formatNumber(value:number) {
+    return Number(value).toFixed(2);
   }
 }
 
@@ -199,4 +258,9 @@ export interface MarketDetail {
   PRICE_MATCHED:number,
   PNL:number,
   RISK:number
+}
+
+export interface Sport {
+  SPORT: string,
+  TOTAL_PNL: number
 }

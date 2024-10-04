@@ -48,11 +48,11 @@ export const navItems: NavItem[] = [
   //   iconName: 'home',
   //   route: '/reports',
   // },
-  {
-    displayName: 'Wallets',
-    iconName: 'home',
-    route: 'home/wallet',
-  },
+  // {
+  //   displayName: 'Wallets',
+  //   iconName: 'home',
+  //   route: 'home/wallet',
+  // },
   {
     navCap: 'Funds',
   },
