@@ -1,0 +1,204 @@
+import { Component, ViewChild,AfterViewInit, OnInit } from '@angular/core';
+import {
+  animate,
+  state,
+  style,
+  transition,
+  trigger,
+} from '@angular/animations';
+import { MaterialModule } from '../../../material.module';
+import { CommonModule } from '@angular/common';
+import { MatPaginator } from '@angular/material/paginator';
+import { MatSort, MatSortModule } from '@angular/material/sort';
+import { merge, Observable, of as observableOf } from 'rxjs';
+import { catchError, map, startWith, switchMap } from 'rxjs/operators';
+import {
+  ApiResponse,
+  ApiService,
+} from '../../../../../../shared/src/lib/services/api.service';
+import { Router, RouterLink } from '@angular/router';
+import { MatTableModule } from '@angular/material/table';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { FormControl, FormGroup } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
+import { MatInputModule } from '@angular/material/input';
+import { MatButton } from '@angular/material/button';
+import {MatDatepickerModule} from '@angular/material/datepicker';
+import {provideNativeDateAdapter} from '@angular/material/core';
+import { MDetailComponent } from './market-detail/m-detail.component';
+@Component({
+  selector: 'live-markets',
+  standalone: true,
+  imports: [
+    MaterialModule,
+    CommonModule,
+    MatFormFieldModule,
+    ReactiveFormsModule,
+    MatInputModule,
+    MatButton,
+    MatTableModule,
+    MatDatepickerModule,
+    MDetailComponent,
+    MatPaginator,
+    MatSortModule,
+    RouterLink
+],
+  providers: [provideNativeDateAdapter()],
+  templateUrl: './live-markets.component.html',
+  animations: [
+    trigger('detailExpand', [
+      state('collapsed', style({ height: '0px', minHeight: '0' })),
+      state('expanded', style({ height: '*' })),
+      transition(
+        'expanded <=> collapsed',
+        animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)'),
+      ),
+    ]),
+  ],
+})
+export class LiveMarketsComponent implements AfterViewInit, OnInit{
+
+  requestEP = 'reports';
+  data: Market[] = [];
+  columnsToDisplay = ['event_name']; 
+  columnsToDisplayWithExpand = [...this.columnsToDisplay, 'expand'];
+  expandedElement: MarketDetail | null = null;
+  marketDetails: MarketDetail[] = [];
+  maxLength = 100;
+  resultsLength = 0;
+  itemsPerPage = 10;
+  isLoadingResults = true;
+  isRateLimitReached = false;
+  isSuperAdmin = false;
+  marketId:string;
+  uData:any;
+
+  readonly range = new FormGroup({
+    start: new FormControl<Date | null>(null),
+    end: new FormControl<Date | null>(null),
+  });
+  interval = new FormControl('');
+
+  @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
+  @ViewChild(MatSort) sort: MatSort = Object.create(null);
+  constructor(
+    private apiService: ApiService,
+    private router: Router,
+  ) {}
+
+  ngOnInit(): void {
+    let user = this.apiService.getUserData();
+    this.uData = user;
+    this.isSuperAdmin = user.ROLE=='super_admin';
+
+  }
+
+  ngAfterViewInit(): void {
+    // If the user changes the sort order, reset back to the first page.
+    this.sort.sortChange.subscribe(() => {
+      this.paginator.pageIndex = 0;
+    });
+    this.refreshData();
+  }
+
+  fetchCount() {
+    this.maxLength = 100;
+    this.apiService
+      .send2ServerRelative(`${this.requestEP}/live_markets/count`)
+      .subscribe((data) => {
+        if (data.status == 'ok') {
+          this.maxLength = data.result[0]['COUNT'];
+          this.resultsLength = this.maxLength;
+        }
+      });
+  }
+  
+  async refreshData() {
+    this.fetchCount();
+    merge(this.sort.sortChange,this.paginator.page)
+      .pipe(
+        startWith({}),
+        switchMap(() => {
+          this.isLoadingResults = true;
+          // tslint:disable-next-line - Disables all
+          return this.fetch(
+            this.requestEP + '/',
+            this.sort.active,
+            this.sort.direction,
+            this.paginator.pageIndex,
+          );
+        }),
+        map((data) => {
+          // Flip flag to show that loading has finished.
+          this.isLoadingResults = false;
+          this.isRateLimitReached = false;
+
+          return data.result;
+        }),
+        catchError(() => {
+          this.isLoadingResults = false;
+          this.isRateLimitReached = true;
+          return observableOf([]);
+        }),
+      )
+      .subscribe((data) => {
+        this.data = data;
+        this.isLoadingResults = false;
+      });
+  }
+
+  fetch(
+    url: string,
+    sort: string,
+    order: string,
+    page: number,
+  ): Observable<ApiResponse> {
+    let ep = `${url}live_markets/${page}/${this.itemsPerPage}`;
+    return this.apiService.send2ServerRelative(ep);
+  }
+
+  getMarketDetails(marketId: string) {
+    this.marketId = marketId;
+    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/live_details/${marketId}/${this.uData.ID}`);
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+         this.marketDetails = data.result;
+      }
+    });
+
+  }
+
+  filterData() {
+    let formValues = this.range.value;
+    let body = {
+      DATE_FROM: formValues.start,
+      DATE_TO: formValues.end
+    }
+
+    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/market_filter`, true, body);
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+        this.data = data.result;
+      } 
+    });
+
+  }
+
+
+}
+
+export interface Market {
+    MARKET_ID: string,
+    EVENT_NAME: string,
+    COMPETITION_NAME: string,
+    MARKET_TYPE: string,
+    MARKET_START_TIME: string,
+    SETTLED_ON: string,
+    SPORT: string
+  }
+  
+  export interface MarketDetail {
+    SELECTION_NAME: string,
+    CHILD_PNL: number,
+    RISK: number,
+  }

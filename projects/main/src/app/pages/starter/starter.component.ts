@@ -55,11 +55,13 @@ import { MarketDetailComponent } from './market-detail/market-detail.component';
 export class StarterComponent implements AfterViewInit, OnInit{
 
   requestEP = 'reports';
-  data: Market[] = [];
-  columnsToDisplay = ['event_name', 'market_type', 'market_start_time','settled_on', 'sport']; 
+  data: MarketDetail[] = [];
+  markets: Market[] = [];
+  columnsToDisplay = ['event_name', 'market_type', 'market_start_time','settled_on', 'sport','pnl']; 
   columnsToDisplayWithExpand = [...this.columnsToDisplay, 'expand'];
   expandedElement: MarketDetail | null = null;
   marketDetails: MarketDetail[] = [];
+  uData:any;
   
   isLoadingResults = true;
   isRateLimitReached = false;
@@ -78,6 +80,7 @@ export class StarterComponent implements AfterViewInit, OnInit{
 
   ngOnInit(): void {
     let user = this.apiService.getUserData();
+    this.uData = user,
     this.isSuperAdmin = user.ROLE=='super_admin';
     this.fetchData();
   }
@@ -109,21 +112,44 @@ export class StarterComponent implements AfterViewInit, OnInit{
       )
       .subscribe((data) => {
          this.data = data;
+         this.filterMarkets(data as MarketDetail[]);
       });
   }
 
   fetch(url: string): Observable<ApiResponse> {
-    return this.apiService.send2ServerRelative(`${url}/markets`);
+    return this.apiService.send2ServerRelative(`${url}/settled_market_details`);
   }
 
-  getMarketDetails(market_id: string) {
-    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/market_details/${market_id}`);
-    resp.subscribe((data) => {
-      if (data.status == 'ok') {
-         this.marketDetails = data.result;
-      }
-    });
+  filterMarkets(data: MarketDetail[]) {
 
+    const groupedData = data.reduce((mt:Market[], current) => {
+
+      let found = mt.find(item => item.MARKET_ID === current.MARKET_ID);
+      
+      if (found) {
+          found.PNL += current.PNL;
+      } else {
+        mt.push({
+              MARKET_ID: current.MARKET_ID,
+              EVENT_NAME: current.EVENT_NAME,
+              MARKET_TYPE: current.MARKET_TYPE,
+              MARKET_START_TIME: current.MARKET_START_TIME,
+              SETTLED_ON: current.SELECTION_ID,
+              SPORT: current.SPORT,
+              PNL: current.PNL
+          });
+      }
+      
+      return mt;
+    }, []);
+    
+    this.markets = groupedData;
+    
+    }
+
+  getMarketDetails(market_id: string) {
+    let details = this.data.filter(mt => mt.MARKET_ID = market_id)
+    this.marketDetails = details;
   }
 
   filterData() {
@@ -133,7 +159,7 @@ export class StarterComponent implements AfterViewInit, OnInit{
       DATE_TO: formValues.end
     }
 
-    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/market_filter`, true, body);
+    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/settled_market_filter`, true, body);
     resp.subscribe((data) => {
       if (data.status == 'ok') {
         this.data = data.result;
@@ -141,8 +167,6 @@ export class StarterComponent implements AfterViewInit, OnInit{
     });
 
   }
-
-
 }
 
 export interface Market {
@@ -151,18 +175,28 @@ export interface Market {
   MARKET_TYPE: string,
   MARKET_START_TIME: string,
   SETTLED_ON: string,
-  SPORT: string
+  SPORT: string,
+  PNL: number
+  
 }
 
 export interface MarketDetail {
-  USER_NAME: string, 
-  SELECTION_NAME: string,
-  EVENT_NAME: string,
-  SIDE: string,
-  SIZE: number,
-  STAKE: number,
-  PRICE_MATCHED: number,
-  RESULT: string,
-  PL: number,
-  MARKET_ID: string,
+  BET_ID:number,
+  MARKET_ID:string,
+  SPORT:string,
+  USERNAME:string,
+  SELECTION_NAME:string,
+  SELECTION_ID:string,
+  EVENT_NAME:string,
+  MARKET_START_TIME:string,
+  MARKET_TYPE:string,
+  SETTLED_ON:string,
+  SIDE:string,
+  SIZE:number,
+  STAKE:number,
+  RESULT:string,
+  PRICE:number,
+  PRICE_MATCHED:number,
+  PNL:number,
+  RISK:number
 }

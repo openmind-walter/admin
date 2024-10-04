@@ -4,12 +4,12 @@
     <table mat-table [dataSource]="data" matSort matSortDisableClear
       matSortDirection="desc" id="market-detail">
 
-      <ng-container matColumnDef="user_name">
+      <ng-container matColumnDef="username">
         <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
           User Name
         </th>
         <td mat-cell *matCellDef="let row">
-          {{ row.USER_NAME }}
+          {{ row.USERNAME }}
         </td>
       </ng-container>
       <ng-container matColumnDef="selection_name">
@@ -76,13 +76,13 @@
         </td>
       </ng-container>
 
-      <ng-container matColumnDef="profit">
+      <ng-container matColumnDef="pnl">
         <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
           Profit/Loss
         </th>
         <td mat-cell *matCellDef="let row">
           <span>
-            {{ formatNumber(row.PL) }}
+            {{ formatNumber(row.PNL) }}
           </span>
         </td>
       </ng-container>

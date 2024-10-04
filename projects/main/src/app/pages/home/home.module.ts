@@ -30,6 +30,7 @@ import { CommissionComponent } from './commission/commission.componenet';
       ReportComponent,
       TransferComponent,
       UserDetailsComponent,
+      LiveMarketsComponent,
       ChangePasswordComponent
 
     ],
@@ -46,5 +47,6 @@ import { WalletTransferComponent } from './wallet-transfer/wallet-transfer.compo
 import { ReportComponent } from './report/report.component';
 import { TransferComponent } from './users/transfer/transfer.component';
 import { UserDetailsComponent } from './users/user-details/user-details.component';
+import { LiveMarketsComponent } from './live-markets/live-markets.component';
 import { ChangePasswordComponent } from './users/change-password/change-password.component';
 

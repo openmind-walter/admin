@@ -139,6 +139,9 @@ export class FullComponent implements OnInit {
     }if (permissions.includes('canSendNotifications')){
       let item = navItems.filter(item => item.displayName == 'Notificaions')
       items = [...items, ...item];
+    }if (permissions.includes('canViewPL')){
+      let item = navItems.filter(item => item.displayName == 'Live PnL')
+      items = [...items, ...item];
     }if (permissions.includes('canHandleFunds')){
       let item = navItems.filter(item => item.navCap == 'Funds' ||  item.displayName == 'Deposit' || item.displayName == 'Withdraw' || item.displayName == 'Transfer' || item.displayName == 'Wallets')
       items = [...items, ...item];
