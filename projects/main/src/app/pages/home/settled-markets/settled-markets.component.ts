@@ -71,7 +71,9 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
   isLoadingResults = true;
   isRateLimitReached = false;
   selectedSport = new FormControl('');
+  selectedInterval = new FormControl('');
   sports:Sport[];
+  filteredResult = false;
 
   readonly range = new FormGroup({
     start: new FormControl<Date | null>(null),
@@ -162,6 +164,7 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
         this.data = data;
         this.filterMarkets(data as MarketDetail[]);
         this.isLoadingResults = false;
+        this.filteredResult = false;
       });
   }
 
@@ -217,9 +220,32 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
       if (data.status == 'ok') {
         this.data = data.result;
         this.filterMarkets(data.result as MarketDetail[]);
+        this.filteredResult=true;
+
       } 
     });
 
+  }
+
+  fetchByInterval() {
+    const currentDate = new Date();
+    let dateCopy = new Date(currentDate);
+    // Subtract the hours (convert hours to milliseconds)
+    dateCopy.setHours(dateCopy.getHours() - Number(this.selectedInterval.value));
+    let body = {
+      DATE_FROM: dateCopy,
+      DATE_TO: currentDate
+    }
+
+    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/market_filter`, true, body);
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+        this.data = data.result;
+        this.filterMarkets(data.result as MarketDetail[]);
+        this.filteredResult=true;
+
+      } 
+    });
   }
 
   formatNumber(value:number) {

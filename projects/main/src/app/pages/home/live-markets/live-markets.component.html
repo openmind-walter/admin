@@ -7,7 +7,22 @@
       </div>
     </div>
   <mat-card-content>
-    <div class="m-t-30 table-responsive-sm">
+    <div class="m-t-30 d-flex">
+        <mat-form-field>
+        <mat-select [formControl]="selectedSport" placeholder="select sport" (selectionChange)="filterData()">
+            @for (sport of sports; track $index) {
+                <mat-option [value]="sport.SPORT">{{sport.SPORT}}</mat-option>
+            }
+            
+        </mat-select>
+        <mat-hint>Select Sport</mat-hint>
+        </mat-form-field> 
+        <div (click)="refreshData()">
+          <mat-icon>refresh</mat-icon>
+        </div>
+    </div>
+
+    <div class="table-responsive-sm">
       <table mat-table [dataSource]="data" matSort multiTemplateDataRows matSortDirection="desc">
        
         <ng-container matColumnDef="event_name" >
@@ -71,7 +86,7 @@
       </table>
     </div>
 
-    <div >
+    <div [hidden]="filteredResult">
         <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage"></mat-paginator>
       </div>
   </mat-card-content>

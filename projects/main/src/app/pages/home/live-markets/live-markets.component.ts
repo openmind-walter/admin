@@ -72,6 +72,9 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
   isSuperAdmin = false;
   marketId:string;
   uData:any;
+  sports = [{SPORT:''}];
+  selectedSport = new FormControl('');
+  filteredResult = false;
 
   readonly range = new FormGroup({
     start: new FormControl<Date | null>(null),
@@ -90,6 +93,7 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
     let user = this.apiService.getUserData();
     this.uData = user;
     this.isSuperAdmin = user.ROLE=='super_admin';
+    this.fetchSports();
 
   }
 
@@ -111,6 +115,15 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
           this.resultsLength = this.maxLength;
         }
       });
+  }
+
+  async fetchSports() {
+    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/live_markets/sports`);
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+         this.sports = data.result
+      }
+    });
   }
   
   async refreshData() {
@@ -144,6 +157,7 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
       .subscribe((data) => {
         this.data = data;
         this.isLoadingResults = false;
+        this.filteredResult = false;
       });
   }
 
@@ -169,21 +183,16 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
   }
 
   filterData() {
-    let formValues = this.range.value;
-    let body = {
-      DATE_FROM: formValues.start,
-      DATE_TO: formValues.end
-    }
-
-    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/market_filter`, true, body);
+    let sport = this.selectedSport.value;
+    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/live_markets_filter/${sport}`);
     resp.subscribe((data) => {
       if (data.status == 'ok') {
         this.data = data.result;
+        this.filteredResult = true;
       } 
     });
 
   }
-
 
 }
 

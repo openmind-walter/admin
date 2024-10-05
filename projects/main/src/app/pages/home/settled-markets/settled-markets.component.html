@@ -5,7 +5,7 @@
           <mat-card-title>Reports</mat-card-title>
         </div>
   
-        <div class="col-5 d-flex">
+        <div class="col-7 d-flex wrap" style="flex-wrap: wrap;">
           <div class="m-r-8">
   
             <mat-form-field>
@@ -25,24 +25,27 @@
                 <mat-error>Invalid end date</mat-error>
               }
             </mat-form-field>
+          </div>
+            <div class="m-r-30">
+              <button mat-flat-button class="" color="primary" (click)="filterData()" [disabled]="range.get('start')?.value == null || range.get('end')?.value == null"> 
+                Filter
+              </button>
+            </div>
   
-            <!-- <mat-form-field>
-              <select matNativeControl required>
+            <div>
+              <mat-form-field>
+              <mat-select [formControl]="selectedInterval" placeholder="select interval" (selectionChange)="fetchByInterval()">
                 <mat-option value="3">Last 3 hours</mat-option>
                 <mat-option value="6">Last 6 hours</mat-option>
-                <mat-option value="24">Today</mat-option>
+                <mat-option value="24">For Today</mat-option>
                 <mat-option value="48">From Yesterday</mat-option>
-              </select>
-              <mat-hint>You can select time intervals</mat-hint>
-            </mat-form-field> -->
-           
-          </div>
-  
-          <div class="col-3 m-r-8">
-            <button mat-stroked-button class="" color="primary" (click)="filterData()">
-              Filter
-            </button>
-          </div>
+              </mat-select>
+              <mat-hint>...last 3 hours...</mat-hint>
+            </mat-form-field>
+            </div>
+            <div (click)="refreshData()">
+              <mat-icon>refresh</mat-icon>
+            </div>
         </div>
   
       </div>
@@ -55,7 +58,7 @@
       >
           @for (sport of sports; track $index) {
             <mat-button-toggle [value]="sport.SPORT">
-              <span class=" f-s-20 f-w-500">
+              <span class=" f-s-16 f-w-500">
                 {{ sport.SPORT }}
               </span>
               <span class="">
@@ -169,7 +172,7 @@
         <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="example-detail-row"></tr>
       </table>
     </div>
-    <div >
+    <div [hidden]="filteredResult" >
       <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage"></mat-paginator>
     </div>
   </mat-card-content>
