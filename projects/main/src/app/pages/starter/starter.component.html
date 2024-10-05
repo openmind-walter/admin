@@ -48,8 +48,8 @@
     </div>
   </div>
 <mat-card-content>
-  <div class="row m-t-30 m-b-30 align-items-center">
-    <mat-button-toggle-group
+  <div class="d-flex m-t-30 m-b-30 align-items-center">
+    <mat-button-toggle-group style="flex-wrap: wrap;"
       (change)="switchSport()"
       [formControl]="selectedSport"
     >
@@ -93,7 +93,7 @@
           MARKET START TIME
         </th>
         <td mat-cell *matCellDef="let row">
-          {{ row.MARKET_START_TIME }}
+          {{ formatDate(row.MARKET_START_TIME) }}
         </td>
       </ng-container>
       <ng-container matColumnDef="settled_on">
@@ -101,7 +101,7 @@
           SETTLED ON
         </th>
         <td mat-cell *matCellDef="let row">
-          {{ row.SETTLED_ON }}
+          {{ formatDate(row.SETTLED_ON) }}
         </td>
       </ng-container>
       <ng-container matColumnDef="sport">
