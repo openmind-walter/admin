@@ -162,7 +162,7 @@ export class EditUserComponent implements OnInit, AfterViewInit{
               resp.subscribe((data) => {
                 if (data.status == 'ok') {
                   console.log(data.status)
-                  this.updateRole();
+                  //show success msg
                 }
               });
         }
