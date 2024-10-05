@@ -1,7 +1,8 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { MaterialModule } from '../../../material.module';
+import { MaterialModule } from '../../../../material.module';
 import { CommonModule } from '@angular/common';
-import { MarketDetail } from '../starter.component';
+import { MarketDetail } from '../../settled-markets/settled-markets.component';
+
 
 @Component({
     selector: 'market-detail',
