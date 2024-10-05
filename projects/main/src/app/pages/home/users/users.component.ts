@@ -49,7 +49,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   requestEP = 'users';
   walletEP = 'wallet';
-  displayedColumns: string[] = ['name', 'balance','exposure','deposit', 'action'];
+  displayedColumns: string[] = ['name','currency', 'balance','exposure','deposit', 'action'];
   data: User[] = [];
   hiddenData: User[] = [];
   uData: any;
@@ -62,11 +62,19 @@ export class UsersComponent implements OnInit, AfterViewInit {
   canAddNewUser = true;
   isSearchResult = false;
   searchParam = new FormControl('');
-  amount = new FormControl('', Validators.required);
-  description = new FormControl('', Validators.required);
+  dbg = '';
+  wbg = '';
+
+  transferFG = new FormGroup({
+    amount: new FormControl('',[Validators.required]),
+    description: new FormControl('', [Validators.required]),
+    password: new FormControl('', [Validators.required]),
+    type: new FormControl('', [Validators.required])
+})
+ 
   error: boolean=false;
   errorMsg:string;
-  selectedRow: User;
+  selectedRow: string;
  
   //Get this from client side
   maxLength = 100;
@@ -190,8 +198,16 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   }
 
-  setSelectedRow(row: User) {
-    this.selectedRow = row;
+  setSelectedRow(userId: string) {
+    this.selectedRow = userId;
+    let type= this.transferFG.value.type;
+    if(type == 'deposit') {
+      this.dbg = 'bg-light-success'
+      this.wbg = '';
+    } else {
+      this.wbg = 'bg-light-error'
+      this.dbg = '';
+    }
   }
 
   fetchAccount() {
@@ -239,8 +255,6 @@ export class UsersComponent implements OnInit, AfterViewInit {
         this.data = data.filter(d => !d.IS_HIDDEN);
         this.hiddenData = data.filter(d => d.IS_HIDDEN);
         this.isLoadingResults = false;
-        this.amount.reset();
-        this.description.reset();
 
       });
   }
@@ -341,16 +355,19 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   }
 
-  transfer(walletId: number, deposit: boolean) {
-    if(this.amount.valid && this.description.valid) {
-      let from = deposit ? this.parentUser.WALLET_ID : walletId;
-      let to = deposit ? walletId : this.parentUser.WALLET_ID;
+  transfer(walletId: number) {
+    debugger
+    if(this.transferFG.valid) {
+      let formValues = this.transferFG.value;
+      let from = formValues.type == 'deposit' ? this.parentUser.WALLET_ID : walletId;
+      let to = formValues.type == 'deposit' ? walletId : this.parentUser.WALLET_ID;
         let body = {
             SOURCE_WALLET_ID: from,
             DESTINATION_WALLET_ID: to,
-            AMOUNT: this.amount.value,
+            AMOUNT: formValues.amount,
             IS_SELF_TRANSFER: false,
-            DESCRIPTION: this.description.value
+            DESCRIPTION: formValues.description,
+            PASSWORD: formValues.password
         }
 
         let resp = this.apiService.send2ServerRelative(
@@ -365,11 +382,17 @@ export class UsersComponent implements OnInit, AfterViewInit {
               //Display error message
             }
 
-            this.amount.reset();
-            this.description.reset();
+            this.transferFG.reset();
 
           });
     }
+  }
+
+  cancel() {
+    this.selectedRow = '';
+    this.transferFG.reset();
+    this.error = false;
+    this.errorMsg='';
   }
 
   formatNumber(value:number) {

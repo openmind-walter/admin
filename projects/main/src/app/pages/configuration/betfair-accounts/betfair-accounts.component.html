@@ -131,13 +131,16 @@
       
                 @if (uData.PERMISSIONS.includes('canLinkAccount') && row.IS_ACTIVE) {
                 <a mat-icon-button class="f-s-14" [routerLink]="['/configuration/link-account', row.ID]" [queryParams]="{ name: row.USERNAME, linkToAdmin: false }">
-                  LS 
+                  LSM
                 </a>
 
+                @if (!row.IS_LINKED) {
                 <a mat-icon-button class="f-s-14" [routerLink]="['/configuration/link-account', row.ID]" [queryParams]="{ name: row.USERNAME, linkToAdmin: true }">
                   LA
                 </a>
                 }
+                
+               }
                 
               </div>
               
