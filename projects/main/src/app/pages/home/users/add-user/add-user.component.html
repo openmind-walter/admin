@@ -1,114 +1,115 @@
 <mat-card class="cardWithShadow theme-card">
-  <mat-tab-group mat-stretch-tabs="true" mat-align-tabs="start" animationDuration="0ms" [selectedIndex]="selectedTabIndex" (selectedIndexChange)="onTabChange($event)">
-    
+  <mat-tab-group mat-stretch-tabs="true" mat-align-tabs="start" animationDuration="0ms"
+    [selectedIndex]="selectedTabIndex" (selectedIndexChange)="onTabChange($event)">
+
     <mat-tab label="Personal Info">
       <form [formGroup]="userFG">
-      <mat-card-content>
-        <div class="row">
-          <div class="col-lg-6">
-            <!-- input -->
-            <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Name</mat-label>
+        <mat-card-content>
+          <div class="row">
+            <div class="col-lg-6">
+              <!-- input -->
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Name</mat-label>
               <mat-form-field appearance="outline" class="w-100" color="primary">
-                <input matInput type="text" formControlName="name" required/>
+                <input matInput type="text" formControlName="name" required />
                 @if(userFG.get('name')?.hasError('forbiddenValue')) {
-                  <mat-error>Name already exists.</mat-error>
+                <mat-error>Name already exists.</mat-error>
                 }
               </mat-form-field>
-      
-            <!-- input -->
-            <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Email</mat-label>
-            <mat-form-field appearance="outline" class="w-100" color="primary">
-              <input matInput type="email" formControlName="email" required/>
-              @if(userFG.get('email')?.hasError('forbiddenValue')) {
-                <mat-error>Email already used.</mat-error>
-              }
-            </mat-form-field>
 
-            <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Password</mat-label>
-            <mat-form-field appearance="outline" class="w-100" color="primary">
-              <input matInput type="password" formControlName="password" required/>
-            </mat-form-field>
-            
+              <!-- input -->
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Email</mat-label>
+              <mat-form-field appearance="outline" class="w-100" color="primary">
+                <input matInput type="email" formControlName="email" required />
+                @if(userFG.get('email')?.hasError('forbiddenValue')) {
+                <mat-error>Email already used.</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Password</mat-label>
+              <mat-form-field appearance="outline" class="w-100" color="primary">
+                <input matInput type="password" formControlName="password" required />
+              </mat-form-field>
+
+            </div>
           </div>
-        </div>
-        
-        <div class="m-t-12 text-right">
-          <button mat-flat-button color="primary" (click)="addUser()">Submit</button>
-          <button mat-flat-button color="warn" class="m-l-8" [routerLink] ="['/home/users']">Cancel</button>
-        </div>
-      </mat-card-content>
-    </form>
+
+          <div class="m-t-12 text-right">
+            <button mat-flat-button color="primary" (click)="addUser()">Submit</button>
+            <button mat-flat-button color="warn" class="m-l-8" [routerLink]="['/home/users']">Cancel</button>
+          </div>
+        </mat-card-content>
+      </form>
     </mat-tab>
     <mat-tab label="Account Details">
       <form [formGroup]="roleFG" (submit)="addRole()">
-      <mat-card-content>
-        <div class="row">
-          <div class="col-lg-6">
-               <!-- input -->
-             <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Role</mat-label>
-             <mat-form-field appearance="outline" class="w-100">
-               <mat-select formControlName="role" required (valueChange)="onSelectRole($event)">
-                   @for(option of roles; track option) {
-                   <mat-option [value]="option.NAME">{{
-                     option.NAME
-                     }}</mat-option>
-                   }
-                 </mat-select>
-             </mat-form-field>
+        <mat-card-content>
+          <div class="row">
+            <div class="col-lg-6">
+              <!-- input -->
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Role</mat-label>
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-select formControlName="role" required (valueChange)="onSelectRole($event)">
+                  @for(option of roles; track option) {
+                  <mat-option [value]="option.NAME">{{
+                    option.NAME
+                    }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
 
-             @if (roleFG.value.role == 'admin') {
+              @if (roleFG.value.role == 'admin') {
               <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Currency</mat-label>
               <mat-form-field appearance="outline" class="w-100">
                 <mat-select formControlName="currency" required>
-                    @for(option of currencies; track option) {
-                    <mat-option [value]="option.CODE">{{
-                      option.CODE
-                      }}</mat-option>
-                    }
-                  </mat-select>
+                  @for(option of currencies; track option) {
+                  <mat-option [value]="option.CODE">{{
+                    option.CODE
+                    }}</mat-option>
+                  }
+                </mat-select>
               </mat-form-field>
-             }
+              }
 
-             @if (roleFG.value.role == 'sub_account') {
+              @if (roleFG.value.role == 'sub_account') {
               <!-- input -->
-              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Commission</mat-label>
+              <!-- <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Commission</mat-label>
               <mat-form-field appearance="outline" class="w-100">
                 <input matInput type="number" formControlName="commission" required/>
-                <!-- <mat-hint>Total commission hierarchy:{{totalCommission}}</mat-hint> -->
-              </mat-form-field>
+                <mat-hint>Total commission hierarchy:{{totalCommission}}</mat-hint>
+              </mat-form-field> -->
 
-               <!-- input -->
-               <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Risk</mat-label>
+              <!-- input -->
+              <!-- <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Risk</mat-label>
                <mat-form-field appearance="outline" class="w-100">
                  <input matInput type="number" formControlName="risk" required/>
-               </mat-form-field>
+               </mat-form-field> -->
 
-               <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Enable Loss Limit?</mat-label>
-               <mat-radio-group aria-label="Select an option" formControlName="enableLossLimit">
-                  <mat-radio-button [value]="true" color="primary">Yes</mat-radio-button>
-                  <mat-radio-button [value]="false" color="primary">No</mat-radio-button>
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Enable Loss Limit?</mat-label>
+              <mat-radio-group aria-label="Select an option" formControlName="enableLossLimit">
+                <mat-radio-button [value]="true" color="primary">Yes</mat-radio-button>
+                <mat-radio-button [value]="false" color="primary">No</mat-radio-button>
               </mat-radio-group>
-  
+
               @if (roleFG.value.enableLossLimit) {
-                <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Loss Limit</mat-label>
-                  <mat-form-field appearance="outline" class="w-100" color="primary">
-                    <input matInput type="number" formControlName="lossLimit" required/>
-                  </mat-form-field>
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Loss Limit</mat-label>
+              <mat-form-field appearance="outline" class="w-100" color="primary">
+                <input matInput type="number" formControlName="lossLimit" required />
+              </mat-form-field>
               }
-  
-             
-             }
-            
-          </div> 
+
+
+              }
+
+            </div>
           </div>
-        <div class="m-t-12 text-right">
-          <button mat-flat-button color="primary" type="submit">Submit</button>
-          <button mat-flat-button color="warn" class="m-l-8" [routerLink] ="['/home/users']">Cancel</button>
-        </div>
-      </mat-card-content>
-    </form>
+          <div class="m-t-12 text-right">
+            <button mat-flat-button color="primary" type="submit">Submit</button>
+            <button mat-flat-button color="warn" class="m-l-8" [routerLink]="['/home/users']">Cancel</button>
+          </div>
+        </mat-card-content>
+      </form>
     </mat-tab>
-   
-   
+
+
   </mat-tab-group>
 </mat-card>
