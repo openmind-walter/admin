@@ -49,7 +49,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   requestEP = 'users';
   walletEP = 'wallet';
-  displayedColumns: string[] = ['name','currency', 'balance','exposure','deposit', 'action'];
+  displayedColumns: string[] = ['name', 'balance','exposure','deposit', 'action'];
   data: User[] = [];
   hiddenData: User[] = [];
   uData: any;
