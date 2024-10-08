@@ -11,7 +11,7 @@
           <button mat-stroked-button color="primary"  [routerLink] ="['/configuration/betfair-accounts']">Back</button>
         </div>
       </div>
-        
+
     </div>
 
     <mat-card-content class="b-t-1">
@@ -38,12 +38,15 @@
                   <mat-checkbox [checked]="user.IS_LINKED" (change)="onCheckBoxClick(user.ID, $event)"></mat-checkbox>
                 </div>
               </div>
-              
+
             </mat-list-item>
+            <div class="position-relative">
+              <mat-divider></mat-divider>
+            </div>
           }
         </mat-list>
         }
 
-      
+
     </mat-card-content>
 </mat-card>

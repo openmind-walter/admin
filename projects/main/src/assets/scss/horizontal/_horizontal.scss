@@ -2,7 +2,7 @@
   .childBox {
     background: $white;
   }
- 
+
   // header
   .horizontal-topbar {
     box-shadow: rgba(0, 0, 0, 0.05) 0px 9px 17.5px;
@@ -13,6 +13,12 @@
       align-items: center;
       width: 100%;
     }
+  }
+
+  .horizontal-header {
+    padding-left: 0;
+    padding-right:0;
+    margin: 0
   }
 
   // sidebar

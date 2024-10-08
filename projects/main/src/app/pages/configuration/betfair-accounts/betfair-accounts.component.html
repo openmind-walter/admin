@@ -113,8 +113,6 @@
               </td>
             </ng-container>
           }
-          
-        
 
           <ng-container matColumnDef="action">
             <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
@@ -128,8 +126,8 @@
                   <i-tabler name="eye" class="icon-18 d-flex align-items-center"></i-tabler>
                 </button>
               }
-      
-                @if (uData.PERMISSIONS.includes('canLinkAccount') && row.IS_ACTIVE) {
+
+                @if (uData.PERMISSIONS.includes('canLinkAccount') && row.IS_ACTIVE && row.ACCOUNT_TYPE != 'quote') {
                 <a mat-icon-button class="f-s-14" [routerLink]="['/configuration/link-account', row.ID]" [queryParams]="{ name: row.USERNAME, linkToAdmin: false }">
                   LSM
                 </a>
@@ -139,12 +137,12 @@
                   LA
                 </a>
                 }
-                
+
                }
-                
+
               </div>
-              
-             
+
+
             </td>
           </ng-container>
 
