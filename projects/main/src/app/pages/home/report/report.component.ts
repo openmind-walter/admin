@@ -135,8 +135,7 @@ export class ReportComponent implements AfterViewInit{
     }
 
     search() {
-      debugger
-      let action = this.username.value || this.betId.value ? true: false;
+      let action = !!(this.username.value || this.betId.value || this.selectedType.value);
       if(action) {
         let name = this.username.value ? this.username.value : null;
         let betId = this.betId.value ? this.betId.value : null;
