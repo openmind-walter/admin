@@ -78,21 +78,21 @@
               </td>
             </ng-container>
 
-            <ng-container matColumnDef="currency">
+            <!-- <ng-container matColumnDef="currency">
               <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
                 Currency
               </th>
               <td mat-cell *matCellDef="let row">
                 {{ row.CURRENCY }}
               </td>
-            </ng-container>
+            </ng-container> -->
 
             <ng-container matColumnDef="balance">
               <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
                 Balance
               </th>
               <td mat-cell *matCellDef="let row">
-                {{ formatNumber(row.BALANCE) }}
+                {{ formatNumber(row.BALANCE) }} {{ row.CURRENCY }}
               </td>
             </ng-container>
 
@@ -162,21 +162,24 @@
               <td mat-cell *matCellDef="let row">
                 <div class="f-s-14 d-flex">
                   @if (!row.IS_HIDDEN) {
-                  <!-- <button mat-icon-button class="d-flex align-items-center justify-content-center f-s-14" [routerLink]="['/home/edit-user', row.ID]" [queryParams]="{ name: row.NAME }">
-                    E
-                  </button> -->
+
+                    @if(row.ROLE_NAME == 'sub_account') {
+                      <button mat-icon-button class="d-flex align-items-center justify-content-center f-s-14" [routerLink]="['/home/edit-user', row.ID]" [queryParams]="{ name: row.NAME }" matTooltip="Edit">
+                         E
+                      </button>
+                    }
         
-                  <button mat-icon-button class="d-flex align-items-center justify-content-center f-s-14" (click)="onCheckBoxClick(row.ID, row.IS_ACTIVE)">
+                  <button mat-icon-button class="d-flex align-items-center justify-content-center f-s-14" (click)="onCheckBoxClick(row.ID, row.IS_ACTIVE)" matTooltip="{{row.IS_ACTIVE ? 'Suspend' : 'Activate'}}">
                     <span >{{row.IS_ACTIVE ? 'S' : 'A'}}</span>
                   </button>
 
-                  <button mat-icon-button class="d-flex align-items-center justify-content-center f-s-14" [routerLink]="['/home/change-password', row.ID]" [queryParams]="{ name: row.NAME }">
+                  <button mat-icon-button class="d-flex align-items-center justify-content-center f-s-14" [routerLink]="['/home/change-password', row.ID]" [queryParams]="{ name: row.NAME }" matTooltip="Reset Password">
                     P
                   </button>
                   }
 
                   @if (!row.IS_ACTIVE) {
-                    <button mat-icon-button class="d-flex align-items-center justify-content-center f-s-14" (click)="hideAccount(row.ID, row.IS_HIDDEN)">
+                    <button mat-icon-button class="d-flex align-items-center justify-content-center f-s-14" (click)="hideAccount(row.ID, row.IS_HIDDEN)" matTooltip="{{row.IS_HIDDEN ? 'Unhide' : 'Hide'}}">
                       <span >{{row.IS_HIDDEN ? 'U' : 'H'}}</span>
                     </button>
                   }

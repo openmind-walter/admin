@@ -49,7 +49,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   requestEP = 'users';
   walletEP = 'wallet';
-  displayedColumns: string[] = ['name','currency', 'balance','exposure','deposit', 'action'];
+  displayedColumns: string[] = ['name', 'balance','exposure','deposit', 'action'];
   data: User[] = [];
   hiddenData: User[] = [];
   uData: any;
@@ -208,6 +208,8 @@ export class UsersComponent implements OnInit, AfterViewInit {
       this.wbg = 'bg-light-error'
       this.dbg = '';
     }
+    this.error=false;
+    this.errorMsg='';
   }
 
   fetchAccount() {
@@ -356,7 +358,6 @@ export class UsersComponent implements OnInit, AfterViewInit {
   }
 
   transfer(walletId: number) {
-    debugger
     if(this.transferFG.valid) {
       let formValues = this.transferFG.value;
       let from = formValues.type == 'deposit' ? this.parentUser.WALLET_ID : walletId;

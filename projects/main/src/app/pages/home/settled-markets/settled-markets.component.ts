@@ -60,7 +60,7 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
   requestEP = 'reports';
   data: MarketDetail[] = [];
   markets: Market[] = [];
-  columnsToDisplay = ['event_name', 'market_type', 'market_start_time','settled_on', 'sport','pnl']; 
+  columnsToDisplay = ['event_name', 'market_type', 'market_start_time','settled_on', 'sport','pnl'];
   columnsToDisplayWithExpand = [...this.columnsToDisplay, 'expand'];
   expandedElement: MarketDetail | null = null;
   marketDetails: MarketDetail[] = [];
@@ -132,7 +132,7 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
   switchSport() {
     this.refreshData();
   }
-  
+
   async refreshData() {
     merge(this.sort.sortChange,this.paginator.page)
       .pipe(
@@ -194,19 +194,21 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
               PNL: current.PNL
           });
       }
-      
+
       return mt;
     }, []);
-    
+
     this.markets = groupedData;
     this.resultsLength = groupedData.length;
     
     }
 
   getMarketDetails(market_id: string) {
-    let details = this.data.filter(mt => mt.MARKET_ID = market_id)
-    this.marketDetails = details;
-  }
+    let md : MarketDetail[] = [];
+    md = this.data.filter(item => item.MARKET_ID === market_id);
+    this.marketDetails = md;
+}
+
 
   filterData() {
     let formValues = this.range.value;
