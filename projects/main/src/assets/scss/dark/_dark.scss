@@ -14,7 +14,10 @@
   .breadcrumb-item a {
     color: $textPrimary;
   }
-
+  .th-center{
+    text-align: center;
+    justify-content: center;
+  }
   .mat-subtitle-2,
   .mat-body-1,
   .mat-body-2,
@@ -437,3 +440,4 @@ html.dark-theme {
     $error: $error
   );
 }
+

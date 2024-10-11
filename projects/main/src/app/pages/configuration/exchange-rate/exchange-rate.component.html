@@ -104,18 +104,18 @@
           </ng-container>
 
           <ng-container matColumnDef="rate">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
               Rate
             </th>
 
             @if(addingRow) {
-              <td mat-cell *matCellDef="let row">
+              <td mat-cell *matCellDef="let row" class="th-right">
                 <mat-form-field>
                    <input type="number" matInput placeholder="Rate" formControlName="rate">
                 </mat-form-field>
             </td>
             } @else{
-              <td mat-cell *matCellDef="let row;">
+              <td mat-cell *matCellDef="let row;" class="th-right">
 
                 @if(editingRowIndex == row) {
                   <mat-form-field>

@@ -117,10 +117,10 @@
         </ng-container>
 
         <ng-container matColumnDef="pnl">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
             PROFIT/LOSS
           </th>
-          <td mat-cell *matCellDef="let row">
+          <td mat-cell *matCellDef="let row" class="th-right">
             {{ formatNumber(row.PNL) }}
           </td>
         </ng-container>
