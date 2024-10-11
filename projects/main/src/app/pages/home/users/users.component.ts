@@ -44,6 +44,7 @@ import {DecimalPipe} from "@angular/common";
     RouterLink,
     DecimalPipe
   ],
+
   providers: [ApiService],
   templateUrl: './users.component.html',
 })

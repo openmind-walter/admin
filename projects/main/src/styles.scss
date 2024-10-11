@@ -33,3 +33,46 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
   max-width: 360px;
   text-align: center;
 }
+
+.right-align-header {
+  text-align: right;
+}
+.mat-mdc-header-cell {
+  text-align: center;
+  justify-content: center; /* Ensures alignment in a flex container */
+}
+
+.th-right-header {
+  display: table-cell !important;
+  text-align: right !important; 
+  justify-content: first baseline !important;
+  min-width: 100px;
+  white-space: nowrap; 
+  padding-right: 16px;
+}
+.th-right {
+  text-align: right !important; 
+  justify-content: flex-end !important;
+  padding-right: 16px !important; 
+  padding-right: 16px;
+}
+// .mat-column-align-end {
+//   flex: 1;
+//   text-align: right;
+// }
+// th.mat-header-cell, td.mat-cell {
+//   padding-right: 16px;
+//   text-align: right; /* Ensures all cells are right-aligned */
+// }
+
+/* Ensure both header and data cells have consistent padding and alignment */
+th.mat-header-cell, td.mat-cell {
+  text-align: right !important;  /* Align content to the right */
+  justify-content: flex-end !important;  /* Ensure flex pushes content to the right */
+  padding-right: 16px !important;  /* Add consistent padding */
+}
+.mat-sort-header-container {
+  justify-content: flex-end !important; /* Push the sorting icon to the right */
+  padding-right: 16px !important;
+}
+
