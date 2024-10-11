@@ -1,22 +1,19 @@
-import { Component, ViewChild, AfterViewInit, Input, OnChanges, SimpleChanges } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort, MatSortModule } from '@angular/material/sort';
-import { merge, Observable, of as observableOf } from 'rxjs';
-import { catchError, map, startWith, switchMap } from 'rxjs/operators';
-import {
-  ApiResponse,
-  ApiService,
-} from '../../../../../../../shared/src/lib/services/api.service';
-import { Router } from '@angular/router';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatCardModule } from '@angular/material/card';
-import { MatTableModule } from '@angular/material/table';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { FormControl } from '@angular/forms';
-import { ReactiveFormsModule } from '@angular/forms';
-import { MatInputModule } from '@angular/material/input';
-import { MatButton } from '@angular/material/button';
+import {AfterViewInit, Component, Input, OnChanges, SimpleChanges, ViewChild} from '@angular/core';
+import {MatPaginator} from '@angular/material/paginator';
+import {MatSort, MatSortModule} from '@angular/material/sort';
+import {merge, Observable, of as observableOf} from 'rxjs';
+import {catchError, map, startWith, switchMap} from 'rxjs/operators';
+import {ApiResponse, ApiService,} from '../../../../../../../shared/src/lib/services/api.service';
+import {Router} from '@angular/router';
+import {MatCheckboxModule} from '@angular/material/checkbox';
+import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
+import {MatCardModule} from '@angular/material/card';
+import {MatTableModule} from '@angular/material/table';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {ReactiveFormsModule} from '@angular/forms';
+import {MatInputModule} from '@angular/material/input';
+import {MatButton} from '@angular/material/button';
+import {DecimalPipe} from "@angular/common";
 
 @Component({
   selector: 'bet-placement',
@@ -32,6 +29,7 @@ import { MatButton } from '@angular/material/button';
     ReactiveFormsModule,
     MatInputModule,
     MatButton,
+    DecimalPipe,
   ],
   providers: [ApiService],
   templateUrl: './bet-placement.component.html',
@@ -40,7 +38,7 @@ export class BetPlacementComponent implements AfterViewInit, OnChanges {
 
   @Input() searchParam:any;
   requestEP = 'bf_placement';
-  displayedColumns: string[] = ['id','bf_bet_id', 'market_id', 'user_name', 'price','placed_on','settled_on', 'ex_rate', 'status'];
+  displayedColumns: string[] = ['id','bf_bet_id', 'market_id', 'user_name', 'price','placed_on','settled_on', 'ex_rate', 'result', 'status'];
   data: BetPlacement[] = [];
   // searchParam = new FormControl('');
   isSearchResult = false;
@@ -71,11 +69,11 @@ export class BetPlacementComponent implements AfterViewInit, OnChanges {
         this.isSearchResult = false;
       } else {
         this.search();
-      } 
+      }
      }
-      
+
     }
-  
+
 
 
   ngAfterViewInit(): void {
@@ -116,7 +114,7 @@ export class BetPlacementComponent implements AfterViewInit, OnChanges {
         }),
       )
       .subscribe((data) => {
-        this.data = data;
+        this.data = data.filter(item => item.STATUS !== 'ERROR');
         this.isLoadingResults = false;
         this.isSearchResult = false;
 
@@ -153,7 +151,7 @@ export class BetPlacementComponent implements AfterViewInit, OnChanges {
     resp.subscribe((data) => {
       console.log(data);
       if (data.status == 'ok') {
-        this.data = data.result;
+        this.data = data.result.filter((item: { STATUS: string; }) => item.STATUS !== 'ERROR');
         this.resultsLength = data.result.length;
         this.isSearchResult = true;
       }
@@ -173,12 +171,12 @@ export class BetPlacementComponent implements AfterViewInit, OnChanges {
         hour12: false
       });
     }
-   
+
   }
 }
 
 export interface BetPlacement {
-  ID: number,  
+  ID: number,
   USER_ID: string,
   SELECTION_ID: number,
   MARKET_ID: string,

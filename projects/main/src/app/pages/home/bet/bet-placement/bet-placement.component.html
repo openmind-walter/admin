@@ -9,8 +9,8 @@
         </div>
       </div>
     </div> -->
- 
-  
+
+
     <div class="betkit-container m-t-30">
       @if(isLoadingResults || isRateLimitReached) {
       <div class="betkit-loading-shade">
@@ -111,7 +111,18 @@
             </th>
             <td mat-cell *matCellDef="let row">
               <span>
-                {{ row.EX_RATE }}
+                {{ row.EX_RATE | number: "1.2-2" }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="result">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+              Result
+            </th>
+            <td mat-cell *matCellDef="let row">
+              <span>
+                {{ row.RESULT }}
               </span>
             </td>
           </ng-container>
@@ -136,4 +147,3 @@
         <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage"></mat-paginator>
       </div>
     </div>
- 

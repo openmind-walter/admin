@@ -23,6 +23,7 @@ import {
   MAT_DIALOG_DATA,
 } from '@angular/material/dialog';
 import { ConfirmationDialogComponent } from '../../dialog/confirmation-dialog.component';
+import {DecimalPipe} from "@angular/common";
 
 @Component({
   selector: 'users',
@@ -40,7 +41,8 @@ import { ConfirmationDialogComponent } from '../../dialog/confirmation-dialog.co
     MatButton,
     MaterialModule,
     TablerIconsModule,
-    RouterLink
+    RouterLink,
+    DecimalPipe
   ],
   providers: [ApiService],
   templateUrl: './users.component.html',
@@ -71,11 +73,11 @@ export class UsersComponent implements OnInit, AfterViewInit {
     password: new FormControl('', [Validators.required]),
     type: new FormControl('', [Validators.required])
 })
- 
+
   error: boolean=false;
   errorMsg:string;
   selectedRow: string;
- 
+
   //Get this from client side
   maxLength = 100;
   resultsLength = 20;
@@ -96,7 +98,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
          this.isSearchResult = false;
        } else {
          this.search();
-       } 
+       }
       })
   }
 
@@ -334,7 +336,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
       body
     );
     resp.subscribe((data) => {
-      if (data.status == 'ok') 
+      if (data.status == 'ok')
         this.refreshData();
     });
   }
@@ -350,7 +352,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
       body
     );
     resp.subscribe((data) => {
-      if (data.status == 'ok') 
+      if (data.status == 'ok')
         this.refreshData();
         this.selectedTab.setValue('active');
     });
@@ -417,6 +419,6 @@ export interface User {
   BALANCE: number,
   EXPOSURE: number,
   CURRENCY: string,
-  IS_HIDDEN: boolean 
+  IS_HIDDEN: boolean
 
 }

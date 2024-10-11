@@ -31,7 +31,8 @@ import { CommissionComponent } from './commission/commission.componenet';
       TransferComponent,
       UserDetailsComponent,
       LiveMarketsComponent,
-      ChangePasswordComponent
+      ChangePasswordComponent,
+      AccountStatementComponent
 
     ],
     declarations: [],
@@ -49,4 +50,5 @@ import { TransferComponent } from './users/transfer/transfer.component';
 import { UserDetailsComponent } from './users/user-details/user-details.component';
 import { LiveMarketsComponent } from './live-markets/live-markets.component';
 import { ChangePasswordComponent } from './users/change-password/change-password.component';
+import {AccountStatementComponent} from "./account-statement/account-statement.component";
 

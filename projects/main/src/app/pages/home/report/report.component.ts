@@ -45,12 +45,12 @@ import {MatRadioModule} from '@angular/material/radio';
 export class ReportComponent implements AfterViewInit{
 
     requestEP = 'reports/account_statement';
-  
+
     username = new FormControl('');
     betId = new FormControl('');
     data: AccountStatement[] = [];
     displayedColumns: string[] = ['name','bet_id','transaction_date', 'amount', 'previous_balance', 'current_balance', 'currency_code', 'debit_credit', 'remarks'];
-    
+
     error: boolean=false;
     errorMsg: string;
     maxLength = 100;
@@ -58,10 +58,11 @@ export class ReportComponent implements AfterViewInit{
     itemsPerPage = 10;
     isLoadingResults = true;
     isRateLimitReached = false;
+    selectedType = new FormControl('');
 
     @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
     @ViewChild(MatSort) sort: MatSort = Object.create(null);
-  
+
     constructor(private apiService: ApiService, private router: Router) {
     }
 
@@ -78,7 +79,7 @@ export class ReportComponent implements AfterViewInit{
 
     ngAfterViewInit(): void {
       console.log('INIT');
-      let body = { USERNAME: this.username.value, BET_ID: this.betId.value};
+      let body = { USERNAME: this.username.value, BET_ID: this.betId.value, REMARK: this.selectedType.value};
       // If the user changes the sort order, reset back to the first page.
       this.sort.sortChange.subscribe(() => {
         this.paginator.pageIndex = 0;
@@ -106,7 +107,7 @@ export class ReportComponent implements AfterViewInit{
             this.isLoadingResults = false;
             this.isRateLimitReached = false;
             // this.resultsLength = data.result.length;
-  
+
             return data.result;
           }),
           catchError(() => {
@@ -118,10 +119,10 @@ export class ReportComponent implements AfterViewInit{
         .subscribe((data) => {
           this.data = data;
           this.isLoadingResults = false;
-  
+
         });
     }
-  
+
     fetch(
       url: string,
       sort: string,
@@ -134,12 +135,14 @@ export class ReportComponent implements AfterViewInit{
     }
 
     search() {
+      debugger
       let action = this.username.value || this.betId.value ? true: false;
       if(action) {
         let name = this.username.value ? this.username.value : null;
         let betId = this.betId.value ? this.betId.value : null;
-        let body = { USERNAME: name, BET_ID: betId};
-        
+        let type = this.selectedType.value ? this.selectedType.value : null;
+        let body = { USERNAME: name, BET_ID: betId, REMARK: type};
+
         this.paginator.pageIndex = 0;
         this.refreshData(body);
       }
@@ -148,14 +151,15 @@ export class ReportComponent implements AfterViewInit{
     clearSearch() {
       this.username.reset();
       this.betId.reset();
-      let body = { USERNAME: '', BET_ID: ''};
+      this.selectedType.reset();
+      let body = { USERNAME: '', BET_ID: '', REMARK: ''};
       this.paginator.pageIndex = 0;
       this.refreshData(body);
     }
 
     formatNumber(value:number) {
       return value != null ? Number(value).toFixed(2): value;
-    }  
+    }
 
 
   formatDate(dateString: string) {

@@ -73,7 +73,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
       let item = navItems.filter(item => item.displayName == 'Betfair Accounts')
       items = [...items, ...item];
     }if (permissions.includes('canViewReports')){
-      let item = navItems.filter(item => item.displayName == 'Reports' || item.displayName == 'Activity Report')
+      let item = navItems.filter(item => item.displayName == 'Reports' || item.displayName == 'Activity Report' || item.displayName == 'Account Statement')
       items = [...items, ...item];
     }if (permissions.includes('canEnableWhiteLabel')){
       let item = navItems.filter(item => item.displayName == 'White Labels')
@@ -99,6 +99,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
     }
 
     //set sidnav lists based on permissions
+
     this.navItems = items;
   }
 

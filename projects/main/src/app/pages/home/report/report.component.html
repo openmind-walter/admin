@@ -2,31 +2,47 @@
     <mat-card-header>
         <mat-card-title class="m-b-0">Reports</mat-card-title>
     </mat-card-header>
-    
+
        <mat-card-content class="b-t-1">
-            
+
         <div class="row d-flex">
-                <div class="col-lg-6">
+                <div class="col-lg-3">
                   <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">User</mat-label>
                   <mat-form-field appearance="outline" class="w-100" color="primary">
                     <input matInput type="text" [formControl]="username" placeholder="Type user name to search"/>
                   </mat-form-field>
                 </div>
 
-                <div class="col-lg-6">
+                <div class="col-lg-2">
                   <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Bet ID</mat-label>
                   <mat-form-field appearance="outline" class="w-100" color="primary">
                     <input matInput type="text" [formControl]="betId" placeholder="Type bet Id to search"/>
                   </mat-form-field>
                 </div>
+                <div class="col-lg-4">
+                  <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Type</mat-label>
+                  <mat-form-field appearance="outline" class="w-100" color="primary">
+                    <mat-select [formControl]="selectedType" placeholder="select remark" (selectionChange)="search()">
+                      <mat-option value="bet">Bet</mat-option>
+                      <mat-option value="commission">Commission</mat-option>
+                      <mat-option value="risk">Risk</mat-option>
+                      <mat-option value="deposit">Deposit</mat-option>
+                      <mat-option value="transfer">Refund</mat-option>
+                      <mat-option value="lapsed">Lapsed</mat-option>
+                      <mat-option value="settled">Settled</mat-option>
+                      <mat-option value="refund">Refund</mat-option>
+                    </mat-select>
+                    <mat-hint>...bet...</mat-hint>
+                  </mat-form-field>
                 </div>
-             
+        </div>
+
 
               <div class="m-b-20">
                 <button mat-stroked-button color="primary" (click)="search()">Search</button>
                 <button mat-stroked-button color="warn" class="m-l-8" (click)="clearSearch()">clear</button>
-              </div>   
-              
+              </div>
+
 
             <div class="betkit-container">
               @if(isLoadingResults || isRateLimitReached) {
@@ -44,7 +60,7 @@
             <div class="betkit-table-container responsive-table">
 
                <table mat-table [dataSource]="data" matSort matSortActive="bet_id" matSortDisableClear matSortDirection="desc">
-      
+
                 <ng-container matColumnDef="name">
                   <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
                     User
@@ -62,7 +78,7 @@
                     {{ row.BET_ID }}
                   </td>
                 </ng-container>
-          
+
                 <ng-container matColumnDef="transaction_date">
                   <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
                     Transaction Date
@@ -73,7 +89,7 @@
                     </span>
                   </td>
                 </ng-container>
-          
+
                 <ng-container matColumnDef="amount">
                   <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
                     Amount
@@ -84,7 +100,7 @@
                     </span>
                   </td>
                 </ng-container>
-          
+
                 <ng-container matColumnDef="previous_balance">
                   <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
                     Previous Balance
@@ -95,7 +111,7 @@
                     </span>
                   </td>
                 </ng-container>
-          
+
                 <ng-container matColumnDef="current_balance">
                   <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
                     Current Balance
@@ -115,7 +131,7 @@
                     {{ row.CURRENCY_CODE }}
                   </td>
                 </ng-container>
-          
+
                 <ng-container matColumnDef="debit_credit">
                   <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
                     Debit Credit
@@ -126,7 +142,7 @@
                     </span>
                   </td>
                 </ng-container>
-          
+
                 <ng-container matColumnDef="remarks">
                   <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
                     Remarks
@@ -137,15 +153,15 @@
                     </span>
                   </td>
                 </ng-container>
-              
-      
+
+
             <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
             <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
           </table>
           </div>
           </div>
-          
-       
+
+
           <div>
             <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage"></mat-paginator>
           </div>

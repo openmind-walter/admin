@@ -200,7 +200,7 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
 
     this.markets = groupedData;
     this.resultsLength = groupedData.length;
-    
+
     }
 
   getMarketDetails(market_id: string) {
@@ -224,7 +224,7 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
         this.filterMarkets(data.result as MarketDetail[]);
         this.filteredResult=true;
 
-      } 
+      }
     });
 
   }
@@ -246,7 +246,7 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
         this.filterMarkets(data.result as MarketDetail[]);
         this.filteredResult=true;
 
-      } 
+      }
     });
   }
 
@@ -273,7 +273,7 @@ export interface Market {
   SETTLED_ON: string,
   SPORT: string,
   PNL: number
-  
+
 }
 
 export interface MarketDetail {

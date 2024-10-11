@@ -12,12 +12,12 @@ import { MarketDetail } from '../../settled-markets/settled-markets.component';
   })
 export class MarketDetailComponent {
 
-    @Input() data: MarketDetail[];  
+    @Input() data: MarketDetail[];
 
-    displayedColumns: string[] = ['username', 'selection_name', 'side', 'size', 'stake', 'price_matched', 'result', 'pnl'];
+    displayedColumns: string[] = ['username', 'selection_name', 'side', 'size', 'stake', 'price', 'price_matched', 'result', 'pnl', 'bet_id'];
 
     exportTable() {
-      
+
     }
 
     formatNumber(value:number) {
