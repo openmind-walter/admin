@@ -12,7 +12,7 @@
       <mat-divider></mat-divider>
     </div>
 
-    <table mat-table [dataSource]="data" id="market-detail">
+    <table mat-table [dataSource]="data">
       <ng-container matColumnDef="selection_name">
         <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
           Selection Name
@@ -54,7 +54,7 @@
           </span>
         </td>
       </ng-container>
-    
+
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
       <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
     </table>
@@ -72,7 +72,7 @@
             <!-- <mat-panel-description>
             </mat-panel-description> -->
           </mat-expansion-panel-header>
-      
+
           <div>
             <table mat-table [dataSource]="data" id="market-detail">
               <ng-container matColumnDef="selection_name">
@@ -83,7 +83,7 @@
                   {{ row.SELECTION_NAME }}
                 </td>
               </ng-container>
-        
+
               <ng-container matColumnDef="child_pnl">
                 <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
                   Child Profit & Loss
@@ -94,7 +94,7 @@
                   </span>
                 </td>
               </ng-container>
-        
+
               <ng-container matColumnDef="pnl">
                 <th mat-header-cell *matHeaderCellDef  class="f-w-600 mat-subtitle-1 f-s-16">
                   Profit & Loss
@@ -105,7 +105,7 @@
                   </span>
                 </td>
               </ng-container>
-        
+
               <ng-container matColumnDef="risk">
                 <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
                   Risk
@@ -116,12 +116,12 @@
                   </span>
                 </td>
               </ng-container>
-            
+
               <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
               <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
             </table>
           </div>
-        
+
         </mat-expansion-panel>
       }
     </mat-accordion>
