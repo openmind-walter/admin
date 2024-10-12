@@ -66,10 +66,10 @@
             </ng-container>
   
             <ng-container matColumnDef="rate">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
                 Rate
               </th>
-                <td mat-cell *matCellDef="let row;">
+                <td mat-cell *matCellDef="let row;" class="th-right">
   
                   @if(editingRowIndex == row.SPORT_ID) {
                     <mat-form-field>

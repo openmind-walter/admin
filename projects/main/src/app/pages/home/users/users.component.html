@@ -70,7 +70,7 @@
               <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
                 Name
               </th>
-              <td mat-cell *matCellDef="let row">
+              <td mat-cell *matCellDef="let row" >
                 <a [routerLink]="['/home/users']" (click)="reload(row.ID, row.ROLE_NAME)">
                   <span class="{{ row.IS_ACTIVE ? 'bg-light-success': 'bg-light-error'}}"> {{row.NAME }}</span>
                 </a>
@@ -87,10 +87,10 @@
             </ng-container> -->
 
             <ng-container matColumnDef="balance">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
                 Balance
               </th>
-              <td mat-cell *matCellDef="let row">
+              <td mat-cell *matCellDef="let row" class="th-right">
                 {{ formatNumber(row.BALANCE) }} {{ row.CURRENCY }}
               </td>
             </ng-container>
