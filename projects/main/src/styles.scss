@@ -46,33 +46,69 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
   display: table-cell !important;
   text-align: right !important; 
   justify-content: first baseline !important;
-  min-width: 100px;
-  white-space: nowrap; 
-  padding-right: 16px;
+  min-width: 100px !important;
+  white-space: nowrap !important; 
+  padding-right: 16px !important;
 }
 .th-right {
   text-align: right !important; 
   justify-content: flex-end !important;
   padding-right: 16px !important; 
-  padding-right: 16px;
-}
-// .mat-column-align-end {
-//   flex: 1;
-//   text-align: right;
-// }
-// th.mat-header-cell, td.mat-cell {
-//   padding-right: 16px;
-//   text-align: right; /* Ensures all cells are right-aligned */
-// }
-
-/* Ensure both header and data cells have consistent padding and alignment */
-th.mat-header-cell, td.mat-cell {
-  text-align: right !important;  /* Align content to the right */
-  justify-content: flex-end !important;  /* Ensure flex pushes content to the right */
-  padding-right: 16px !important;  /* Add consistent padding */
-}
-.mat-sort-header-container {
-  justify-content: flex-end !important; /* Push the sorting icon to the right */
   padding-right: 16px !important;
 }
 
+/* General header cell and content alignment */
+.th-right-header {
+  text-align: right !important; 
+  justify-content: flex-end !important;
+  padding-right: 16px !important; 
+  white-space: nowrap !important;  
+  overflow: hidden !important; 
+  text-overflow: ellipsis !important; 
+}
+
+.th-right-header .mat-sort-header-container {
+  display: flex !important; 
+  justify-content: flex-end !important;  
+  align-items: center !important;  
+  padding-right: 16px !important;
+  white-space: nowrap !important;  
+  overflow: hidden !important;
+}
+
+.th-right-header .mat-sort-header-arrow {
+  margin-left: 4px !important;  
+  flex-shrink: 0 !important;  
+  align-self: center !important;  
+}
+
+.th-right-header .mat-sort-header-sorted .mat-sort-header-arrow {
+  transform: translateY(0) !important;  
+}
+
+/* Align the cell content for right-aligned columns */
+.th-right {
+  text-align: right !important;  
+  padding-right: 16px !important;  
+  white-space: nowrap !important; 
+}
+
+/* Specific style for the Rate column to handle long decimal numbers */
+.mat-column-rate {
+  text-align: right !important;  
+  padding-right: 16px !important;
+  white-space: nowrap !important;  
+  overflow: hidden !important;  
+  text-overflow: ellipsis !important;  
+  min-width: 100px !important;  
+  max-width: 180px !important;  
+}
+
+/* General column width constraints */
+.mat-column-code, 
+.mat-column-reference_code, 
+.mat-column-source, 
+.mat-column-action {
+  min-width: 100px !important; 
+  max-width: 150px !important; 
+}
