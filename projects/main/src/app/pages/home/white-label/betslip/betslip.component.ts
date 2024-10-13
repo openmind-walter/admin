@@ -23,7 +23,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
     MatToolbarModule,
     MatIconModule,
     RouterLink,
-    FormsModule, // Add FormsModule here
+    FormsModule,
     MatCheckboxModule,
   ],
   providers: [ApiService],
@@ -35,10 +35,10 @@ export class BetslipComponent implements OnInit {
   betForm: FormGroup;
   quickBetAmounts = [5, 10, 20, 50, 100, 200, 500];
   selectedStake: number | null = null;
-  isEditing: boolean = false; // Track editing state
-  editedIndex: number | null = null; // Track which index is being edited
+  isEditing: boolean = false;
+  editedIndex: number | null = null;
   previousQuickBetAmounts: number[] = [];
-  setAsDefault: boolean = false; // To store previous values
+  setAsDefault: boolean = false;
 
   constructor(
     private snackBar: MatSnackBar,
@@ -54,28 +54,23 @@ export class BetslipComponent implements OnInit {
       flashOnPriceChange: ['enable'],
       appearance: ['oneClick'],
       defaultStake: [null],
-      quickBetAmounts: [[]] // Initialize as an empty array
+      quickBetAmounts: [[]]
     });
 
-    // Initialize quickBetAmounts based on defaultStake
     this.setInitialQuickBetAmount();
   }
 
   ngOnInit() {
-    
-    // Extract the ID from the route
     this.route.paramMap.subscribe(params => {
-      const idParam = params.get('id'); // Get the ID parameter
-      const id = idParam ? +idParam : null; // Convert to number or set to null
- console.log("route id"+ id)
-      // Retrieve the bet configuration data from the API
+      const idParam = params.get('id');
+      const id = idParam ? +idParam : null;
+      console.log("route id" + id);
       if (id) {
         this.apiService.send2ServerRelative(`white_label/get_bet_configuration?ID=${id}`)
           .subscribe(data => {
             if (data.status === 'ok' && data.result.length > 0) {
               const betSlipData = data.result[0].BETSLIP;
 
-              // Patch values with API response or fall back to defaults
               this.betForm.patchValue({
                 ID: id,
                 whatIfFigure: betSlipData.betSlipSettings?.whatIfFigure || this.betForm.value.whatIfFigure,
@@ -84,7 +79,7 @@ export class BetslipComponent implements OnInit {
                 appearance: betSlipData.betSlipSettings?.appearance || this.betForm.value.appearance,
                 defaultStake: betSlipData.betSlipSettings?.defaultStake || this.betForm.value.defaultStake,
               });
-              this.quickBetAmounts = betSlipData.quickBetAmounts || this.quickBetAmounts; // Fallback to default values if needed
+              this.quickBetAmounts = betSlipData.quickBetAmounts || this.quickBetAmounts;
 
               this.selectedStake = this.betForm.value.defaultStake;
               this.setAsDefault = betSlipData.betSlipSettings?.defaultStake !== null && betSlipData.betSlipSettings?.defaultStake !== undefined;
@@ -99,75 +94,64 @@ export class BetslipComponent implements OnInit {
     });
   }
 
-  // Method to set initial quickBetAmounts based on defaultStake
   setInitialQuickBetAmount() {
     const defaultStake = this.betForm.get('defaultStake')?.value;
     if (defaultStake && this.quickBetAmounts.includes(defaultStake)) {
-      this.selectedStake = defaultStake; // Set the selected stake
-      this.betForm.patchValue({ quickBetAmounts: [defaultStake] }); // Set quickBetAmounts to defaultStake
+      this.selectedStake = defaultStake;
+      this.betForm.patchValue({ quickBetAmounts: [defaultStake] });
     }
   }
 
   selectStake(amount: number) {
-    this.selectedStake = amount; // Store the selected stake
-
-    // Update defaultStake only if the checkbox is checked
+    this.selectedStake = amount;
     if (this.setAsDefault) {
-      this.betForm.patchValue({ defaultStake: amount }); // Update defaultStake
+      this.betForm.patchValue({ defaultStake: amount });
     }
-    
-    // Do not update quickBetAmounts here to retain previous values
-    this.betForm.patchValue({ quickBetAmounts: this.quickBetAmounts }); // Optionally keep this line to show the updated stake in the UI
+    this.betForm.patchValue({ quickBetAmounts: this.quickBetAmounts });
   }
+
   onCheckboxChange(event: any) {
     this.setAsDefault = event.checked;
     if (!this.setAsDefault) {
       this.betForm.patchValue({ defaultStake: null });
     }
   }
-  // Method to toggle edit mode
+
   toggleEditMode() {
     this.isEditing = !this.isEditing;
-
     if (this.isEditing) {
-      // When entering edit mode, store the current amounts
       this.previousQuickBetAmounts = [...this.quickBetAmounts];
     } else {
-      // If exiting edit mode, reset editedIndex
-      this.editedIndex = null; // Reset edited index when exiting
+      this.editedIndex = null;
     }
   }
 
-  // Method to handle editing on double click
   makeEditable(event: MouseEvent, index: number) {
-    this.editedIndex = index; // Set the current index being edited
+    this.editedIndex = index;
   }
 
-  // Method to update the stake amount
   updateEditedStake(index: number, event: FocusEvent) {
     const newValue = Number((event.target as HTMLButtonElement).innerText);
     if (!isNaN(newValue) && newValue > 0) {
-      this.quickBetAmounts[index] = newValue; // Update the array with the new value
+      this.quickBetAmounts[index] = newValue;
       this.betForm.patchValue({ quickBetAmounts: [...this.quickBetAmounts] });
-     
     }
-    this.isEditing = false; // Exit edit mode
-    this.editedIndex = null; // Reset edited index
+    this.isEditing = false;
+    this.editedIndex = null;
   }
 
-  // Method to handle form submission
   onSubmit() {
     if (this.betForm.valid) {
       const data = {
         ID: this.betForm.value.ID,
         BETSLIP: {
-          quickBetAmounts: this.quickBetAmounts, // Use the potentially edited array
+          quickBetAmounts: this.quickBetAmounts,
           betSlipSettings: {
             whatIfFigure: this.betForm.value.whatIfFigure,
             cashOut: this.betForm.value.cashOut,
             flashOnPriceChange: this.betForm.value.flashOnPriceChange,
             appearance: this.betForm.value.appearance,
-            defaultStake: this.betForm.value.defaultStake, // Use the updated defaultStake
+            defaultStake: this.betForm.value.defaultStake,
           }
         }
       };
@@ -176,13 +160,13 @@ export class BetslipComponent implements OnInit {
       response.subscribe(data => {
         if (data.status === 'ok') {
           console.log('Bet slip configuration submitted successfully:', data);
-          this.openSnackBar('Bet slip submitted successfully!', 'Close'); // Show snackbar
+          this.openSnackBar('Bet slip submitted successfully!', 'Close');
           setTimeout(() => {
-            this.router.navigate(['/home/white-label']); // Navigate to /home/white-label after 2 seconds
-          }, 500); // Navigate after 2 seconds
+            this.router.navigate(['/home/white-label']);
+          }, 500);
         } else {
           console.log('Error:', data.message);
-          this.openSnackBar('Error: ' + data.message, 'Close'); // Show error snackbar
+          this.openSnackBar('Error: ' + data.message, 'Close');
         }
       });
     }
@@ -190,9 +174,9 @@ export class BetslipComponent implements OnInit {
 
   openSnackBar(message: string, action: string) {
     this.snackBar.open(message, action, {
-      duration: 3000, // Duration of snackbar
-      horizontalPosition: 'center', // Horizontal position
-      verticalPosition: 'top', // Vertical position
+      duration: 3000,
+      horizontalPosition: 'center',
+      verticalPosition: 'top',
     });
   }
 }
