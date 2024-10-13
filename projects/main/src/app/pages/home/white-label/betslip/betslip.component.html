@@ -54,8 +54,10 @@
         <div class="bet-config">
           <div class="stake-container">
             <div class="default-stake">
-                <mat-checkbox  (change)="onCheckboxChange($event)">Default stake</mat-checkbox>
-                
+               
+                <mat-checkbox [checked]="isDefaultStakeSelected" (change)="onCheckboxChange($event)">
+                    Default stake
+                  </mat-checkbox>
               <div class="stake-buttons">
                 <button *ngFor="let amount of quickBetAmounts; let i = index"
                         mat-stroked-button
