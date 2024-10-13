@@ -1,0 +1,86 @@
+<mat-card class="cardWithShadow theme-card">
+    <div class="p-30">
+      <div class="row justify-content-between">
+        <div>
+          <mat-card-title class="m-b-0">Configure Betslip for</mat-card-title>
+          <mat-card-subtitle></mat-card-subtitle>
+        </div>
+        <div class="d-flex text-right">
+          <button mat-flat-button color="primary" [routerLink]="['/home/white-label']">Back</button>
+        </div>
+      </div>
+    </div>
+  
+    <mat-card-content>
+      <form [formGroup]="betForm" fxLayout="column" fxLayoutGap="16px">
+        
+        <!-- What If Figure -->
+        <div fxLayout="column" class="setting-group">
+          <h3>What If figure</h3>
+          <mat-radio-group formControlName="whatIfFigure">
+            <mat-radio-button value="enable">Enable</mat-radio-button>
+            <mat-radio-button value="disable">Disable</mat-radio-button>
+          </mat-radio-group>
+        </div>
+  
+        <!-- Cash Out -->
+        <div fxLayout="column" class="setting-group">
+          <h3>Cash Out</h3>
+          <mat-radio-group formControlName="cashOut">
+            <mat-radio-button value="enable">Enable</mat-radio-button>
+            <mat-radio-button value="disable">Disable</mat-radio-button>
+          </mat-radio-group>
+        </div>
+  
+        <!-- Flash When Prices Change -->
+        <div fxLayout="column" class="setting-group">
+          <h3>Flash When Prices Change</h3>
+          <mat-radio-group formControlName="flashOnPriceChange">
+            <mat-radio-button value="enable">Enable</mat-radio-button>
+            <mat-radio-button value="disable">Disable</mat-radio-button>
+          </mat-radio-group>
+        </div>
+  
+        <!-- Betslip Appearance -->
+        <div fxLayout="column" class="setting-group">
+          <h3>Betslip Appearance</h3>
+          <mat-radio-group formControlName="appearance">
+            <mat-radio-button value="traditional">Traditional Betslip</mat-radio-button>
+            <mat-radio-button value="oneClick">One-Click-Betting Betslip</mat-radio-button>
+          </mat-radio-group>
+        </div>
+  
+        <!-- Default Stake -->
+        <div class="bet-config">
+          <div class="stake-container">
+            <div class="default-stake">
+                <mat-checkbox  (change)="onCheckboxChange($event)">Default stake</mat-checkbox>
+                
+              <div class="stake-buttons">
+                <button *ngFor="let amount of quickBetAmounts; let i = index"
+                        mat-stroked-button
+                        [ngClass]="{
+                            'selected-stake': selectedStake === amount
+                          }"
+                        (click)="selectStake(amount)"
+                        (dblclick)="makeEditable($event, i)" 
+                        (blur)="updateEditedStake(i, $event)" 
+                        [attr.contenteditable]="isEditing && editedIndex === i ? 'true' : null">
+                  {{ amount }}
+                </button>
+                <button mat-stroked-button (click)="toggleEditMode()" class="margin-left-button">
+                  {{ isEditing ? 'Set' : 'Edit' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+  
+        <!-- Save Button -->
+        <div fxLayout="row" fxLayoutAlign="center" class="save-button margin-top-button">
+          <button mat-raised-button color="primary" (click)="onSubmit()">Save</button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+  

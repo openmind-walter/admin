@@ -112,3 +112,19 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
   min-width: 100px !important; 
   max-width: 150px !important; 
 }
+
+.margin-top-button{
+  margin-top: 6px;
+}
+.selected-stake {
+  background-color: #1976d2 !important; /* Change this to your desired color */
+  color: white !important; /* Change text color if needed */
+}
+
+.stake-buttons button.active {
+  background-color: #e0e0e0 !important; /* Optional: Background color for active button */
+}
+
+.margin-left-button{
+  margin-left: 6px !important;
+}
