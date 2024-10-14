@@ -1,90 +1,95 @@
 <mat-card class="cardWithShadow">
-    <div class="p-24">
-      <div class="row justify-content-between">
-        <div class="col-4 align-items-center">
-          <mat-card-title>Betting P&L</mat-card-title>
-        </div>
-
-        <div class="col-7 d-flex wrap" style="flex-wrap: wrap;">
-          <div class="m-r-8">
-
-            <mat-form-field>
-              <mat-label>Enter a date range</mat-label>
-              <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
-                <input matStartDate formControlName="start" placeholder="Start date">
-                <input matEndDate formControlName="end" placeholder="End date">
-              </mat-date-range-input>
-              <mat-hint>MM/DD/YYYY – MM/DD/YYYY</mat-hint>
-              <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-              <mat-date-range-picker #picker></mat-date-range-picker>
-
-              @if (range.controls.start.hasError('matStartDateInvalid')) {
-                <mat-error>Invalid start date</mat-error>
-              }
-              @if (range.controls.end.hasError('matEndDateInvalid')) {
-                <mat-error>Invalid end date</mat-error>
-              }
-            </mat-form-field>
-          </div>
-            <div class="m-r-30">
-              <button mat-flat-button class="" color="primary" (click)="filterData()" [disabled]="range.get('start')?.value == null || range.get('end')?.value == null">
-                Filter
-              </button>
-            </div>
-
-            <div>
-              <mat-form-field>
-              <mat-select [formControl]="selectedInterval" placeholder="select interval" (selectionChange)="fetchByInterval()">
-                <mat-option value="3">Last 3 hours</mat-option>
-                <mat-option value="6">Last 6 hours</mat-option>
-                <mat-option value="24">For Today</mat-option>
-                <mat-option value="48">From Yesterday</mat-option>
-              </mat-select>
-              <mat-hint>...last 3 hours...</mat-hint>
-            </mat-form-field>
-            </div>
-            <div (click)="refreshData()">
-              <mat-icon>refresh</mat-icon>
-            </div>
-        </div>
-
+  <div class="p-24">
+    <div class="row justify-content-between">
+      <div class="col-4 align-items-center">
+        <mat-card-title>Betting P&L</mat-card-title>
       </div>
+
+      <div class="col-7 d-flex wrap" style="flex-wrap: wrap;">
+        <div class="m-r-8">
+
+          <mat-form-field>
+            <mat-label>Enter a date range</mat-label>
+            <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
+              <input matStartDate formControlName="start" placeholder="Start date">
+              <input matEndDate formControlName="end" placeholder="End date">
+            </mat-date-range-input>
+            <mat-hint>MM/DD/YYYY – MM/DD/YYYY</mat-hint>
+            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-date-range-picker #picker></mat-date-range-picker>
+
+            @if (range.controls.start.hasError('matStartDateInvalid')) {
+              <mat-error>Invalid start date</mat-error>
+            }
+            @if (range.controls.end.hasError('matEndDateInvalid')) {
+              <mat-error>Invalid end date</mat-error>
+            }
+          </mat-form-field>
+        </div>
+        <div class="m-r-30">
+          <button mat-flat-button class="" color="primary" (click)="filterData(false)" [disabled]="range.get('start')?.value == null || range.get('end')?.value == null">
+            Filter
+          </button>
+        </div>
+
+        <div>
+          <mat-form-field>
+            <mat-select [formControl]="selectedInterval" placeholder="select interval" (selectionChange)="filterData(true)">
+              <mat-option value="3">Last 3 hours</mat-option>
+              <mat-option value="6">Last 6 hours</mat-option>
+              <mat-option value="24">For Today</mat-option>
+              <mat-option value="48">From Yesterday</mat-option>
+            </mat-select>
+            <mat-hint>...last 3 hours...</mat-hint>
+          </mat-form-field>
+        </div>
+        <div (click)="refreshData()">
+          <mat-icon>refresh</mat-icon>
+        </div>
+      </div>
+
     </div>
+  </div>
   <mat-card-content>
-    <div class="d-flex m-t-30 m-b-30 align-items-center">
+    <div class="m-t-30 d-flex m-b-30 align-items-center">
       <mat-button-toggle-group style="flex-wrap: wrap;"
-        (change)="switchSport()"
-        [formControl]="selectedSport"
+                               (change)="switchSport()"
+                               [formControl]="selectedSport"
       >
-          @for (sport of sports; track $index) {
-            <mat-button-toggle [value]="sport.SPORT">
+        @for (sport of sports; track $index) {
+          <mat-button-toggle [value]="sport.SPORT">
               <span class=" f-s-16 f-w-500">
                 {{ sport.SPORT }}
               </span>
-              <span class="">
+            <span class="">
                 {{formatNumber(sport.TOTAL_PNL)}}
               </span>
 
-            </mat-button-toggle>
-          }
+          </mat-button-toggle>
+        }
       </mat-button-toggle-group>
-
     </div>
 
-    <div class="m-t-30 table-responsive-sm">
-      <table mat-table [dataSource]="markets" matSort multiTemplateDataRows>
+    <div class="table-responsive-sm">
+      <table mat-table [dataSource]="markets" matSort multiTemplateDataRows matSortDirection="desc">
 
         <ng-container matColumnDef="event_name">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
             EVENT NAME
           </th>
           <td mat-cell *matCellDef="let row">
-            {{ row.EVENT_NAME }}
+            <a  aria-label="expand row" (click)="
+                expandedElement = expandedElement === row ? null : row;
+                getMarketDetails(row.MARKET_ID);
+                $event.stopPropagation()
+              ">
+              {{ row.EVENT_NAME }}
+            </a>
           </td>
         </ng-container>
 
         <ng-container matColumnDef="market_type">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
             MARKET TYPE
           </th>
           <td mat-cell *matCellDef="let row">
@@ -92,7 +97,7 @@
           </td>
         </ng-container>
         <ng-container matColumnDef="market_start_time">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
             MARKET START TIME
           </th>
           <td mat-cell *matCellDef="let row">
@@ -100,7 +105,7 @@
           </td>
         </ng-container>
         <ng-container matColumnDef="settled_on">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
             SETTLED ON
           </th>
           <td mat-cell *matCellDef="let row">
@@ -108,7 +113,7 @@
           </td>
         </ng-container>
         <ng-container matColumnDef="sport">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
             SPORT
           </th>
           <td mat-cell *matCellDef="let row">
@@ -117,14 +122,14 @@
         </ng-container>
 
         <ng-container matColumnDef="pnl">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
+
+          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
             PROFIT/LOSS
           </th>
           <td mat-cell *matCellDef="let row" class="th-right">
             {{ formatNumber(row.PNL) }}
           </td>
         </ng-container>
-
 
         <ng-container matColumnDef="expand">
           <th mat-header-cell *matHeaderCellDef aria-label="row actions">
@@ -137,10 +142,10 @@
                 $event.stopPropagation()
               ">
               @if(expandedElement !== element) {
-              <mat-icon>keyboard_arrow_down</mat-icon>
+                <mat-icon>keyboard_arrow_down</mat-icon>
               }
               @if(expandedElement === element) {
-              <mat-icon>keyboard_arrow_up</mat-icon>
+                <mat-icon>keyboard_arrow_up</mat-icon>
               }
 
             </button>
@@ -154,27 +159,23 @@
                 element === expandedElement ? 'expanded' : 'collapsed'
               ">
 
-              <div class="p-t-30 rounded">
-                <market-detail [data]="marketDetails"/>
-              </div>
+              <market-detail [data]="marketDetails"/>
 
             </div>
           </td>
         </ng-container>
 
-
-
         <tr mat-header-row *matHeaderRowDef="columnsToDisplayWithExpand"></tr>
         <tr mat-row *matRowDef="let element; columns: columnsToDisplayWithExpand" class="example-element-row"
-          [class.example-expanded-row]="expandedElement === element" (click)="
+            [class.example-expanded-row]="expandedElement === element" (click)="
             expandedElement = expandedElement === element ? null : element
           "></tr>
-        <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="example-detail-row"></tr>
+        <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="example-detail-row" [hidden]="row !== expandedElement"></tr>
       </table>
     </div>
-    <div [hidden]="filteredResult" >
+
+    <div [hidden]="filteredResult">
       <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage"></mat-paginator>
     </div>
   </mat-card-content>
-  </mat-card>
-
+</mat-card>

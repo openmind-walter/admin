@@ -103,20 +103,23 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
   }
 
   ngAfterViewInit(): void {
+    this.sort.sortChange.subscribe(() => {
+      this.paginator.pageIndex = 0;
+    });
     this.refreshData();
   }
 
-  // fetchCount() {
-  //   this.maxLength = 100;
-  //   this.apiService
-  //     .send2ServerRelative(`${this.requestEP}/settled_market_details/count`)
-  //     .subscribe((data) => {
-  //       if (data.status == 'ok') {
-  //         this.maxLength = data.result[0]['COUNT'];
-  //         this.resultsLength = this.maxLength;
-  //       }
-  //     });
-  // }
+  fetchCount() {
+    this.maxLength = 100;
+    this.apiService
+      .send2ServerRelative(`${this.requestEP}/settled_market_details/count/${this.selectedSport.value}`)
+      .subscribe((data) => {
+        if (data.status == 'ok') {
+          this.maxLength = data.result[0]['COUNT'];
+          this.resultsLength = this.maxLength;
+        }
+      });
+  }
 
 
   async fetchSports() {
@@ -130,10 +133,12 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
   }
 
   switchSport() {
+    this.paginator.pageIndex = 0;
     this.refreshData();
   }
 
   async refreshData() {
+    this.fetchCount();
     merge(this.sort.sortChange,this.paginator.page)
       .pipe(
         startWith({}),
@@ -199,7 +204,7 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
     }, []);
 
     this.markets = groupedData;
-    this.resultsLength = groupedData.length;
+    // this.resultsLength = groupedData.length;
 
     }
 
@@ -210,14 +215,26 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
 }
 
 
-  filterData() {
-    let formValues = this.range.value;
-    let body = {
-      DATE_FROM: formValues.start,
-      DATE_TO: formValues.end
-    }
+  filterData(isInterval: boolean) {
+    let body = {};
+    if (isInterval) {
+      const currentDate = new Date();
+      let dateCopy = new Date(currentDate);
+      // Subtract the hours (convert hours to milliseconds)
+      dateCopy.setHours(dateCopy.getHours() - Number(this.selectedInterval.value));
+      body = {
+        DATE_FROM: dateCopy,
+        DATE_TO: currentDate
+      }
 
-    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/market_filter`, true, body);
+    } else {
+      let formValues = this.range.value;
+       body = {
+        DATE_FROM: formValues.start,
+        DATE_TO: formValues.end
+      }
+    }
+    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/market_filter/${this.selectedSport.value}`, true, body);
     resp.subscribe((data) => {
       if (data.status == 'ok') {
         this.data = data.result;
@@ -227,27 +244,6 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
       }
     });
 
-  }
-
-  fetchByInterval() {
-    const currentDate = new Date();
-    let dateCopy = new Date(currentDate);
-    // Subtract the hours (convert hours to milliseconds)
-    dateCopy.setHours(dateCopy.getHours() - Number(this.selectedInterval.value));
-    let body = {
-      DATE_FROM: dateCopy,
-      DATE_TO: currentDate
-    }
-
-    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/market_filter`, true, body);
-    resp.subscribe((data) => {
-      if (data.status == 'ok') {
-        this.data = data.result;
-        this.filterMarkets(data.result as MarketDetail[]);
-        this.filteredResult=true;
-
-      }
-    });
   }
 
   formatNumber(value:number) {
