@@ -97,6 +97,17 @@
                   </span>
                 </td>
               </ng-container>
+              <ng-container matColumnDef="bitslip">
+                <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+                  Betslip
+                </th>
+                <td mat-cell *matCellDef="let row">
+                  <span>
+                    <a [routerLink]="['/home/bitslip', row.ID]" [queryParams]="{ id: row.ID }">Configure</a>
+                  </span>
+                </td>
+              </ng-container>
+
 
               <ng-container matColumnDef="accounts">
                 <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">

@@ -19,6 +19,7 @@ import { UserDetailsComponent } from "./users/user-details/user-details.componen
 import { LiveMarketsComponent } from "./live-markets/live-markets.component";
 import { ChangePasswordComponent } from "./users/change-password/change-password.component";
 import {AccountStatementComponent} from "./account-statement/account-statement.component";
+import { BetslipComponent } from "./white-label/betslip/betslip.component";
 
 export const HomeRoutes: Routes = [
     {
@@ -56,6 +57,10 @@ export const HomeRoutes: Routes = [
           {
             path: 'countries/:ID',
             component: CountriesComponent
+          },
+          {
+            path: 'bitslip/:id',
+            component: BetslipComponent
           },
           {
             path: 'sports/:ID',
