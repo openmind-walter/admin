@@ -20,6 +20,7 @@ import { LiveMarketsComponent } from "./live-markets/live-markets.component";
 import { ChangePasswordComponent } from "./users/change-password/change-password.component";
 import {AccountStatementComponent} from "./account-statement/account-statement.component";
 import { BetslipComponent } from "./white-label/betslip/betslip.component";
+import { BetInfoComponent } from "./bet-info/bet-info.component";
 
 export const HomeRoutes: Routes = [
     {
@@ -73,6 +74,10 @@ export const HomeRoutes: Routes = [
           {
             path: 'risk',
             component: RiskComponent
+          },
+          {
+            path: 'bet-info',
+            component: BetInfoComponent
           },
           {
             path: 'wallet',

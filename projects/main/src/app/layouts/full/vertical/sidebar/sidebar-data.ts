@@ -39,6 +39,11 @@ export const navItems: NavItem[] = [
     route: 'home/bet',
   },
   {
+    displayName: 'Bet Info',
+    iconName: 'home',
+    route: 'home/bet-info',
+  },
+  {
     displayName: 'White Labels',
     iconName: 'home',
     route: 'home/white-label',
