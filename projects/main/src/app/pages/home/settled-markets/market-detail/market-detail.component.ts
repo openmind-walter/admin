@@ -14,7 +14,7 @@ export class MarketDetailComponent {
 
     @Input() data: MarketDetail[];
 
-    displayedColumns: string[] = ['username', 'selection_name', 'side', 'size', 'stake', 'price', 'price_matched', 'result', 'pnl', 'bet_id'];
+    displayedColumns: string[] = ['username', 'selection_name','average_odds', 'stake', 'side', 'pnl', 'total_risk', 'total_pnl'];
 
     exportTable() {
 

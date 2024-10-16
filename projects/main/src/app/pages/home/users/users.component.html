@@ -100,7 +100,7 @@
                 Exposure
               </th>
               <td mat-cell *matCellDef="let row">
-                {{ formatNumber(row.EXPOSURE) }}
+                {{ row.ROLE == 'sub_account'? (row.WALLET_EXPOSURE | number: "1.2-2") : row.EXPOSURE | number: "1.2-2" }}
               </td>
             </ng-container>
 

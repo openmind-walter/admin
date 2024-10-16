@@ -419,6 +419,7 @@ export interface User {
   WALLET_ID: number,
   BALANCE: number,
   EXPOSURE: number,
+  WALLET_EXPOSURE: number,
   CURRENCY: string,
   IS_HIDDEN: boolean
 
