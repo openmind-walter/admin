@@ -42,8 +42,8 @@ export class BetInfosComponent implements OnChanges {
   dataSource2: BetInfos[] = [];
   dataSource3: BetInfos[] = [];
   dataSource4: BetInfos[] = [];
-  displayedColumns1: string[] = ['bet_id', 'wallet_id','currency_code','name','role_name', 'stake', 'price', 'profit', 'commission', 'pl', 'status'];
-  displayedColumns2: string[] = ['wallet_id','currency_code','name', 'role_name', 'risk', 'commission', 'risk_paid', 'total_earnings'];
+  displayedColumns1: string[] = ['bet_id', 'name','role_name', 'stake', 'price', 'profit', 'commission', 'pl', 'status'];
+  displayedColumns2: string[] = ['name', 'role_name', 'r', 'c',  'commission', 'risk_paid', 'total_earnings'];
   isSearchResult = false;
   maxLength = 100;
   resultsLength = 0;
