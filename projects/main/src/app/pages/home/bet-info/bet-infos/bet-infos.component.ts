@@ -37,13 +37,13 @@ import { CommonModule, DecimalPipe } from "@angular/common";
 })
 export class BetInfosComponent implements OnChanges {
   @Input() searchParam: any;
-  requestEP = 'get_bet_info';
+  requestEP = 'get_bet_risk_info';
   dataSource1: BetInfos[] = [];
   dataSource2: BetInfos[] = [];
   dataSource3: BetInfos[] = [];
   dataSource4: BetInfos[] = [];
-  displayedColumns1: string[] = ['bet_id', 'wallet_id', 'stake', 'price', 'profit', 'commission', 'pl', 'status'];
-  displayedColumns2: string[] = ['wallet_id', 'risk', 'commission', 'risk_paid', 'total_earnings'];
+  displayedColumns1: string[] = ['bet_id', 'wallet_id','currency_code','name','role_name', 'stake', 'price', 'profit', 'commission', 'pl', 'status'];
+  displayedColumns2: string[] = ['wallet_id','currency_code','name', 'role_name', 'risk', 'commission', 'risk_paid', 'total_earnings'];
   isSearchResult = false;
   maxLength = 100;
   resultsLength = 0;
@@ -72,7 +72,7 @@ export class BetInfosComponent implements OnChanges {
   }
 
   async search() {
-    const betId = this.searchParam; 
+    const betId = this.searchParam;
     const searchUrl = `${this.requestEP}?BET_ID=${betId}`;
     let resp = this.apiService.send2ServerRelative(searchUrl, true);
     resp.subscribe((data) => {
@@ -86,23 +86,23 @@ export class BetInfosComponent implements OnChanges {
 
 
   get_item(betData:any, bet_type:any) {
-    return betData.filter((item: any) => 
+    return betData.filter((item: any) =>
       item.TYPE === bet_type
     );
   }
   get_items(betData:any, bet_types:any) {
-    return betData.filter((item: any) => 
-      bet_types.includes(item.TYPE) 
+    return betData.filter((item: any) =>
+      bet_types.includes(item.TYPE)
     );
   }
   get_wallet_item(betData:any, bet_type:any, wallet_id:any ) {
-    return betData.filter((item: any) => 
+    return betData.filter((item: any) =>
       item.TYPE === bet_type && item.WALLET_ID == wallet_id
     );
   }
 
 
-  
+
   stake_profit:any = 'Profit' ;
 
   processApiResponse(betData: any) {
@@ -117,7 +117,7 @@ export class BetInfosComponent implements OnChanges {
 
       const status_item = this.get_items(betData, ['voided', 'cancelled', 'lapsed'])
       if (status_item.length === 1) {
-        status = status_item[0].TYPE;  
+        status = status_item[0].TYPE;
         netProfit = 0 ;
         commission = 0 ;
       }
@@ -132,15 +132,15 @@ export class BetInfosComponent implements OnChanges {
           profit = +parseFloat("" +(item.PRICE - 1)*(+item.STAKE)).toFixed(2) ;
         }
         const commission_item = this.get_item(betData, 'commission');
-        for (var i = 0 ; i < commission_item.length ; i++ ) {    
+        for (var i = 0 ; i < commission_item.length ; i++ ) {
           if ( commission_item[i].AMOUNT < 0 ) {
             commission = +commission_item[i].AMOUNT ;
-                      
-          }     
+
+          }
           netProfit = profit + commission ;
         }
       }
-      const commission_item = betData.filter((item: any) => 
+      const commission_item = betData.filter((item: any) =>
         item.TYPE === 'commission' && item.WALLET_ID === wallet_id
       );
       if ( commission_item.LoginComponent) {
@@ -154,11 +154,15 @@ export class BetInfosComponent implements OnChanges {
         RISK: 0,
         PL: netProfit,
         STATUS: status,
-        BET_TYPE: item.TYPE,
+        TYPE: item.TYPE,
         TOTAL_EARNINGS: netProfit,
         STAKE: item.STAKE,
         PRICE: item.PRICE,
-        RISK_PAID: 0
+        RISK_PAID: 0,
+        CURRENCY_CODE: item.CURRENCY_CODE,
+        NAME: item.NAME,
+        ROLE_NAME: item.ROLE_NAME,
+        PERCENT: item.PERCENT,
     };
   });
 
@@ -188,7 +192,7 @@ export class BetInfosComponent implements OnChanges {
 const consolidated = betData.reduce((acc:any, item:any) => {
   const walletId = item.WALLET_ID;
   const amount = +item.AMOUNT;
-  
+
   // Initialize if wallet_id is not present in the accumulator
   if (!acc[walletId]) {
     acc[walletId] = { WALLET_ID: walletId, RISK: 0, RISK_PAID: 0, COMMISSION: 0 };
@@ -201,11 +205,17 @@ const consolidated = betData.reduce((acc:any, item:any) => {
     } else {
       acc[walletId].RISK_PAID = +amount;
     }
-  }  
+  }
   if (item.TYPE === 'commission') {
       acc[walletId].COMMISSION += +amount;
   }
-  
+
+  acc[walletId].CURRENCY_CODE = item.CURRENCY_CODE;
+  acc[walletId].ROLE_NAME = item.ROLE_NAME;
+  acc[walletId].NAME = item.NAME;
+  acc[walletId].PERCENT = item.PERCENT;
+  acc[walletId].TYPE = item.TYPE;
+
   acc[walletId].TOTAL_EARNINGS = acc[walletId].RISK_PAID < 0 ? parseFloat(acc[walletId].RISK_PAID + acc[walletId].COMMISSION).toFixed(2) : parseFloat(acc[walletId].RISK + acc[walletId].COMMISSION).toFixed(2) ;
   return acc;
 }, {});
@@ -213,7 +223,6 @@ const consolidated = betData.reduce((acc:any, item:any) => {
 this.dataSource2 = Object.values(consolidated).filter((item:any) => {
   return !(item.RISK === '0' && item.RISK_PAID === '0' && item.COMMISSION === '0');
 }) as BetInfos[];
-
 
   this.resultsLength = this.dataSource1.length;
   this.isSearchResult = true;
@@ -229,7 +238,11 @@ export interface BetInfos {
   TOTAL_EARNINGS: number,
   PROFIT: number,
   COMMISSION: number,
-  PL: any, 
+  PL: any,
   STATUS: any,
-  BET_TYPE: any
+  TYPE: any,
+  NAME: string,
+  ROLE_NAME: string,
+  PERCENT: number,
+  CURRENCY_CODE: string,
 }
