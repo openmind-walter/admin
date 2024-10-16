@@ -42,7 +42,7 @@ export class BetInfosComponent implements OnChanges {
   dataSource2: BetInfos[] = [];
   dataSource3: BetInfos[] = [];
   dataSource4: BetInfos[] = [];
-  displayedColumns1: string[] = ['bet_id', 'wallet_id', 'profit', 'commission', 'pl', 'status'];
+  displayedColumns1: string[] = ['bet_id', 'wallet_id', 'stake', 'price', 'profit', 'commission', 'pl', 'status'];
   displayedColumns2: string[] = ['wallet_id', 'risk', 'commission', 'risk_paid', 'total_earnings'];
   isSearchResult = false;
   maxLength = 100;
@@ -76,7 +76,7 @@ export class BetInfosComponent implements OnChanges {
     const searchUrl = `${this.requestEP}?BET_ID=${betId}`;
     let resp = this.apiService.send2ServerRelative(searchUrl, true);
     resp.subscribe((data) => {
-      console.log(data);
+      // console.log(data);
       if (data.status == 'ok') {
         this.processApiResponse(data.result);
       }
@@ -103,7 +103,7 @@ export class BetInfosComponent implements OnChanges {
 
 
   
-  stake_profit:any = 'profit' ;
+  stake_profit:any = 'Profit' ;
 
   processApiResponse(betData: any) {
     const wallet_id = 12;
@@ -111,7 +111,7 @@ export class BetInfosComponent implements OnChanges {
       var stake = +item.AMOUNT;
       var profit = +item.AMOUNT;
       var status = 'pending' ;
-      this.stake_profit = 'stake' ;
+      this.stake_profit = 'Profit' ;
       var netProfit:any = 0 ;
       var commission:any = 0
 
@@ -126,6 +126,10 @@ export class BetInfosComponent implements OnChanges {
         if (settled_item.length === 1) {
           status = settled_item[0].TYPE;  // Set status to the TYPE value when only one item is found
           profit = +settled_item[0].AMOUNT ;
+        }
+        else {
+          this.stake_profit = 'Potential Profit' ;
+          profit = +parseFloat("" +(item.PRICE - 1)*(+item.STAKE)).toFixed(2) ;
         }
         const commission_item = this.get_item(betData, 'commission');
         for (var i = 0 ; i < commission_item.length ; i++ ) {    
@@ -152,6 +156,8 @@ export class BetInfosComponent implements OnChanges {
         STATUS: status,
         BET_TYPE: item.TYPE,
         TOTAL_EARNINGS: netProfit,
+        STAKE: item.STAKE,
+        PRICE: item.PRICE,
         RISK_PAID: 0
     };
   });
@@ -191,13 +197,13 @@ const consolidated = betData.reduce((acc:any, item:any) => {
   // Process risk and risk_paid
   if (item.TYPE === 'risk') {
     if (amount > 0) {
-      acc[walletId].RISK = +amount;
+      acc[walletId].RISK += +amount;
     } else {
       acc[walletId].RISK_PAID = +amount;
     }
   }  
   if (item.TYPE === 'commission') {
-      acc[walletId].COMMISSION = +amount;
+      acc[walletId].COMMISSION += +amount;
   }
   
   acc[walletId].TOTAL_EARNINGS = acc[walletId].RISK_PAID < 0 ? parseFloat(acc[walletId].RISK_PAID + acc[walletId].COMMISSION).toFixed(2) : parseFloat(acc[walletId].RISK + acc[walletId].COMMISSION).toFixed(2) ;
