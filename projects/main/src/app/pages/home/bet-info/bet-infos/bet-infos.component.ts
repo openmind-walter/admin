@@ -35,7 +35,7 @@ import { CommonModule, DecimalPipe } from "@angular/common";
   providers: [ApiService],
   templateUrl: './bet-infos.component.html',
 })
-export class BetInfosComponent implements AfterViewInit, OnChanges {
+export class BetInfosComponent implements OnChanges {
   @Input() searchParam: any;
   requestEP = 'get_bet_info';
   dataSource1: BetInfos[] = [];
@@ -43,9 +43,7 @@ export class BetInfosComponent implements AfterViewInit, OnChanges {
   dataSource3: BetInfos[] = [];
   dataSource4: BetInfos[] = [];
   displayedColumns1: string[] = ['bet_id', 'wallet_id', 'profit', 'commission', 'pl', 'status'];
-  displayedColumns2: string[] = ['bet_id', 'wallet_id', 'risk', 'commission', 'risk_paid', 'total_earnings'];
-  displayedColumns3: string[] = ['bet_id', 'wallet_id', 'commission'];
-  displayedColumns4: string[] = ['bet_id', 'wallet_id', 'risk'];
+  displayedColumns2: string[] = ['wallet_id', 'risk', 'commission', 'risk_paid', 'total_earnings'];
   isSearchResult = false;
   maxLength = 100;
   resultsLength = 0;
@@ -53,8 +51,8 @@ export class BetInfosComponent implements AfterViewInit, OnChanges {
   isLoadingResults = false;
   isRateLimitReached = false;
 
-  @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
-  @ViewChild(MatSort) sort: MatSort = Object.create(null);
+  // @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
+  // @ViewChild(MatSort) sort: MatSort = Object.create(null);
 
   constructor(
     private apiService: ApiService,
@@ -73,10 +71,6 @@ export class BetInfosComponent implements AfterViewInit, OnChanges {
     }
   }
 
-  ngAfterViewInit(): void {
-    console.log('INIT');
-  }
-
   async search() {
     const betId = this.searchParam; 
     const searchUrl = `${this.requestEP}?BET_ID=${betId}`;
@@ -89,77 +83,135 @@ export class BetInfosComponent implements AfterViewInit, OnChanges {
     });
   }
 
-  processApiResponse(betData: any) {
-    const filteredDataForDataSource1 = betData.filter((item: any) => 
-      item.TYPE === 'bet' || item.TYPE === 'voided' || item.TYPE === 'cancelled' || item.TYPE === 'lapsed'
+
+
+  get_item(betData:any, bet_type:any) {
+    return betData.filter((item: any) => 
+      item.TYPE === bet_type
     );
+  }
+  get_items(betData:any, bet_types:any) {
+    return betData.filter((item: any) => 
+      bet_types.includes(item.TYPE) 
+    );
+  }
+  get_wallet_item(betData:any, bet_type:any, wallet_id:any ) {
+    return betData.filter((item: any) => 
+      item.TYPE === bet_type && item.WALLET_ID == wallet_id
+    );
+  }
 
-    this.dataSource1 = filteredDataForDataSource1.map((item: any) => {
-      const profit = parseFloat(item.AMOUNT);
-      const commission = item.TYPE === 'commission' ? parseFloat(item.AMOUNT) : 0;
-      const risk = item.TYPE === 'risk' ? parseFloat(item.AMOUNT) : 0;
 
-      const status = item.TYPE === 'voided' ? 'voided' : 
-                     item.TYPE === 'cancelled' ? 'cancelled' : 
-                     item.TYPE === 'lapsed' ? 'lapsed' : 
-                     'pending';
+  
+  stake_profit:any = 'profit' ;
 
-      const netProfit = profit + commission;
-      const totalEarnings = commission - risk;
-      const riskPaid = parseFloat(item.AMOUNT) < 0 ? parseFloat(item.AMOUNT) : 0;
+  processApiResponse(betData: any) {
+    const wallet_id = 12;
+    this.dataSource1 = this.get_item(betData, 'bet').map((item: any) => {
+      var stake = +item.AMOUNT;
+      var profit = +item.AMOUNT;
+      var status = 'pending' ;
+      this.stake_profit = 'stake' ;
+      var netProfit:any = 0 ;
+      var commission:any = 0
 
-      return {
-          BET_ID: item.BET_ID,
-          WALLET_ID: item.WALLET_ID,
-          PROFIT: profit,
-          COMMISSION: commission,
-          RISK: risk,
-          PL: netProfit,
-          STATUS: status,
-          BET_TYPE: item.TYPE,
-          TOTAL_EARNINGS: totalEarnings,
-          RISK_PAID: riskPaid
-      };
-    }).slice(0, 1);
-
-    this.dataSource2 = betData.filter((item: any) => {
-      return (item.TYPE === 'commission' || item.TYPE === 'risk' || item.TYPE === 'settled') && parseFloat(item.AMOUNT) < 0;
-    }).map((item: any) => {
-      const commission = item.TYPE === 'commission' ? parseFloat(item.AMOUNT) : 0;
-      const risk = item.TYPE === 'risk' ? parseFloat(item.AMOUNT) : 0;
-      const profit = item.TYPE === 'settled' ? parseFloat(item.AMOUNT) : 0;
-      const riskPaid = item.AMOUNT < 0 ? parseFloat(item.AMOUNT) : 0;
-      const totalEarnings = riskPaid === 0 ? (risk + commission) : (riskPaid + commission);
-
+      const status_item = this.get_items(betData, ['voided', 'cancelled', 'lapsed'])
+      if (status_item.length === 1) {
+        status = status_item[0].TYPE;  
+        netProfit = 0 ;
+        commission = 0 ;
+      }
+      else {
+        const settled_item:any = this.get_item(betData, 'settled');
+        if (settled_item.length === 1) {
+          status = settled_item[0].TYPE;  // Set status to the TYPE value when only one item is found
+          profit = +settled_item[0].AMOUNT ;
+        }
+        const commission_item = this.get_item(betData, 'commission');
+        for (var i = 0 ; i < commission_item.length ; i++ ) {    
+          if ( commission_item[i].AMOUNT < 0 ) {
+            commission = +commission_item[i].AMOUNT ;
+                      
+          }     
+          netProfit = profit + commission ;
+        }
+      }
+      const commission_item = betData.filter((item: any) => 
+        item.TYPE === 'commission' && item.WALLET_ID === wallet_id
+      );
+      if ( commission_item.LoginComponent) {
+        commission = commission_item[0].AMOUNT ;
+      }
       return {
         BET_ID: item.BET_ID,
         WALLET_ID: item.WALLET_ID,
-        COMMISSION: commission,
-        RISK: risk,
         PROFIT: profit,
-        RISK_PAID: riskPaid,
-        TOTAL_EARNINGS: totalEarnings,
-      };
-    });
+        COMMISSION: commission,
+        RISK: 0,
+        PL: netProfit,
+        STATUS: status,
+        BET_TYPE: item.TYPE,
+        TOTAL_EARNINGS: netProfit,
+        RISK_PAID: 0
+    };
+  });
 
-    this.dataSource3 = betData
-      .filter((item: any) => item.TYPE === 'commission' && parseFloat(item.AMOUNT) >= 0)
-      .map((item: any) => ({
-        BET_ID: item.BET_ID,
-        WALLET_ID: item.WALLET_ID,
-        COMMISSION: parseFloat(item.AMOUNT),
-      }));
+  // this.dataSource2 = betData.filter((item: any) => {
+  //   return (item.TYPE === 'commission' || item.TYPE === 'risk' || item.TYPE === 'settled') && parseFloat(item.AMOUNT) < 0;
+  // }).map((item: any) => {
+  //   const commission = item.TYPE === 'commission' ? parseFloat(item.AMOUNT) : 0;
+  //   const risk = item.TYPE === 'risk' ? parseFloat(item.AMOUNT) : 0;
+  //   const profit = item.TYPE === 'settled' ? parseFloat(item.AMOUNT) : 0;
+  //   const riskPaid = item.AMOUNT < 0 ? parseFloat(item.AMOUNT) : 0;
+  //   const totalEarnings = riskPaid === 0 ? (risk + commission) : (riskPaid + commission);
 
-    this.dataSource4 = betData
-      .filter((item: any) => item.TYPE === 'risk' && parseFloat(item.AMOUNT) >= 0)
-      .map((item: any) => ({
-        BET_ID: item.BET_ID,
-        WALLET_ID: item.WALLET_ID,
-        RISK: parseFloat(item.AMOUNT),
-      }));
+  //   return {
+  //     BET_ID: item.BET_ID,
+  //     WALLET_ID: item.WALLET_ID,
+  //     COMMISSION: commission,
+  //     RISK: risk,
+  //     PROFIT: profit,
+  //     RISK_PAID: riskPaid,
+  //     TOTAL_EARNINGS: totalEarnings,
+  //   };
+  // });
 
-    this.resultsLength = filteredDataForDataSource1.length;
-    this.isSearchResult = true;
+
+
+  // Consolidate data
+const consolidated = betData.reduce((acc:any, item:any) => {
+  const walletId = item.WALLET_ID;
+  const amount = +item.AMOUNT;
+  
+  // Initialize if wallet_id is not present in the accumulator
+  if (!acc[walletId]) {
+    acc[walletId] = { WALLET_ID: walletId, RISK: 0, RISK_PAID: 0, COMMISSION: 0 };
+  }
+
+  // Process risk and risk_paid
+  if (item.TYPE === 'risk') {
+    if (amount > 0) {
+      acc[walletId].RISK = +amount;
+    } else {
+      acc[walletId].RISK_PAID = +amount;
+    }
+  }  
+  if (item.TYPE === 'commission') {
+      acc[walletId].COMMISSION = +amount;
+  }
+  
+  acc[walletId].TOTAL_EARNINGS = acc[walletId].RISK_PAID < 0 ? parseFloat(acc[walletId].RISK_PAID + acc[walletId].COMMISSION).toFixed(2) : parseFloat(acc[walletId].RISK + acc[walletId].COMMISSION).toFixed(2) ;
+  return acc;
+}, {});
+
+this.dataSource2 = Object.values(consolidated).filter((item:any) => {
+  return !(item.RISK === '0' && item.RISK_PAID === '0' && item.COMMISSION === '0');
+}) as BetInfos[];
+
+
+  this.resultsLength = this.dataSource1.length;
+  this.isSearchResult = true;
+
   }
 }
 

@@ -1,4 +1,3 @@
-
 <div class="betkit-container m-t-30">
   @if(isLoadingResults || isRateLimitReached) {
   <div class="betkit-loading-shade">
@@ -14,11 +13,10 @@
   }
 
   <div class="betkit-table-container responsive-table">
-    <table mat-table [dataSource]="dataSource1" matSort matSortActive="bet_id" matSortDisableClear
-      matSortDirection="desc">
+    <table mat-table [dataSource]="dataSource1">
 
       <ng-container matColumnDef="bet_id">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
           Bet ID
         </th>
         <td mat-cell *matCellDef="let row">
@@ -26,7 +24,7 @@
         </td>
       </ng-container>
       <ng-container matColumnDef="wallet_id">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
           Wallet ID
         </th>
         <td mat-cell *matCellDef="let row">
@@ -35,8 +33,8 @@
       </ng-container>
 
       <ng-container matColumnDef="profit">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
-          Profit
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+          {{ stake_profit }}
         </th>
         <td mat-cell *matCellDef="let row">
           <span>
@@ -46,7 +44,7 @@
       </ng-container>
 
       <ng-container matColumnDef="commission">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
           Commission
         </th>
         <td mat-cell *matCellDef="let row">
@@ -58,7 +56,7 @@
 
 
       <ng-container matColumnDef="pl">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
           Net P/L
         </th>
         <td mat-cell *matCellDef="let row">
@@ -68,7 +66,7 @@
         </td>
       </ng-container>
       <ng-container matColumnDef="status">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
           Status
         </th>
         <td mat-cell *matCellDef="let row">
@@ -81,23 +79,22 @@
       <tr mat-row *matRowDef="let row; columns: displayedColumns1"></tr>
     </table>
   </div>
-  
+
   <h4>User Wallet Adjustment</h4>
   <div class="betkit-table-container responsive-table">
-    <table mat-table [dataSource]="dataSource2" matSort matSortActive="bet_id" matSortDisableClear
-      matSortDirection="desc">
+    <table mat-table [dataSource]="dataSource2">
 
-      <ng-container matColumnDef="bet_id">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+      <!-- <ng-container matColumnDef="bet_id">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
           Bet ID
         </th>
         <td mat-cell *matCellDef="let row">
           {{ row.BET_ID }}
         </td>
-      </ng-container>
+      </ng-container> -->
 
       <ng-container matColumnDef="wallet_id">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
           Wallet ID
         </th>
         <td mat-cell *matCellDef="let row">
@@ -106,8 +103,8 @@
       </ng-container>
 
       <ng-container matColumnDef="risk">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
-          Risk
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+          Potential Risk
         </th>
         <td mat-cell *matCellDef="let row">
           <span>
@@ -117,7 +114,7 @@
       </ng-container>
 
       <ng-container matColumnDef="commission">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
           Commission
         </th>
         <td mat-cell *matCellDef="let row">
@@ -128,8 +125,8 @@
       </ng-container>
 
       <ng-container matColumnDef="risk_paid">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
-          Risk Paid
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+          Risk Materialized
         </th>
         <td mat-cell *matCellDef="let row">
           <span>
@@ -139,8 +136,8 @@
       </ng-container>
 
       <ng-container matColumnDef="total_earnings">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
-          Net Adjustment 
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+          Final Amount
         </th>
         <td mat-cell *matCellDef="let row">
           <span>
@@ -152,13 +149,14 @@
       <tr mat-row *matRowDef="let row; columns: displayedColumns2"></tr>
     </table>
   </div>
+  <!--   
   <h4>Commission Distribution (Total)</h4>
   <div class="betkit-table-container responsive-table">
     <table mat-table [dataSource]="dataSource3" matSort matSortActive="bet_id" matSortDisableClear
       matSortDirection="desc">
   
       <ng-container matColumnDef="bet_id">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
           Bet ID
         </th>
         <td mat-cell *matCellDef="let row">
@@ -169,7 +167,7 @@
       </ng-container>
   
       <ng-container matColumnDef="wallet_id">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
           Wallet ID
         </th>
         <td mat-cell *matCellDef="let row">
@@ -180,7 +178,7 @@
       </ng-container>
   
       <ng-container matColumnDef="commission">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
           Commission
         </th>
         <td mat-cell *matCellDef="let row">
@@ -202,7 +200,7 @@
       matSortDirection="desc">
   
       <ng-container matColumnDef="bet_id">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
           Bet ID
         </th>
         <td mat-cell *matCellDef="let row">
@@ -211,7 +209,7 @@
       </ng-container>
   
       <ng-container matColumnDef="wallet_id">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
           Wallet ID
         </th>
         <td mat-cell *matCellDef="let row">
@@ -220,7 +218,7 @@
       </ng-container>
   
       <ng-container matColumnDef="risk">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
           Risk
         </th>
         <td mat-cell *matCellDef="let row">
@@ -234,6 +232,6 @@
       <tr mat-row *matRowDef="let row; columns: displayedColumns4"></tr>
     </table>
   </div>
-  
+   -->
 
 </div>
