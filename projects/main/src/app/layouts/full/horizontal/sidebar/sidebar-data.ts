@@ -36,11 +36,6 @@ export const navItems: NavItem[] = [
     route: 'home/live-markets',
   },
   {
-    displayName: 'Bet Status',
-    iconName: '',
-    route: 'home/bet',
-  },
-  {
     displayName: 'Bet Info',
     iconName: '',
     route: 'home/bet-info',
