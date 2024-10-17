@@ -6,7 +6,7 @@
     </mat-form-field>
   </div>
   <div>
-    <button mat-raised-button color="primary" (click)="onFetch()">Fetch</button>
+    <button mat-raised-button color="primary" (click)="onFetch()" class="fetch-button">Fetch</button>
   </div>
 </div>
 
@@ -287,4 +287,43 @@
 </div>
  -->
 
+ 
+ <h4>Recent Bet</h4>
+ <div class="betkit-table-container responsive-table">
+   <table mat-table [dataSource]="dataSource5">
+ 
+     <!-- BF Size Column -->
+     <ng-container matColumnDef="bf_size">
+       <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">Bf Size</th>
+       <td mat-cell *matCellDef="let row">{{ row.BF_SIZE }}</td>
+     </ng-container>
+ 
+     <!-- Price Column -->
+     <ng-container matColumnDef="price">
+       <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">Price</th>
+       <td mat-cell *matCellDef="let row">{{ row.PRICE }}</td>
+     </ng-container>
+ 
+     <!-- Price Matched Column -->
+     <ng-container matColumnDef="price_matched">
+       <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">Price Matched</th>
+       <td mat-cell *matCellDef="let row">{{ row.PRICE_MATCHED }}</td>
+     </ng-container>
+ 
+     <!-- Size Column -->
+     <ng-container matColumnDef="size">
+       <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">Size</th>
+       <td mat-cell *matCellDef="let row">{{ row.SIZE }}</td>
+     </ng-container>
+ 
+     <!-- Header and Row Definitions -->
+     <tr mat-header-row *matHeaderRowDef="displayedColumns3"></tr>
+     <tr mat-row *matRowDef="let row; let rowIndex = index; columns: displayedColumns3;" 
+      (click)="onRowClick(row, rowIndex)" 
+      [ngClass]="{'active-row': rowIndex === selectedRowIndex}">
+     </tr>
+
+   </table>
+ </div>
+ 
 </div>
