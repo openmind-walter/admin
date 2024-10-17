@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, viewChild} from '@angular/core';
+import { ChangeDetectionStrategy, Component, viewChild, OnInit } from '@angular/core';
 import {MatButtonModule} from '@angular/material/button';
 import {provideNativeDateAdapter} from '@angular/material/core';
 import {MatDatepickerModule} from '@angular/material/datepicker';
@@ -10,7 +10,7 @@ import { MatCardModule } from '@angular/material/card';
 import { FormControl } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
 import { BetInfosComponent } from './bet-infos/bet-infos.component';
-
+import { debounceTime } from 'rxjs/operators';
 
 @Component({
   selector: 'bet-info',
@@ -33,6 +33,11 @@ import { BetInfosComponent } from './bet-infos/bet-infos.component';
 export class BetInfoComponent {
   accordion = viewChild.required(MatAccordion);
   searchParam = new FormControl('');
+
+    ngOnInit() {
+      this.searchParam.valueChanges
+        .pipe(debounceTime(1000)) ;// Add a 300ms delay  
+  }
 }
 
 

@@ -22,8 +22,6 @@ import { CommonModule, DecimalPipe } from "@angular/common";
     MatCardModule,
     MatProgressSpinnerModule,
     MatCheckboxModule,
-    MatPaginator,
-    MatSortModule,
     MatTableModule,
     MatFormFieldModule,
     ReactiveFormsModule,
@@ -35,7 +33,7 @@ import { CommonModule, DecimalPipe } from "@angular/common";
   providers: [ApiService],
   templateUrl: './bet-infos.component.html',
 })
-export class BetInfosComponent implements OnChanges {
+export class BetInfosComponent {//implements OnChanges {
   @Input() searchParam: any;
   requestEP = 'get_bet_risk_info';
   dataSource1: BetInfos[] = [];
@@ -50,9 +48,6 @@ export class BetInfosComponent implements OnChanges {
   itemsPerPage = 10;
   isLoadingResults = false;
   isRateLimitReached = false;
-
-  // @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
-  // @ViewChild(MatSort) sort: MatSort = Object.create(null);
 
   constructor(
     private apiService: ApiService,
@@ -71,6 +66,9 @@ export class BetInfosComponent implements OnChanges {
     }
   }
 
+  async onClick() {
+
+  }
   async search() {
     const betId = this.searchParam;
     const searchUrl = `${this.requestEP}?BET_ID=${betId}`;
@@ -208,8 +206,10 @@ const consolidated = betData.reduce((acc:any, item:any) => {
   }
   if (item.TYPE === 'commission') {
       acc[walletId].COMMISSION += +amount;
-  }
+    }
 
+  acc[walletId].RISK_PERCENT = item.RISK_PERCENT;
+  acc[walletId].COMMISSION_PERCENT = item.COMMISSION_PERCENT;
   acc[walletId].CURRENCY_CODE = item.CURRENCY_CODE;
   acc[walletId].ROLE_NAME = item.ROLE_NAME;
   acc[walletId].NAME = item.NAME;
@@ -238,6 +238,8 @@ export interface BetInfos {
   TOTAL_EARNINGS: number,
   PROFIT: number,
   COMMISSION: number,
+  RISK_PERECENT: number,
+  COMMISSION_PERCENT: number,
   PL: any,
   STATUS: any,
   TYPE: any,

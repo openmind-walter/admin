@@ -178,7 +178,7 @@
         </th>
         <td mat-cell *matCellDef="let row">
           <span>
-            {{ row.TYPE == 'risk' ? row.PERCENT : '' }}
+            {{ row.TYPE == 'risk' ? row.RISK_PERCENT : '' }}
           </span>
         </td>
       </ng-container>
@@ -189,7 +189,7 @@
         </th>
         <td mat-cell *matCellDef="let row">
           <span>
-            {{ row.TYPE == 'commission' ? row.PERCENT : '' }}
+            {{ row.TYPE == 'commission' ? row.COMMISSION_PERCENT : '' }}
           </span>
         </td>
       </ng-container>
