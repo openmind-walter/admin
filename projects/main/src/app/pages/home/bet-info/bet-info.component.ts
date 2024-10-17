@@ -66,7 +66,7 @@ export class BetInfoComponent {
   dataSource3: BetInfos[] = [];
   dataSource4: BetInfos[] = [];
   displayedColumns1: string[] = ['bet_id', 'name','role_name', 'stake', 'price', 'profit', 'commission', 'pl', 'status'];
-  displayedColumns2: string[] = ['name', 'role_name', 'c',  'commission', 'r', 'risk_paid', 'ex_rate', 'total_earnings'];
+  displayedColumns2: string[] = ['name', 'role_name', 'c',  'commission', 'r', 'risk_paid', 'ex_rate', 'amount', 'total_earnings'];
   isSearchResult = false;
   maxLength = 100;
   resultsLength = 0;
@@ -123,13 +123,16 @@ export class BetInfoComponent {
 
 
   stake_profit:any = 'Profit' ;
+  wallet_id = "" ;
+  currency_code = "UNSET";
 
   processApiResponse(betData: any) {
-    const wallet_id = 12;
     var BET_STATUS = "unknown" ;
     this.dataSource1 = this.get_item(betData, 'bet').map((item: any) => {
       var stake = -item.AMOUNT;
       var profit = +item.AMOUNT;
+      this.wallet_id = item.WALLET_ID;
+      this.currency_code = item.CURRENCY_CODE;
       var was_settled = item.SETTLED_ON && item.SETTLED_ON.length > 2;
       profit = -stake ;
       var status = 'pending' ;
@@ -166,11 +169,11 @@ export class BetInfoComponent {
             commission = +commission_item[i].AMOUNT ;
 
           }
-          netProfit = profit + commission ;
+          netProfit = parseFloat(profit + commission).toFixed(2) ;
         }
       }
       const commission_item = betData.filter((item: any) =>
-        item.TYPE === 'commission' && item.WALLET_ID === wallet_id
+        item.TYPE === 'commission' && item.WALLET_ID === this.wallet_id
       );
       if ( commission_item.LoginComponent) {
         commission = commission_item[0].AMOUNT ;
@@ -225,7 +228,7 @@ const consolidated = betData.reduce((acc:any, item:any) => {
 
   // Initialize if wallet_id is not present in the accumulator
   if (!acc[walletId]) {
-    acc[walletId] = { WALLET_ID: walletId, RISK: 0, RISK_PAID: 0, COMMISSION: 0 };
+    acc[walletId] = { WALLET_ID: walletId, RISK: 0, RISK_PAID: 0, COMMISSION: 0, EX_RATE: 1 };
   }
 
   // Process risk and risk_paid
@@ -258,6 +261,11 @@ const consolidated = betData.reduce((acc:any, item:any) => {
   acc[walletId].TYPE = item.TYPE;
 
   acc[walletId].TOTAL_EARNINGS = acc[walletId].RISK_PAID < 0 ? parseFloat(acc[walletId].RISK_PAID + acc[walletId].COMMISSION).toFixed(2) : parseFloat(acc[walletId].RISK + acc[walletId].COMMISSION).toFixed(2) ;
+  if (acc[walletId].EX_RATE == 0 ) {
+    acc[walletId].EX_RATE = 1.0;
+  } 
+  acc[walletId].FINAL_AMOUNT = parseFloat("" + (acc[walletId].TOTAL_EARNINGS  * acc[walletId].EX_RATE)).toFixed(2) ;
+  
   return acc;
 }, {});
 
@@ -291,6 +299,7 @@ export interface BetInfos {
   ROLE_NAME: string,
   PERCENT: number,
   CURRENCY_CODE: string,
+  FINAL_AMOUNT: number
 }
 
 

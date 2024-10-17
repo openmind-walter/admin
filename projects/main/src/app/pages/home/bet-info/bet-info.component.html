@@ -127,7 +127,7 @@
 
       <ng-container matColumnDef="c">
         <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-          C%
+          Comm%
         </th>
         <td mat-cell *matCellDef="let row">
           <span> {{ row.COMMISSION_PERCENT }}
@@ -137,7 +137,7 @@
 
       <ng-container matColumnDef="commission">
         <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-          Commission
+          Comm$
         </th>
         <td mat-cell *matCellDef="let row">
           <span>{{ row.COMMISSION }}
@@ -148,7 +148,7 @@
 
       <ng-container matColumnDef="r">
         <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-          R%
+          Risk%
         </th>
         <td mat-cell *matCellDef="let row">
           <span> {{ row.RISK_PERCENT }}
@@ -158,7 +158,7 @@
 
       <ng-container matColumnDef="risk_paid">
         <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-          Risk Materialized
+          Risk$
         </th>
         <td mat-cell *matCellDef="let row">
           <span>
@@ -178,13 +178,23 @@
         </td>
       </ng-container>
 
-      <ng-container matColumnDef="total_earnings">
+      <ng-container matColumnDef="amount">
         <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-          Final Amount
+          Amount
         </th>
         <td mat-cell *matCellDef="let row">
           <span>
-            {{ row.TOTAL_EARNINGS}} {{ row.CURRENCY_CODE }}
+            {{ row.TOTAL_EARNINGS}} {{ currency_code }}
+          </span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="total_earnings">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+          Final
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <span>
+            {{ row.FINAL_AMOUNT }} {{ row.CURRENCY_CODE }}
           </span>
         </td>
       </ng-container>
