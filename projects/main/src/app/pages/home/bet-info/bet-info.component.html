@@ -5,6 +5,276 @@
       <input matInput placeholder="Bet ID" [formControl]="searchParam" />
     </mat-form-field>
   </div>
+  <div>
+    <button mat-raised-button color="primary" (click)="onFetch()">Fetch</button>
+  </div>
 </div>
 
-<bet-infos [searchParam]="searchParam.value" />
+<div>
+  <div class="betkit-table-container responsive-table">
+    <table mat-table [dataSource]="dataSource1">
+
+      <ng-container matColumnDef="bet_id">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+          Bet ID
+        </th>
+        <td mat-cell *matCellDef="let row">
+          {{ row.BET_ID }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="stake">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+          Stake
+        </th>
+        <td mat-cell *matCellDef="let row">
+          {{ row.STAKE }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="price">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+          PRICE
+        </th>
+        <td mat-cell *matCellDef="let row">
+          {{ row.PRICE }}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+          User Name
+        </th>
+        <td mat-cell *matCellDef="let row">
+          {{ row.NAME }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="role_name">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+          Role
+        </th>
+        <td mat-cell *matCellDef="let row">
+          {{ row.ROLE_NAME }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="profit">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+          {{ stake_profit }}
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <span>
+            {{ row.PROFIT }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="commission">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+          Commission
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <span>
+            {{ row.COMMISSION }}
+          </span>
+        </td>
+      </ng-container>
+
+
+      <ng-container matColumnDef="pl">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+          Net P/L
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <span>
+            {{ row.PL }} {{ row.CURRENCY_CODE }}
+          </span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+          Status
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <span>
+            {{ row.STATUS }}
+          </span>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="displayedColumns1"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns1"></tr>
+    </table>
+  </div>
+
+  <h4>Distribution</h4>
+  <div class="betkit-table-container responsive-table">
+    <table mat-table [dataSource]="dataSource2">
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+          User Name
+        </th>
+        <td mat-cell *matCellDef="let row">
+          {{ row.NAME }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="role_name">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+          Role
+        </th>
+        <td mat-cell *matCellDef="let row">
+          {{ row.ROLE_NAME }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="c">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+          C%
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <span> {{ row.COMMISSION_PERCENT }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="commission">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+          Commission
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <span>{{ row.COMMISSION }}
+          </span>
+        </td>
+      </ng-container>
+
+
+      <ng-container matColumnDef="r">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+          R%
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <span> {{ row.RISK_PERCENT }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="risk_paid">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+          Risk Materialized
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <span>
+            {{ row.RISK_PAID }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="ex_rate">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+          ExchRate
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <span>
+            {{ row.EX_RATE }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="total_earnings">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+          Final Amount
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <span>
+            {{ row.TOTAL_EARNINGS}} {{ row.CURRENCY_CODE }}
+          </span>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="displayedColumns2"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns2"></tr>
+    </table>
+  </div>
+  <!--
+<h4>Commission Distribution (Total)</h4>
+<div class="betkit-table-container responsive-table">
+  <table mat-table [dataSource]="dataSource3" matSort matSortActive="bet_id" matSortDisableClear
+    matSortDirection="desc">
+
+    <ng-container matColumnDef="bet_id">
+      <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+        Bet ID
+      </th>
+      <td mat-cell *matCellDef="let row">
+        <span>
+          {{ row.BET_ID }}
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="wallet_id">
+      <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+        Wallet ID
+      </th>
+      <td mat-cell *matCellDef="let row">
+        <span>
+          {{ row.WALLET_ID }}
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="commission">
+      <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+        Commission
+      </th>
+      <td mat-cell *matCellDef="let row">
+        <span>
+          {{ row.COMMISSION }}
+        </span>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns3"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns3"></tr>
+  </table>
+</div>
+
+
+<h4>Risk Distribution (Total)</h4>
+<div class="betkit-table-container responsive-table">
+  <table mat-table [dataSource]="dataSource4" matSort matSortActive="bet_id" matSortDisableClear
+    matSortDirection="desc">
+
+    <ng-container matColumnDef="bet_id">
+      <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+        Bet ID
+      </th>
+      <td mat-cell *matCellDef="let row">
+        {{ row.BET_ID }}
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="wallet_id">
+      <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+        Wallet ID
+      </th>
+      <td mat-cell *matCellDef="let row">
+        {{ row.WALLET_ID }}
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="risk">
+      <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+        Risk
+      </th>
+      <td mat-cell *matCellDef="let row">
+        <span>
+          {{ row.RISK }}
+        </span>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns4"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns4"></tr>
+  </table>
+</div>
+ -->
+
+</div>
