@@ -178,7 +178,7 @@
         </td>
       </ng-container>
 
-      <ng-container matColumnDef="amount">
+      <!-- <ng-container matColumnDef="amount">
         <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
           Amount
         </th>
@@ -187,7 +187,7 @@
             {{ row.TOTAL_EARNINGS}} {{ currency_code }}
           </span>
         </td>
-      </ng-container>
+      </ng-container> -->
       <ng-container matColumnDef="total_earnings">
         <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
           Final
@@ -202,128 +202,50 @@
       <tr mat-row *matRowDef="let row; columns: displayedColumns2"></tr>
     </table>
   </div>
-  <!--
-<h4>Commission Distribution (Total)</h4>
-<div class="betkit-table-container responsive-table">
-  <table mat-table [dataSource]="dataSource3" matSort matSortActive="bet_id" matSortDisableClear
-    matSortDirection="desc">
 
-    <ng-container matColumnDef="bet_id">
-      <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-        Bet ID
-      </th>
-      <td mat-cell *matCellDef="let row">
-        <span>
-          {{ row.BET_ID }}
-        </span>
-      </td>
-    </ng-container>
-
-    <ng-container matColumnDef="wallet_id">
-      <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-        Wallet ID
-      </th>
-      <td mat-cell *matCellDef="let row">
-        <span>
-          {{ row.WALLET_ID }}
-        </span>
-      </td>
-    </ng-container>
-
-    <ng-container matColumnDef="commission">
-      <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-        Commission
-      </th>
-      <td mat-cell *matCellDef="let row">
-        <span>
-          {{ row.COMMISSION }}
-        </span>
-      </td>
-    </ng-container>
-
-    <tr mat-header-row *matHeaderRowDef="displayedColumns3"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns3"></tr>
-  </table>
-</div>
+  <h6>Recent Bets</h6>
+  <div class="betkit-table-container responsive-table">
+    <table mat-table [dataSource]="dataSource5">
 
 
-<h4>Risk Distribution (Total)</h4>
-<div class="betkit-table-container responsive-table">
-  <table mat-table [dataSource]="dataSource4" matSort matSortActive="bet_id" matSortDisableClear
-    matSortDirection="desc">
+      <!-- BF Size Column -->
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">Bet Id</th>
+        <td mat-cell *matCellDef="let row">{{ row.ID }}</td>
+      </ng-container>
 
-    <ng-container matColumnDef="bet_id">
-      <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-        Bet ID
-      </th>
-      <td mat-cell *matCellDef="let row">
-        {{ row.BET_ID }}
-      </td>
-    </ng-container>
+      <!-- BF Size Column -->
+      <ng-container matColumnDef="bf_size">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">Bf Size</th>
+        <td mat-cell *matCellDef="let row">{{ row.BF_SIZE }}</td>
+      </ng-container>
 
-    <ng-container matColumnDef="wallet_id">
-      <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-        Wallet ID
-      </th>
-      <td mat-cell *matCellDef="let row">
-        {{ row.WALLET_ID }}
-      </td>
-    </ng-container>
+      <!-- Price Column -->
+      <ng-container matColumnDef="price">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">Price</th>
+        <td mat-cell *matCellDef="let row">{{ row.PRICE }}</td>
+      </ng-container>
 
-    <ng-container matColumnDef="risk">
-      <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-        Risk
-      </th>
-      <td mat-cell *matCellDef="let row">
-        <span>
-          {{ row.RISK }}
-        </span>
-      </td>
-    </ng-container>
+      <!-- Price Matched Column -->
+      <ng-container matColumnDef="price_matched">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">Price Matched</th>
+        <td mat-cell *matCellDef="let row">{{ row.PRICE_MATCHED }}</td>
+      </ng-container>
 
-    <tr mat-header-row *matHeaderRowDef="displayedColumns4"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns4"></tr>
-  </table>
-</div>
- -->
+      <!-- Size Column -->
+      <ng-container matColumnDef="size">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">Size</th>
+        <td mat-cell *matCellDef="let row">{{ row.SIZE }}</td>
+      </ng-container>
 
- 
- <h4>Recent Bet</h4>
- <div class="betkit-table-container responsive-table">
-   <table mat-table [dataSource]="dataSource5">
- 
-     <!-- BF Size Column -->
-     <ng-container matColumnDef="bf_size">
-       <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">Bf Size</th>
-       <td mat-cell *matCellDef="let row">{{ row.BF_SIZE }}</td>
-     </ng-container>
- 
-     <!-- Price Column -->
-     <ng-container matColumnDef="price">
-       <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">Price</th>
-       <td mat-cell *matCellDef="let row">{{ row.PRICE }}</td>
-     </ng-container>
- 
-     <!-- Price Matched Column -->
-     <ng-container matColumnDef="price_matched">
-       <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">Price Matched</th>
-       <td mat-cell *matCellDef="let row">{{ row.PRICE_MATCHED }}</td>
-     </ng-container>
- 
-     <!-- Size Column -->
-     <ng-container matColumnDef="size">
-       <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">Size</th>
-       <td mat-cell *matCellDef="let row">{{ row.SIZE }}</td>
-     </ng-container>
- 
-     <!-- Header and Row Definitions -->
-     <tr mat-header-row *matHeaderRowDef="displayedColumns3"></tr>
-     <tr mat-row *matRowDef="let row; let rowIndex = index; columns: displayedColumns3;" 
-      (click)="onRowClick(row, rowIndex)" 
-      [ngClass]="{'active-row': rowIndex === selectedRowIndex}">
-     </tr>
+      <!-- Header and Row Definitions -->
+      <tr mat-header-row *matHeaderRowDef="displayedColumns3"></tr>
+      <tr mat-row *matRowDef="let row; let rowIndex = index; columns: displayedColumns3;"
+        (click)="onRowClick(row, rowIndex)"
+        [ngClass]="{'active-row': rowIndex === selectedRowIndex}">
+      </tr>
 
-   </table>
- </div>
- 
+    </table>
+  </div>
+
 </div>

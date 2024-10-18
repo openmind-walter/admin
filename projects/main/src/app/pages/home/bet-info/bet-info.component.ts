@@ -66,9 +66,9 @@ export class BetInfoComponent implements OnInit{
   dataSource3: BetInfos[] = [];
   dataSource4: BetInfos[] = [];
   displayedColumns1: string[] = ['bet_id', 'name','role_name', 'stake', 'price', 'profit', 'commission', 'pl', 'status'];
-  displayedColumns2: string[] = ['name', 'role_name', 'c',  'commission', 'r', 'risk_paid', 'ex_rate', 'amount', 'total_earnings'];
+  displayedColumns2: string[] = ['name', 'role_name', 'c',  'commission', 'r', 'risk_paid', 'ex_rate', 'total_earnings'];
   dataSource5: MatTableDataSource<RecentBets> = new MatTableDataSource();
-  displayedColumns3: string[] = ['bf_size', 'price', 'price_matched', 'size'];
+  displayedColumns3: string[] = ['id',  'size', 'price', 'price_matched', 'bf_size'];
   selectedRowIndex: number | null = null;
   isSearchResult = false;
   maxLength = 100;
@@ -219,28 +219,6 @@ export class BetInfoComponent implements OnInit{
     };
   });
 
-  // this.dataSource2 = betData.filter((item: any) => {
-  //   return (item.TYPE === 'commission' || item.TYPE === 'risk' || item.TYPE === 'settled') && parseFloat(item.AMOUNT) < 0;
-  // }).map((item: any) => {
-  //   const commission = item.TYPE === 'commission' ? parseFloat(item.AMOUNT) : 0;
-  //   const risk = item.TYPE === 'risk' ? parseFloat(item.AMOUNT) : 0;
-  //   const profit = item.TYPE === 'settled' ? parseFloat(item.AMOUNT) : 0;
-  //   const riskPaid = item.AMOUNT < 0 ? parseFloat(item.AMOUNT) : 0;
-  //   const totalEarnings = riskPaid === 0 ? (risk + commission) : (riskPaid + commission);
-
-  //   return {
-  //     BET_ID: item.BET_ID,
-  //     WALLET_ID: item.WALLET_ID,
-  //     COMMISSION: commission,
-  //     RISK: risk,
-  //     PROFIT: profit,
-  //     RISK_PAID: riskPaid,
-  //     TOTAL_EARNINGS: totalEarnings,
-  //   };
-  // });
-
-
-
   // Consolidate data
 const consolidated = betData.reduce((acc:any, item:any) => {
   const walletId = item.WALLET_ID;
@@ -260,11 +238,11 @@ const consolidated = betData.reduce((acc:any, item:any) => {
     }
     else 
     {
-      if (amount > 0) {
-        acc[walletId].RISK += +amount;
-      } else {
+      // if (amount > 0) {
+      //   acc[walletId].RISK += +amount;
+      // } else {
         acc[walletId].RISK_PAID = +amount;
-      }
+      // }
     }
     acc[walletId].EX_RATE = item.RISK_EX_RATE;
   }
@@ -280,7 +258,8 @@ const consolidated = betData.reduce((acc:any, item:any) => {
   acc[walletId].PERCENT = item.PERCENT;
   acc[walletId].TYPE = item.TYPE;
 
-  acc[walletId].TOTAL_EARNINGS = acc[walletId].RISK_PAID < 0 ? parseFloat(acc[walletId].RISK_PAID + acc[walletId].COMMISSION).toFixed(2) : parseFloat(acc[walletId].RISK + acc[walletId].COMMISSION).toFixed(2) ;
+  // acc[walletId].TOTAL_EARNINGS = acc[walletId].RISK_PAID < 0 ? parseFloat(acc[walletId].RISK_PAID + acc[walletId].COMMISSION).toFixed(2) : parseFloat(acc[walletId].RISK + acc[walletId].COMMISSION).toFixed(2) ;
+  acc[walletId].TOTAL_EARNINGS = parseFloat(acc[walletId].RISK_PAID + acc[walletId].COMMISSION).toFixed(2) ;
   if (acc[walletId].EX_RATE == 0 ) {
     acc[walletId].EX_RATE = 1.0;
   } 
