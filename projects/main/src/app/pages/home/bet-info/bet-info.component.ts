@@ -12,7 +12,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTableModule } from '@angular/material/table';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatButton } from '@angular/material/button';
 import { CommonModule, DecimalPipe } from "@angular/common";
 import { ApiResponse, ApiService } from '../../../../../../shared/src/lib/services/api.service';
@@ -56,7 +56,7 @@ import { Router } from '@angular/router';
   templateUrl: './bet-info.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BetInfoComponent {
+export class BetInfoComponent implements OnInit{
   // accordion = viewChild.required(MatAccordion);
   searchParam = new FormControl('');
 
@@ -67,19 +67,26 @@ export class BetInfoComponent {
   dataSource4: BetInfos[] = [];
   displayedColumns1: string[] = ['bet_id', 'name','role_name', 'stake', 'price', 'profit', 'commission', 'pl', 'status'];
   displayedColumns2: string[] = ['name', 'role_name', 'c',  'commission', 'r', 'risk_paid', 'ex_rate', 'amount', 'total_earnings'];
+  dataSource5: MatTableDataSource<RecentBets> = new MatTableDataSource();
+  displayedColumns3: string[] = ['bf_size', 'price', 'price_matched', 'size'];
+  selectedRowIndex: number | null = null;
   isSearchResult = false;
   maxLength = 100;
   resultsLength = 0;
   itemsPerPage = 10;
   isLoadingResults = false;
   isRateLimitReached = false;
+  requestRecentBets='get_recent_bets';
 
   constructor(
     private cdr: ChangeDetectorRef,
     private apiService: ApiService,
     private router: Router,
   ) { }
-
+  ngOnInit(): void {
+    this.getRecentBets();
+  }
+  
   onFetch() {
     const searchValue = this.searchParam.value;
     console.log('Search value:', searchValue);
@@ -102,7 +109,22 @@ export class BetInfoComponent {
     });
   }
 
-
+  async getRecentBets() {
+    const searchUrl = `${this.requestRecentBets}`;
+    let resp = this.apiService.send2ServerRelative(searchUrl, true);
+  
+    resp.subscribe((data: any) => {
+      // Assuming data.result or data.recentBets contains the actual array of bets
+      if (data.status === 'ok' && data.result) {
+        // Update the MatTableDataSource with the array of bets
+        this.dataSource5.data = data.result; // Adjust to the actual property
+      } else {
+        console.error('Failed to fetch bets or no data available');
+      }
+    }, error => {
+      console.error('Error fetching bets:', error);
+    });
+  }
 
   get_item(betData:any, bet_type:any) {
     return betData.filter((item: any) =>
@@ -119,8 +141,6 @@ export class BetInfoComponent {
       item.TYPE === bet_type && item.WALLET_ID == wallet_id
     );
   }
-
-
 
   stake_profit:any = 'Profit' ;
   wallet_id = "" ;
@@ -279,6 +299,26 @@ console.log(this.dataSource2);
   this.isSearchResult = true;
 
   }
+    // Handle row click and pass the bet ID to the API
+  onRowClick(row: any,index: number): void {
+    const betId = row.ID;
+    this.selectedRowIndex =index;
+    this.cdr.detectChanges(); 
+    this.fetchBetDetails(betId);
+  }
+
+  // Fetch details of the clicked bet
+  fetchBetDetails(betId: string): void {
+    const searchUrl = `${this.requestEP}?BET_ID=${betId}`;
+    let resp = this.apiService.send2ServerRelative(searchUrl, true);
+    resp.subscribe((data:any) => {
+
+      if (data.status == 'ok') {
+        this.processApiResponse(data.result);
+        this.cdr.detectChanges();
+      }
+    });
+  }
 }
 
 export interface BetInfos {
@@ -300,6 +340,14 @@ export interface BetInfos {
   PERCENT: number,
   CURRENCY_CODE: string,
   FINAL_AMOUNT: number
+}
+
+export interface RecentBets{
+  ID: number,
+  BF_SIZE:number,
+  PRICE:number,
+  PRICE_MATCHED: number,
+  SIZE:number
 }
 
 
