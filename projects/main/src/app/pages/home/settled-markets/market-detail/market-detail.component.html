@@ -1,44 +1,48 @@
 
  <div class="d-flex betkit-table-container table-responsive-sm">
     <!-- <button mat-stroked-button (click)="exportTable()">Download CSV</button> -->
-   <table class="custom-table" >
-     <thead>
-     <tr>
-       <th>User Name</th>
-       <th>Selection</th>
-       <th>Average Odds</th>
-       <th>Stake</th>
-       <th>Side</th>
-       <th>Master Risk</th>
-       <th>Super Master Risk</th>
-       <th>Admin Risk</th>
-       <th>Super Admin Risk</th>
-       <th>Profit/Loss</th>
-       <th>Total Risk</th>
-       <th>Profit/Loss Total</th>
-     </tr>
-     </thead>
-     <tbody>
-       @for (item of data; track item){
-         <tr>
-           <td>{{item.USERNAME }}</td>
-           <td>{{item.SELECTION_NAME }}</td>
-           <td>{{item.PRICE_MATCHED }}</td>
-           <td>{{item.SIZE }}</td>
-           <td>{{item.SIDE }}</td>
-           <td>{{item.MASTER_RISK}} | 0.00</td>
-           <td>{{item.SUPER_MASTER_RISK}} | 0.00</td>
-           <td>{{item.ADMIN_RISK}} | 0.00</td>
-           <td>{{item.SUPER_ADMIN_RISK}} | 0.00</td>
-           <td>{{item.NET_PNL | number: "1.2-2"}}</td>
-           <td>{{item.TOTAL_RISK | number: "1.2-2"}}</td>
-           <td>{{item.PNL | number: "1.2-2"}}</td>
+   <div class="col-10">
+     <table class="custom-table" >
+       <thead>
+       <tr>
+         <th>User Name</th>
+         <th>Selection</th>
+         <th>Average Odds</th>
+         <th>Stake</th>
+         <th>Side</th>
+         <th>Master Risk</th>
+         <th>Super Master Risk</th>
+         <th>Admin Risk</th>
+         <th>Super Admin Risk</th>
+         <th>Profit/Loss</th>
+         <th>Total Risk</th>
+         <th>Profit/Loss Total</th>
+       </tr>
+       </thead>
+       <tbody>
+         @for (item of data; track item){
+           <tr>
+             <td>{{item.USERNAME }}</td>
+             <td>{{item.SELECTION_NAME }}</td>
+             <td>{{item.PRICE_MATCHED }}</td>
+             <td>{{item.SIZE }}</td>
+             <td>{{item.SIDE }}</td>
+             <td>{{item.MASTER_RISK}} | 0.00</td>
+             <td>{{item.SUPER_MASTER_RISK}} | 0.00</td>
+             <td>{{item.ADMIN_RISK}} | 0.00</td>
+             <td>{{item.SUPER_ADMIN_RISK}} | 0.00</td>
+             <td>{{item.NET_PNL | number: "1.2-2"}}</td>
+             <td>{{item.TOTAL_RISK | number: "1.2-2"}}</td>
+             <td>{{item.PNL | number: "1.2-2"}}</td>
 
-         </tr>
-       }
-     </tbody>
-   </table>
+           </tr>
+         }
+       </tbody>
+     </table>
+   </div>
 
+
+   <div class="col-2">
      <table class="custom-table" >
        <thead>
        <tr>
@@ -70,6 +74,8 @@
        </tr>
        </tbody>
      </table>
+   </div>
+
 
    </div>
 
