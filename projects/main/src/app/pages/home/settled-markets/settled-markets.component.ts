@@ -60,7 +60,7 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
   requestEP = 'reports';
   data: MarketDetail[] = [];
   markets: Market[] = [];
-  columnsToDisplay = ['event_name', 'market_type', 'market_start_time','settled_on', 'sport','pnl'];
+  columnsToDisplay = ['event_name', 'market_start_time','settled_on', 'pnl'];
   columnsToDisplayWithExpand = [...this.columnsToDisplay, 'expand'];
   expandedElement: MarketDetail | null = null;
   marketDetails: MarketDetail[] = [];
@@ -211,6 +211,21 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
   getMarketDetails(market_id: string) {
     let md : MarketDetail[] = [];
     md = this.data.filter(item => item.MARKET_ID === market_id);
+
+   md.forEach(item => {
+     item.MASTER_RISK = item.RISK_ROLE.master? item.RISK_ROLE.master : 0.00
+     item.SUPER_MASTER_RISK = item.RISK_ROLE.super_master? item.RISK_ROLE.super_master : 0.00
+     item.ADMIN_RISK = item.RISK_ROLE.admin? item.RISK_ROLE.admin : 0.00
+     item.SUPER_ADMIN_RISK = item.RISK_ROLE.super_admin? item.RISK_ROLE.super_admin : 0.00
+
+     let totalRisk = Object.values(item.RISK_ROLE).reduce((acc, cur) => acc + cur, 0);
+     let netPnl = item.PNL - totalRisk;
+
+     item.TOTAL_RISK = totalRisk;
+     item.NET_PNL = netPnl;
+   });
+
+
     this.marketDetails = md;
 }
 
@@ -291,7 +306,15 @@ export interface MarketDetail {
   PRICE:number,
   PRICE_MATCHED:number,
   PNL:number,
-  RISK:number
+  COMMISSION:number,
+  RISK_ROLE: { master:number, super_master: number, admin:number, super_admin: number };
+  MASTER_RISK: number,
+  SUPER_MASTER_RISK: number,
+  ADMIN_RISK: number,
+  SUPER_ADMIN_RISK: number,
+  TOTAL_RISK: number,
+  NET_PNL: number,
+
 }
 
 export interface Sport {
