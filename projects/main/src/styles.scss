@@ -154,7 +154,8 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 .custom-table {
   border-collapse: separate;
   width: 100%;
-
+  table-layout: auto;
+ font-size: small;
   th,
   td {
     padding: 0.4rem 0.6rem;

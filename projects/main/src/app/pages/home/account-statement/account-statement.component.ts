@@ -30,7 +30,7 @@ import {User} from "../users/users.component";
 export class AccountStatementComponent implements OnInit, AfterViewInit{
   requestEP='reports/balance_statement/child'
   data: AccountStatement[];
-  columnsToDisplay = ['settled_on', 'bet_id', 'placed_on','description', 'persistence','avg_odds','result','dr','cr','balance'];
+  columnsToDisplay = ['settled_on', 'bet_id', 'placed_on','description', 'size','avg_odds','result','dr','cr','balance'];
   uData: any;
   maxLength = 100;
   resultsLength = 0;

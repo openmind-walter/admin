@@ -64,9 +64,9 @@
       </div>
     }
     <div class="m-t-30 betkit-table-container responsive-table">
-      <table mat-table [dataSource]="data" matSort matSortActive="settled_on" matSortDisableClear matSortDirection="desc">
+      <table mat-table [dataSource]="data" matSort matSortActive="bet_id" matSortDisableClear matSortDirection="desc">
         <ng-container matColumnDef="settled_on">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
             Settled On
           </th>
           <td mat-cell *matCellDef="let row">
@@ -75,7 +75,7 @@
         </ng-container>
 
         <ng-container matColumnDef="bet_id">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
             Ref ID
           </th>
           <td mat-cell *matCellDef="let row">
@@ -83,7 +83,7 @@
           </td>
         </ng-container>
         <ng-container matColumnDef="placed_on">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
             Transaction Date
           </th>
           <td mat-cell *matCellDef="let row">
@@ -100,17 +100,17 @@
             <span class="f-w-600">{{row.SIDE}} [{{row.DESCRIPTION | uppercase}}]</span>
           </td>
         </ng-container>
-        <ng-container matColumnDef="persistence">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
-            Persistence
+        <ng-container matColumnDef="size">
+          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+            Size
           </th>
           <td mat-cell *matCellDef="let row">
-            {{ row.PERSISTENCE? row.PERSISTENCE : '-' }}
+            {{ row.SIZE}}
           </td>
         </ng-container>
 
         <ng-container matColumnDef="avg_odds">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
+          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
            Avg.Odds/Runs
           </th>
           <td mat-cell *matCellDef="let row" class="th-right">
@@ -119,7 +119,7 @@
         </ng-container>
 
         <ng-container matColumnDef="result">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
             Status
           </th>
           <td mat-cell *matCellDef="let row">
@@ -143,7 +143,7 @@
           </td>
         </ng-container>
         <ng-container matColumnDef="balance">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
+          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
             Balance
           </th>
           <td mat-cell *matCellDef="let row" class="th-right">
