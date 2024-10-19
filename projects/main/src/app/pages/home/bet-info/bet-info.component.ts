@@ -65,10 +65,10 @@ export class BetInfoComponent implements OnInit{
   dataSource2: BetInfos[] = [];
   dataSource3: BetInfos[] = [];
   dataSource4: BetInfos[] = [];
-  displayedColumns1: string[] = ['bet_id', 'name','role_name', 'stake', 'price', 'profit', 'commission', 'pl', 'status'];
+  displayedColumns1: string[] = ['bet_id', 'name','role_name', 'stake', 'odds', 'profit', 'commission', 'pl', 'status'];
   displayedColumns2: string[] = ['name', 'role_name', 'c',  'commission', 'r', 'risk_paid', 'ex_rate', 'total_earnings'];
   dataSource5: MatTableDataSource<RecentBets> = new MatTableDataSource();
-  displayedColumns3: string[] = ['id',  'size', 'price', 'price_matched', 'bf_size'];
+  displayedColumns3: string[] = ['id',  'size', 'odds', 'odds_matched', 'bf_size'];
   selectedRowIndex: number | null = null;
   isSearchResult = false;
   maxLength = 100;
