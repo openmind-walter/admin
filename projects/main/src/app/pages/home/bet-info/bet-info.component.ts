@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, viewChild, OnInit, ChangeDetectorRef } from '@angular/core';
 import {MatButtonModule} from '@angular/material/button';
-import {provideNativeDateAdapter} from '@angular/material/core';
+import {MatNativeDateModule, provideNativeDateAdapter} from '@angular/material/core';
 import {MatDatepickerModule} from '@angular/material/datepicker';
 import {MatAccordion, MatExpansionModule} from '@angular/material/expansion';
 import {MatFormFieldModule} from '@angular/material/form-field';
@@ -17,6 +17,7 @@ import { MatButton } from '@angular/material/button';
 import { CommonModule, DecimalPipe } from "@angular/common";
 import { ApiResponse, ApiService } from '../../../../../../shared/src/lib/services/api.service';
 import { Router } from '@angular/router';
+import moment from 'moment';
 
 // @Component({
 //   selector: 'bet-infos',
@@ -46,12 +47,14 @@ import { Router } from '@angular/router';
     MatProgressSpinnerModule,
     MatFormFieldModule,
     MatInputModule,
+    MatNativeDateModule,
     MatCardModule,
     MatButton,
     MatTableModule,
     ReactiveFormsModule,
     DecimalPipe,
-    CommonModule
+    CommonModule,
+    MatDatepickerModule
 ],
   templateUrl: './bet-info.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -59,8 +62,8 @@ import { Router } from '@angular/router';
 export class BetInfoComponent implements OnInit{
   // accordion = viewChild.required(MatAccordion);
   searchParam = new FormControl('');
-
   requestEP = 'get_bet_risk_info';
+  requestBetByDateUrl = 'get_bets'
   dataSource1: BetInfos[] = [];
   dataSource2: BetInfos[] = [];
   dataSource3: BetInfos[] = [];
@@ -70,6 +73,8 @@ export class BetInfoComponent implements OnInit{
   dataSource5: MatTableDataSource<RecentBets> = new MatTableDataSource();
   displayedColumns3: string[] = ['id',  'size', 'price', 'price_matched', 'bf_size'];
   selectedRowIndex: number | null = null;
+  dateControl = new FormControl<Date | null>(null);
+  selectedDate = new FormControl();
   isSearchResult = false;
   maxLength = 100;
   resultsLength = 0;
@@ -113,6 +118,27 @@ export class BetInfoComponent implements OnInit{
     const searchUrl = `${this.requestRecentBets}`;
     let resp = this.apiService.send2ServerRelative(searchUrl, true);
   
+    resp.subscribe((data: any) => {
+      // Assuming data.result or data.recentBets contains the actual array of bets
+      if (data.status === 'ok' && data.result) {
+        // Update the MatTableDataSource with the array of bets
+        this.dataSource5.data = data.result; // Adjust to the actual property
+      } else {
+        console.error('Failed to fetch bets or no data available');
+      }
+    }, error => {
+      console.error('Error fetching bets:', error);
+    });
+  }
+  onDateChange(): void {
+    const selectedDate = this.dateControl.value;
+    const formattedDate = moment(selectedDate).format('YYYY-MMM-DD');
+    console.log('Formatted Date:', formattedDate);
+    const betRequestByDate={
+      FROM_DATE:formattedDate
+    }
+    
+    let resp = this.apiService.send2ServerRelative(this.requestBetByDateUrl, true,betRequestByDate);
     resp.subscribe((data: any) => {
       // Assuming data.result or data.recentBets contains the actual array of bets
       if (data.status === 'ok' && data.result) {
