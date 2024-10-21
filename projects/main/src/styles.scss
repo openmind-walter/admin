@@ -196,10 +196,37 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
   font-weight: bold !important;
 }
 
-
 .fetch-button {
-  padding: 10px 20px !important;
-  border-radius: 4px !important;
-  font-size: 16px !important;
-  height: 56px !important;
+  padding: 0 16px !important;             
+  border-radius: 4px !important;        
+  font-size: 12px !important;            
+  height: 43px !important;         
+}
+
+.flex-container {
+  display: flex;
+  align-items: center;
+  gap: 8px; /* Space between form field and button */
+  margin-top: 7px !important;
+}
+
+.small-form-field {
+  width: 50%; /* Reduce width to minimize 20% from left */
+  margin-left: 20px; /* Add margin to push it from the left */
+  height: 47px; /* Keep height consistent */
+}
+
+.search-button {
+  border-radius: 5px !important;
+  font-size: 12px !important;
+  height: 47px !important; /* Match height with form field */
+  line-height: 1;
+  padding: 8px !important;
+  
+}
+
+
+mat-form-field.small {
+  --mat-form-field-container-height: 30px;
+  --mat-form-field-container-vertical-padding: 12px;
 }
