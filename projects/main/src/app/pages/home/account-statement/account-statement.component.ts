@@ -1,6 +1,6 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {MaterialModule} from '../../../material.module';
-import {CommonModule} from '@angular/common';
+import {CommonModule, Location} from '@angular/common';
 import {ApiResponse, ApiService,} from '../../../../../../shared/src/lib/services/api.service';
 import {ActivatedRoute, Router} from '@angular/router';
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
@@ -51,7 +51,7 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
   constructor(
     private apiService: ApiService,
-    private router: Router,
+    private location: Location,
     private activatedRoute: ActivatedRoute
   ) {}
 
@@ -171,22 +171,11 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
     return this.apiService.send2ServerRelative(ep, true, body);
   }
 
-  formatNumber(value:number) {
-    return Number(value).toFixed(2);
-  }
-  formatDate(dateString: string) {
-    const date = new Date(dateString);
-    return date.toLocaleString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: 'numeric',
-      hour12: false
-    });
-  }
-
   protected readonly Math = Math;
+
+  goBack(): void {
+    this.location.back();
+  }
 }
 
 export interface AccountStatement {
@@ -197,6 +186,7 @@ export interface AccountStatement {
   COMMISSION: number,
   COMPETITION_NAME: string,
   DESCRIPTION: string,
+  TRANSFER_DESCRIPTION: string,
   EVENT_NAME: string,
   MARKET_ID: string,
   MARKET_NAME: string,

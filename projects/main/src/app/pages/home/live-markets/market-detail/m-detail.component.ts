@@ -15,16 +15,16 @@ import { MatInputModule } from '@angular/material/input';
 @Component({
     selector: 'm-detail',
     standalone: true,
-    imports:[ 
+    imports:[
       MaterialModule,
-      CommonModule,  
+      CommonModule,
       ReactiveFormsModule,
       MatInputModule],
     templateUrl: './m-detail.component.html',
   })
 export class MDetailComponent implements OnInit{
 
-    @Input() data: MarketDetail[];  
+    @Input() data: MarketDetail[];
     @Input() marketId:string;
     requestEP = 'reports';
     marketDetails: MarketDetail[] = [];
@@ -33,12 +33,12 @@ export class MDetailComponent implements OnInit{
     childrens: ChildUser[];
     maxProfit: number;
     maxRisk: number;
-    
+
     constructor(
       private apiService: ApiService,
       private router: Router,
     ) {}
-  
+
 
     displayedColumns: string[] = ['selection_name', 'child_pnl', 'pnl', 'risk'];
 
@@ -56,7 +56,7 @@ export class MDetailComponent implements OnInit{
            this.maxRisk = Math.max(...result.map(item => item.RISK));
         }
       });
-  
+
     }
 
     getChildrens(marketId:string, userId:string) {
@@ -81,11 +81,7 @@ export class MDetailComponent implements OnInit{
       } else {
         this.getMarketDetails(this.marketId, this.uData.ID)
       }
-      
-    }
 
-    formatNumber(value:number) {
-      return Number(value).toFixed(2);
     }
 }
 
