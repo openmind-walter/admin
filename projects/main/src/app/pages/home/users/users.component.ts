@@ -386,8 +386,6 @@ export class UsersComponent implements OnInit, AfterViewInit {
               //Display error message
             }
 
-            this.transferFG.reset();
-
           });
     }
   }
@@ -395,6 +393,11 @@ export class UsersComponent implements OnInit, AfterViewInit {
   cancel() {
     this.selectedRow = '';
     this.transferFG.reset();
+    this.error = false;
+    this.errorMsg='';
+  }
+
+  clear() {
     this.error = false;
     this.errorMsg='';
   }

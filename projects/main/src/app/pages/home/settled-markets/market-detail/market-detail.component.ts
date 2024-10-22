@@ -2,6 +2,8 @@ import { Component, Input, OnInit } from '@angular/core';
 import { MaterialModule } from '../../../../material.module';
 import { CommonModule } from '@angular/common';
 import { MarketDetail } from '../settled-markets.component';
+import {ApiService} from "../../../../../../../shared/src/lib/services/api.service";
+import {Router} from "@angular/router";
 
 
 @Component({
@@ -10,16 +12,35 @@ import { MarketDetail } from '../settled-markets.component';
     imports:[ MaterialModule, CommonModule],
     templateUrl: './market-detail.component.html',
   })
-export class MarketDetailComponent {
+export class MarketDetailComponent implements OnInit{
 
     @Input() data: MarketDetail[];
 
     displayedColumns: string[] = ['username', 'selection_name','average_odds', 'stake', 'side', 'pnl', 'total_risk', 'total_pnl'];
+    uData: any;
 
-    exportTable() {
+  constructor(
+    private apiService: ApiService,
+  ) {}
+    ngOnInit() {
+      let user = this.apiService.getUserData();
+      this.uData = user;
 
+      if (user.ROLE == 'master' || user.ROLE == 'super_master' || user.ROLE == 'admin' || user.ROLE == 'super_admin') {
+        this.displayedColumns.push('master_risk')
+      }
+      if (user.ROLE == 'super_master' || user.ROLE == 'admin' || user.ROLE == 'super_admin') {
+        this.displayedColumns.push('super_master_risk');
+      }
+
+      if (user.ROLE == 'admin' || user.ROLE == 'super_admin') {
+        this.displayedColumns.push('admin_risk');
+      }
+
+      if (user.ROLE == 'super_admin') {
+        this.displayedColumns.push('super_admin_risk');
+      }
     }
-
   get backSubtotal() {
     return this.data
       .filter((item) => item.SIDE === "BACK")

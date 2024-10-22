@@ -2,43 +2,137 @@
  <div class="d-flex betkit-table-container table-responsive-sm">
     <!-- <button mat-stroked-button (click)="exportTable()">Download CSV</button> -->
    <div class="col-10">
-     <table class="custom-table" >
-       <thead>
-       <tr>
-         <th>User Name</th>
-         <th>Selection</th>
-         <th>Average Odds</th>
-         <th>Stake</th>
-         <th>Side</th>
-         <th>Master Risk</th>
-         <th>Super Master Risk</th>
-         <th>Admin Risk</th>
-         <th>Super Admin Risk</th>
-         <th>Profit/Loss</th>
-         <th>Total Risk</th>
-         <th>Profit/Loss Total</th>
-       </tr>
-       </thead>
-       <tbody>
-         @for (item of data; track item){
-           <tr>
-             <td>{{item.USERNAME }}</td>
-             <td>{{item.SELECTION_NAME }}</td>
-             <td>{{item.PRICE_MATCHED }}</td>
-             <td>{{item.SIZE }}</td>
-             <td>{{item.SIDE }}</td>
-             <td>{{item.MASTER_RISK}} | 0.00</td>
-             <td>{{item.SUPER_MASTER_RISK}} | 0.00</td>
-             <td>{{item.ADMIN_RISK}} | 0.00</td>
-             <td>{{item.SUPER_ADMIN_RISK}} | 0.00</td>
-             <td>{{item.NET_PNL | number: "1.2-2"}}</td>
-             <td>{{item.TOTAL_RISK | number: "1.2-2"}}</td>
-             <td>{{item.PNL | number: "1.2-2"}}</td>
+     <table mat-table [dataSource]="data" class="custom-table">
+       <ng-container matColumnDef="username">
+         <th mat-header-cell *matHeaderCellDef  class="f-w-600 mat-subtitle-1 f-s-16">
+           User Name
+         </th>
+         <td mat-cell *matCellDef="let row">
+           {{ row.USERNAME }}
+         </td>
+       </ng-container>
+       <ng-container matColumnDef="selection_name">
+         <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+           Selection
+         </th>
+         <td mat-cell *matCellDef="let row">
+           {{ row.SELECTION_NAME }}
+         </td>
+       </ng-container>
 
-           </tr>
-         }
-       </tbody>
+       <ng-container matColumnDef="average_odds">
+         <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+           Average Odds
+         </th>
+         <td mat-cell *matCellDef="let row">
+          <span>
+            {{ row.PRICE_MATCHED }}
+          </span>
+         </td>
+       </ng-container>
+
+       <ng-container matColumnDef="stake">
+         <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+           Stake
+         </th>
+         <td mat-cell *matCellDef="let row">
+          <span>
+            {{ row.SIZE }}
+          </span>
+         </td>
+       </ng-container>
+
+       <ng-container matColumnDef="side">
+         <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+           Side
+         </th>
+         <td mat-cell *matCellDef="let row">
+          <span>
+            {{ row.SIDE }}
+          </span>
+         </td>
+       </ng-container>
+
+
+       @if (uData.ROLE == 'master' || uData.ROLE == 'super_master' || uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
+         <ng-container matColumnDef="master_risk">
+           <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+             Master Risk
+           </th>
+           <td mat-cell *matCellDef="let row">
+             {{row.MASTER_RISK}} | 0.00
+           </td>
+         </ng-container>
+       }
+
+
+       @if (uData.ROLE == 'super_master' || uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
+         <ng-container matColumnDef="super_master_risk">
+           <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+             Super Master Risk
+           </th>
+           <td mat-cell *matCellDef="let row">
+             {{row.SUPER_MASTER_RISK}} | 0.00
+           </td>
+         </ng-container>
+       }
+
+       @if (uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
+         <ng-container matColumnDef="admin_risk">
+           <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+             Admin Risk
+           </th>
+           <td mat-cell *matCellDef="let row">
+             {{row.ADMIN_RISK}} | 0.00
+           </td>
+         </ng-container>
+       }
+
+       @if (uData.ROLE == 'super_admin') {
+         <ng-container matColumnDef="super_admin_risk">
+           <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+             Super Admin Risk
+           </th>
+           <td mat-cell *matCellDef="let row">
+             {{row.SUPER_ADMIN_RISK}} | 0.00
+           </td>
+         </ng-container>
+       }
+
+       <ng-container matColumnDef="pnl">
+         <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+           Profit/Loss
+         </th>
+         <td mat-cell *matCellDef="let row">
+           {{row.NET_PNL | number: "1.2-2"}}
+         </td>
+       </ng-container>
+
+
+       <ng-container matColumnDef="total_risk">
+         <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+           Total Risk
+         </th>
+         <td mat-cell *matCellDef="let row">
+           {{row.TOTAL_RISK | number: "1.2-2"}}
+         </td>
+       </ng-container>
+
+       <ng-container matColumnDef="total_pnl">
+         <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+           Profit/Loss Total
+         </th>
+         <td mat-cell *matCellDef="let row">
+           {{row.PNL | number: "1.2-2"}}
+         </td>
+       </ng-container>
+
+
+       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+       <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
      </table>
+
    </div>
 
 
@@ -75,103 +169,4 @@
        </tbody>
      </table>
    </div>
-
-
    </div>
-
-
-
-
-
-
-<!--   <table mat-table [dataSource]="data" id="market-detail">-->
-
-<!--      <ng-container matColumnDef="username">-->
-<!--        <th mat-header-cell *matHeaderCellDef  class="f-w-600 mat-subtitle-1 f-s-16">-->
-<!--          User Name-->
-<!--        </th>-->
-<!--        <td mat-cell *matCellDef="let row">-->
-<!--          {{ row.USERNAME }}-->
-<!--        </td>-->
-<!--      </ng-container>-->
-<!--      <ng-container matColumnDef="selection_name">-->
-<!--        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
-<!--          Selection-->
-<!--        </th>-->
-<!--        <td mat-cell *matCellDef="let row">-->
-<!--          {{ row.SELECTION_NAME }}-->
-<!--        </td>-->
-<!--      </ng-container>-->
-
-<!--      <ng-container matColumnDef="average_odds">-->
-<!--        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
-<!--          Average Odds-->
-<!--        </th>-->
-<!--        <td mat-cell *matCellDef="let row">-->
-<!--          <span>-->
-<!--            {{ row.PRICE_MATCHED }}-->
-<!--          </span>-->
-<!--        </td>-->
-<!--      </ng-container>-->
-
-<!--      <ng-container matColumnDef="stake">-->
-<!--        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
-<!--          Stake-->
-<!--        </th>-->
-<!--        <td mat-cell *matCellDef="let row">-->
-<!--          <span>-->
-<!--            {{ row.SIZE }}-->
-<!--          </span>-->
-<!--        </td>-->
-<!--      </ng-container>-->
-
-<!--      <ng-container matColumnDef="side">-->
-<!--        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
-<!--          Side-->
-<!--        </th>-->
-<!--        <td mat-cell *matCellDef="let row">-->
-<!--          <span>-->
-<!--            {{ row.SIDE }}-->
-<!--          </span>-->
-<!--        </td>-->
-<!--      </ng-container>-->
-
-<!--      <ng-container matColumnDef="pnl">-->
-<!--        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
-<!--          Profit/Loss-->
-<!--        </th>-->
-<!--        <td mat-cell *matCellDef="let row">-->
-<!--          <span>-->
-<!--            {{ row.PNL | number:"1.2-2" }}-->
-<!--          </span>-->
-<!--        </td>-->
-<!--      </ng-container>-->
-
-
-<!--      <ng-container matColumnDef="total_risk">-->
-<!--        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
-<!--          Total Risk-->
-<!--        </th>-->
-<!--        <td mat-cell *matCellDef="let row">-->
-<!--          <span>-->
-
-<!--          </span>-->
-<!--        </td>-->
-<!--      </ng-container>-->
-
-<!--      <ng-container matColumnDef="total_pnl">-->
-<!--        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
-<!--          Profit/Loss Total-->
-<!--        </th>-->
-<!--        <td mat-cell *matCellDef="let row">-->
-<!--          <span>-->
-
-<!--          </span>-->
-<!--        </td>-->
-<!--      </ng-container>-->
-
-
-<!--      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>-->
-<!--      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>-->
-<!--    </table>-->
-
