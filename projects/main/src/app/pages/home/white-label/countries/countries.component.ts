@@ -48,6 +48,7 @@ export class CountriesComponent implements OnInit{
     wlCountries:WhiteLabelCountry[] = [];
     countries:CountryList[]=[];
     data:CountryList[]=[];
+    isAllSelected: boolean=false;
    
     constructor(private apiService: ApiService, private router: Router,  private activatedRoute: ActivatedRoute) {}
 
@@ -61,6 +62,38 @@ export class CountriesComponent implements OnInit{
 
     }
 
+    onSelectAllChange(event: any): void {
+      const isChecked = event.checked; 
+      this.data.forEach(country => {
+        country.IS_ACTIVE = isChecked;
+      });
+      this.isAllSelected = isChecked;
+      const selectedCountryIds = this.data.map(country => country.COUNTRY_CODE);
+      const stringRepresentation = `{${selectedCountryIds.join(',')}}`;
+      let body = {
+        WHITE_LABEL_ID: this.wlID,
+        COUNTRY_CODES: stringRepresentation,
+      };
+  
+      let path = '';
+      if (event.checked) {
+        path = `${this.requestEP}`;
+      } else {
+        path = `${this.requestEP}/delete`;
+      }
+  
+      let resp = this.apiService.send2ServerRelative(
+        path,
+        true,
+        body,
+      );
+      resp.subscribe((data) => {
+        if (data.status == 'ok')
+            this.fetchWlCountries(this.wlID);
+
+      });
+      
+    }
       async fetch() {
         let resp = this.apiService.send2ServerRelative(this.countryEP);
         resp.subscribe((data) => {
@@ -83,16 +116,35 @@ export class CountriesComponent implements OnInit{
 
       async updateCountryList() {
         const activeCountryIds = new Set(this.wlCountries?.map(item => item.COUNTRY_CODE) || []);
-        this.data = this.countries.map(currentItem => ({
-          ...currentItem,
-          IS_ENABLED: activeCountryIds?.has(currentItem.COUNTRY_CODE),
+        const mapedCountries = this.countries.map(currentItem1 => ({
+          ...currentItem1,
+          IS_ACTIVE: activeCountryIds?.has(currentItem1.COUNTRY_CODE),
         }));
+        this.data=mapedCountries;
+        const allSelected = this.data.some((country: any) => country.IS_ACTIVE !== true);
+            
+        if(!allSelected){
+          this.isAllSelected=true
+        }else{
+          this.isAllSelected =false
+        }
     }
 
       onCheckBoxClick(countryCode: string, event: any) {
+        const isChecked = event.checked;
+        this.isAllSelected = isChecked;
+        const country = this.data.find(s => s.COUNTRY_CODE === countryCode);
+        this.isAllSelected = isChecked;
+        const selectedCountryIds = this.data.filter(country=>country.COUNTRY_CODE===countryCode).map(country => country.COUNTRY_CODE);
+        const stringRepresentation = `{${selectedCountryIds.join(',')}}`;
+        if (country) {
+          country.IS_ACTIVE = isChecked;
+        }
+        
+        this.isAllSelected = this.data.every(s => s.IS_ACTIVE);
         let body = {
           WHITE_LABEL_ID: this.wlID,
-          COUNTRY_CODE: countryCode,
+          COUNTRY_CODES: stringRepresentation,
         };
     
         let path = '';
@@ -122,5 +174,4 @@ export interface WhiteLabelCountry {
   COUNTRY_CODE: string,
   NAME: string,
   IS_ACTIVE: boolean
-
 }

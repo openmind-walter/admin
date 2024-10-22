@@ -177,17 +177,6 @@
           </span>
         </td>
       </ng-container>
-
-      <!-- <ng-container matColumnDef="amount">
-        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-          Amount
-        </th>
-        <td mat-cell *matCellDef="let row">
-          <span>
-            {{ row.TOTAL_EARNINGS}} {{ currency_code }}
-          </span>
-        </td>
-      </ng-container> -->
       <ng-container matColumnDef="total_earnings">
         <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
           Final
@@ -206,64 +195,49 @@
   <div style="display: flex; justify-content: space-between; align-items: center;">
     <h4>Recent Bets</h4>
     <div class="flex-container">
-      <!-- Remove the empty div -->
       <mat-form-field appearance="outline" class="small-form-field small">
         <mat-label>Select date</mat-label>
-        <input matInput [matDatepicker]="picker" placeholder="YYYY-MMM-DD" [formControl]="dateControl" />
+        <input matInput [matDatepicker]="picker" placeholder="MM/DD/YYYY" [formControl]="dateControl"/>
         <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
         <mat-datepicker #picker></mat-datepicker>
         <mat-error *ngIf="dateControl.hasError('matDatepickerParse')">Invalid date</mat-error>
       </mat-form-field>
-  
-      <!-- Button container -->
       <button mat-raised-button color="primary" (click)="onDateChange()" class="search-button">Search</button>
     </div>
   </div>
-  
-  
-  
+<div class="betkit-container m-t-30">
   <div class="betkit-table-container responsive-table">
-    <table mat-table [dataSource]="dataSource5">
-
-
-      <!-- BF Size Column -->
+    <table mat-table [dataSource]="dataSource5" matSort matSortActive="id" matSortDisableClear
+      matSortDirection="desc">
       <ng-container matColumnDef="id">
-        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">Bet Id</th>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Bet Id</th>
         <td mat-cell *matCellDef="let row">{{ row.ID }}</td>
       </ng-container>
-
-      <!-- BF Size Column -->
       <ng-container matColumnDef="bf_size">
-        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">Bf Size</th>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Bf Size</th>
         <td mat-cell *matCellDef="let row">{{ row.BF_SIZE }}</td>
       </ng-container>
-
-      <!-- Price Column -->
       <ng-container matColumnDef="odds">
-        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">Odds</th>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Odds</th>
         <td mat-cell *matCellDef="let row">{{ row.PRICE }}</td>
       </ng-container>
-
-      <!-- Price Matched Column -->
       <ng-container matColumnDef="odds_matched">
-        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">Odds Matched</th>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Odds Matched</th>
         <td mat-cell *matCellDef="let row">{{ row.PRICE_MATCHED }}</td>
       </ng-container>
-
-      <!-- Size Column -->
       <ng-container matColumnDef="size">
-        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">Size</th>
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Size</th>
         <td mat-cell *matCellDef="let row">{{ row.SIZE }}</td>
       </ng-container>
-
-      <!-- Header and Row Definitions -->
       <tr mat-header-row *matHeaderRowDef="displayedColumns3"></tr>
       <tr mat-row *matRowDef="let row; let rowIndex = index; columns: displayedColumns3;"
-        (click)="onRowClick(row, rowIndex)"
+        (click)="onRowClick(row, rowIndex,paginator.pageIndex)"
         [ngClass]="{'active-row': rowIndex === selectedRowIndex}">
       </tr>
-
     </table>
-  </div>
+</div>
 
+<div [hidden]="isSearchResult">
+  <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage"></mat-paginator>
+</div>
 </div>

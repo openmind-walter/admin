@@ -16,7 +16,14 @@
 
     <mat-card-content class="b-t-1">
       <div class="p-15 rounded b-1 m-b-16 m-x-18">
-
+        <div class="row justify-content-between m-b-12">
+          <div class="col-4"></div>
+          <div class="text-right col-8 ">
+            <mat-checkbox [checked]="isAllSelected" (change)="onSelectAllChange($event)">
+              Select All
+            </mat-checkbox>
+          </div>
+        </div>
         <mat-list #countryList>
           @for (country of data; track country) {
             <mat-list-item>
@@ -25,21 +32,14 @@
                   {{country.NAME}}
                 </div>
                 <div class="text-right col-8 ">
-                  <mat-checkbox [checked]="country.IS_ENABLED" (change)="onCheckBoxClick(country.COUNTRY_CODE, $event)"></mat-checkbox>
+                  <mat-checkbox [checked]="country.IS_ACTIVE" (change)="onCheckBoxClick(country.COUNTRY_CODE, $event)"></mat-checkbox>
                 </div>
               </div>
               
             </mat-list-item>
+            <mat-divider></mat-divider>
           }
         </mat-list>
       </div>
-      
-    </mat-card-content>
-    
-   
-  
-  
-
-    
-    
+    </mat-card-content> 
 </mat-card>

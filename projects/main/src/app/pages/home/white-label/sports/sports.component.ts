@@ -48,6 +48,7 @@ export class SportsComponent implements OnInit{
     wlSports: WhiteLabelSport[] = [];
     sports: SportList[]=[];
     data: SportList[]=[];
+    isAllSelected: boolean=false;
 
     
 
@@ -62,6 +63,38 @@ export class SportsComponent implements OnInit{
       this.fetchWlSports(this.wlID);
 
     }
+    onSelectAllChange(event: any): void {
+      const isChecked = event.checked; 
+      this.data.forEach(sport => {
+        sport.IS_ACTIVE = isChecked;
+      });
+      this.isAllSelected = isChecked;
+      const selectedSportIds = this.data.map(sport => sport.SPORT_ID);
+      const stringRepresentation = `{${selectedSportIds.join(',')}}`;
+      let body = {
+        WHITE_LABEL_ID: this.wlID,
+        SPORT_IDS: stringRepresentation,
+      };
+  
+      let path = '';
+      if (event.checked) {
+        path = `${this.requestEP}`;
+      } else {
+        path = `${this.requestEP}/delete`;
+      }
+  
+      let resp = this.apiService.send2ServerRelative(
+        path,
+        true,
+        body,
+      );
+      resp.subscribe((data) => {
+        if (data.status == 'ok')
+            this.fetchWlSports(this.wlID);
+
+      });
+      
+    }
 
       async fetch() {
         let resp = this.apiService.send2ServerRelative(this.sportEP);
@@ -73,7 +106,6 @@ export class SportsComponent implements OnInit{
       }
 
       fetchWlSports(id: number) {
-         //fetch white label sports if there are already linked
          let resp = this.apiService.send2ServerRelative(`${this.requestEP}/${id}`);
          resp.subscribe(async(data) => {
            if (data.status == 'ok') {
@@ -91,12 +123,33 @@ export class SportsComponent implements OnInit{
         }));
       
         this.data=mapedSports;
+        const allSelected = this.data.some((sport: any) => sport.IS_ACTIVE !== true);
+            
+        if(!allSelected){
+          this.isAllSelected=true
+        }else{
+          this.isAllSelected =false
+        }
       }
 
       onCheckBoxClick(sportId: string, event: any) {
+        const isChecked = event.checked;
+        this.isAllSelected = isChecked;
+     
+        const sport = this.data.find(s => s.SPORT_ID === sportId);
+       
+        this.isAllSelected = isChecked;
+        const selectedSportIds = this.data.filter(sport=>sport.SPORT_ID===sportId).map(sport => sport.SPORT_ID);
+        const stringRepresentation = `{${selectedSportIds.join(',')}}`;
+       
+        if (sport) {
+          sport.IS_ACTIVE = isChecked;
+        }
+
+        this.isAllSelected = this.data.every(s => s.IS_ACTIVE);
         let body = {
           WHITE_LABEL_ID: this.wlID,
-          SPORT_ID: sportId,
+          SPORT_IDS: stringRepresentation,
         };
     
         let path = '';

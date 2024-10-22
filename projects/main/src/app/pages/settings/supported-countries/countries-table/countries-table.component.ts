@@ -43,7 +43,6 @@ export class CountriesTableComponent implements AfterViewInit {
   searchParam = new FormControl('');
   isSearchResult = false;
 
-  //Get this from client side
   maxLength = 100;
   resultsLength = 20;
   itemsPerPage = 10;
@@ -52,8 +51,7 @@ export class CountriesTableComponent implements AfterViewInit {
 
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
-
-  // tslint:disable-next-line - Disables all
+  
   constructor(
     private apiService: ApiService,
     private router: Router,
@@ -165,8 +163,8 @@ export class CountriesTableComponent implements AfterViewInit {
 }
 
 export interface CountryList {
+  IS_ACTIVE: boolean;
   COUNTRY_CODE: string;
   NAME: string;
-  IS_ENABLED: boolean;
   WHITE_LIST: string;
 }

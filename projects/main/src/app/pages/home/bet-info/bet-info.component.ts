@@ -1,16 +1,13 @@
-import { ChangeDetectionStrategy, Component, viewChild, OnInit, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, viewChild, OnInit, ChangeDetectorRef, ViewChild } from '@angular/core';
 import {MatButtonModule} from '@angular/material/button';
-import {MatNativeDateModule, provideNativeDateAdapter} from '@angular/material/core';
+import {MatNativeDateModule} from '@angular/material/core';
 import {MatDatepickerModule} from '@angular/material/datepicker';
-import {MatAccordion, MatExpansionModule} from '@angular/material/expansion';
 import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatIconModule} from '@angular/material/icon';
 import {MatInputModule} from '@angular/material/input';
 import { MatCardModule } from '@angular/material/card';
 import { FormControl } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
-
-import { MatCheckboxModule } from '@angular/material/checkbox';
+import { catchError, map, merge, Observable, of as observableOf, startWith, switchMap } from 'rxjs';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatButton } from '@angular/material/button';
@@ -18,26 +15,8 @@ import { CommonModule, DecimalPipe } from "@angular/common";
 import { ApiResponse, ApiService } from '../../../../../../shared/src/lib/services/api.service';
 import { Router } from '@angular/router';
 import moment from 'moment';
-
-// @Component({
-//   selector: 'bet-infos',
-//   standalone: true,
-//   imports: [
-//     MatCardModule,
-//     MatProgressSpinnerModule,
-//     MatCheckboxModule,
-//     MatTableModule,
-//     MatFormFieldModule,
-//     ReactiveFormsModule,
-//     MatInputModule,
-//     MatButton,
-//     DecimalPipe,
-//     CommonModule
-//   ],
-//   providers: [ApiService],
-//   templateUrl: './bet-infos.component.html',
-// })
-
+import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
+import { MatSort, MatSortModule } from '@angular/material/sort';
 @Component({
   selector: 'bet-info',
   standalone: true,
@@ -54,7 +33,9 @@ import moment from 'moment';
     ReactiveFormsModule,
     DecimalPipe,
     CommonModule,
-    MatDatepickerModule
+    MatDatepickerModule,
+    MatPaginatorModule,
+    MatSortModule
 ],
   templateUrl: './bet-info.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -82,7 +63,65 @@ export class BetInfoComponent implements OnInit{
   isLoadingResults = false;
   isRateLimitReached = false;
   requestRecentBets='get_recent_bets';
+  @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
+  @ViewChild(MatSort) sort: MatSort = Object.create(null);
+  data: any;
+  ngAfterViewInit() {
+    
+    this.dataSource5.paginator = this.paginator;
+    console.log('Paginator:', this.paginator); // Check if paginator is defined
+  console.log('Sort:', this.sort); // Check if sort is defined
+    this.sort.sortChange.subscribe(() => {
+      this.paginator.pageIndex = 0;
+    });
+    this.refreshData();
+  }
+  async refreshData() {
+    merge(this.sort.sortChange, this.paginator.page)
+      .pipe(
+        startWith({}),
+        switchMap(() => {
+          this.isLoadingResults = true;
+          // tslint:disable-next-line - Disables all
+          return this.fetch(
+            this.requestBetByDateUrl + '/',
+            this.sort.active,
+            this.sort.direction,
+            this.paginator.pageIndex,
+          );
+        }),
+        map((data) => {
+          // Flip flag to show that loading has finished.
+          this.isLoadingResults = false;
+          this.isRateLimitReached = false;
+          this.isSearchResult = false;
 
+          return data.result;
+        }),
+        catchError(() => {
+          this.isLoadingResults = false;
+          this.isRateLimitReached = true;
+          return observableOf([]);
+        }),
+      )
+      .subscribe((data) => {
+        this.data = data;
+        this.isLoadingResults = false;
+        this.isSearchResult = false;
+      });
+  }
+
+
+  fetch(
+    url: string,
+    sort: string,
+    order: string,
+    page: number,
+  ): Observable<ApiResponse> {
+    let ep = `${url}${page}/${this.itemsPerPage}/${sort}/${order}`;
+    console.log(ep);
+    return this.apiService.send2ServerRelative(ep);
+  }
   constructor(
     private cdr: ChangeDetectorRef,
     private apiService: ApiService,
@@ -106,23 +145,19 @@ export class BetInfoComponent implements OnInit{
     const searchUrl = `${this.requestEP}?BET_ID=${betId}`;
     let resp = this.apiService.send2ServerRelative(searchUrl, true);
     resp.subscribe((data:any) => {
-      // console.log(data);
       if (data.status == 'ok') {
         this.processApiResponse(data.result);
         this.cdr.detectChanges();
       }
     });
   }
-
   async getRecentBets() {
     const searchUrl = `${this.requestRecentBets}`;
     let resp = this.apiService.send2ServerRelative(searchUrl, true);
   
     resp.subscribe((data: any) => {
-      // Assuming data.result or data.recentBets contains the actual array of bets
       if (data.status === 'ok' && data.result) {
-        // Update the MatTableDataSource with the array of bets
-        this.dataSource5.data = data.result; // Adjust to the actual property
+        this.dataSource5.data = data.result; 
       } else {
         console.error('Failed to fetch bets or no data available');
       }
@@ -140,10 +175,8 @@ export class BetInfoComponent implements OnInit{
     
     let resp = this.apiService.send2ServerRelative(this.requestBetByDateUrl, true,betRequestByDate);
     resp.subscribe((data: any) => {
-      // Assuming data.result or data.recentBets contains the actual array of bets
       if (data.status === 'ok' && data.result) {
-        // Update the MatTableDataSource with the array of bets
-        this.dataSource5.data = data.result; // Adjust to the actual property
+        this.dataSource5.data = data.result;
       } else {
         console.error('Failed to fetch bets or no data available');
       }
@@ -151,7 +184,6 @@ export class BetInfoComponent implements OnInit{
       console.error('Error fetching bets:', error);
     });
   }
-
   get_item(betData:any, bet_type:any) {
     return betData.filter((item: any) =>
       item.TYPE === bet_type
@@ -167,11 +199,9 @@ export class BetInfoComponent implements OnInit{
       item.TYPE === bet_type && item.WALLET_ID == wallet_id
     );
   }
-
   stake_profit:any = 'Profit' ;
   wallet_id = "" ;
   currency_code = "UNSET";
-
   processApiResponse(betData: any) {
     var BET_STATUS = "unknown" ;
     this.dataSource1 = this.get_item(betData, 'bet').map((item: any) => {
@@ -201,8 +231,6 @@ export class BetInfoComponent implements OnInit{
         else {
           if ( was_settled ) {
             status = "settled"
-
-            // profit = -(+item.STAKE_VALUE) ;
           }
           else {
           this.stake_profit = 'Potential Profit' ;
@@ -243,19 +271,14 @@ export class BetInfoComponent implements OnInit{
         ROLE_NAME: item.ROLE_NAME,
         PERCENT: item.PERCENT,
     };
+    
   });
-
-  // Consolidate data
 const consolidated = betData.reduce((acc:any, item:any) => {
   const walletId = item.WALLET_ID;
   const amount = +item.AMOUNT;
-
-  // Initialize if wallet_id is not present in the accumulator
   if (!acc[walletId]) {
     acc[walletId] = { WALLET_ID: walletId, RISK: 0, RISK_PAID: 0, COMMISSION: 0, EX_RATE: 1 };
   }
-
-  // Process risk and risk_paid
   if (item.TYPE === 'risk') {
     acc[walletId].RISK_PERCENT = item.RISK_PERCENT;
     if ( BET_STATUS === "pending") {
@@ -264,11 +287,7 @@ const consolidated = betData.reduce((acc:any, item:any) => {
     }
     else 
     {
-      // if (amount > 0) {
-      //   acc[walletId].RISK += +amount;
-      // } else {
-        acc[walletId].RISK_PAID = +amount;
-      // }
+      acc[walletId].RISK_PAID = +amount;
     }
     acc[walletId].EX_RATE = item.RISK_EX_RATE;
   }
@@ -284,7 +303,6 @@ const consolidated = betData.reduce((acc:any, item:any) => {
   acc[walletId].PERCENT = item.PERCENT;
   acc[walletId].TYPE = item.TYPE;
 
-  // acc[walletId].TOTAL_EARNINGS = acc[walletId].RISK_PAID < 0 ? parseFloat(acc[walletId].RISK_PAID + acc[walletId].COMMISSION).toFixed(2) : parseFloat(acc[walletId].RISK + acc[walletId].COMMISSION).toFixed(2) ;
   acc[walletId].TOTAL_EARNINGS = parseFloat(acc[walletId].RISK_PAID + acc[walletId].COMMISSION).toFixed(2) ;
   if (acc[walletId].EX_RATE == 0 ) {
     acc[walletId].EX_RATE = 1.0;
@@ -293,34 +311,29 @@ const consolidated = betData.reduce((acc:any, item:any) => {
   
   return acc;
 }, {});
-
 this.dataSource2 = Object.values(consolidated).filter((item:any) => {
   return !(item.RISK === '0' && item.RISK_PAID === '0' && item.COMMISSION === '0');
 }) as BetInfos[];
-
 console.log(this.dataSource2);
-
   this.resultsLength = this.dataSource1.length;
   this.isSearchResult = true;
-
   }
-    // Handle row click and pass the bet ID to the API
-  onRowClick(row: any,index: number): void {
+  onRowClick(row: any,index: number,currentPage: number): void {
     const betId = row.ID;
     this.selectedRowIndex =index;
-    this.cdr.detectChanges(); 
-    this.fetchBetDetails(betId);
+  //  this.cdr.detectChanges(); 
+    this.fetchBetDetails(betId,currentPage);
   }
-
-  // Fetch details of the clicked bet
-  fetchBetDetails(betId: string): void {
+  fetchBetDetails(betId: string,currentPage:number): void {
     const searchUrl = `${this.requestEP}?BET_ID=${betId}`;
     let resp = this.apiService.send2ServerRelative(searchUrl, true);
     resp.subscribe((data:any) => {
-
       if (data.status == 'ok') {
         this.processApiResponse(data.result);
+        this.dataSource5.paginator = this.paginator; // Ensure paginator is linked to the data source
+        this.paginator.pageIndex = currentPage; // Reset paginator index
         this.cdr.detectChanges();
+        this.isSearchResult = false;
       }
     });
   }
@@ -354,8 +367,6 @@ export interface RecentBets{
   PRICE_MATCHED: number,
   SIZE:number
 }
-
-
 
 
 
