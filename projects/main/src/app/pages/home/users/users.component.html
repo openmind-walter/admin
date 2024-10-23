@@ -7,8 +7,8 @@
           [formControl]="selectedParent"
         >
         @for (parent of parents; track $index) {
-          <mat-button-toggle [value]="parent.ID" class="d-block">
-            <span class=" f-s-20 f-w-500">
+          <mat-button-toggle [value]="parent.ID" class="">
+            <span class="d-block f-s-20 f-w-500">
               {{ parent.NAME }}
             </span>
             <span class="">
@@ -122,14 +122,14 @@
                     @if (selectedRow == row.ID) {
                       <form class="justify-content-center m-t-8">
                       <mat-form-field appearance="outline" class="m-r-8" color="primary">
-                          <input matInput type="number" placeholder="amount" formControlName="amount" required/>
+                          <input matInput type="number" placeholder="amount" formControlName="amount" (mouseenter)="clear()" required/>
                       </mat-form-field>
                       <mat-form-field appearance="outline" class="m-r-8" color="primary">
-                          <input class="f-s-8" matInput type="text" placeholder="Add Note" formControlName="description" required/>
+                          <input class="f-s-8" matInput type="text" placeholder="Add Note" formControlName="description"  required/>
                       </mat-form-field>
 
                        <mat-form-field appearance="outline" class="" color="primary">
-                            <input matInput type="password" placeholder="password" formControlName="password" required=""/>
+                            <input matInput type="password" placeholder="password" formControlName="password" (mouseenter)="clear()" required=""/>
                         </mat-form-field>
                          <div class="f-s-14 d-flex">
                             <button mat-icon-button class="d-flex align-items-center justify-content-center m-r-15 " color="primary" (click)="transfer(row.WALLET_ID)">
