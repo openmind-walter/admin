@@ -11,10 +11,10 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
-import { TablerIconsModule } from 'angular-tabler-icons';
 import { MaterialModule } from '../../../../material.module';
 import {MatListModule} from '@angular/material/list';
 import { CountryList } from '../../../settings/supported-countries/countries-table/countries-table.component';
+import { TablerIconsModule } from 'angular-tabler-icons';
 
 @Component({
   selector: 'countries/:ID',
@@ -30,8 +30,8 @@ import { CountryList } from '../../../settings/supported-countries/countries-tab
     ReactiveFormsModule,
     MatInputModule,
     MatButton,
-    MaterialModule,
     TablerIconsModule,
+    MaterialModule,
     MatListModule,
     RouterLink
   ],
@@ -49,9 +49,9 @@ export class CountriesComponent implements OnInit{
     countries:CountryList[]=[];
     data:CountryList[]=[];
     isAllSelected: boolean=false;
-   
+    isLoadingResults = true;
+    isRateLimitReached = false;
     constructor(private apiService: ApiService, private router: Router,  private activatedRoute: ActivatedRoute) {}
-
     ngOnInit(): void {
       this.fetch(); 
       this.wlID = this.activatedRoute.snapshot.params['ID'];
@@ -81,37 +81,62 @@ export class CountriesComponent implements OnInit{
       } else {
         path = `${this.requestEP}/delete`;
       }
-  
+
+      this.isLoadingResults = true;
+      this.isRateLimitReached = false;
       let resp = this.apiService.send2ServerRelative(
         path,
         true,
         body,
       );
       resp.subscribe((data) => {
-        if (data.status == 'ok')
-            this.fetchWlCountries(this.wlID);
+        this.isLoadingResults = false; 
+        if (data.status == 'ok'){
+          this.fetchWlCountries(this.wlID);
+        }
+        else if (data.status === 'rate_limit_reached') {
+          this.isRateLimitReached = true;
+        }
 
+      },(error) => {
+        this.isLoadingResults = false;
+        this.isRateLimitReached = true; 
       });
       
     }
       async fetch() {
+        this.isLoadingResults = true; 
+        this.isRateLimitReached = false;
         let resp = this.apiService.send2ServerRelative(this.countryEP);
         resp.subscribe((data) => {
+          this.isLoadingResults = false;
           if (data.status == 'ok') {
             this.countries = data.result;
+          } else if (data.status === 'rate_limit_reached') {
+            this.isRateLimitReached = true;
           }
+        },(error) => {
+          this.isLoadingResults = false;
+          this.isRateLimitReached = true;
         });
       }
 
       fetchWlCountries(id: number) {
-         //fetch white label countries if there are already linked
+        this.isLoadingResults = true;
+        this.isRateLimitReached = false;
          let resp = this.apiService.send2ServerRelative(`${this.requestEP}/${id}`);
          resp.subscribe(async(data) => {
+          this.isLoadingResults = false;
            if (data.status == 'ok') {
              this.wlCountries = data.result;
              await this.updateCountryList();
-           }
-         });
+           }else if (data.status === 'rate_limit_reached') {
+            this.isRateLimitReached = true;
+          }
+         },(error) => {
+          this.isLoadingResults = false;
+          this.isRateLimitReached = true; 
+        });
       }
 
       async updateCountryList() {
@@ -153,16 +178,24 @@ export class CountriesComponent implements OnInit{
         } else {
           path = `${this.requestEP}/delete`;
         }
-    
+        this.isLoadingResults = true;
+        this.isRateLimitReached = false;
         let resp = this.apiService.send2ServerRelative(
           path,
           true,
           body,
         );
         resp.subscribe((data) => {
-          if (data.status == 'ok')
-             this.fetchWlCountries(this.wlID);
+          this.isLoadingResults = false;
+          if (data.status == 'ok'){
+            this.fetchWlCountries(this.wlID);
+          } else if (data.status === 'rate_limit_reached') {
+            this.isRateLimitReached = true;
+          }
 
+        },(error) => {
+          this.isLoadingResults = false;
+          this.isRateLimitReached = true; 
         });
       }
     

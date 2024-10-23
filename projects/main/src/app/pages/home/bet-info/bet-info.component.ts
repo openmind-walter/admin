@@ -44,7 +44,8 @@ export class BetInfoComponent implements OnInit{
   // accordion = viewChild.required(MatAccordion);
   searchParam = new FormControl('');
   requestEP = 'get_bet_risk_info';
-  requestBetByDateUrl = 'get_bets'
+  requestBetByDateUrl = 'get_bets';
+  requestBetByUserNameUrl = 'get_bets_by_username';
   dataSource1: BetInfos[] = [];
   dataSource2: BetInfos[] = [];
   dataSource3: BetInfos[] = [];
@@ -52,7 +53,7 @@ export class BetInfoComponent implements OnInit{
   displayedColumns1: string[] = ['bet_id', 'name','role_name', 'stake', 'odds', 'profit', 'commission', 'pl', 'status'];
   displayedColumns2: string[] = ['name', 'role_name', 'c',  'commission', 'r', 'risk_paid', 'ex_rate', 'total_earnings'];
   dataSource5: MatTableDataSource<RecentBets> = new MatTableDataSource();
-  displayedColumns3: string[] = ['id',  'size', 'odds', 'odds_matched', 'bf_size'];
+  displayedColumns3: string[] = ['id',  'size', 'odds', 'odds_matched', 'bf_size','name'];
   selectedRowIndex: number | null = null;
   dateControl = new FormControl<Date | null>(null);
   selectedDate = new FormControl();
@@ -111,7 +112,6 @@ export class BetInfoComponent implements OnInit{
       });
   }
 
-
   fetch(
     url: string,
     sort: string,
@@ -140,9 +140,29 @@ export class BetInfoComponent implements OnInit{
     }
   }
 
+  searchByUserName() {
+    const searchValue = this.searchParam.value;
+    console.log('Search value:', searchValue);
+    // Add your logic here to handle the search or fetch action
+    if (searchValue) {
+      this.searchByName();
+    }
+  }
   async search() {
     const betId = this.searchParam.value;
     const searchUrl = `${this.requestEP}?BET_ID=${betId}`;
+    let resp = this.apiService.send2ServerRelative(searchUrl, true);
+    resp.subscribe((data:any) => {
+      if (data.status == 'ok') {
+        this.processApiResponse(data.result);
+        this.cdr.detectChanges();
+      }
+    });
+  }
+  async searchByName() {
+    var userName = this.searchParam.value;
+    const encodedUserName = encodeURIComponent(userName?);
+    const searchUrl = `${this.requestBetByUserNameUrl}?USERNAME=${encodedUserName}`;
     let resp = this.apiService.send2ServerRelative(searchUrl, true);
     resp.subscribe((data:any) => {
       if (data.status == 'ok') {
@@ -365,7 +385,8 @@ export interface RecentBets{
   BF_SIZE:number,
   PRICE:number,
   PRICE_MATCHED: number,
-  SIZE:number
+  SIZE:number,
+  NAME: string,
 }
 
 
