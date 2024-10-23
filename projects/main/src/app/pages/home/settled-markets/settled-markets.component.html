@@ -78,13 +78,7 @@
             MARKET
           </th>
           <td mat-cell *matCellDef="let row">
-            <a  aria-label="expand row" (click)="
-                expandedElement = expandedElement === row ? null : row;
-                getMarketDetails(row.MARKET_ID);
-                $event.stopPropagation()
-              ">
               {{ row.EVENT_NAME }}
-            </a>
           </td>
         </ng-container>
 
@@ -168,7 +162,9 @@
         <tr mat-header-row *matHeaderRowDef="columnsToDisplayWithExpand"></tr>
         <tr mat-row *matRowDef="let element; columns: columnsToDisplayWithExpand" class="example-element-row"
             [class.example-expanded-row]="expandedElement === element" (click)="
-            expandedElement = expandedElement === element ? null : element
+            expandedElement = expandedElement === element ? null : element;
+             getMarketDetails(element.MARKET_ID);
+              $event.stopPropagation();
           "></tr>
         <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="example-detail-row" [hidden]="row !== expandedElement"></tr>
       </table>
