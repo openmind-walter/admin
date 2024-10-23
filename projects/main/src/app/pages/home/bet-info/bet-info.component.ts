@@ -50,7 +50,7 @@ export class BetInfoComponent implements OnInit{
   dataSource2: BetInfos[] = [];
   dataSource3: BetInfos[] = [];
   dataSource4: BetInfos[] = [];
-  displayedColumns1: string[] = ['bet_id', 'name','role_name', 'stake', 'odds', 'profit', 'commission', 'pl', 'status'];
+  displayedColumns1: string[] = ['bet_id', 'side','name','role_name', 'stake', 'odds', 'profit', 'commission', 'pl', 'status'];
   displayedColumns2: string[] = ['name', 'role_name', 'c',  'commission', 'r', 'risk_paid', 'ex_rate', 'total_earnings'];
   dataSource5: MatTableDataSource<RecentBets> = new MatTableDataSource();
   displayedColumns3: string[] = ['id',  'size', 'odds', 'odds_matched', 'bf_size','name'];
@@ -161,8 +161,7 @@ export class BetInfoComponent implements OnInit{
   }
   async searchByName() {
     var userName = this.searchParam.value;
-    const encodedUserName = encodeURIComponent(userName?);
-    const searchUrl = `${this.requestBetByUserNameUrl}?USERNAME=${encodedUserName}`;
+    const searchUrl = `${this.requestBetByUserNameUrl}?USERNAME=${userName}`;
     let resp = this.apiService.send2ServerRelative(searchUrl, true);
     resp.subscribe((data:any) => {
       if (data.status == 'ok') {
@@ -225,6 +224,8 @@ export class BetInfoComponent implements OnInit{
   processApiResponse(betData: any) {
     var BET_STATUS = "unknown" ;
     this.dataSource1 = this.get_item(betData, 'bet').map((item: any) => {
+      console.log(item);
+      console.log(item);
       var stake = -item.AMOUNT;
       var profit = +item.AMOUNT;
       this.wallet_id = item.WALLET_ID;
@@ -282,6 +283,7 @@ export class BetInfoComponent implements OnInit{
         PL: netProfit,
         STATUS: status,
         TYPE: item.TYPE,
+        SIDE:item.SIDE,
         TOTAL_EARNINGS: netProfit,
         STAKE: stake,
         PRICE: item.PRICE,
@@ -373,6 +375,7 @@ export interface BetInfos {
   PL: any,
   STATUS: any,
   TYPE: any,
+  SIDE: 'BACK' | 'LAY',
   NAME: string,
   ROLE_NAME: string,
   PERCENT: number,
