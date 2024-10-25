@@ -217,12 +217,12 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
     md = this.data.filter(item => item.MARKET_ID === market_id);
 
    md.forEach(item => {
-     item.MASTER_RISK = item.RISK_ROLE.master? item.RISK_ROLE.master : 0.00
-     item.SUPER_MASTER_RISK = item.RISK_ROLE.super_master? item.RISK_ROLE.super_master : 0.00
-     item.ADMIN_RISK = item.RISK_ROLE.admin? item.RISK_ROLE.admin : 0.00
-     item.SUPER_ADMIN_RISK = item.RISK_ROLE.super_admin? item.RISK_ROLE.super_admin : 0.00
+     item.MASTER_RISK = item?.RISK_ROLE?.master? item.RISK_ROLE.master : 0.00
+     item.SUPER_MASTER_RISK = item?.RISK_ROLE?.super_master? item.RISK_ROLE.super_master : 0.00
+     item.ADMIN_RISK = item?.RISK_ROLE?.admin? item.RISK_ROLE.admin : 0.00
+     item.SUPER_ADMIN_RISK = item?.RISK_ROLE?.super_admin? item.RISK_ROLE.super_admin : 0.00
 
-     let totalRisk = Object.values(item.RISK_ROLE).reduce((acc, cur) => acc + cur, 0);
+     let totalRisk = item.RISK_ROLE? Object.values(item.RISK_ROLE).reduce((acc, cur) => acc + cur, 0) : 0.00;
      let netPnl = item.PNL - totalRisk;
 
      item.TOTAL_RISK = totalRisk;
