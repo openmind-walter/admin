@@ -100,13 +100,7 @@
             Description
           </th>
           <td mat-cell *matCellDef="let row">
-            @if (row.DESCRIPTION == 'transfer') {
               {{row.TRANSFER_DESCRIPTION}}
-            } @else {
-              {{ row.EVENT_NAME }}..{{row.MARKET_NAME}}..{{row.RUNNER_NAME}}
-              <span class="f-w-600">{{row.SIDE}}</span>
-            }
-
           </td>
         </ng-container>
         <ng-container matColumnDef="size">

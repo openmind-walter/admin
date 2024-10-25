@@ -1,15 +1,11 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { MaterialModule } from '../../../../material.module';
-import { CommonModule } from '@angular/common';
-import { MarketDetail } from '../live-markets.component';
-import {
-  ApiResponse,
-  ApiService,
-} from '../../../../../../../shared/src/lib/services/api.service';
-import { Router, RouterLink } from '@angular/router';
-import { FormControl } from '@angular/forms';
-import { ReactiveFormsModule } from '@angular/forms';
-import { MatInputModule } from '@angular/material/input';
+import {Component, Input, OnInit} from '@angular/core';
+import {MaterialModule} from '../../../../material.module';
+import {CommonModule} from '@angular/common';
+import {MarketDetail} from '../live-markets.component';
+import {ApiService,} from '../../../../../../../shared/src/lib/services/api.service';
+import {Router} from '@angular/router';
+import {FormControl, ReactiveFormsModule} from '@angular/forms';
+import {MatInputModule} from '@angular/material/input';
 
 
 @Component({
@@ -30,10 +26,13 @@ export class MDetailComponent implements OnInit{
     marketDetails: MarketDetail[] = [];
     selectedTab= new FormControl('selection');
     uData:any;
-    childrens: ChildUser[];
+    children: ChildUser[];
     maxProfit: number;
     maxRisk: number;
-
+    activeUserId:string;
+    activeUserName:string;
+    parents: ChildUser[] = [];
+    showBackArrow = false;
     constructor(
       private apiService: ApiService,
       private router: Router,
@@ -43,8 +42,7 @@ export class MDetailComponent implements OnInit{
     displayedColumns: string[] = ['selection_name', 'child_pnl', 'pnl', 'risk'];
 
     ngOnInit(): void {
-      let u = this.apiService.getUserData();
-      this.uData=u;
+      this.uData = this.apiService.getUserData();
     }
     getMarketDetails(marketId: string, userId: string) {
       let resp = this.apiService.send2ServerRelative(`${this.requestEP}/live_details/${marketId}/${userId}`);
@@ -59,28 +57,41 @@ export class MDetailComponent implements OnInit{
 
     }
 
-    getChildrens(marketId:string, userId:string) {
+    getChildren(marketId:string, userId:string, username: string) {
       let resp = this.apiService.send2ServerRelative(`${this.requestEP}/child_users/${marketId}/${userId}`);
       resp.subscribe((data) => {
         if (data.status == 'ok') {
-           this.childrens = data.result;
+           this.children = data.result;
+           this.activeUserId= userId;
+           this.activeUserName= username;
+           let parent = {ID: userId, USERNAME: username} as ChildUser;
+           this.parents = [...this.parents, parent];
         }
       });
     }
 
-    updateDetails(userId: string) {
+    updateDetails(userId: string, userName:string) {
       this.getMarketDetails(this.marketId, userId);
-      this.getChildrens(this.marketId, userId)
+      this.getChildren(this.marketId, userId, userName);
+      this.showBackArrow = true;
     }
 
+    back() {
+      let updatedParent = this.parents.slice(0, (this.parents.findIndex(item => item.ID == this.activeUserId)));
+      this.parents = updatedParent;
+      let u = updatedParent.pop() as ChildUser;
+
+      this.getMarketDetails(this.marketId, u.ID);
+      this.getChildren(this.marketId, u.ID, u.USERNAME)
+    }
     switchTab() {
       if(this.selectedTab.value == 'account') {
-        this.getChildrens(this.marketId, this.uData.ID);
+        this.getChildren(this.marketId, this.uData.ID, this.uData.NAME);
         this.getMarketDetails(this.marketId, this.uData.ID);
-
       } else {
-        this.getMarketDetails(this.marketId, this.uData.ID)
+        this.getMarketDetails(this.marketId, this.uData.ID);
       }
+      this.showBackArrow = false;
 
     }
 }

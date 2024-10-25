@@ -60,7 +60,7 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
 
   requestEP = 'reports';
   data: Market[] = [];
-  columnsToDisplay = ['event_name']; 
+  columnsToDisplay = ['event_name'];
   columnsToDisplayWithExpand = [...this.columnsToDisplay, 'expand'];
   expandedElement: MarketDetail | null = null;
   marketDetails: MarketDetail[] = [];
@@ -125,8 +125,9 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
       }
     });
   }
-  
+
   async refreshData() {
+    this.selectedSport.setValue('');
     this.fetchCount();
     merge(this.sort.sortChange,this.paginator.page)
       .pipe(
@@ -189,7 +190,7 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
       if (data.status == 'ok') {
         this.data = data.result;
         this.filteredResult = true;
-      } 
+      }
     });
 
   }
@@ -205,7 +206,7 @@ export interface Market {
     SETTLED_ON: string,
     SPORT: string
   }
-  
+
   export interface MarketDetail {
     SELECTION_NAME: string,
     CHILD_PNL: number,

@@ -6,7 +6,20 @@
 </mat-button-toggle-group>
 
     <div class="p-b-20" style="background-color: #2a3447;">
-      <mat-card-title class="text-center" style="color: white;">Totals</mat-card-title>
+      <mat-card-title class="text-center align-items-center" style="color: white;">
+        @if (selectedTab.value == 'account') {
+          <span class="f-w-500">
+            @if(showBackArrow) {
+              <a class="m-r-8" (click)="back()"><mat-icon style="color: white">arrow_upward</mat-icon></a>
+            }
+            {{activeUserName}}
+          </span>
+<!--          <span class="col f-w-500">Max Profit:<span>{{ maxProfit | number: "1.2-2" }}</span></span>-->
+<!--          <span class="col f-w-500">Max Risk:<span>{{ maxRisk | number: "1.2-2" }}</span></span>-->
+        } @else {
+          Totals
+        }
+      </mat-card-title>
     </div>
     <div class="position-relative">
       <mat-divider></mat-divider>
@@ -61,66 +74,66 @@
 
     @if (selectedTab.value == 'account') {
     <mat-accordion multi>
-      @for(user of childrens; track user ) {
+      @for(user of children; track user ) {
         <mat-expansion-panel>
           <mat-expansion-panel-header style="background-color: lightgray;">
             <div class="row align-items-center">
-              <span class="col f-w-500"><a (click)="updateDetails(user.ID)">{{user.USERNAME}}</a></span>
-              <span class="col f-w-500">Max Profit:<span>{{ maxProfit }}</span></span>
-              <span class="col f-w-500">Max Risk:<span>{{ maxRisk }}</span></span>
+              <span class="col f-w-500"><a  (click)="updateDetails(user.ID, user.USERNAME)">{{user.USERNAME}}</a></span>
+              <span class="col f-w-500">Max Profit:<span>{{ maxProfit | number: "1.2-2" }}</span></span>
+              <span class="col f-w-500">Max Risk:<span>{{ maxRisk | number: "1.2-2" }}</span></span>
             </div>
             <!-- <mat-panel-description>
             </mat-panel-description> -->
           </mat-expansion-panel-header>
 
-          <div>
-            <table mat-table [dataSource]="data" id="market-detail">
-              <ng-container matColumnDef="selection_name">
-                <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-                  Selection Name
-                </th>
-                <td mat-cell *matCellDef="let row">
-                  {{ row.SELECTION_NAME }}
-                </td>
-              </ng-container>
+<!--          <div>-->
+<!--            <table mat-table [dataSource]="data" id="market-detail">-->
+<!--              <ng-container matColumnDef="selection_name">-->
+<!--                <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
+<!--                  Selection Name-->
+<!--                </th>-->
+<!--                <td mat-cell *matCellDef="let row">-->
+<!--                  {{ row.SELECTION_NAME }}-->
+<!--                </td>-->
+<!--              </ng-container>-->
 
-              <ng-container matColumnDef="child_pnl">
-                <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-                  Child Profit & Loss
-                </th>
-                <td mat-cell *matCellDef="let row">
-                  <span>
-                    {{ row.CHILD_PNL | number: "1.2-2" }}
-                  </span>
-                </td>
-              </ng-container>
+<!--              <ng-container matColumnDef="child_pnl">-->
+<!--                <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
+<!--                  Child Profit & Loss-->
+<!--                </th>-->
+<!--                <td mat-cell *matCellDef="let row">-->
+<!--                  <span>-->
+<!--                    {{ row.CHILD_PNL | number: "1.2-2" }}-->
+<!--                  </span>-->
+<!--                </td>-->
+<!--              </ng-container>-->
 
-              <ng-container matColumnDef="pnl">
-                <th mat-header-cell *matHeaderCellDef  class="f-w-600 mat-subtitle-1 f-s-16">
-                  Profit & Loss
-                </th>
-                <td mat-cell *matCellDef="let row">
-                  <span>
-                    {{ (row.CHILD_PNL - row.RISK) | number: "1.2-2" }}
-                  </span>
-                </td>
-              </ng-container>
+<!--              <ng-container matColumnDef="pnl">-->
+<!--                <th mat-header-cell *matHeaderCellDef  class="f-w-600 mat-subtitle-1 f-s-16">-->
+<!--                  Profit & Loss-->
+<!--                </th>-->
+<!--                <td mat-cell *matCellDef="let row">-->
+<!--                  <span>-->
+<!--                    {{ (row.CHILD_PNL - row.RISK) | number: "1.2-2" }}-->
+<!--                  </span>-->
+<!--                </td>-->
+<!--              </ng-container>-->
 
-              <ng-container matColumnDef="risk">
-                <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-                  Risk
-                </th>
-                <td mat-cell *matCellDef="let row">
-                  <span>
-                    {{ row.RISK | number: "1.2-2" }}
-                  </span>
-                </td>
-              </ng-container>
+<!--              <ng-container matColumnDef="risk">-->
+<!--                <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
+<!--                  Risk-->
+<!--                </th>-->
+<!--                <td mat-cell *matCellDef="let row">-->
+<!--                  <span>-->
+<!--                    {{ row.RISK | number: "1.2-2" }}-->
+<!--                  </span>-->
+<!--                </td>-->
+<!--              </ng-container>-->
 
-              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-              <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-            </table>
-          </div>
+<!--              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>-->
+<!--              <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>-->
+<!--            </table>-->
+<!--          </div>-->
 
         </mat-expansion-panel>
       }
