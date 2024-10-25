@@ -48,11 +48,10 @@ export class SportsComponent implements OnInit{
     wlSports: WhiteLabelSport[] = [];
     sports: SportList[]=[];
     data: SportList[]=[];
-
-    
-
+    isAllSelected: boolean=false;
+    isLoadingResults = true;
+    isRateLimitReached = false;
     constructor(private apiService: ApiService, private router: Router,  private activatedRoute: ActivatedRoute) {}
-
     ngOnInit(): void {
       this.fetch(); 
       this.wlID = this.activatedRoute.snapshot.params['ID'];
@@ -62,25 +61,78 @@ export class SportsComponent implements OnInit{
       this.fetchWlSports(this.wlID);
 
     }
+    onSelectAllChange(event: any): void {
+      const isChecked = event.checked; 
+      this.data.forEach(sport => {
+        sport.IS_ACTIVE = isChecked;
+      });
+      this.isAllSelected = isChecked;
+      const selectedSportIds = this.data.map(sport => sport.SPORT_ID);
+      const stringRepresentation = `{${selectedSportIds.join(',')}}`;
+      let body = {
+        WHITE_LABEL_ID: this.wlID,
+        SPORT_IDS: stringRepresentation,
+      };
+  
+      let path = '';
+      if (event.checked) {
+        path = `${this.requestEP}`;
+      } else {
+        path = `${this.requestEP}/delete`;
+      }
+      this.isLoadingResults = true;
+      this.isRateLimitReached = false;
+      let resp = this.apiService.send2ServerRelative(
+        path,
+        true,
+        body,
+      );
+      resp.subscribe((data) => {
+        if (data.status == 'ok'){
+          this.fetchWlSports(this.wlID);
+        }   else if (data.status === 'rate_limit_reached') {
+          this.isRateLimitReached = true;
+        }
+           
+      },(error) => {
+        this.isLoadingResults = false;
+        this.isRateLimitReached = true; 
+      });
+      
+    }
 
       async fetch() {
+        this.isLoadingResults = true; 
+        this.isRateLimitReached = false;
         let resp = this.apiService.send2ServerRelative(this.sportEP);
         resp.subscribe((data) => {
           if (data.status == 'ok') {
             this.sports = data.result;
+          } else if (data.status === 'rate_limit_reached') {
+            this.isRateLimitReached = true;
           }
+        },(error) => {
+          this.isLoadingResults = false;
+          this.isRateLimitReached = true;
         });
       }
 
       fetchWlSports(id: number) {
-         //fetch white label sports if there are already linked
+        this.isLoadingResults = true;
+        this.isRateLimitReached = false;
          let resp = this.apiService.send2ServerRelative(`${this.requestEP}/${id}`);
          resp.subscribe(async(data) => {
+          this.isLoadingResults = false;
            if (data.status == 'ok') {
              this.wlSports = data.result;
              await this.updateSportList();
-           }
-         });
+           }else if (data.status === 'rate_limit_reached') {
+            this.isRateLimitReached = true;
+          }
+         },(error) => {
+          this.isLoadingResults = false;
+          this.isRateLimitReached = true; 
+        });
       }
 
       async updateSportList() {
@@ -91,12 +143,33 @@ export class SportsComponent implements OnInit{
         }));
       
         this.data=mapedSports;
+        const allSelected = this.data.some((sport: any) => sport.IS_ACTIVE !== true);
+            
+        if(!allSelected){
+          this.isAllSelected=true
+        }else{
+          this.isAllSelected =false
+        }
       }
 
       onCheckBoxClick(sportId: string, event: any) {
+        const isChecked = event.checked;
+        this.isAllSelected = isChecked;
+     
+        const sport = this.data.find(s => s.SPORT_ID === sportId);
+       
+        this.isAllSelected = isChecked;
+        const selectedSportIds = this.data.filter(sport=>sport.SPORT_ID===sportId).map(sport => sport.SPORT_ID);
+        const stringRepresentation = `{${selectedSportIds.join(',')}}`;
+       
+        if (sport) {
+          sport.IS_ACTIVE = isChecked;
+        }
+
+        this.isAllSelected = this.data.every(s => s.IS_ACTIVE);
         let body = {
           WHITE_LABEL_ID: this.wlID,
-          SPORT_ID: sportId,
+          SPORT_IDS: stringRepresentation,
         };
     
         let path = '';
@@ -105,16 +178,23 @@ export class SportsComponent implements OnInit{
         } else {
           path = `${this.requestEP}/delete`;
         }
-    
+        this.isLoadingResults = true;
+        this.isRateLimitReached = false;
         let resp = this.apiService.send2ServerRelative(
           path,
           true,
           body,
         );
         resp.subscribe((data) => {
-          if (data.status == 'ok')
-             this.fetchWlSports(this.wlID);
-
+          this.isLoadingResults = false;
+          if (data.status == 'ok'){
+            this.fetchWlSports(this.wlID);
+          }else if (data.status === 'rate_limit_reached') {
+            this.isRateLimitReached = true;
+          }
+        },(error) => {
+          this.isLoadingResults = false;
+          this.isRateLimitReached = true; 
         });
       }
 }

@@ -96,7 +96,11 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
     resp.subscribe((data) => {
       if (data.status == 'ok') {
          this.sports = data.result
-         this.selectedSport.setValue(data.result[0]['SPORT'])
+         if (data.result && data.result.length > 0 && data.result[0].hasOwnProperty('SPORT')) {
+          this.selectedSport.setValue(data.result[0]['SPORT']);
+        } else {
+          console.error("Error: SPORT property not found or result is empty.");
+        }
          this.refreshData();
       }
     });
