@@ -1,7 +1,7 @@
 
- <div class="d-flex betkit-table-container table-responsive-sm">
+ <div class="d-block betkit-table-container table-responsive-sm">
     <!-- <button mat-stroked-button (click)="exportTable()">Download CSV</button> -->
-   <div class="col-10">
+   <div class="col-12">
      <table mat-table [dataSource]="data" class="custom-table">
        <ng-container matColumnDef="username">
          <th mat-header-cell *matHeaderCellDef  class="f-w-600 mat-subtitle-1 f-s-16">
@@ -136,37 +136,41 @@
    </div>
 
 
-   <div class="col-2">
-     <table class="custom-table" >
-       <thead>
-       <tr>
-         <th>Market P&L</th>
-         <th>Own</th>
-       </tr>
-       </thead>
-       <tbody>
-       <tr>
-         <td>Back Subtotal:</td>
-         <td>{{backSubtotal | number: "1.2-2"}}</td>
-       </tr>
-       <tr>
-         <td>Lay Subtotal:</td>
-         <td>{{laySubtotal | number: "1.2-2"}}</td>
-       </tr>
-       <tr>
-         <td>Market Subtotal:</td>
-         <td>{{marketSubtotal | number: "1.2-2"}}</td>
-       </tr>
-       <tr>
-         <td>Commission:</td>
-         <td>{{totalCommission | number: "1.2-2"}}</td>
-       </tr>
+   <div class="d-flex justify-content-between">
+     <div class=""></div>
+     <div class="col-6 text-right">
+       <table class="custom-table" >
+         <thead>
+         <tr>
+           <th>Market P&L</th>
+           <th>Own</th>
+         </tr>
+         </thead>
+         <tbody>
+         <tr>
+           <td>Back Subtotal:</td>
+           <td>{{backSubtotal | number: "1.2-2"}}</td>
+         </tr>
+         <tr>
+           <td>Lay Subtotal:</td>
+           <td>{{laySubtotal | number: "1.2-2"}}</td>
+         </tr>
+         <tr>
+           <td>Market Subtotal:</td>
+           <td>{{marketSubtotal | number: "1.2-2"}}</td>
+         </tr>
+         <tr>
+           <td>Commission:</td>
+           <td>{{totalCommission | number: "1.2-2"}}</td>
+         </tr>
 
-       <tr>
-         <td>Net Market Total:</td>
-         <td>{{netMarketTotal | number: "1.2-2"}}</td>
-       </tr>
-       </tbody>
-     </table>
+         <tr>
+           <td>Net Market Total:</td>
+           <td>{{netMarketTotal | number: "1.2-2"}}</td>
+         </tr>
+         </tbody>
+       </table>
+     </div>
    </div>
+
    </div>

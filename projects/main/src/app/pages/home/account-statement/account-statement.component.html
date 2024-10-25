@@ -2,10 +2,19 @@
   <div class="p-24">
     <div class="row justify-content-between">
       <div class="col-4 align-items-center">
-        <mat-card-title>{{username ? username : uData.NAME}}</mat-card-title>
+        <mat-card-title>
+          @if (username) {
+            <span class="d-block">{{username}}</span>
+            <span>{{userCurrency}}${{userBalance | number: "1.2-2"}}</span>
+          } @else {
+            <span class="d-block">{{parentUser.NAME}}</span>
+            <span>{{parentUser.CURRENCY}}${{parentUser.BALANCE | number:"1.2-2"}}</span>
+          }
+
+        </mat-card-title>
 
         @if (userId) {
-          <button mat-stroked-button (click)="goBack()"><mat-icon> keyboard_backspace </mat-icon>Back</button>
+          <button class="m-t-8" mat-stroked-button (click)="goBack()"><mat-icon> keyboard_backspace </mat-icon>Back</button>
         }
       </div>
 

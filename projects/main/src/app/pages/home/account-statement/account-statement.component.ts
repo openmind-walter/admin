@@ -41,6 +41,8 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
   walletId: any;
   username: any;
   userId: any;
+  userCurrency: any;
+  userBalance: any;
   parentUser: User;
   readonly range = new FormGroup({
     dateFrom: new FormControl<Date | null>(null),
@@ -61,6 +63,8 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
       this.userId = p.get('id');
       this.walletId = p.get('walletId');
       this.username = p.get('name');
+      this.userCurrency = p.get('currency');
+      this.userBalance = p.get('balance');
     });
 
     let resp = this.apiService.send2ServerRelative(
@@ -73,6 +77,8 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
       }
     });
   }
+
+
 
   setDateInterval() {
     const currentDate = new Date();

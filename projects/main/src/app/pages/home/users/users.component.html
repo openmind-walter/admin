@@ -176,7 +176,7 @@
                     P
                   </button>
 
-                    <button mat-icon-button class="d-flex align-items-center justify-content-center f-s-14" [routerLink]="['/home/account-statement']" [queryParams]="{ id: row.ID, walletId:row.WALLET_ID, name: row.NAME }" matTooltip="Account Statement">
+                    <button mat-icon-button class="d-flex align-items-center justify-content-center f-s-14" [routerLink]="['/home/account-statement']" [queryParams]="{ id: row.ID, walletId:row.WALLET_ID, name: row.NAME, balance: row.BALANCE, currency: row.CURRENCY }" matTooltip="Account Statement">
                       A
                     </button>
                   }
