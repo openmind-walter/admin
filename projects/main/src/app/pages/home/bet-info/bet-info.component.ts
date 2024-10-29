@@ -381,7 +381,7 @@ console.log(this.dataSource2);
   updateExposure(): void {
    
     const betIdsParam = this.selectedBetIds.join(',');
-    const url = `https://dev-feed-rust.bookiekit.net/risk_calculator?BET_IDS=${betIdsParam}`;
+    const url = `https://dev-feed-rust.bookiekit.net/risk_calculator?BET_IDS=0,${betIdsParam}`;
     this.http.get<any>(url).subscribe(response => {
       this.exposureValue = response.EXPOSURE;  
       if(this.exposureValue==null){
