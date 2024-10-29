@@ -230,3 +230,25 @@ mat-form-field.small {
   --mat-form-field-container-height: 30px;
   --mat-form-field-container-vertical-padding: 12px;
 }
+
+.search-container {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+.exposure-container {
+  text-align: center !important;
+  font-weight: bold !important;
+  margin: 0 20px !important;
+}
+
+.select-column {
+  width: 40px !important; /* Adjust width as needed */
+  padding: 0 !important; /* Optional: Reduce padding if necessary */
+}
+.exposure-label {
+  font-weight: bold !important;
+  font-size: 1.3em !important; /* Increase the font size as needed */
+  color: #333; /* Optional: Adjust the color */
+}

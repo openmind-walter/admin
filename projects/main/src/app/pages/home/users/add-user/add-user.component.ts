@@ -310,4 +310,12 @@ export class AddUserComponent implements OnInit{
             }
           })
       }
+
+      goToCommission() {
+        this.router.navigate([`/home/edit-user/${this.user.ID}/commission`]);
+    
+      }
+    goToRiskTaking() {
+      this.router.navigate([`/home/edit-user/${this.user.ID}/risk`]);
+  }
 }

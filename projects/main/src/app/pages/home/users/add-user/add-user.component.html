@@ -96,8 +96,17 @@
                 <input matInput type="number" formControlName="lossLimit" required />
               </mat-form-field>
               }
-
-
+        
+              @if (user!=null) {
+                <div class="f-s-14 d-flex">
+                  <button mat-stroked-button class="d-flex align-items-center justify-content-center" (click)="goToCommission()">
+                    Set Commission
+                  </button>
+                 <button mat-stroked-button class="d-flex align-items-center justify-content-center" (click)="goToRiskTaking()">
+                  Set Risk
+                 </button>
+                </div>
+              }
               }
 
             </div>
