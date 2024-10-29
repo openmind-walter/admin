@@ -19,6 +19,7 @@ import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { HttpClient } from '@angular/common/http';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { environment } from '../../../../../../shared/src/lib/environments/environment';
 @Component({
   selector: 'bet-info',
   standalone: true,
@@ -377,11 +378,11 @@ console.log(this.dataSource2);
     this.updateExposure();
     
   }
-
   updateExposure(): void {
    
     const betIdsParam = this.selectedBetIds.join(',');
-    const url = `https://dev-feed-rust.bookiekit.net/risk_calculator?BET_IDS=0,${betIdsParam}`;
+    const url = `${environment.riskCalculatorURL}?BET_IDS=0,${betIdsParam}`;
+    console.log(url);
     this.http.get<any>(url).subscribe(response => {
       this.exposureValue = response.EXPOSURE;  
       if(this.exposureValue==null){
