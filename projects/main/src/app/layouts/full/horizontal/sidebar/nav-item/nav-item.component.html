@@ -1,8 +1,8 @@
 @if(!item.navCap) {
-<a class="cursor-pointer menuLink" (click)="onItemSelected(item)" [ngClass]="{
+<a  class="cursor-pointer menuLink" (click)="onItemSelected(item)" [ngClass]="{
       activeMenu: item.route ? router.isActive(item.route, true) : false
-    }">
-  <i-tabler class="routeIcon icon-18" name="{{ item.iconName }}"></i-tabler>
+    }"   (contextmenu)=" openInNewTab($event, item)">
+  <!-- <i-tabler class="routeIcon icon-18" name="{{ item.iconName }}"></i-tabler> -->
   {{ item.displayName }}
   @if(item.children && item.children.length) {
   <span class="down-icon d-flex m-l-auto">

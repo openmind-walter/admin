@@ -8,7 +8,7 @@ import {
   EventEmitter,
 } from '@angular/core';
 import { NavItem } from './nav-item';
-import { Router } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import {
   animate,
   state,
@@ -25,7 +25,7 @@ import { NavService } from '../../../../../../../../shared/src/lib/services/nav.
 @Component({
   selector: 'app-nav-item',
   standalone: true,
-  imports: [TranslateModule, TablerIconsModule, MaterialModule, CommonModule],
+  imports: [TranslateModule, TablerIconsModule, MaterialModule, CommonModule,RouterModule],
   templateUrl: './nav-item.component.html',
   styleUrls: [],
   animations: [
@@ -97,4 +97,5 @@ export class AppNavItemComponent implements OnChanges {
       }
     }
   }
+
 }

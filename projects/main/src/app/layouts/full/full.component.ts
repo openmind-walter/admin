@@ -193,4 +193,6 @@ export class FullComponent implements OnInit {
       this.htmlElement.classList.add('light-theme');
     }
   }
+
+  
 }

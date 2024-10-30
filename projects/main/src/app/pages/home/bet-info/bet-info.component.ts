@@ -45,6 +45,7 @@ import { environment } from '../../../../../../shared/src/lib/environments/envir
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BetInfoComponent implements OnInit{
+[x: string]: any;
   selectedBetIds: number[] = [];
   exposureValue: number = 0;
   // accordion = viewChild.required(MatAccordion);
@@ -59,7 +60,7 @@ export class BetInfoComponent implements OnInit{
   displayedColumns1: string[] = ['bet_id', 'side','name','role_name', 'stake', 'odds', 'profit', 'commission', 'pl', 'status'];
   displayedColumns2: string[] = ['name', 'role_name', 'c',  'commission', 'r', 'risk_paid', 'ex_rate', 'total_earnings'];
   dataSource5: MatTableDataSource<RecentBets> = new MatTableDataSource();
-  displayedColumns3: string[] = ['select','id',  'size', 'odds', 'odds_matched', 'bf_size','name'];
+  displayedColumns3: string[] = ['select','id','name', 'size', 'odds', 'odds_matched', 'bf_size'];
   selectedRowIndex: number | null = null;
   dateControl = new FormControl<Date | null>(null);
   selectedDate = new FormControl();
@@ -67,7 +68,7 @@ export class BetInfoComponent implements OnInit{
   maxLength = 100;
   resultsLength = 0;
   itemsPerPage = 10;
-  isLoadingResults = false;
+  isLoadingResults = true;
   isRateLimitReached = false;
   requestRecentBets='get_recent_bets';
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
@@ -168,7 +169,7 @@ export class BetInfoComponent implements OnInit{
   }
   async searchByName() {
     var userName = this.searchParam.value;
-    const searchUrl = `${this.requestBetByUserNameUrl}?USERNAME=${userName}`;
+    const searchUrl = `${this.requestBetByUserNameUrl}/${userName}`;
     let resp = this.apiService.send2ServerRelative(searchUrl, true);
     resp.subscribe((data:any) => {
       if (data.status == 'ok') {
@@ -368,33 +369,31 @@ console.log(this.dataSource2);
   }
 
   onBetSelectionChange(betId: number, isSelected: boolean): void {
-
     if (isSelected) {
       this.selectedBetIds.push(betId);
     } else {
       this.selectedBetIds = this.selectedBetIds.filter(id => id !== betId);
-      
     }
     this.updateExposure();
-    
   }
   updateExposure(): void {
-   
+    this.isLoadingResults = true;
     const betIdsParam = this.selectedBetIds.join(',');
     const url = `${environment.riskCalculatorURL}?BET_IDS=0,${betIdsParam}`;
     console.log(url);
     this.http.get<any>(url).subscribe(response => {
+      this.isLoadingResults=false
       this.exposureValue = response.EXPOSURE;  
       if(this.exposureValue==null){
         this.exposureValue=0
       }
     },
     error => {
+      this.isLoadingResults=false
       console.error('Error fetching exposure data:', error);
       this.exposureValue = 0; 
     }
   );
-
   }
 }
 
@@ -422,11 +421,11 @@ export interface BetInfos {
 
 export interface RecentBets{
   ID: number,
+  NAME: string,
   BF_SIZE:number,
   PRICE:number,
   PRICE_MATCHED: number,
   SIZE:number,
-  NAME: string,
 }
 
 

@@ -5,7 +5,7 @@
 }
 
 @if(!item.navCap && !item.external) {
-<mat-list-item (click)="onItemSelected(item)" [ngClass]="{
+<mat-list-item  (click)="onItemSelected(item)" [ngClass]="{
       'mat-toolbar mat-accent activeMenu': item.route
         ? router.isActive(item.route, true)
         : false,
@@ -23,6 +23,7 @@
   }
 
 </mat-list-item>
+
 }
 
 
