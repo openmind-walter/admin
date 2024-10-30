@@ -379,7 +379,8 @@ export class UsersComponent implements OnInit, AfterViewInit {
           );
           resp.subscribe((data) => {
             if (data.status == 'ok') {
-                window.location.reload();
+                this.cancel();
+                this.refreshData();
             } else {
               this.error = true;
               this.errorMsg = data.result[0];
