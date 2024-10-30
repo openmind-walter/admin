@@ -1,0 +1,107 @@
+<mat-card class="cardWithShadow">
+    <div class="p-24">
+      <div class="row justify-content-between">
+        <div class="col-4 align-items-center">
+          <mat-card-title>Configure risk</mat-card-title>
+        </div>
+  
+      </div>
+    </div>
+    <mat-card-content>
+      <div class="betkit-container m-t-30">
+        <!-- @if(isLoadingResults || isRateLimitReached) {
+        <div class="betkit-loading-shade">
+          @if(isLoadingResults) {
+          <mat-spinner></mat-spinner>
+          }
+          @if(isRateLimitReached) {
+          <div class="betkit-rate-limit-reached">
+            Exchange Rates' API rate limit has been reached. It will be reset in one
+            minute.
+          </div>
+          }
+        </div>
+        } -->
+  
+        <div class="betkit-table-container responsive-table" [formGroup]="riskFG">
+          <table mat-table [dataSource]="activeSports" matSort matSortActive="name" matSortDisableClear
+            matSortDirection="desc">
+  
+            <ng-container matColumnDef="action">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+                Action
+              </th>
+                <td mat-cell *matCellDef="let row">
+                  @if(editingRowIndex == row.SPORT_ID) {
+  
+                    <div class="f-s-14 d-flex">
+                      <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="row.RATE? updateRisk(): setRisk()">
+                        <i-tabler name="check" class="icon-18 d-flex align-items-center"></i-tabler>
+                      </button>
+            
+                      <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="cancelUpdate()">
+                        <i-tabler name="x" class="icon-18 d-flex align-items-center"></i-tabler>
+                      </button>
+                    </div>
+                  }@else {
+                    <div class="f-s-14 d-flex">
+                  <button mat-stroked-button class="d-flex align-items-center justify-content-center" (click)="row.RATE ? updateRow(row): editRow(row)">
+                    {{ row.RATE ? 'Update Risk' : 'Set Risk'}}
+                </button>
+                </div>
+                  }
+  
+                </td>
+              
+                  
+            </ng-container>
+  
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+                Name
+              </th>
+                  <td mat-cell *matCellDef="let row">
+                    {{ row.NAME }}
+                  </td>
+            </ng-container>
+  
+            <ng-container matColumnDef="rate">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
+                Rate
+              </th>
+                <td mat-cell *matCellDef="let row;" class="th-right">
+  
+                  @if(editingRowIndex == row.SPORT_ID) {
+                    <mat-form-field>
+                      <input type="number" matInput placeholder="Rate" formControlName="rate">
+                      @if (riskFG.get('rate')?.errors?.['maxValue']) {
+                        <mat-error>Max allowed value:{{maxAllowedRisk}}</mat-error>
+                      }
+                   </mat-form-field>
+  
+                  } @else{
+                    <span>
+                    {{ row.RATE }}
+                  </span>
+                  }
+                  
+                </td>
+              
+              
+            </ng-container>
+              
+              <ng-container  matColumnDef="add_row">
+                <th mat-header-cell *matHeaderCellDef></th>
+                <td mat-cell *matCellDef="let row"></td>
+              </ng-container>
+            
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+  
+            
+          </table>
+        </div>
+  
+      </div>
+    </mat-card-content>
+  </mat-card>

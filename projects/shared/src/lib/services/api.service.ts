@@ -108,6 +108,9 @@ export class ApiService {
   getURL() {
     return environment.sURL;
   }
+  getRiskCalculatorURL() {
+    return environment.riskCalculatorURL;
+  }
 
   getHeaders(extraHeaders?: Record<string, string | number>): any {
     var oHeaders = new HttpHeaders({

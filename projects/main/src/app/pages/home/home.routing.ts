@@ -23,6 +23,8 @@ import { BetslipComponent } from "./white-label/betslip/betslip.component";
 import { BetInfoComponent } from "./bet-info/bet-info.component";
 import {MarketOverviewComponent} from "./market-overview/market-overview.component";
 import {SettledMarketsComponent} from "./settled-markets/settled-markets.component";
+import { EditUserCommissionComponent } from "./users/edit-user/edit-user-commission/edit-user-commission.componenet";
+import { EditUserRiskComponent } from "./users/edit-user/edit-user-risk/edit-user-risk.componenet";
 
 export const HomeRoutes: Routes = [
     {
@@ -44,6 +46,14 @@ export const HomeRoutes: Routes = [
           {
             path: 'edit-user/:ID',
             component: EditUserComponent,
+          },
+          {
+            path: 'edit-user/:ID/commission',
+            component: EditUserCommissionComponent
+          },
+          {
+            path: 'edit-user/:ID/risk',
+            component: EditUserRiskComponent
           },
           {
             path: 'white-label',

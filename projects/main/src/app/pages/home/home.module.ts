@@ -34,8 +34,9 @@ import { CommissionComponent } from './commission/commission.componenet';
       SettledMarketsComponent,
       ChangePasswordComponent,
       AccountStatementComponent,
-      MarketOverviewComponent
-
+      MarketOverviewComponent,
+      EditUserCommissionComponent,
+      EditUserRiskComponent
     ],
     declarations: [],
   })
@@ -55,4 +56,6 @@ import { SettledMarketsComponent } from "./settled-markets/settled-markets.compo
 import { ChangePasswordComponent } from './users/change-password/change-password.component';
 import { AccountStatementComponent } from "./account-statement/account-statement.component";
 import { MarketOverviewComponent } from "./market-overview/market-overview.component";
+import { EditUserCommissionComponent } from "./users/edit-user/edit-user-commission/edit-user-commission.componenet";
+import { EditUserRiskComponent } from "./users/edit-user/edit-user-risk/edit-user-risk.componenet";
 

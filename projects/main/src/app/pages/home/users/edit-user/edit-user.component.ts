@@ -47,6 +47,7 @@ export class EditUserComponent implements OnInit, AfterViewInit{
     roles: RoleList[] = [];
     username: any;
     userFG: FormGroup;
+    ID:String
 
     customValidator(): ValidatorFn {
         return (control: AbstractControl): { [key: string]: any } | null => {
@@ -63,10 +64,13 @@ export class EditUserComponent implements OnInit, AfterViewInit{
         this.initForm();
         this.fetchRoles();
 
-        let userId = this.activatedRoute.snapshot.params['ID'];
+         let userId  = this.activatedRoute.snapshot.params['ID'];
+         this.ID=userId
         this.activatedRoute.queryParamMap.subscribe(p => {
           this.username = p.get('name');
         });
+
+      
 
         let resp = this.apiService.send2ServerRelative(`${this.requestEP}/${this.username}`);
         resp.subscribe(async (data) => {
@@ -209,4 +213,16 @@ export class EditUserComponent implements OnInit, AfterViewInit{
           });
 
       }
+
+
+
+
+    goToCommission() {
+      this.router.navigate([`/home/edit-user/${this.ID}/commission`]);
+  
+    }
+  goToRiskTaking() {
+    this.router.navigate([`/home/edit-user/${this.ID}/risk`]);
+}
+  
 }
