@@ -18,7 +18,7 @@ import {
 } from 'ng-apexcharts';
 import { TablerIconsModule } from 'angular-tabler-icons';
 
-export interface SalesChartOption {
+export interface EarningsChartOption {
   series: ApexAxisChartSeries;
   chart: ApexChart;
   dataLabels: ApexDataLabels;
@@ -41,19 +41,19 @@ export interface SalesChartOption {
 export class MarketOverviewComponent {
   @ViewChild('chart') chart: ChartComponent = Object.create(null);
 
-  public SalesChartOption: Partial<SalesChartOption> | any;
+  public EarningsChartOption: Partial<EarningsChartOption> | any;
   constructor() {
-    this.SalesChartOption = {
+    this.EarningsChartOption = {
       series: [
         {
           name: 'Commission',
           data: [355, 390, 300, 350, 390, 180],
-          color: '#fb9678',
+          color: '#03c9d7',
         },
         {
           name: 'Risk',
           data: [280, 250, 325, 215, 250, 310],
-          color: '#03c9d7',
+          color: '#fb9678',
         },
       ],
 
@@ -64,7 +64,8 @@ export class MarketOverviewComponent {
         },
         axisTicks: {
           show: false,
-        }
+        },
+        position: 'top'
       },
 
       yaxis: {
@@ -80,7 +81,7 @@ export class MarketOverviewComponent {
         type: 'bar',
         foreColor: '#adb0bb',
         fontFamily: "'DM Sans',sans-serif",
-        height: 305,
+        height: 600,
       },
 
       legend: {
@@ -103,7 +104,8 @@ export class MarketOverviewComponent {
       },
 
       dataLabels: {
-        enabled: false,
+        enabled: true,
+        offsetX: 200
       },
 
       stroke: {
@@ -114,7 +116,7 @@ export class MarketOverviewComponent {
 
       plotOptions: {
         bar: {
-          horizontal: false,
+          horizontal: true,
           columnWidth: '42%',
           borderRadius: 5,
         },
