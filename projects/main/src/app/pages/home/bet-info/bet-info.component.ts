@@ -154,6 +154,7 @@ export class BetInfoComponent implements OnInit {
     console.log('Search value:', searchValue);
     // Add your logic here to handle the search or fetch action
     if (searchValue) {
+      this.exposureValue = 0;
       this.searchByName();
     }
   }
@@ -373,6 +374,7 @@ export class BetInfoComponent implements OnInit {
   }
 
   onBetSelectionChange(betId: number, isSelected: boolean): void {
+    this.exposureValue = 0;
     if (isSelected) {
       this.selectedBetIds.push(betId);
     } else {
