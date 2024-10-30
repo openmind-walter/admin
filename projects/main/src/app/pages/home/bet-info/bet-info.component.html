@@ -214,7 +214,7 @@
       </div>
     </div>
     <div class="exposure-container text-center">
-      <label class="exposure-label">Exposure: {{ exposureValue }}</label>
+      <label class="exposure-label">Exposure:  @if(isLoadingResults) {<mat-spinner diameter="20"></mat-spinner>} @else {{{ exposureValue }}}</label>
     </div>
     
     
