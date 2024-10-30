@@ -1,16 +1,16 @@
 import { Component } from '@angular/core';
 
 import {provideNativeDateAdapter} from '@angular/material/core';
-import { SettledMarketsComponent } from '../home/settled-markets/settled-markets.component';
+import { MarketOverviewComponent } from "../home/market-overview/market-overview.component";
 
 @Component({
   selector: 'app-starter',
   standalone: true,
   imports: [
-    SettledMarketsComponent
+    MarketOverviewComponent
   ],
   providers: [provideNativeDateAdapter()],
-  template: '<settled-markets />',
+  template: '<market-overview />',
 })
 export class StarterComponent{
 

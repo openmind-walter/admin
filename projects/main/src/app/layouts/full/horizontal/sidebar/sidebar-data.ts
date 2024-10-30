@@ -5,9 +5,9 @@ export const navItems: NavItem[] = [
     navCap: 'Home',
   },
   {
-    displayName: 'Home',
+    displayName: 'Dashboard',
     iconName: '',
-    route: 'starter',
+    route: '/starter',
   },
 
   {
@@ -28,7 +28,7 @@ export const navItems: NavItem[] = [
   {
     displayName: 'Betting P/L',
     iconName: '',
-    route: '/starter',
+    route: 'home/settled-markets',
   },
   {
     displayName: 'Live PnL',

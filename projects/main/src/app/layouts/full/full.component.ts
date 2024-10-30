@@ -104,7 +104,7 @@ export class FullComponent implements OnInit {
     let permissions = udata.PERMISSIONS.split(',');
     let items: NavItem[] = [];
 
-    let item = navItems.filter(item => item.displayName == 'Users')
+    let item = navItems.filter(item => item.displayName == 'Users' || item.displayName == 'Dashboard')
     items = [...items, ...item];
     if (permissions.includes('canSetCommission')){
       let item = navItems.filter(item => item.displayName == 'Commission')
@@ -149,7 +149,7 @@ export class FullComponent implements OnInit {
       let item = navItems.filter(item => item.displayName == 'Roles' || item.displayName == 'Bet Status' || item.displayName == 'Bet Info'|| item.displayName == 'Betting P/L')
       items = [...items, ...item];
     }
-    
+
     //set sidnav lists based on permissions
     this.navItems = items;
   }

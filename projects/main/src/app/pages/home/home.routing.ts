@@ -21,6 +21,8 @@ import { ChangePasswordComponent } from "./users/change-password/change-password
 import {AccountStatementComponent} from "./account-statement/account-statement.component";
 import { BetslipComponent } from "./white-label/betslip/betslip.component";
 import { BetInfoComponent } from "./bet-info/bet-info.component";
+import {MarketOverviewComponent} from "./market-overview/market-overview.component";
+import {SettledMarketsComponent} from "./settled-markets/settled-markets.component";
 
 export const HomeRoutes: Routes = [
     {
@@ -112,8 +114,16 @@ export const HomeRoutes: Routes = [
             component: LiveMarketsComponent
           },
           {
+            path: 'settled-markets',
+            component: SettledMarketsComponent
+          },
+          {
             path: 'account-statement',
             component: AccountStatementComponent
+          },
+          {
+            path: 'market-overview',
+            component: MarketOverviewComponent
           }
         ]
     }

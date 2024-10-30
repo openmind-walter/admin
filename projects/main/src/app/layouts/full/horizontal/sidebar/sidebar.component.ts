@@ -52,7 +52,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
     let permissions = udata.PERMISSIONS.split(',');
     let items: NavItem[] = [];
 
-    let item = navItems.filter(item => item.displayName == 'Users')
+    let item = navItems.filter(item => item.displayName == 'Users' ||  item.displayName == 'Dashboard')
     items = [...items, ...item];
     if (permissions.includes('canSetCommission')){
       let item = navItems.filter(item => item.displayName == 'Commission')

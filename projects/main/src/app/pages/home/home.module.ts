@@ -31,8 +31,10 @@ import { CommissionComponent } from './commission/commission.componenet';
       TransferComponent,
       UserDetailsComponent,
       LiveMarketsComponent,
+      SettledMarketsComponent,
       ChangePasswordComponent,
-      AccountStatementComponent
+      AccountStatementComponent,
+      MarketOverviewComponent
 
     ],
     declarations: [],
@@ -49,6 +51,8 @@ import { ReportComponent } from './report/report.component';
 import { TransferComponent } from './users/transfer/transfer.component';
 import { UserDetailsComponent } from './users/user-details/user-details.component';
 import { LiveMarketsComponent } from './live-markets/live-markets.component';
+import { SettledMarketsComponent } from "./settled-markets/settled-markets.component";
 import { ChangePasswordComponent } from './users/change-password/change-password.component';
-import {AccountStatementComponent} from "./account-statement/account-statement.component";
+import { AccountStatementComponent } from "./account-statement/account-statement.component";
+import { MarketOverviewComponent } from "./market-overview/market-overview.component";
 
