@@ -21,5 +21,5 @@ import { CommonModule } from '@angular/common';
 })
 export class StarterComponent{
 
-  enableSetRCsubaccount: boolean = !environment.development
+  enableSetRCsubaccount: boolean = environment.enableSetRCsubaccount
 }
