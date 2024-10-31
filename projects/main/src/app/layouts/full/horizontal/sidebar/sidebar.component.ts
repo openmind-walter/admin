@@ -13,6 +13,7 @@ import { CommonModule } from '@angular/common';
 import { NavService } from '../../../../../../../shared/src/lib/services/nav.service';
 import {NavItem} from "../../vertical/sidebar/nav-item/nav-item";
 import {ApiService} from "../../../../../../../shared/src/lib/services/api.service";
+import { environment } from '../../../../../../../shared/src/lib/environments/environment';
 
 @Component({
   selector: 'app-horizontal-sidebar',
@@ -23,7 +24,7 @@ import {ApiService} from "../../../../../../../shared/src/lib/services/api.servi
 export class AppHorizontalSidebarComponent implements OnInit {
   navItems = navItems;
   parentActive = '';
-
+ 
   mobileQuery: MediaQueryList;
   private _mobileQueryListener: () => void;
 
