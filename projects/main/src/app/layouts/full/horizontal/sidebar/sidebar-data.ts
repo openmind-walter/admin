@@ -5,7 +5,7 @@ export const navItems: NavItem[] = [
   {
     navCap: 'Home',
   },
-  ...(environment.enableSetRCsubaccount ? [
+  ...(environment.enableDashboard ? [
     {
       displayName: 'Dashboard',
       iconName: '',
