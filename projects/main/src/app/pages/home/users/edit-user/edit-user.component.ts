@@ -50,7 +50,7 @@ export class EditUserComponent implements OnInit, AfterViewInit{
     userFG: FormGroup;
     ID:String
 
-    enableSetRCsubaccount: boolean=environment.development;
+    enableSetRCsubaccount: boolean=environment.enableSetRCsubaccount;
     customValidator(): ValidatorFn {
         return (control: AbstractControl): { [key: string]: any } | null => {
           const forbidden = this.data.filter((d) => d.NAME == control.value).length > 0; 
