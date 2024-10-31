@@ -58,7 +58,7 @@ export class AddUserComponent implements OnInit{
     currencies: Currency[] = [];
     selectedTabIndex: number = 0;
     totalCommission: number;
-    profileSetting: boolean=environment.development;
+    enableSetRCsubaccount: boolean=environment.development;
     userFG = new FormGroup({
         email: new FormControl('',[Validators.required, this.emailValidator()]),
         name: new FormControl('', [Validators.required, this.customValidator()]),

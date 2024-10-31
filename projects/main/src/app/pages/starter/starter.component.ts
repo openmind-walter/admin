@@ -14,12 +14,12 @@ import { CommonModule } from '@angular/common';
   ],
   providers: [provideNativeDateAdapter()],
   template: `
-    <ng-container *ngIf="profileSetting">
+    <ng-container *ngIf="enableSetRCsubaccount">
       <market-overview></market-overview>
     </ng-container>
   `,
 })
 export class StarterComponent{
 
-profileSetting: boolean = environment.development
+  enableSetRCsubaccount: boolean = !environment.development
 }

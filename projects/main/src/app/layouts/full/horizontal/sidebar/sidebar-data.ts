@@ -5,14 +5,11 @@ export const navItems: NavItem[] = [
   {
     navCap: 'Home',
   },
-  ...(environment.development ? [
-    {
-      displayName: 'Dashboard',
-      iconName: '',
-      route: '/starter',
-    }
-  ]:[]  ),
-
+  {
+    displayName: 'Dashboard',
+    iconName: '',
+    route: '/starter',
+  },
   {
     displayName: 'Users',
     iconName: '',
