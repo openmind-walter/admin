@@ -18,6 +18,7 @@ import { User } from '../users.component';
 import { RoleList } from '../../../../../../src/app/pages/settings/roles/roles.component';
 import { Currency } from '../../../configuration/betfair-accounts/add-account/add-account.component';
 import { BetfairAccount } from '../../../configuration/betfair-accounts/betfair-accounts.component';
+import { environment } from '../../../../../../../shared/src/lib/environments/environment';
 
 @Component({
   selector: 'add-user',
@@ -57,6 +58,7 @@ export class AddUserComponent implements OnInit{
     currencies: Currency[] = [];
     selectedTabIndex: number = 0;
     totalCommission: number;
+    profileSetting: boolean=environment.development;
     userFG = new FormGroup({
         email: new FormControl('',[Validators.required, this.emailValidator()]),
         name: new FormControl('', [Validators.required, this.customValidator()]),

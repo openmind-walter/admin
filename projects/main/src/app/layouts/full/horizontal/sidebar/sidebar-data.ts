@@ -1,14 +1,17 @@
+import { environment } from '../../../../../../../shared/src/lib/environments/environment';
 import { NavItem } from '../../vertical/sidebar/nav-item/nav-item';
 
 export const navItems: NavItem[] = [
   {
     navCap: 'Home',
   },
-  {
-    displayName: 'Dashboard',
-    iconName: '',
-    route: '/starter',
-  },
+  ...(environment.development ? [
+    {
+      displayName: 'Dashboard',
+      iconName: '',
+      route: '/starter',
+    }
+  ]:[]  ),
 
   {
     displayName: 'Users',
@@ -144,3 +147,5 @@ export const navItems: NavItem[] = [
   //   ],
   // },
 ];
+
+

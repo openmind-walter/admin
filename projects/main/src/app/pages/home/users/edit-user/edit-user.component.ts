@@ -16,6 +16,7 @@ import { TablerIconsModule } from 'angular-tabler-icons';
 import { MaterialModule } from '../../../../../../src/app/material.module';
 import { User } from '../users.component';
 import { RoleList } from '../../../../../../src/app/pages/settings/roles/roles.component';
+import { environment } from '../../../../../../../shared/src/lib/environments/environment';
 
 @Component({
   selector: 'edit-user/:ID',
@@ -49,6 +50,7 @@ export class EditUserComponent implements OnInit, AfterViewInit{
     userFG: FormGroup;
     ID:String
 
+    profileSetting: boolean=environment.development;
     customValidator(): ValidatorFn {
         return (control: AbstractControl): { [key: string]: any } | null => {
           const forbidden = this.data.filter((d) => d.NAME == control.value).length > 0; 

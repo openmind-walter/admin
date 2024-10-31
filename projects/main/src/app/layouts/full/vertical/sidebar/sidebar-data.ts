@@ -1,3 +1,4 @@
+import { environment } from '../../../../../../../shared/src/lib/environments/environment';
 import { NavItem } from './nav-item/nav-item';
 export const navItems: NavItem[] = [
   {

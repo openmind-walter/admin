@@ -21,7 +21,6 @@ import { NavService } from '../../../../../shared/src/lib/services/nav.service';
 import { AppSettings } from '../../app.config';
 import { ApiService } from '../../../../../shared/src/lib/services/api.service';
 import { NavItem } from './vertical/sidebar/nav-item/nav-item';
-import { filteredNavItems } from './horizontal/sidebar/sidebar-data';
 
 const MOBILE_VIEW = 'screen and (max-width: 768px)';
 const TABLET_VIEW = 'screen and (min-width: 769px) and (max-width: 1024px)';
@@ -105,49 +104,49 @@ export class FullComponent implements OnInit {
     let permissions = udata.PERMISSIONS.split(',');
     let items: NavItem[] = [];
 
-    let item = filteredNavItems.filter(item => item.displayName == 'Users' || item.displayName == 'Dashboard')
+    let item = navItems.filter(item => item.displayName == 'Users' || item.displayName == 'Dashboard')
     items = [...items, ...item];
     if (permissions.includes('canSetCommission')){
-      let item = filteredNavItems.filter(item => item.displayName == 'Commission')
+      let item = navItems.filter(item => item.displayName == 'Commission')
       items = [...items, ...item]
     }if (permissions.includes('canSetTakeRisk')){
-      let item = filteredNavItems.filter(item => item.displayName == 'Risk Taking')
+      let item = navItems.filter(item => item.displayName == 'Risk Taking')
       items = [...items, ...item];
     }if(permissions.includes('canConfigureCountry')){
-      let item = filteredNavItems.filter(item => item.displayName == 'Supported Countries')
+      let item = navItems.filter(item => item.displayName == 'Supported Countries')
       items = [...items, ...item];
     }if (permissions.includes('canConfigureCurrency')){
-      let item = filteredNavItems.filter(item => item.displayName == 'Exchange Rate')
+      let item = navItems.filter(item => item.displayName == 'Exchange Rate')
       items = [...items, ...item];
     }if (permissions.includes('canConfigureSport')){
-      let item = filteredNavItems.filter(item => item.displayName == 'Supported Sports')
+      let item = navItems.filter(item => item.displayName == 'Supported Sports')
       items = [...items, ...item];
     }if (permissions.includes('canSetupBetFairAccounts')){
-      let item = filteredNavItems.filter(item => item.displayName == 'Betfair Accounts')
+      let item = navItems.filter(item => item.displayName == 'Betfair Accounts')
       items = [...items, ...item];
     }if (permissions.includes('canViewReports')){
-      let item = filteredNavItems.filter(item => item.displayName == 'Reports' || item.displayName == 'Activity Report')
+      let item = navItems.filter(item => item.displayName == 'Reports' || item.displayName == 'Activity Report')
       items = [...items, ...item];
     }if (permissions.includes('canEnableWhiteLabel')){
-      let item = filteredNavItems.filter(item => item.displayName == 'White Labels')
+      let item = navItems.filter(item => item.displayName == 'White Labels')
       items = [...items, ...item];
     }if (permissions.includes('canEnableLiveStream')){
-      let item = filteredNavItems.filter(item => item.displayName == 'Live Stream')
+      let item = navItems.filter(item => item.displayName == 'Live Stream')
       items = [...items, ...item];
     }if (permissions.includes('canEnableLiveScore')){
-      let item = filteredNavItems.filter(item => item.displayName == 'Live Score')
+      let item = navItems.filter(item => item.displayName == 'Live Score')
       items = [...items, ...item];
     }if (permissions.includes('canSendNotifications')){
-      let item = filteredNavItems.filter(item => item.displayName == 'Notificaions')
+      let item = navItems.filter(item => item.displayName == 'Notificaions')
       items = [...items, ...item];
     }if (permissions.includes('canViewPL')){
-      let item = filteredNavItems.filter(item => item.displayName == 'Live PnL')
+      let item = navItems.filter(item => item.displayName == 'Live PnL')
       items = [...items, ...item];
     }if (permissions.includes('canHandleFunds')){
-      let item = filteredNavItems.filter(item => item.navCap == 'Funds' ||  item.displayName == 'Deposit' || item.displayName == 'Withdraw' || item.displayName == 'Transfer' || item.displayName == 'Wallets')
+      let item = navItems.filter(item => item.navCap == 'Funds' ||  item.displayName == 'Deposit' || item.displayName == 'Withdraw' || item.displayName == 'Transfer' || item.displayName == 'Wallets')
       items = [...items, ...item];
     }if (role == 'super_admin'){
-      let item = filteredNavItems.filter(item => item.displayName == 'Roles' || item.displayName == 'Bet Status' || item.displayName == 'Bet Info'|| item.displayName == 'Betting P/L')
+      let item = navItems.filter(item => item.displayName == 'Roles' || item.displayName == 'Bet Status' || item.displayName == 'Bet Info'|| item.displayName == 'Betting P/L')
       items = [...items, ...item];
     }
 
