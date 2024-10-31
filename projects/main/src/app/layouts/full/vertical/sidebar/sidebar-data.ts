@@ -29,11 +29,7 @@ export const navItems: NavItem[] = [
     iconName: 'home',
     route: '/reports',
   },
-  {
-    displayName: 'Live PnL',
-    iconName: 'home',
-    route: 'home/live-markets',
-  },
+ 
   {
     displayName: 'Bet Status',
     iconName: 'home',
