@@ -1,3 +1,4 @@
+import { environment } from '../../../../../../../shared/src/lib/environments/environment';
 import { NavItem } from './nav-item/nav-item';
 export const navItems: NavItem[] = [
   {
@@ -28,11 +29,7 @@ export const navItems: NavItem[] = [
     iconName: 'home',
     route: '/reports',
   },
-  {
-    displayName: 'Live PnL',
-    iconName: 'home',
-    route: 'home/live-markets',
-  },
+ 
   {
     displayName: 'Bet Status',
     iconName: 'home',

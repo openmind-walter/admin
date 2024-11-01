@@ -13,6 +13,7 @@ import { CommonModule } from '@angular/common';
 import { NavService } from '../../../../../../../shared/src/lib/services/nav.service';
 import {NavItem} from "../../vertical/sidebar/nav-item/nav-item";
 import {ApiService} from "../../../../../../../shared/src/lib/services/api.service";
+import { environment } from '../../../../../../../shared/src/lib/environments/environment';
 
 @Component({
   selector: 'app-horizontal-sidebar',
@@ -23,7 +24,7 @@ import {ApiService} from "../../../../../../../shared/src/lib/services/api.servi
 export class AppHorizontalSidebarComponent implements OnInit {
   navItems = navItems;
   parentActive = '';
-
+ 
   mobileQuery: MediaQueryList;
   private _mobileQueryListener: () => void;
 
@@ -51,7 +52,8 @@ export class AppHorizontalSidebarComponent implements OnInit {
     let role = udata.ROLE;
     let permissions = udata.PERMISSIONS.split(',');
     let items: NavItem[] = [];
-
+    const shouldDisplayLivePnLFirst = environment.firstIndexPnl;
+    const hasLivePnL = (name: string) => items.some(item => item.displayName === name);
     let item = navItems.filter(item => item.displayName == 'Users' ||  item.displayName == 'Dashboard')
     items = [...items, ...item];
     if (permissions.includes('canSetCommission')){
@@ -87,8 +89,14 @@ export class AppHorizontalSidebarComponent implements OnInit {
     }if (permissions.includes('canSendNotifications')){
       let item = navItems.filter(item => item.displayName == 'Notificaions')
       items = [...items, ...item];
-    }if (permissions.includes('canViewPL')){
-      let item = navItems.filter(item => item.displayName == 'Live PnL')
+    } if (shouldDisplayLivePnLFirst) {
+      let livePnLItem = navItems.filter(item => item.displayName === 'Live PnL');
+      if (livePnLItem.length > 0) {
+        items = [...livePnLItem, ...items]; 
+      }
+    }
+    if (!shouldDisplayLivePnLFirst && permissions.includes('canViewPL') && !hasLivePnL('Live PnL')) {
+      let item = navItems.filter(item => item.displayName === 'Live PnL');
       items = [...items, ...item];
     }if (permissions.includes('canHandleFunds')){
       let item = navItems.filter(item => item.navCap == 'Funds' ||  item.displayName == 'Deposit' || item.displayName == 'Withdraw' || item.displayName == 'Transfer' || item.displayName == 'Wallets')
@@ -97,7 +105,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
       let item = navItems.filter(item => item.displayName == 'Roles' || item.displayName == 'Bet Status' || item.displayName == 'Bet Info' || item.displayName == 'Betting P/L')
       items = [...items, ...item];
     }
-
+   
     //set sidnav lists based on permissions
 
     this.navItems = items;

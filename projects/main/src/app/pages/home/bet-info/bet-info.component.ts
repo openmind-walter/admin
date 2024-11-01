@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, viewChild, OnInit, ChangeDetectorRef, ViewChild } from '@angular/core';
-import {MatButtonModule} from '@angular/material/button';
-import {MatNativeDateModule} from '@angular/material/core';
-import {MatDatepickerModule} from '@angular/material/datepicker';
-import {MatFormFieldModule} from '@angular/material/form-field';
-import {MatInputModule} from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { MatNativeDateModule } from '@angular/material/core';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatCardModule } from '@angular/material/card';
 import { FormControl } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -40,12 +40,12 @@ import { environment } from '../../../../../../shared/src/lib/environments/envir
     MatDatepickerModule,
     MatPaginatorModule,
     MatSortModule
-],
+  ],
   templateUrl: './bet-info.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BetInfoComponent implements OnInit{
-[x: string]: any;
+export class BetInfoComponent implements OnInit {
+  [x: string]: any;
   selectedBetIds: number[] = [];
   exposureValue: number = 0;
   // accordion = viewChild.required(MatAccordion);
@@ -57,10 +57,10 @@ export class BetInfoComponent implements OnInit{
   dataSource2: BetInfos[] = [];
   dataSource3: BetInfos[] = [];
   dataSource4: BetInfos[] = [];
-  displayedColumns1: string[] = ['bet_id', 'side','name','role_name', 'stake', 'odds', 'profit', 'commission', 'pl', 'status'];
-  displayedColumns2: string[] = ['name', 'role_name', 'c',  'commission', 'r', 'risk_paid', 'ex_rate', 'total_earnings'];
-  dataSource5: MatTableDataSource<RecentBets> = new MatTableDataSource();
-  displayedColumns3: string[] = ['select','id','name', 'size', 'odds', 'odds_matched', 'bf_size'];
+  displayedColumns1: string[] = ['bet_id', 'side', 'name', 'role_name', 'stake', 'odds', 'profit', 'commission', 'pl', 'status'];
+  displayedColumns2: string[] = ['name', 'role_name', 'c', 'commission', 'r', 'risk_paid', 'ex_rate', 'total_earnings'];
+  recentBets: MatTableDataSource<RecentBets> = new MatTableDataSource();
+  recentBetsColumns: string[] = ['select', 'id', 'name', 'size', 'odds', 'odds_matched', 'bf_size'];
   selectedRowIndex: number | null = null;
   dateControl = new FormControl<Date | null>(null);
   selectedDate = new FormControl();
@@ -70,15 +70,15 @@ export class BetInfoComponent implements OnInit{
   itemsPerPage = 10;
   isLoadingResults = true;
   isRateLimitReached = false;
-  requestRecentBets='get_recent_bets';
+  requestRecentBets = 'get_recent_bets';
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
   data: any;
   ngAfterViewInit() {
-    
-    this.dataSource5.paginator = this.paginator;
+
+    this.recentBets.paginator = this.paginator;
     console.log('Paginator:', this.paginator); // Check if paginator is defined
-  console.log('Sort:', this.sort); // Check if sort is defined
+    console.log('Sort:', this.sort); // Check if sort is defined
     this.sort.sortChange.subscribe(() => {
       this.paginator.pageIndex = 0;
     });
@@ -138,7 +138,8 @@ export class BetInfoComponent implements OnInit{
   ngOnInit(): void {
     this.getRecentBets();
   }
-  
+
+
   onFetch() {
     const searchValue = this.searchParam.value;
     console.log('Search value:', searchValue);
@@ -153,6 +154,7 @@ export class BetInfoComponent implements OnInit{
     console.log('Search value:', searchValue);
     // Add your logic here to handle the search or fetch action
     if (searchValue) {
+      this.exposureValue = 0;
       this.searchByName();
     }
   }
@@ -160,7 +162,7 @@ export class BetInfoComponent implements OnInit{
     const betId = this.searchParam.value;
     const searchUrl = `${this.requestEP}?BET_ID=${betId}`;
     let resp = this.apiService.send2ServerRelative(searchUrl, true);
-    resp.subscribe((data:any) => {
+    resp.subscribe((data: any) => {
       if (data.status == 'ok') {
         this.processApiResponse(data.result);
         this.cdr.detectChanges();
@@ -171,9 +173,12 @@ export class BetInfoComponent implements OnInit{
     var userName = this.searchParam.value;
     const searchUrl = `${this.requestBetByUserNameUrl}/${userName}`;
     let resp = this.apiService.send2ServerRelative(searchUrl, true);
-    resp.subscribe((data:any) => {
+    resp.subscribe((data: any) => {
       if (data.status == 'ok') {
-        this.processApiResponse(data.result);
+        this.recentBets.data = data.result;
+        this.recentBets.paginator = this.paginator;
+        this.paginator.pageIndex = 0;
+        // this.processApiResponse(data.result);
         this.cdr.detectChanges();
       }
     });
@@ -181,10 +186,10 @@ export class BetInfoComponent implements OnInit{
   async getRecentBets() {
     const searchUrl = `${this.requestRecentBets}`;
     let resp = this.apiService.send2ServerRelative(searchUrl, true);
-  
+
     resp.subscribe((data: any) => {
       if (data.status === 'ok' && data.result) {
-        this.dataSource5.data = data.result; 
+        this.recentBets.data = data.result;
       } else {
         console.error('Failed to fetch bets or no data available');
       }
@@ -196,14 +201,14 @@ export class BetInfoComponent implements OnInit{
     const selectedDate = this.dateControl.value;
     const formattedDate = moment(selectedDate).format('YYYY-MMM-DD');
     console.log('Formatted Date:', formattedDate);
-    const betRequestByDate={
-      FROM_DATE:formattedDate
+    const betRequestByDate = {
+      FROM_DATE: formattedDate
     }
-    
-    let resp = this.apiService.send2ServerRelative(this.requestBetByDateUrl, true,betRequestByDate);
+
+    let resp = this.apiService.send2ServerRelative(this.requestBetByDateUrl, true, betRequestByDate);
     resp.subscribe((data: any) => {
       if (data.status === 'ok' && data.result) {
-        this.dataSource5.data = data.result;
+        this.recentBets.data = data.result;
       } else {
         console.error('Failed to fetch bets or no data available');
       }
@@ -211,26 +216,26 @@ export class BetInfoComponent implements OnInit{
       console.error('Error fetching bets:', error);
     });
   }
-  get_item(betData:any, bet_type:any) {
+  get_item(betData: any, bet_type: any) {
     return betData.filter((item: any) =>
       item.TYPE === bet_type
     );
   }
-  get_items(betData:any, bet_types:any) {
+  get_items(betData: any, bet_types: any) {
     return betData.filter((item: any) =>
       bet_types.includes(item.TYPE)
     );
   }
-  get_wallet_item(betData:any, bet_type:any, wallet_id:any ) {
+  get_wallet_item(betData: any, bet_type: any, wallet_id: any) {
     return betData.filter((item: any) =>
       item.TYPE === bet_type && item.WALLET_ID == wallet_id
     );
   }
-  stake_profit:any = 'Profit' ;
-  wallet_id = "" ;
+  stake_profit: any = 'Profit';
+  wallet_id = "";
   currency_code = "UNSET";
   processApiResponse(betData: any) {
-    var BET_STATUS = "unknown" ;
+    var BET_STATUS = "unknown";
     this.dataSource1 = this.get_item(betData, 'bet').map((item: any) => {
       console.log(item);
       console.log(item);
@@ -239,49 +244,49 @@ export class BetInfoComponent implements OnInit{
       this.wallet_id = item.WALLET_ID;
       this.currency_code = item.CURRENCY_CODE;
       var was_settled = item.SETTLED_ON && item.SETTLED_ON.length > 2;
-      profit = -stake ;
-      var status = 'pending' ;
-      this.stake_profit = 'Profit' ;
-      var netProfit:any = 0 ;
-      var commission:any = 0
+      profit = -stake;
+      var status = 'pending';
+      this.stake_profit = 'Profit';
+      var netProfit: any = 0;
+      var commission: any = 0
 
       const status_item = this.get_items(betData, ['voided', 'cancelled', 'lapsed'])
       if (status_item.length === 1) {
         status = status_item[0].TYPE;
-        netProfit = 0 ;
-        commission = 0 ;
+        netProfit = 0;
+        commission = 0;
       }
       else {
-        const settled_item:any = this.get_item(betData, 'settled');
+        const settled_item: any = this.get_item(betData, 'settled');
         if (settled_item.length === 1) {
           status = settled_item[0].TYPE;  // Set status to the TYPE value when only one item is found
-          profit = +settled_item[0].AMOUNT ;
+          profit = +settled_item[0].AMOUNT;
         }
         else {
-          if ( was_settled ) {
+          if (was_settled) {
             status = "settled"
           }
           else {
-          this.stake_profit = 'Potential Profit' ;
-          profit = +parseFloat("" +(item.PRICE - 1)*(+item.STAKE)).toFixed(2) ;
+            this.stake_profit = 'Potential Profit';
+            profit = +parseFloat("" + (item.PRICE - 1) * (+item.STAKE)).toFixed(2);
           }
         }
         const commission_item = this.get_item(betData, 'commission');
-        for (var i = 0 ; i < commission_item.length ; i++ ) {
-          if ( commission_item[i].AMOUNT < 0 ) {
-            commission = +commission_item[i].AMOUNT ;
+        for (var i = 0; i < commission_item.length; i++) {
+          if (commission_item[i].AMOUNT < 0) {
+            commission = +commission_item[i].AMOUNT;
 
           }
-          netProfit = parseFloat(profit + commission).toFixed(2) ;
+          netProfit = parseFloat(profit + commission).toFixed(2);
         }
       }
       const commission_item = betData.filter((item: any) =>
         item.TYPE === 'commission' && item.WALLET_ID === this.wallet_id
       );
-      if ( commission_item.LoginComponent) {
-        commission = commission_item[0].AMOUNT ;
+      if (commission_item.LoginComponent) {
+        commission = commission_item[0].AMOUNT;
       }
-      BET_STATUS = status ;
+      BET_STATUS = status;
       return {
         BET_ID: item.BET_ID,
         WALLET_ID: item.WALLET_ID,
@@ -291,7 +296,7 @@ export class BetInfoComponent implements OnInit{
         PL: netProfit,
         STATUS: status,
         TYPE: item.TYPE,
-        SIDE:item.SIDE,
+        SIDE: item.SIDE,
         TOTAL_EARNINGS: netProfit,
         STAKE: stake,
         PRICE: item.PRICE,
@@ -300,68 +305,68 @@ export class BetInfoComponent implements OnInit{
         NAME: item.NAME,
         ROLE_NAME: item.ROLE_NAME,
         PERCENT: item.PERCENT,
-    };
-    
-  });
-const consolidated = betData.reduce((acc:any, item:any) => {
-  const walletId = item.WALLET_ID;
-  const amount = +item.AMOUNT;
-  if (!acc[walletId]) {
-    acc[walletId] = { WALLET_ID: walletId, RISK: 0, RISK_PAID: 0, COMMISSION: 0, EX_RATE: 1 };
-  }
-  if (item.TYPE === 'risk') {
-    acc[walletId].RISK_PERCENT = item.RISK_PERCENT;
-    if ( BET_STATUS === "pending") {
-      console.log(+item.STAKE,+item.RISK_PERCENT)
-      acc[walletId].RISK = +item.STAKE * +item.RISK_PERCENT/100 ;
-    }
-    else 
-    {
-      acc[walletId].RISK_PAID = +amount;
-    }
-    acc[walletId].EX_RATE = item.RISK_EX_RATE;
-  }
-  if (item.TYPE === 'commission') {
-      acc[walletId].COMMISSION += +amount;
-      acc[walletId].COMMISSION_PERCENT = item.COMMISSION_PERCENT;
-      acc[walletId].EX_RATE = item.COMMISSION_EX_RATE;
-    }
+      };
 
-  acc[walletId].CURRENCY_CODE = item.CURRENCY_CODE;
-  acc[walletId].ROLE_NAME = item.ROLE_NAME;
-  acc[walletId].NAME = item.NAME;
-  acc[walletId].PERCENT = item.PERCENT;
-  acc[walletId].TYPE = item.TYPE;
+    });
+    const consolidated = betData.reduce((acc: any, item: any) => {
+      const walletId = item.WALLET_ID;
+      const amount = +item.AMOUNT;
+      if (!acc[walletId]) {
+        acc[walletId] = { WALLET_ID: walletId, RISK: 0, RISK_PAID: 0, COMMISSION: 0, EX_RATE: 1 };
+      }
+      if (item.TYPE === 'risk') {
+        acc[walletId].RISK_PERCENT = item.RISK_PERCENT;
+        if (BET_STATUS === "pending") {
+          console.log(+item.STAKE, +item.RISK_PERCENT)
+          acc[walletId].RISK = +item.STAKE * +item.RISK_PERCENT / 100;
+        }
+        else {
+          acc[walletId].RISK_PAID = +amount;
+        }
+        acc[walletId].EX_RATE = item.RISK_EX_RATE;
+      }
+      if (item.TYPE === 'commission') {
+        acc[walletId].COMMISSION += +amount;
+        acc[walletId].COMMISSION_PERCENT = item.COMMISSION_PERCENT;
+        acc[walletId].EX_RATE = item.COMMISSION_EX_RATE;
+      }
 
-  acc[walletId].TOTAL_EARNINGS = parseFloat(acc[walletId].RISK_PAID + acc[walletId].COMMISSION).toFixed(2) ;
-  if (acc[walletId].EX_RATE == 0 ) {
-    acc[walletId].EX_RATE = 1.0;
-  } 
-  acc[walletId].FINAL_AMOUNT = parseFloat("" + (acc[walletId].TOTAL_EARNINGS  * acc[walletId].EX_RATE)).toFixed(2) ;
+      acc[walletId].CURRENCY_CODE = item.CURRENCY_CODE;
+      acc[walletId].ROLE_NAME = item.ROLE_NAME;
+      acc[walletId].NAME = item.NAME;
+      acc[walletId].PERCENT = item.PERCENT;
+      acc[walletId].TYPE = item.TYPE;
+
+      acc[walletId].TOTAL_EARNINGS = parseFloat(acc[walletId].RISK_PAID + acc[walletId].COMMISSION).toFixed(2);
+      if (acc[walletId].EX_RATE == 0) {
+        acc[walletId].EX_RATE = 1.0;
+      }
+      acc[walletId].FINAL_AMOUNT = parseFloat("" + (acc[walletId].TOTAL_EARNINGS * acc[walletId].EX_RATE)).toFixed(2);
+
+      return acc;
+    }, {});
+    this.dataSource2 = Object.values(consolidated).filter((item: any) => {
+      return !(item.RISK === '0' && item.RISK_PAID === '0' && item.COMMISSION === '0');
+    }) as BetInfos[];
   
-  return acc;
-}, {});
-this.dataSource2 = Object.values(consolidated).filter((item:any) => {
-  return !(item.RISK === '0' && item.RISK_PAID === '0' && item.COMMISSION === '0');
-}) as BetInfos[];
-console.log(this.dataSource2);
-  this.resultsLength = this.dataSource1.length;
-  this.isSearchResult = true;
+    console.log(this.dataSource2);
+    this.resultsLength = this.dataSource1.length;
+    this.isSearchResult = true;
   }
-  onRowClick(row: any,index: number,currentPage: number): void {
+  onRowClick(row: any, index: number, currentPage: number): void {
     const betId = row.ID;
-    this.selectedRowIndex =index;
-  //  this.cdr.detectChanges(); 
-    this.fetchBetDetails(betId,currentPage);
+    this.selectedRowIndex = index;
+    //  this.cdr.detectChanges(); 
+    this.fetchBetDetails(betId, currentPage);
   }
-  fetchBetDetails(betId: string,currentPage:number): void {
+  fetchBetDetails(betId: string, currentPage: number): void {
     const searchUrl = `${this.requestEP}?BET_ID=${betId}`;
     let resp = this.apiService.send2ServerRelative(searchUrl, true);
-    resp.subscribe((data:any) => {
+    resp.subscribe((data: any) => {
       if (data.status == 'ok') {
         this.processApiResponse(data.result);
-        this.dataSource5.paginator = this.paginator; 
-        this.paginator.pageIndex = currentPage; 
+        this.recentBets.paginator = this.paginator;
+        this.paginator.pageIndex = currentPage;
         this.cdr.detectChanges();
         this.isSearchResult = false;
       }
@@ -369,6 +374,7 @@ console.log(this.dataSource2);
   }
 
   onBetSelectionChange(betId: number, isSelected: boolean): void {
+    this.exposureValue = 0;
     if (isSelected) {
       this.selectedBetIds.push(betId);
     } else {
@@ -382,18 +388,18 @@ console.log(this.dataSource2);
     const url = `${environment.riskCalculatorURL}?BET_IDS=0,${betIdsParam}`;
     console.log(url);
     this.http.get<any>(url).subscribe(response => {
-      this.isLoadingResults=false
-      this.exposureValue = response.EXPOSURE;  
-      if(this.exposureValue==null){
-        this.exposureValue=0
+      this.isLoadingResults = false
+      this.exposureValue = response.EXPOSURE;
+      if (this.exposureValue == null) {
+        this.exposureValue = 0
       }
     },
-    error => {
-      this.isLoadingResults=false
-      console.error('Error fetching exposure data:', error);
-      this.exposureValue = 0; 
-    }
-  );
+      error => {
+        this.isLoadingResults = false
+        console.error('Error fetching exposure data:', error);
+        this.exposureValue = 0;
+      }
+    );
   }
 }
 
@@ -419,13 +425,13 @@ export interface BetInfos {
   FINAL_AMOUNT: number
 }
 
-export interface RecentBets{
+export interface RecentBets {
   ID: number,
   NAME: string,
-  BF_SIZE:number,
-  PRICE:number,
+  BF_SIZE: number,
+  PRICE: number,
   PRICE_MATCHED: number,
-  SIZE:number,
+  SIZE: number,
 }
 
 
