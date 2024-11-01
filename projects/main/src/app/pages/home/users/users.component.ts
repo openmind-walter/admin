@@ -441,6 +441,7 @@ export interface User {
   EXPOSURE: number,
   WALLET_EXPOSURE: number,
   CURRENCY: string,
+  CURRENCY_SYMBOL: string,
   IS_HIDDEN: boolean
 
 }

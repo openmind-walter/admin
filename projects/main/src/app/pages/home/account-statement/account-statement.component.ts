@@ -38,12 +38,9 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
   isLoadingResults = true;
   isRateLimitReached = false;
   selectedInterval = new FormControl('24');
-  walletId: any;
-  username: any;
   userId: any;
-  userCurrency: any;
-  userBalance: any;
   parentUser: User;
+  parentRole: any;
   readonly range = new FormGroup({
     dateFrom: new FormControl<Date | null>(null),
     dateTo: new FormControl<Date | null>(null),
@@ -54,21 +51,20 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
   constructor(
     private apiService: ApiService,
     private location: Location,
-    private activatedRoute: ActivatedRoute
+    private activatedRoute: ActivatedRoute,
+    private router: Router,
   ) {}
 
   ngOnInit() {
     this.uData = this.apiService.getUserData();
     this.activatedRoute.queryParamMap.subscribe(p => {
       this.userId = p.get('id');
-      this.walletId = p.get('walletId');
-      this.username = p.get('name');
-      this.userCurrency = p.get('currency');
-      this.userBalance = p.get('balance');
+      this.parentRole = p.get('parent_role');
     });
 
+    let id = this.userId? this.userId : this.uData.ID;
     let resp = this.apiService.send2ServerRelative(
-      `users/get/${this.uData.ID}`
+      `users/get/${id}`
     );
     resp.subscribe((data) => {
       if (data.status == 'ok') {
@@ -113,7 +109,7 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
     let body = {
       FROM_DATE: this.range.value.dateFrom,
       TO_DATE: this.range.value.dateTo,
-      WALLET_ID: this.walletId? this.walletId : this.parentUser?.WALLET_ID
+      WALLET_ID: this.parentUser?.WALLET_ID
     }
     let user = this.userId? this.userId : this.parentUser?.ID;
     this.apiService
@@ -172,7 +168,7 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
     let body = {
       FROM_DATE: this.range.value.dateFrom,
       TO_DATE: this.range.value.dateTo,
-      WALLET_ID: this.walletId? this.walletId : this.parentUser?.WALLET_ID
+      WALLET_ID: this.parentUser?.WALLET_ID
     }
     return this.apiService.send2ServerRelative(ep, true, body);
   }
@@ -180,7 +176,8 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
   protected readonly Math = Math;
 
   goBack(): void {
-    this.location.back();
+    // this.router.navigate(['/home/users'],  { queryParams: { parentId: this.parentUser.PARENT_ID, parentRole: this.parentRole }})
+   this.location.back();
   }
 }
 
