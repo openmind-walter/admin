@@ -193,8 +193,23 @@ export class UsersComponent implements OnInit, AfterViewInit {
     });
   }
 
-  switchParent() {
-    let uID = this.selectedParent.value;
+  updateParentAfterTransfer() {
+    let resp = this.apiService.send2ServerRelative(
+      `${this.requestEP}/get/${this.userId}`
+    );
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+        let user = data.result[0];
+        this.parentUser = user;
+
+        let index = this.parents.findIndex(item => item.ID == this.userId);
+        this.parents[index] = user;
+      }
+    })
+  }
+
+  switchParent(uID: any) {
+    // let uID = this.selectedParent.value;
     this.userId = uID;
     this.updateParentDetails(this.userId);
     this.refreshData();
@@ -381,6 +396,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
             if (data.status == 'ok') {
                 this.cancel();
                 this.refreshData();
+                this.updateParentAfterTransfer();
             } else {
               this.error = true;
               this.errorMsg = data.result[0];
