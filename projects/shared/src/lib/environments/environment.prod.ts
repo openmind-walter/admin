@@ -5,5 +5,5 @@ export const environment = {
   firstIndexPnl:true,
   sURL: 'https://prod-api.bookiekit.net/v1/api/',
   bURL: 'https://prod-api.bookiekit.net',
-  riskCalculatorURL: 'https://dev-feed-rust.bookiekit.net/risk_calculator',
+  riskCalculatorURL: 'https://prod-feed-rust.bookiekit.net/risk_calculator',
 };
