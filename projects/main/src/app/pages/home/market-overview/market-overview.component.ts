@@ -17,6 +17,7 @@ import {
   NgApexchartsModule,
 } from 'ng-apexcharts';
 import { TablerIconsModule } from 'angular-tabler-icons';
+import {ApiService} from "../../../../../../shared/src/lib/services/api.service";
 
 export interface EarningsChartOption {
   series: ApexAxisChartSeries;
@@ -42,85 +43,111 @@ export class MarketOverviewComponent {
   @ViewChild('chart') chart: ChartComponent = Object.create(null);
 
   public EarningsChartOption: Partial<EarningsChartOption> | any;
-  constructor() {
-    this.EarningsChartOption = {
-      series: [
-        {
-          name: 'Commission',
-          data: [355, 390, 300, 350, 390, 180],
-          color: '#03c9d7',
-        },
-        {
-          name: 'Risk',
-          data: [280, 250, 325, 215, 250, 310],
-          color: '#fb9678',
-        },
-      ],
+  constructor(private apiService: ApiService) {
+    let body = {
+      DATE_FROM: new Date('2024-01-01'),
+      DATE_TO: new Date()
+    }
+    this.apiService.send2ServerRelative(`reports/sport_commission`, true, body)
+      .subscribe((data) => {
+        if (data.status == 'ok') {
+          let commission: any[] = [];
+          let risk: any[] = [];
+          let sports: any[] = [];
+          let result = data.result as SportComm[];
+          result.forEach(item => {
+            commission.push(item.MAX_COMMISSION? item.MAX_COMMISSION : 0.00);
+            risk.push(item.MAX_RISK? item.MAX_RISK : 0.00);
+            sports.push(item.SPORT);
+          })
+          this.EarningsChartOption = {
+            series: [
+              {
+                name: 'Commission',
+                data: commission,
+                color: '#03c9d7',
+              },
+              {
+                name: 'Risk',
+                data: risk,
+                color: '#fb9678',
+              },
+            ],
 
-      xaxis: {
-        categories: ['Cricket', 'Greyhound', 'Soccer', 'Horse Racing', 'Tennis', 'Cycling'],
-        axisBorder: {
-          show: false
-        },
-        axisTicks: {
-          show: false,
-        },
-        position: 'top'
-      },
+            xaxis: {
+              categories: sports,
+              axisBorder: {
+                show: false
+              },
+              axisTicks: {
+                show: false,
+              },
+              position: 'top'
+            },
 
-      yaxis: {
-        show: true,
-        max: 400,
-        tickAmount: 3,
-      },
+            yaxis: {
+              show: true,
+              max: 100,
+              tickAmount: 3,
+            },
 
-      chart: {
-        toolbar: {
-          show: false,
-        },
-        type: 'bar',
-        foreColor: '#adb0bb',
-        fontFamily: "'DM Sans',sans-serif",
-        height: 600,
-      },
+            chart: {
+              toolbar: {
+                show: false,
+              },
+              type: 'bar',
+              foreColor: '#adb0bb',
+              fontFamily: "'DM Sans',sans-serif",
+              height: 600,
+            },
 
-      legend: {
-        show: false,
-      },
+            legend: {
+              show: false,
+            },
 
-      tooltip: {
-        theme: 'dark',
-      },
+            tooltip: {
+              theme: 'dark',
+            },
 
-      grid: {
-        show: true,
-        borderColor: 'transparent',
-        strokeDashArray: 2,
-        padding: {
-          left: 0,
-          right: 0,
-          bottom: 0,
-        },
-      },
+            grid: {
+              show: true,
+              borderColor: 'transparent',
+              strokeDashArray: 2,
+              padding: {
+                left: 0,
+                right: 0,
+                bottom: 0,
+              },
+            },
 
-      dataLabels: {
-        enabled: true,
-        offsetX: 200
-      },
+            dataLabels: {
+              enabled: true,
+              offsetX: 200
+            },
 
-      stroke: {
-        show: true,
-        width: 5,
-        colors: ['none'],
-      },
+            stroke: {
+              show: true,
+              width: 5,
+              colors: ['none'],
+            },
 
-      plotOptions: {
-        bar: {
-          horizontal: true,
-          columnWidth: '42%',
-          borderRadius: 5,
-        },
-      },
-    };
+            plotOptions: {
+              bar: {
+                horizontal: true,
+                columnWidth: '42%',
+                borderRadius: 5,
+              },
+            },
+          };
+        }
+      });
+
   }
 }
+
+export interface SportComm {
+  SPORT: string;
+  MAX_RISK: number;
+  MAX_COMMISSION: number
+}
+
