@@ -160,7 +160,7 @@
                 <div class="f-s-14 d-flex">
                   @if (!row.IS_HIDDEN) {
 
-                    @if(row.ROLE_NAME == 'sub_account') {
+                    @if(row.ROLE_NAME == 'sub_account' && uData.ROLE == 'master') {
                       <button mat-icon-button class="d-flex align-items-center justify-content-center f-s-14" [routerLink]="['/home/edit-user', row.ID]" [queryParams]="{ name: row.NAME }" matTooltip="Edit">
                          E
                       </button>

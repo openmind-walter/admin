@@ -57,7 +57,7 @@ export class AddUserComponent implements OnInit{
       name: new FormControl('', [Validators.required, this.customValidator()]),
       password: new FormControl('', [Validators.required]),
       role: new FormControl('', Validators.required),
-      currency: new FormControl(Validators.required),
+      currency: new FormControl(),
       enableLossLimit: new FormControl(false),
       lossLimit: new FormControl(0)
     })
@@ -126,6 +126,7 @@ export class AddUserComponent implements OnInit{
         }
 
         this.roles = items;
+        this.userFG.get('role')?.setValue(this.roles[0].NAME)
       }
 
       onSelectRole(role: any) {
