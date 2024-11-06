@@ -22,7 +22,7 @@
         </div>
 
         <div class="">
-          <button mat-stroked-button class="" color="primary" (click)="create()" [disabled]="roleFg.get('name')?.errors?.['forbiddenValue'] || roleFg.get('name')?.errors?.['required'] ">
+          <button mat-flat-button class="" color="primary" (click)="create()" [disabled]="roleFg.get('name')?.errors?.['forbiddenValue'] || roleFg.get('name')?.errors?.['required'] ">
             Create
           </button>
         </div>

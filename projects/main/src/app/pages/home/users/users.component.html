@@ -27,7 +27,7 @@
 
           @if (canAddNewUser) {
             <div class="">
-            <button mat-stroked-button class="" color="primary" [routerLink]="['/home/add-user']">
+            <button mat-flat-button class="" color="primary" [routerLink]="['/home/add-user']">
               Create New
             </button>
           </div>
@@ -167,7 +167,7 @@
                     }
 
                   <button mat-icon-button class="d-flex align-items-center justify-content-center f-s-14" (click)="onCheckBoxClick(row.ID, row.IS_ACTIVE)" matTooltip="{{row.IS_ACTIVE ? 'Suspend' : 'Activate'}}">
-                    <span >{{row.IS_ACTIVE ? 'S' : 'O'}}</span>
+                    <span >{{row.IS_ACTIVE ? 'S' : 'A'}}</span>
                   </button>
 
                   <button mat-icon-button class="d-flex align-items-center justify-content-center f-s-14" [routerLink]="['/home/change-password', row.ID]" [queryParams]="{ name: row.NAME }" matTooltip="Reset Password">
@@ -175,7 +175,7 @@
                   </button>
 
                     <button mat-icon-button class="d-flex align-items-center justify-content-center f-s-14" [routerLink]="['/home/account-statement']" [queryParams]="{ id: row.ID, parent_role: parentUser.ROLE_NAME}" matTooltip="Account Statement">
-                      A
+                      AS
                     </button>
                   }
 

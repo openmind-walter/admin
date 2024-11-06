@@ -1,28 +1,26 @@
 <mat-card class="cardWithShadow theme-card">
-    <mat-card-header>
+     <div class="col-4 p-24 align-items-center">
         <mat-card-title class="m-b-0">Commission</mat-card-title>
-        <mat-card-subtitle></mat-card-subtitle>
-    </mat-card-header>
-    
-   
+        <button class="m-t-8" mat-flat-button color="primary" (click)="goBack()"><mat-icon> keyboard_backspace </mat-icon>Back</button>
+    </div>
+
+
         <mat-card-content class="b-t-1">
             <div class="betkit-container m-t-30">
                 <div class="betkit-table-container responsive-table" [formGroup]="commissionFG">
-                  <table mat-table [dataSource]="activeSports" matSort matSortActive="name" matSortDisableClear
-                    matSortDirection="desc">
-          
+                  <table mat-table [dataSource]="activeSports">
                     <ng-container matColumnDef="action">
-                      <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+                      <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
                         Action
                       </th>
                         <td mat-cell *matCellDef="let row">
                           @if(editingRowIndex == row.SPORT_ID) {
-          
+
                             <div class="f-s-14 d-flex">
-                              <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="row.RATE? updateCommission(): setCommission()">
+                              <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="setCommission()">
                                 <i-tabler name="check" class="icon-18 d-flex align-items-center"></i-tabler>
                               </button>
-                    
+
                               <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="cancelUpdate()">
                                 <i-tabler name="x" class="icon-18 d-flex align-items-center"></i-tabler>
                               </button>
@@ -34,58 +32,58 @@
                         </button>
                         </div>
                           }
-          
+
                         </td>
-                      
-                          
+
+
                     </ng-container>
-          
+
                     <ng-container matColumnDef="name">
-                      <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+                      <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
                         Name
                       </th>
                           <td mat-cell *matCellDef="let row">
                             {{ row.NAME }}
                           </td>
                     </ng-container>
-          
+
                     <ng-container matColumnDef="rate">
-                      <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
+                      <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
                         Rate
                       </th>
                         <td mat-cell *matCellDef="let row;" class="th-right-header">
-          
+
                           @if(editingRowIndex == row.SPORT_ID) {
                             <mat-form-field>
                               <input type="number" matInput placeholder="Rate" formControlName="rate">
                               <mat-hint>Parent commission total:{{totalCommission}}</mat-hint>
                            </mat-form-field>
-          
+
                           } @else{
                             <span>
                             {{ row.RATE }}
                           </span>
                           }
-                          
+
                         </td>
-                      
-                      
+
+
                     </ng-container>
-                      
+
                       <ng-container  matColumnDef="add_row">
                         <th mat-header-cell *matHeaderCellDef></th>
                         <td mat-cell *matCellDef="let row"></td>
                       </ng-container>
-                    
+
                     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
                     <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-          
-                    
+
+
                   </table>
                 </div>
-          
+
               </div>
-     
+
         </mat-card-content>
-    
+
 </mat-card>

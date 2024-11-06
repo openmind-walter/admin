@@ -55,7 +55,8 @@ export class MarketOverviewComponent {
           let risk: any[] = [];
           let sports: any[] = [];
           let result = data.result as SportComm[];
-          result.forEach(item => {
+          let filteredResult = result.filter(item => item.MAX_RISK != 0 || item.MAX_COMMISSION != 0);
+          filteredResult.forEach(item => {
             commission.push(item.MAX_COMMISSION? item.MAX_COMMISSION : 0.00);
             risk.push(item.MAX_RISK? item.MAX_RISK : 0.00);
             sports.push(item.SPORT);
@@ -122,7 +123,8 @@ export class MarketOverviewComponent {
 
             dataLabels: {
               enabled: true,
-              offsetX: 200
+              offsetX: -10,
+
             },
 
             stroke: {

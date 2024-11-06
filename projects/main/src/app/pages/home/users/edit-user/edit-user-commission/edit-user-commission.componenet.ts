@@ -11,21 +11,25 @@ import { MatTableModule } from '@angular/material/table';
 import { Sport } from '../edit-user-risk/edit-user-risk.componenet';
 import { MatButtonModule } from '@angular/material/button';
 import { ApiService } from '../../../../../../../../shared/src/lib/services/api.service';
+import {MatIcon} from "@angular/material/icon";
+import {Location} from '@angular/common';
+
 
 @Component({
     selector: 'edit-user-commission',
     standalone: true,
-    imports: [
-      MatCardModule,
-      MatFormFieldModule,
-      ReactiveFormsModule,
-      MatInputModule,
-      MatButton,
-      TablerIconsModule,
-      RouterLink,
-      MatTableModule,
-      MatButtonModule
-    ],
+  imports: [
+    MatCardModule,
+    MatFormFieldModule,
+    ReactiveFormsModule,
+    MatInputModule,
+    MatButton,
+    TablerIconsModule,
+    RouterLink,
+    MatTableModule,
+    MatButtonModule,
+    MatIcon
+  ],
     providers: [ApiService],
     templateUrl: './edit-user-commission.component.html',
   })
@@ -42,21 +46,21 @@ export class EditUserCommissionComponent implements OnInit {
     commissionHierarchy: any;
     totalCommission: number;
     editingRowIndex = '';
-    user_id:String;
+    user_id:string;
 
-    constructor(private apiService: ApiService, private router: Router,private activatedRoute: ActivatedRoute) {}
+    constructor(private apiService: ApiService, private location: Location ,private activatedRoute: ActivatedRoute) {}
 
    ngOnInit(): void {
-   
+
     let userId  = this.activatedRoute.snapshot.params['ID'];
     this.user_id=userId;
     this.fetchSports();
-   } 
+   }
     async fetchSports() {
       let resp = this.apiService.send2ServerRelative(
           `${this.sportsEP}`
         );
-  
+
         resp.subscribe((data) => {
           if (data.status == 'ok') {
             this.fetchCommissions(data.result)
@@ -64,14 +68,14 @@ export class EditUserCommissionComponent implements OnInit {
             //Show error
           }
         })
-  
+
       }
-  
+
      fetchCommissions(sports: Sport[]) {
       let resp = this.apiService.send2ServerRelative(
-          `${this.requestEP}/${this.user_id}`
+          `${this.requestEP}/sub_account/${this.user_id}`
         );
-  
+
         resp.subscribe((data) => {
           if (data.status == 'ok') {
 
@@ -95,7 +99,7 @@ export class EditUserCommissionComponent implements OnInit {
             //Show error
           }
         })
-  
+
       }
 
    fetchCommissionHierarchy(sportId: string) {
@@ -136,22 +140,16 @@ export class EditUserCommissionComponent implements OnInit {
     setCommission() {
         if(this.commissionFG.valid) {
             let rate = this.commissionFG.value.rate
-          
-            let user = this.apiService.getUserData();
-            if(user.ROLE == 'sub_account' && rate) {
-              rate += this.totalCommission;
-            }
-            
             let body = {
-              SPORT_ID: this.editingRowIndex,
+              USER_ID: this.user_id,
               RATE: rate,
-              USER_ID: this.user_id
+              SPORT_ID: this.editingRowIndex
           }
-  
+
             let resp = this.apiService.send2ServerRelative(
                 `${this.requestEP}/sub_account`, true, body
               );
-  
+
               resp.subscribe((data) => {
                 if (data.status == 'ok') {
                   window.location.reload();
@@ -160,36 +158,11 @@ export class EditUserCommissionComponent implements OnInit {
                 }
               })
     }
-}
-
-updateCommission() {
-  if(this.commissionFG.valid) {
-      let user = this.apiService.getUserData();
-      let rate = this.commissionFG.value.rate
-    
-      if(user.ROLE == 'sub_account' && rate) {
-        rate += this.totalCommission;
-      }
-      
-      let body = {
-        SPORT_ID: this.editingRowIndex,
-        RATE: rate,
-        USER_ID: this.user_id
     }
 
-      let resp = this.apiService.send2ServerRelative(
-          `${this.requestEP}/update/sub_account`, true, body
-        );
-
-        resp.subscribe((data) => {
-          if (data.status == 'ok') {
-            window.location.reload();
-          } else {
-            //Show error
-          }
-        })
-}
-}
+  goBack(): void {
+    this.location.back();
+  }
 
 }
 

@@ -4,7 +4,7 @@
         <div class="col-4 align-items-center">
           <mat-card-title>Wallets</mat-card-title>
         </div>
-  
+
         <div class="d-flex text-right">
           <!-- <div class="m-r-8">
             <mat-form-field appearance="outline" color="primary" class="hide-hint">
@@ -13,13 +13,13 @@
           </div> -->
 
           <div class="">
-            <button mat-stroked-button class="" color="primary" [routerLink]="['/home/wallet/add']">
+            <button mat-flat-button class="" color="primary" [routerLink]="['/home/wallet/add']">
                 Create New
             </button>
          </div>
-          
+
         </div>
-  
+
       </div>
     </div>
     <mat-card-content>
@@ -36,11 +36,11 @@
           }
         </div>
         }
-  
+
         <div class="betkit-table-container responsive-table">
           <table mat-table [dataSource]="data" matSort matSortActive="is_active" matSortDisableClear
             matSortDirection="desc">
-  
+
             <ng-container matColumnDef="currency">
               <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
                 Currency
@@ -74,7 +74,7 @@
             <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
           </table>
         </div>
-  
+
       </div>
     </mat-card-content>
   </mat-card>

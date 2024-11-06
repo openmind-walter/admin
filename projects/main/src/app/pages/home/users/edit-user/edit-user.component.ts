@@ -47,19 +47,19 @@ export class EditUserComponent implements OnInit, AfterViewInit{
     user: User;
     roles: RoleList[] = [];
     username: any;
-    userFG: FormGroup;
+    editUserFG: FormGroup;
     ID:String
 
     enableSetRCsubaccount: boolean=environment.enableSetRCsubaccount;
     customValidator(): ValidatorFn {
         return (control: AbstractControl): { [key: string]: any } | null => {
-          const forbidden = this.data.filter((d) => d.NAME == control.value).length > 0; 
+          const forbidden = this.data.filter((d) => d.NAME == control.value).length > 0;
           return forbidden ? { 'forbiddenValue': { value: control.value } } : null;
         };
       }
 
     constructor(private apiService: ApiService, private router: Router, private activatedRoute: ActivatedRoute, private fb: FormBuilder) {
-      
+
     }
 
     ngOnInit(): void {
@@ -72,7 +72,7 @@ export class EditUserComponent implements OnInit, AfterViewInit{
           this.username = p.get('name');
         });
 
-      
+
 
         let resp = this.apiService.send2ServerRelative(`${this.requestEP}/${this.username}`);
         resp.subscribe(async (data) => {
@@ -82,18 +82,18 @@ export class EditUserComponent implements OnInit, AfterViewInit{
             if(account.ROLE_NAME == 'sub_account') {
               await this.fetchRisk(userId);
             }
-            this.userFG.patchValue({
+            this.editUserFG.patchValue({
               role: account.ROLE_NAME,
               enableLossLimit: account.LOSS_LIMIT_ENABLED,
               lossLimit: account.LOSS_LIMIT < 0 ? -account.LOSS_LIMIT : account.LOSS_LIMIT,
-            })            
+            })
           }
         })
-        
+
     }
 
     initForm() {
-      this.userFG = this.fb.group({
+      this.editUserFG = this.fb.group({
         role: ['', Validators.required],
         enableLossLimit: [false],
         lossLimit: [],
@@ -114,9 +114,9 @@ export class EditUserComponent implements OnInit, AfterViewInit{
       let resp = this.apiService.send2ServerRelative(`${this.riskEP}/${userId}`);
       resp.subscribe((data) => {
         if (data.status == 'ok') {
-          this.userFG.patchValue({
+          this.editUserFG.patchValue({
             risk: data.result[0]['RATE']
-          })      
+          })
           // this.risk = Number(data.result[0]['RATE'])
         }
       });
@@ -151,9 +151,9 @@ export class EditUserComponent implements OnInit, AfterViewInit{
 
     //Currently no fields to be updated
       updateUser() {
-        if(this.userFG.valid) {
-            let formValues = this.userFG.value;
-            let lossLimit = formValues.enableLossLimit ? formValues.lossLimit : 
+        if(this.editUserFG.valid) {
+            let formValues = this.editUserFG.value;
+            let lossLimit = formValues.enableLossLimit ? formValues.lossLimit :
             this.user.LOSS_LIMIT !=null ? -this.user.LOSS_LIMIT : undefined;
             let body = {
               USER_ID: this.user.ID,
@@ -175,7 +175,7 @@ export class EditUserComponent implements OnInit, AfterViewInit{
       }
 
       updateRole() {
-        let formValues = this.userFG.value;
+        let formValues = this.editUserFG.value;
         let requestUrl = this.user.ROLE_NAME ? `${this.requestEP}/update_role` : `${this.requestEP}/add_role`
         let body = {
           USER_ID: this.user.ID,
@@ -198,7 +198,7 @@ export class EditUserComponent implements OnInit, AfterViewInit{
       }
 
       async updateRisk() {
-        let formValues = this.userFG.value;
+        let formValues = this.editUserFG.value;
         let body = {
           USER_ID: this.user.ID,
           RATE: formValues.risk,
@@ -221,10 +221,10 @@ export class EditUserComponent implements OnInit, AfterViewInit{
 
     goToCommission() {
       this.router.navigate([`/home/edit-user/${this.ID}/commission`]);
-  
+
     }
   goToRiskTaking() {
     this.router.navigate([`/home/edit-user/${this.ID}/risk`]);
 }
-  
+
 }

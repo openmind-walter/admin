@@ -1,63 +1,48 @@
 <mat-card class="cardWithShadow theme-card">
-    <form [formGroup]="userFG" (submit)="updateUser()">
+    <form [formGroup]="editUserFG" (submit)="updateUser()">
     <mat-card-header>
         <mat-card-title class="m-b-0">User Edit</mat-card-title>
         <mat-card-subtitle></mat-card-subtitle>
     </mat-card-header>
-    
+
     <mat-card-content class="b-t-1">
       <div class="row m-t-20">
-        <div class="col-lg-6">
-    
-            @if (userFG.value.role == 'sub_account') {
-              <!-- <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Risk</mat-label>
-                <mat-form-field appearance="outline" class="w-100" color="primary">
-                  <input matInput type="number" formControlName="risk" required/>
-                </mat-form-field> -->
 
+
+            @if (editUserFG.value.role == 'sub_account') {
+              <div class="col-lg-6 m-b-10">
                 <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Enable Loss Limit?</mat-label>
                 <mat-radio-group aria-label="Select an option" formControlName="enableLossLimit">
                    <mat-radio-button [value]="true" color="primary">Yes</mat-radio-button>
                    <mat-radio-button [value]="false" color="primary">No</mat-radio-button>
                </mat-radio-group>
-               
-   
-               @if (userFG.value.enableLossLimit) {
+
+
+               @if (editUserFG.value.enableLossLimit) {
                  <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Loss Limit</mat-label>
                    <mat-form-field appearance="outline" class="w-100" color="primary">
                      <input matInput type="number" formControlName="lossLimit" required/>
                    </mat-form-field>
                }
+              </div>
 
+              @if(enableSetRCsubaccount){
+                <div class="f-s-14 d-flex">
+                  <button mat-flat-button color="primary" class="m-r-8" (click)="goToCommission()">
+                    Set Commission
+                  </button>
+                  <button mat-flat-button color="primary" class="" (click)="goToRiskTaking()">
+                    Set Risk
+                  </button>
+                </div>
+              }
 
             }
-           @if(enableSetRCsubaccount){
-            <div class="f-s-14 d-flex">
-              <button mat-stroked-button class="d-flex align-items-center justify-content-center" (click)="goToCommission()">
-                Set Commission
-              </button>
-             <button mat-stroked-button class="d-flex align-items-center justify-content-center" (click)="goToRiskTaking()">
-              Set Risk
-             </button>
-            </div>
-          }
-           <!-- input -->
-           <!-- <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Role</mat-label>
-           <mat-form-field appearance="outline" class="w-100">
-             <mat-select formControlName="role" required>
-                 @for(option of roles; track option) {
-                 <mat-option [value]="option.NAME">{{
-                   option.NAME
-                   }}</mat-option>
-                 }
-               </mat-select>
-           </mat-form-field> -->
-          
-        </div>
+
       </div>
-        
+
     </mat-card-content>
-    
+
     <mat-card-actions class="b-t-1">
         <button mat-flat-button color="warn" [routerLink] ="['/home/users']">Cancel</button>
         <button mat-flat-button color="primary" class="m-l-8" type="submit">Update</button>

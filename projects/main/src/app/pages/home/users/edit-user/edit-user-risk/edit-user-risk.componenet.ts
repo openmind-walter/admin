@@ -1,30 +1,39 @@
-import { Component, ViewChild, AfterViewInit, OnInit } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { FormControl, FormGroup, Validators, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
-import { ReactiveFormsModule } from '@angular/forms';
-import { MatInputModule } from '@angular/material/input';
-import { MatButton } from '@angular/material/button';
-import { TablerIconsModule } from 'angular-tabler-icons';
-import { MatTableModule } from '@angular/material/table';
-import { MatButtonModule } from '@angular/material/button';
-import { ApiService } from '../../../../../../../../shared/src/lib/services/api.service';
+import {Component, OnInit} from '@angular/core';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
+import {MatCardModule} from '@angular/material/card';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {
+  AbstractControl,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidationErrors,
+  ValidatorFn,
+  Validators
+} from '@angular/forms';
+import {MatInputModule} from '@angular/material/input';
+import {MatButton, MatButtonModule} from '@angular/material/button';
+import {TablerIconsModule} from 'angular-tabler-icons';
+import {MatTableModule} from '@angular/material/table';
+import {ApiService} from '../../../../../../../../shared/src/lib/services/api.service';
+import {MatIcon} from "@angular/material/icon";
+import {Location} from '@angular/common';
 
 @Component({
     selector: 'edit-user-risk',
     standalone: true,
-    imports: [
-      MatCardModule,
-      MatFormFieldModule,
-      ReactiveFormsModule,
-      MatInputModule,
-      MatButton,
-      TablerIconsModule,
-      RouterLink,
-      MatTableModule,
-      MatButtonModule
-    ],
+  imports: [
+    MatCardModule,
+    MatFormFieldModule,
+    ReactiveFormsModule,
+    MatInputModule,
+    MatButton,
+    TablerIconsModule,
+    RouterLink,
+    MatTableModule,
+    MatButtonModule,
+    MatIcon
+  ],
     providers: [ApiService],
     templateUrl: './edit-user-risk.component.html',
   })
@@ -45,8 +54,8 @@ export class EditUserRiskComponent implements OnInit {
     riskFG = new FormGroup({
       rate: new FormControl('', [Validators.required, this.maxValueValidator()])
     })
-    
-    constructor(private apiService: ApiService, private router: Router,private activatedRoute: ActivatedRoute) {}
+
+    constructor(private apiService: ApiService, private activatedRoute: ActivatedRoute, private location: Location) {}
 
     maxValueValidator(): ValidatorFn {
       return (control: AbstractControl): ValidationErrors | null => {
@@ -61,8 +70,8 @@ export class EditUserRiskComponent implements OnInit {
     let userId  = this.activatedRoute.snapshot.params['ID'];
     this.user_id=userId;
     this.fetchSports();
-   } 
-   
+   }
+
    async fetchSports() {
     let resp = this.apiService.send2ServerRelative(
         `${this.sportsEP}`
@@ -80,9 +89,8 @@ export class EditUserRiskComponent implements OnInit {
 
    fetchRisks(sports: Sport[]) {
     let resp = this.apiService.send2ServerRelative(
-        `${this.requestEP}/${this.user_id}`
+        `${this.requestEP}/sub_account/${this.user_id}`
       );
-
       resp.subscribe((data) => {
         if (data.status == 'ok') {
 
@@ -94,14 +102,13 @@ export class EditUserRiskComponent implements OnInit {
           });
 
           // Reduce sports to activeSports using the riskMap
-          let activeSports = sports.map((currentItem1: Sport) => {
+          this.activeSports = sports.map((currentItem1: Sport) => {
             const matchingItem = riskMap.get(currentItem1.SPORT_ID);
             return {
               ...currentItem1,
               RATE: matchingItem ? matchingItem.RATE : null,
             };
           });
-          this.activeSports = activeSports;
         } else {
           //Show error
         }
@@ -129,7 +136,7 @@ export class EditUserRiskComponent implements OnInit {
               this.totalRisk = total;
             }
             this.maxAllowedRisk = sport.MAX_EXTERNAL_RISK - this.totalRisk;
-            
+
         } else {
            this.maxAllowedRisk = sport.MAX_EXTERNAL_RISK;
         }
@@ -139,17 +146,14 @@ export class EditUserRiskComponent implements OnInit {
   setRisk() {
       if(this.riskFG.valid) {
           let rate = this.riskFG.value.rate
-        
           let body = {
-              SPORT_ID: this.editingRowIndex,
-              RATE: rate,
-              USER_ID:this.user_id,
+            USER_ID:this.user_id,
+            RATE: rate,
+            SPORT_ID: this.editingRowIndex
           }
-  
           let resp = this.apiService.send2ServerRelative(
                 `${this.requestEP}/sub_account`, true, body
             );
-  
             resp.subscribe((data) => {
               if (data.status == 'ok') {
                   window.location.reload();
@@ -159,30 +163,6 @@ export class EditUserRiskComponent implements OnInit {
             })
           }
         }
-
-        updateRisk() {
-          if(this.riskFG.valid) {
-              let rate = this.riskFG.value.rate
-            
-              let body = {
-                  SPORT_ID: this.editingRowIndex,
-                  RATE: rate,
-                  USER_ID:this.user_id,
-              }
-      
-              let resp = this.apiService.send2ServerRelative(
-                    `${this.requestEP}/sub_account/update`, true, body
-                );
-      
-                resp.subscribe((data) => {
-                  if (data.status == 'ok') {
-                      window.location.reload();
-                  } else {
-                      //Show error
-                  }
-                })
-              }
-            }
 
 editRow(row: any) {
   this.editingRowIndex = row.SPORT_ID;
@@ -201,6 +181,9 @@ cancelUpdate() {
   this.editingRowIndex = '';
 }
 
+  goBack(): void {
+    this.location.back();
+  }
 
 }
 
