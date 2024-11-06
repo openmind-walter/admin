@@ -28,10 +28,10 @@
 
               @if(enableSetRCsubaccount){
                 <div class="f-s-14 d-flex">
-                  <button mat-flat-button color="primary" class="m-r-8" (click)="goToCommission()">
+                  <button mat-flat-button color="primary" class="m-r-8 fetch-button" (click)="goToCommission()">
                     Set Commission
                   </button>
-                  <button mat-flat-button color="primary" class="" (click)="goToRiskTaking()">
+                  <button mat-flat-button color="primary" class="fetch-button" (click)="goToRiskTaking()">
                     Set Risk
                   </button>
                 </div>
@@ -44,8 +44,8 @@
     </mat-card-content>
 
     <mat-card-actions class="b-t-1">
-        <button mat-flat-button color="warn" [routerLink] ="['/home/users']">Cancel</button>
-        <button mat-flat-button color="primary" class="m-l-8" type="submit">Update</button>
+        <button mat-flat-button class="fetch-button" color="warn" [routerLink] ="['/home/users']">Cancel</button>
+        <button mat-flat-button color="primary" class="m-l-8 fetch-button" type="submit">Update</button>
   </mat-card-actions>
 </form>
 </mat-card>

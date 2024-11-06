@@ -70,9 +70,9 @@
             </div>
           </div>
 
-          <div class="m-t-12 text-right">
-            <button mat-flat-button color="primary" (click)="addUser()">Submit</button>
-            <button mat-flat-button color="warn" class="m-l-8" [routerLink]="['/home/users']">Cancel</button>
+          <div class="m-t-12">
+            <button mat-flat-button color="primary" class="fetch-button" (click)="addUser()">Submit</button>
+            <button mat-flat-button color="warn" class="m-l-8 fetch-button" [routerLink]="['/home/users']">Cancel</button>
           </div>
         </mat-card-content>
       </form>

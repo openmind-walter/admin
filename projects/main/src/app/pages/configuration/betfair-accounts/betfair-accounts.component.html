@@ -7,14 +7,14 @@
 
       <div class="d-flex text-right">
         <div class="m-r-8">
-          <mat-form-field appearance="outline" color="primary" class="hide-hint">
+          <mat-form-field appearance="outline" color="primary" class="hide-hint small">
             <input matInput placeholder="Search here" [formControl]="searchParam" />
           </mat-form-field>
         </div>
 
 
         <div class="">
-          <button mat-flat-button class="" color="primary" [routerLink]="['/configuration/add-account']" disabled={{!canCreateAccount}}>
+          <button mat-flat-button class="fetch-button" color="primary" [routerLink]="['/configuration/add-account']" disabled={{!canCreateAccount}}>
             Create New
           </button>
         </div>

@@ -123,7 +123,7 @@ export class MarketOverviewComponent {
 
             dataLabels: {
               enabled: true,
-              offsetX: -10,
+              offsetX: 0,
 
             },
 

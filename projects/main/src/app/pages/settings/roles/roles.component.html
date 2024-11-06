@@ -8,7 +8,7 @@
       <form [formGroup]="roleFg">
         <div class="d-flex text-right">
         <div class="m-r-8">
-          <mat-form-field appearance="outline" color="primary" class="hide-hint">
+          <mat-form-field appearance="outline" color="primary" class="hide-hint small">
             <input matInput placeholder="Role Name" formControlName="name" required/>
             @if (roleFg.get('name')?.invalid) {
               <mat-error>Role name exists!</mat-error>
@@ -16,13 +16,13 @@
           </mat-form-field>
         </div>
         <div class="m-r-8">
-          <mat-form-field appearance="outline" color="primary" class="hide-hint">
+          <mat-form-field appearance="outline" color="primary" class="hide-hint small">
             <input matInput placeholder="Role Description" formControlName="description" />
           </mat-form-field>
         </div>
 
         <div class="">
-          <button mat-flat-button class="" color="primary" (click)="create()" [disabled]="roleFg.get('name')?.errors?.['forbiddenValue'] || roleFg.get('name')?.errors?.['required'] ">
+          <button mat-flat-button class="fetch-button" color="primary" (click)="create()" [disabled]="roleFg.get('name')?.errors?.['forbiddenValue'] || roleFg.get('name')?.errors?.['required'] ">
             Create
           </button>
         </div>

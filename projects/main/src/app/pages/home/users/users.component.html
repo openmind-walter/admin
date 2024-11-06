@@ -20,14 +20,14 @@
 
         <div class="d-flex text-right">
           <div class="m-r-8">
-            <mat-form-field appearance="outline" color="primary" class="hide-hint">
+            <mat-form-field appearance="outline" color="primary" class="hide-hint small">
               <input matInput placeholder="Search here" [formControl]="searchParam" />
             </mat-form-field>
           </div>
 
           @if (canAddNewUser) {
             <div class="">
-            <button mat-flat-button class="" color="primary" [routerLink]="['/home/add-user']">
+            <button mat-flat-button class="fetch-button" color="primary" [routerLink]="['/home/add-user']">
               Create New
             </button>
           </div>
