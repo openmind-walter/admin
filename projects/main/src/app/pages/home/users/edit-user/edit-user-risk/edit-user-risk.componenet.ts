@@ -124,7 +124,7 @@ export class EditUserRiskComponent implements OnInit {
     } else {
 
        let resp = this.apiService.send2ServerRelative(
-        `${this.requestEP}/hierarchy/${sport.SPORT_ID}/${this.user_id}`
+        `${this.requestEP}/hierarchy/${sport.SPORT_ID}`
       );
 
       resp.subscribe((data) => {

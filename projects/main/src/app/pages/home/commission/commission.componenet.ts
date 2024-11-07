@@ -47,12 +47,12 @@ export class CommissionComponent implements OnInit {
 
    ngOnInit(): void {
     this.fetchSports();
-   } 
+   }
     async fetchSports() {
       let resp = this.apiService.send2ServerRelative(
           `${this.sportsEP}`
         );
-  
+
         resp.subscribe((data) => {
           if (data.status == 'ok') {
             this.fetchCommissions(data.result)
@@ -60,14 +60,14 @@ export class CommissionComponent implements OnInit {
             //Show error
           }
         })
-  
+
       }
-  
+
      fetchCommissions(sports: Sport[]) {
       let resp = this.apiService.send2ServerRelative(
           `${this.requestEP}`
         );
-  
+
         resp.subscribe((data) => {
           if (data.status == 'ok') {
 
@@ -91,7 +91,7 @@ export class CommissionComponent implements OnInit {
             //Show error
           }
         })
-  
+
       }
 
    fetchCommissionHierarchy(sportId: string) {
@@ -132,21 +132,15 @@ export class CommissionComponent implements OnInit {
     setCommission() {
         if(this.commissionFG.valid) {
             let rate = this.commissionFG.value.rate
-          
-            let user = this.apiService.getUserData();
-            if(user.ROLE == 'sub_account' && rate) {
-              rate += this.totalCommission;
-            }
-            
             let body = {
               SPORT_ID: this.editingRowIndex,
               RATE: rate,
           }
-  
+
             let resp = this.apiService.send2ServerRelative(
                 `${this.requestEP}`, true, body
               );
-  
+
               resp.subscribe((data) => {
                 if (data.status == 'ok') {
                   window.location.reload();
@@ -159,13 +153,7 @@ export class CommissionComponent implements OnInit {
 
 updateCommission() {
   if(this.commissionFG.valid) {
-      let user = this.apiService.getUserData();
       let rate = this.commissionFG.value.rate
-    
-      if(user.ROLE == 'sub_account' && rate) {
-        rate += this.totalCommission;
-      }
-      
       let body = {
         SPORT_ID: this.editingRowIndex,
         RATE: rate,

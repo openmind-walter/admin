@@ -1,16 +1,14 @@
-import { Component, ViewChild, AfterViewInit, OnInit } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { ReactiveFormsModule } from '@angular/forms';
-import { MatInputModule } from '@angular/material/input';
-import { MatButton } from '@angular/material/button';
-import { TablerIconsModule } from 'angular-tabler-icons';
-import { MatTableModule } from '@angular/material/table';
-import { Sport } from '../edit-user-risk/edit-user-risk.componenet';
-import { MatButtonModule } from '@angular/material/button';
-import { ApiService } from '../../../../../../../../shared/src/lib/services/api.service';
+import {Component, OnInit} from '@angular/core';
+import {ActivatedRoute, RouterLink} from '@angular/router';
+import {MatCardModule} from '@angular/material/card';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
+import {MatInputModule} from '@angular/material/input';
+import {MatButton, MatButtonModule} from '@angular/material/button';
+import {TablerIconsModule} from 'angular-tabler-icons';
+import {MatTableModule} from '@angular/material/table';
+import {Sport} from '../edit-user-risk/edit-user-risk.componenet';
+import {ApiService} from '../../../../../../../../shared/src/lib/services/api.service';
 import {MatIcon} from "@angular/material/icon";
 import {Location} from '@angular/common';
 
@@ -103,19 +101,18 @@ export class EditUserCommissionComponent implements OnInit {
       }
 
    fetchCommissionHierarchy(sportId: string) {
-    let resp = this.apiService.send2ServerRelative(
-        `${this.requestEP}/hierarchy/${sportId}/${this.user_id}`
-      );
+      let resp = this.apiService.send2ServerRelative(
+          `${this.requestEP}/hierarchy/${sportId}`
+        );
 
-      resp.subscribe((data) => {
-        if (data.status == 'ok' && data.result.length > 0) {
-            this.commissionHierarchy = data.result;
-            let total = data.result.reduce((sum:number, commission:any) => sum + Number(commission.RATE), 0);
-            this.totalCommission = total;
-        } else {
-          //Show error
-        }
-      })
+        resp.subscribe((data) => {
+          if (data.status == 'ok' && data.result.length > 0) {
+              this.commissionHierarchy = data.result;
+            this.totalCommission = data.result.reduce((sum: number, commission: any) => sum + Number(commission.RATE), 0);
+          } else {
+            //Show error
+          }
+        })
 
     }
 
