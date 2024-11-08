@@ -148,8 +148,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   }
 
-  switchTab() {
-    let value = this.selectedTab.value;
+  switchTab(value: string) {
     if(value=='hidden') {
       this.data = this.hiddenData;
       this.resultsLength = this.hiddenData.length;

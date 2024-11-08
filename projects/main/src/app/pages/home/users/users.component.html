@@ -52,13 +52,19 @@
         </div>
         }
 
-        <mat-button-toggle-group
-          (change)="switchTab()"
-          [formControl]="selectedTab"
-        >
-          <mat-button-toggle value="active">{{accountType}}</mat-button-toggle>
-          <mat-button-toggle value="hidden">Hidden</mat-button-toggle>
-      </mat-button-toggle-group>
+        <div class="d-flex" style="flex-wrap: wrap">
+          <button mat-stroked-button (click)="switchTab('active')" class="" style="border-radius: 0; padding: 25px">
+            <span class="d-block f-w-500">
+              {{ accountType }}
+            </span>
+          </button>
+          <button mat-stroked-button (click)="switchTab('hidden')" class="" style="border-radius: 0; padding: 25px">
+            <span class="d-block f-w-500">
+              Hidden
+            </span>
+          </button>
+
+        </div>
 
         <div class="betkit-table-container responsive-table">
           <table mat-table [dataSource]="data" matSort matSortActive="is_active" matSortDisableClear
