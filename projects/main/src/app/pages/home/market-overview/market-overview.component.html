@@ -3,36 +3,39 @@
     <div class="d-sm-flex">
       <mat-card-title class="m-b-0">Earnings</mat-card-title>
 
-      <div class="m-l-auto">
-        <div class="d-flex align-items-center">
-          <div class="d-flex align-items-center">
-            <i-tabler name="circle-filled" class="icon-12 d-flex" style="color: #03c9d7"></i-tabler>
-            <div class="m-l-12 d-flex">
-              <span class="f-s-14">Commission</span>
-            </div>
-          </div>
-          <div class="d-flex m-l-16 align-items-center">
-            <i-tabler name="circle-filled" class="icon-12 d-flex" style="color: #fb9678"></i-tabler>
-            <div class="m-l-12 d-flex">
-              <span class="f-s-14">Risk</span>
-            </div>
-          </div>
-        </div>
-      </div>
+<!--      <div class="m-l-auto">-->
+<!--        <div class="d-flex align-items-center">-->
+<!--          <div class="d-flex align-items-center">-->
+<!--            <i-tabler name="circle-filled" class="icon-12 d-flex" style="color: #03c9d7"></i-tabler>-->
+<!--            <div class="m-l-12 d-flex">-->
+<!--              <span class="f-s-14">Commission</span>-->
+<!--            </div>-->
+<!--          </div>-->
+<!--          <div class="d-flex m-l-16 align-items-center">-->
+<!--            <i-tabler name="circle-filled" class="icon-12 d-flex" style="color: #fb9678"></i-tabler>-->
+<!--            <div class="m-l-12 d-flex">-->
+<!--              <span class="f-s-14">Risk</span>-->
+<!--            </div>-->
+<!--          </div>-->
+<!--        </div>-->
+<!--      </div>-->
     </div>
     <div class="d-flex flex-column m-t-30">
-      <apx-chart
-        [series]="EarningsChartOption.series"
-        [dataLabels]="EarningsChartOption.dataLabels"
-        [chart]="EarningsChartOption.chart"
-        [legend]="EarningsChartOption.legend"
-        [xaxis]="EarningsChartOption.xaxis"
-        [yaxis]="EarningsChartOption.yaxis"
-        [grid]="EarningsChartOption.grid"
-        [stroke]="EarningsChartOption.stroke"
-        [tooltip]="EarningsChartOption.tooltip"
-        [plotOptions]="EarningsChartOption.plotOptions"
-      ></apx-chart>
+      @if (data.length > 0) {
+        <apx-chart
+          [series]="EarningsChartOption?.series"
+          [dataLabels]="EarningsChartOption?.dataLabels"
+          [chart]="EarningsChartOption?.chart"
+          [legend]="EarningsChartOption?.legend"
+          [xaxis]="EarningsChartOption?.xaxis"
+          [yaxis]="EarningsChartOption?.yaxis"
+          [grid]="EarningsChartOption?.grid"
+          [stroke]="EarningsChartOption?.stroke"
+          [tooltip]="EarningsChartOption?.tooltip"
+          [plotOptions]="EarningsChartOption?.plotOptions"
+        ></apx-chart>
+      }
+
     </div>
   </mat-card-content>
 

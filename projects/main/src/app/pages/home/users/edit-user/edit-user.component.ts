@@ -167,7 +167,7 @@ export class EditUserComponent implements OnInit, AfterViewInit{
 
               resp.subscribe((data) => {
                 if (data.status == 'ok') {
-                  console.log(data.status)
+                  window.location.reload();
                   //show success msg
                 }
               });

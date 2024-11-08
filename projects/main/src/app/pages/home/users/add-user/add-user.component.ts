@@ -85,6 +85,7 @@ export class AddUserComponent implements OnInit{
     ngOnInit(): void {
       this.fetchData();
       this.fetchRoles();
+      this.fetchCurrencies();
     }
 
       async fetchData() {
@@ -127,12 +128,6 @@ export class AddUserComponent implements OnInit{
 
         this.roles = items;
         this.userFG.get('role')?.setValue(this.roles[0].NAME)
-      }
-
-      onSelectRole(role: any) {
-        if(role == 'admin') {
-          this.fetchCurrencies();
-        }
       }
 
       fetchCurrencies() {

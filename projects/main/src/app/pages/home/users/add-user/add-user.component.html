@@ -28,7 +28,7 @@
 
               <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Role</mat-label>
               <mat-form-field appearance="outline" class="w-100">
-                <mat-select formControlName="role" required (valueChange)="onSelectRole($event)">
+                <mat-select formControlName="role" required >
                   @for(option of roles; track option) {
                     <mat-option [value]="option.NAME">{{
                         option.NAME

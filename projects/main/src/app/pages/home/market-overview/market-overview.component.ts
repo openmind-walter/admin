@@ -41,7 +41,7 @@ export interface EarningsChartOption {
 })
 export class MarketOverviewComponent {
   @ViewChild('chart') chart: ChartComponent = Object.create(null);
-
+  data: SportComm[] = [];
   public EarningsChartOption: Partial<EarningsChartOption> | any;
   constructor(private apiService: ApiService) {
     let body = {
@@ -55,6 +55,7 @@ export class MarketOverviewComponent {
           let risk: any[] = [];
           let sports: any[] = [];
           let result = data.result as SportComm[];
+          this.data = result;
           let filteredResult = result.filter(item => item.MAX_RISK != 0 || item.MAX_COMMISSION != 0);
           filteredResult.forEach(item => {
             commission.push(item.MAX_COMMISSION? item.MAX_COMMISSION : 0.00);
@@ -103,7 +104,8 @@ export class MarketOverviewComponent {
             },
 
             legend: {
-              show: false,
+              show: true,
+              position: 'top',
             },
 
             tooltip: {
@@ -123,7 +125,11 @@ export class MarketOverviewComponent {
 
             dataLabels: {
               enabled: true,
-              offsetX: 0,
+              position: 'end',
+              // offsetX: 30,
+              style: {
+                colors: ['#f3c9bd'],
+              },
 
             },
 
@@ -138,13 +144,37 @@ export class MarketOverviewComponent {
                 horizontal: true,
                 columnWidth: '42%',
                 borderRadius: 5,
+                // dataLabels: {
+                //   // offsetX: 40,
+                //   style: {
+                //     colors: ['#333']
+                //   },
+                // }
               },
+
             },
+
+
           };
+          this.updateOffsetX();
         }
       });
 
   }
+
+
+  updateOffsetX() {
+    const series = this.EarningsChartOption.series[0].data;
+    series.forEach((value: number, index: any) => {
+      if (value < 1) {
+        // This will display longer bars with more space
+        this.EarningsChartOption.dataLabels.offsetX = -30;
+      } else {
+        this.EarningsChartOption.dataLabels.offsetX = 20;
+      }
+    });
+  }
+
 }
 
 export interface SportComm {
