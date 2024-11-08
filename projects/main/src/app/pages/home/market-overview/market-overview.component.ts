@@ -123,15 +123,15 @@ export class MarketOverviewComponent {
               },
             },
 
-            dataLabels: {
-              enabled: true,
-              position: 'end',
-              // offsetX: 30,
-              style: {
-                colors: ['#f3c9bd'],
-              },
-
-            },
+            // dataLabels: {
+            //   enabled: true,
+            //   position: 'bottom',
+            //   // offsetX: 30,
+            //   style: {
+            //     colors: ['#f3c9bd'],
+            //   },
+            //
+            // },
 
             stroke: {
               show: true,
@@ -144,19 +144,18 @@ export class MarketOverviewComponent {
                 horizontal: true,
                 columnWidth: '42%',
                 borderRadius: 5,
-                // dataLabels: {
-                //   // offsetX: 40,
-                //   style: {
-                //     colors: ['#333']
-                //   },
-                // }
+                dataLabels: {
+                  position: 'bottom',
+                  // offsetX: -10,
+                  style: {
+                    colors: ['#333']
+                  },
+                }
               },
 
             },
-
-
+            
           };
-          this.updateOffsetX();
         }
       });
 

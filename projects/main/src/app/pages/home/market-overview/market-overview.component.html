@@ -24,7 +24,7 @@
       @if (data.length > 0) {
         <apx-chart
           [series]="EarningsChartOption?.series"
-          [dataLabels]="EarningsChartOption?.dataLabels"
+          [dataLabels]="EarningsChartOption?.plotOptions.bar.dataLabels"
           [chart]="EarningsChartOption?.chart"
           [legend]="EarningsChartOption?.legend"
           [xaxis]="EarningsChartOption?.xaxis"
