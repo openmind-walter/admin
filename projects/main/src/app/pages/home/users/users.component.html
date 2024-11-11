@@ -5,7 +5,7 @@
 
           <div class="d-flex" style="flex-wrap: wrap">
             @for (parent of parents; track $index) {
-              <button mat-stroked-button  [accessKey]="parent.ID" (click)="switchParent(parent.ID)" class="" style="border-radius: 0; padding: 25px">
+              <button mat-stroked-button  [accessKey]="parent.ID" (click)="switchParent(parent.ID)" color="{{userId == parent.ID ? 'primary':''}}" style="border-radius: 0; padding: 25px">
                 <span class="d-block f-s-20 f-w-500">
                   {{ parent.NAME }}
                 </span>
@@ -53,12 +53,12 @@
         }
 
         <div class="d-flex" style="flex-wrap: wrap">
-          <button mat-stroked-button (click)="switchTab('active')" class="" style="border-radius: 0; padding: 25px">
+          <button mat-stroked-button (click)="switchTab('active')" color="{{isActiveUsers? 'primary': ''}}"  style="border-radius: 0; padding: 25px">
             <span class="d-block f-w-500">
               {{ accountType }}
             </span>
           </button>
-          <button mat-stroked-button (click)="switchTab('hidden')" class="" style="border-radius: 0; padding: 25px">
+          <button mat-stroked-button (click)="switchTab('hidden')" color="{{!isActiveUsers? 'primary': ''}}" style="border-radius: 0; padding: 25px">
             <span class="d-block f-w-500">
               Hidden
             </span>
@@ -95,7 +95,7 @@
                 Balance
               </th>
               <td mat-cell *matCellDef="let row" class="th-right">
-                {{ formatNumber(row.BALANCE) }} {{ row.CURRENCY }}
+                {{ geBalance(row) | number: "1.2-2" }} {{ row.CURRENCY }}
               </td>
             </ng-container>
 
@@ -104,7 +104,16 @@
                 Exposure
               </th>
               <td mat-cell *matCellDef="let row">
-                {{ row.ROLE == 'sub_account'? (row.WALLET_EXPOSURE | number: "1.2-2") : row.EXPOSURE | number: "1.2-2" }}
+                {{ row.ROLE_NAME == 'sub_account'? (row.WALLET_EXPOSURE | number: "1.2-2") : row.EXPOSURE | number: "1.2-2" }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="available_balance">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
+                Available Balance
+              </th>
+              <td mat-cell *matCellDef="let row" class="th-right">
+                {{ row.BALANCE | number: "1.2-2" }} {{ row.CURRENCY }}
               </td>
             </ng-container>
 
@@ -180,7 +189,7 @@
                     P
                   </button>
 
-                    <button mat-icon-button class="d-flex align-items-center justify-content-center f-s-14" [routerLink]="['/home/account-statement']" [queryParams]="{ id: row.ID, parent_role: parentUser.ROLE_NAME}" matTooltip="Account Statement">
+                    <button mat-icon-button class="d-flex align-items-center justify-content-center f-s-14" [routerLink]="['/home/account-statement']" [queryParams]="{ id: row.ID, parent_role: parentUser?.ROLE_NAME}" matTooltip="Account Statement">
                       AS
                     </button>
                   }

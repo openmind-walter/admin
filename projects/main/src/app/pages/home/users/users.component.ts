@@ -52,7 +52,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   requestEP = 'users';
   walletEP = 'wallet';
-  displayedColumns: string[] = ['name', 'balance','exposure','deposit', 'action'];
+  displayedColumns: string[] = ['name', 'balance','exposure','available_balance','deposit', 'action'];
   data: User[] = [];
   hiddenData: User[] = [];
   uData: any;
@@ -67,6 +67,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
   searchParam = new FormControl('');
   dbg = '';
   wbg = '';
+  isActiveUsers = true;
 
   transferFG = new FormGroup({
     amount: new FormControl('',[Validators.required]),
@@ -150,9 +151,11 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   switchTab(value: string) {
     if(value=='hidden') {
+      this.isActiveUsers = false;
       this.data = this.hiddenData;
       this.resultsLength = this.hiddenData.length;
     } else {
+      this.isActiveUsers = true;
       this.refreshData();
     }
   }
@@ -212,6 +215,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
     this.userId = uID;
     this.updateParentDetails(this.userId);
     this.refreshData();
+    this.isActiveUsers = true;
 
   }
 
@@ -418,10 +422,17 @@ export class UsersComponent implements OnInit, AfterViewInit {
     this.errorMsg='';
   }
 
-  formatNumber(value:number) {
-    let v = value < 0 ? Math.abs(value) : value;
-    return v ? Number(v).toFixed(2) : v;
+  getRowColor(row: { IS_ACTIVE: any; }) {
+    return row.IS_ACTIVE ? 'bg-light-success' : 'bg-light-error';
   }
+  geBalance(row: User) {
+    let exposure = Number(row.ROLE_NAME == 'sub_account'? row.WALLET_EXPOSURE : row.EXPOSURE )
+    return Number(row.BALANCE) + Math.abs(exposure);
+
+  }
+
+  protected readonly Math = Math;
+  protected readonly Number = Number;
 }
 
 export interface User {

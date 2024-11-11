@@ -3,8 +3,8 @@
     <div class="row justify-content-between">
       <div class="col-4 align-items-center">
         <mat-card-title>
-            <span class="d-block">{{parentUser.NAME}}</span>
-            <span>{{parentUser.CURRENCY_SYMBOL}}{{parentUser.BALANCE | number:"1.2-2"}}</span>
+            <span class="d-block">{{parentUser?.NAME}}</span>
+            <span>{{parentUser?.CURRENCY_SYMBOL}}{{parentUser?.BALANCE | number:"1.2-2"}}</span>
         </mat-card-title>
 
         @if (userId) {
