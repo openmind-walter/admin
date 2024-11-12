@@ -60,7 +60,7 @@ export class AccountsComponent implements OnInit{
         //initialize the account form
         this.accountFG = this.fb.group({
           account_id: ['', [Validators.required]],
-        })  
+        })
 
         //fetch white label account if there is already linked
         let resp = this.apiService.send2ServerRelative(`${this.requestEP}`);
@@ -71,10 +71,10 @@ export class AccountsComponent implements OnInit{
             this.accountFG.patchValue({
               account_id: account?.ACCOUNT_ID
             })
-            
+
           }
         });
-        
+
     }
 
       async fetchAccounts() {
@@ -101,8 +101,8 @@ export class AccountsComponent implements OnInit{
                   this.router.navigate(['/home/white-label'])
               } else {
                 //Display error message
-              }  
-            });  
+              }
+            });
         }
       }
 }

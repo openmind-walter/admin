@@ -26,7 +26,7 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
   data: WhiteLabel[]=[];
   users: User[] = [];
   user: any;
-  displayedColumns: string[] = ['domain_name', 'name', 'is_active', 'sports', 'countries','bitslip','accounts'];
+  displayedColumns: string[] = ['domain_name', 'name', 'bf_account', 'balance', 'exposure', 'available_balance', 'is_active', 'sports', 'countries','bitslip','accounts'];
 
   isSearchResult = false;
   searchParam = new FormControl('');
@@ -49,7 +49,7 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
          this.isSearchResult = false;
        } else {
          this.search();
-       } 
+       }
       })
   }
 
@@ -163,7 +163,7 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
         body
       );
       resp.subscribe((data) => {
-        if (data.status == 'ok') 
+        if (data.status == 'ok')
         this.refreshData();
       });
     } else {
@@ -177,11 +177,16 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
       body
     );
     resp.subscribe((data) => {
-      if (data.status == 'ok') 
+      if (data.status == 'ok')
       this.refreshData();
     });
   }
-   
+
+  }
+
+  geBalance(row: WhiteLabel) {
+    let exposure = Number(row.EXPOSURE )
+    return Number(row.AVAILABLE_TO_BET_BALANCE) + Math.abs(exposure);
   }
 
 }
@@ -193,5 +198,10 @@ export interface WhiteLabel {
     USER_ID: string,
     CREATED_ON: string,
     IS_ACTIVE: boolean,
-      
+    AVAILABLE_TO_BET_BALANCE: number,
+    EXPOSURE: number,
+    CURRENCY_CODE: string,
+    COUNTRY_CODE: string,
+    BF_ACCOUNT_NAME: string,
+
   }
