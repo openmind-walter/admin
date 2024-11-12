@@ -54,6 +54,7 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
     'country_code',
     'type',
     'is_active',
+    'login_failed',
     'action',
   ];
   data: BetfairAccount[] = [];
@@ -69,7 +70,7 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
   isRateLimitReached = false;
   isSuperAdmin = false;
   canCreateAccount = false;
- 
+
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
 
@@ -87,7 +88,7 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
        this.isSearchResult = false;
      } else {
        this.search();
-     } 
+     }
     })
   }
 
@@ -99,7 +100,7 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
     }
 
     this.isSuperAdmin = user.ROLE == 'super_admin';
-    this.canCreateAccount = user.PERMISSIONS.includes('canCreateBetFairAccount') 
+    this.canCreateAccount = user.PERMISSIONS.includes('canCreateBetFairAccount')
     || user.PERMISSIONS.includes('canCreateQuoteAccount');
 
   }
@@ -122,7 +123,7 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
         }
       });
   }
-  
+
   async refreshData() {
     this.fetchCount();
     merge(this.sort.sortChange, this.paginator.page)
@@ -207,17 +208,38 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
       IS_ACTIVE: event.checked,
       ID: row.ID,
     };
-   
+
     let resp = this.apiService.send2ServerRelative(
       `${this.requestEP}/enable_disable`,
       true,
       body,
     );
     resp.subscribe((data) => {
-      if (data.status == 'ok') 
+      if (data.status == 'ok')
         this.refreshData();
         console.log('success')
     });
+  }
+
+  updateLoginFailed(row:BetfairAccount, event: any) {
+    if (row.BF_LOGIN_FAILED && !row.IS_LINKED) {
+      let body = {
+        BF_LOGIN_FAILED: event.checked,
+        ID: row.ID,
+      };
+
+      let resp = this.apiService.send2ServerRelative(
+        `${this.requestEP}/update_login_failed`,
+        true,
+        body,
+      );
+      resp.subscribe((data) => {
+        if (data.status == 'ok')
+          this.refreshData();
+        console.log('success')
+      });
+    }
+    this.refreshData();
   }
 }
 
@@ -236,5 +258,6 @@ export interface BetfairAccount {
   WHITE_LABEL_ID: number,
   BF_ACCOUNT_ID: number,
   REF_ID: number,
-  IS_LINKED: boolean
+  IS_LINKED: boolean,
+  BF_LOGIN_FAILED: boolean,
 }

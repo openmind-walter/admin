@@ -99,6 +99,16 @@
             </td>
           </ng-container>
 
+          <ng-container matColumnDef="login_failed">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+              Login Failed
+            </th>
+            <td mat-cell *matCellDef="let row">
+              <mat-checkbox [checked]="row.BF_LOGIN_FAILED" (change)="updateLoginFailed(row, $event)">
+              </mat-checkbox>
+            </td>
+          </ng-container>
+
           @if (uData.ROLE == 'super_master') {
             <ng-container matColumnDef="ref_id">
               <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
