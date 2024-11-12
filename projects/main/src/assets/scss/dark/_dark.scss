@@ -439,5 +439,9 @@ html.dark-theme {
     $warning: $warning,
     $error: $error
   );
+
+  a {
+    color: #fff !important;
+  }
 }
 
