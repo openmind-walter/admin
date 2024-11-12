@@ -5,7 +5,7 @@
 
           <div class="d-flex" style="flex-wrap: wrap">
             @for (parent of parents; track $index) {
-              <button mat-stroked-button  [accessKey]="parent.ID" (click)="switchParent(parent.ID)" color="{{userId == parent.ID ? 'primary':''}}" style="border-radius: 0; padding: 25px">
+              <button mat-raised-button  [accessKey]="parent.ID" (click)="switchParent(parent.ID)" color="{{userId == parent.ID ? 'primary':''}}" style="border-radius: 0; padding: 25px">
                 <span class="d-block f-s-20 f-w-500">
                   {{ parent.NAME }}
                 </span>
@@ -53,12 +53,12 @@
         }
 
         <div class="d-flex" style="flex-wrap: wrap">
-          <button mat-stroked-button (click)="switchTab('active')" color="{{isActiveUsers? 'primary': ''}}"  style="border-radius: 0; padding: 25px">
+          <button mat-raised-button (click)="switchTab('active')" color="{{isActiveUsers? 'primary': ''}}"  style="border-radius: 0; padding: 25px">
             <span class="d-block f-w-500">
               {{ accountType }}
             </span>
           </button>
-          <button mat-stroked-button (click)="switchTab('hidden')" color="{{!isActiveUsers? 'primary': ''}}" style="border-radius: 0; padding: 25px">
+          <button mat-raised-button (click)="switchTab('hidden')" color="{{!isActiveUsers? 'primary': ''}}" style="border-radius: 0; padding: 25px">
             <span class="d-block f-w-500">
               Hidden
             </span>
@@ -133,11 +133,11 @@
                     </mat-button-toggle-group>
 
                     @if (selectedRow == row.ID) {
-                      <form class="justify-content-center m-t-8">
-                      <mat-form-field appearance="outline" class="m-r-8" color="primary">
-                          <input matInput type="number" placeholder="amount" formControlName="amount" (mouseenter)="clear()" required/>
+                      <form class="justify-content-center m-t-8 custom-th">
+                      <mat-form-field appearance="outline"  class="m-r-8 custom-th" color="primary" >
+                          <input matInput type="number" placeholder="amount" formControlName="amount" (mouseenter)="clear()" required style="placeholder-color: white; color: white;" />
                       </mat-form-field>
-                      <mat-form-field appearance="outline" class="m-r-8" color="primary">
+                      <mat-form-field appearance="outline" class="m-r-8 custom-th" color="primary">
                           <input class="f-s-8" matInput type="text" placeholder="Add Note" formControlName="description"  required/>
                       </mat-form-field>
 
@@ -145,7 +145,7 @@
                             <input matInput type="password" placeholder="password" formControlName="password" (mouseenter)="clear()" required=""/>
                         </mat-form-field>
                          <div class="f-s-14 d-flex">
-                            <button mat-icon-button class="d-flex align-items-center justify-content-center m-r-15 " color="primary" (click)="transfer(row.WALLET_ID)">
+                            <button mat-icon-button class="d-flex align-items-center justify-content-center m-r-15 " (click)="transfer(row.WALLET_ID)">
                               <i-tabler name="check" class="icon-18 d-flex align-items-center"></i-tabler>
                             </button>
                             <button mat-icon-button class="d-flex align-items-center justify-content-center" color="warn" (click)="cancel()">
@@ -185,9 +185,12 @@
                     <span >{{row.IS_ACTIVE ? 'S' : 'A'}}</span>
                   </button>
 
-                  <button mat-icon-button class="d-flex align-items-center justify-content-center f-s-14" [routerLink]="['/home/change-password', row.ID]" [queryParams]="{ name: row.NAME }" matTooltip="Reset Password">
-                    P
-                  </button>
+                    @if (row.IS_ACTIVE) {
+                      <button mat-icon-button class="d-flex align-items-center justify-content-center f-s-14" [routerLink]="['/home/change-password', row.ID]" [queryParams]="{ name: row.NAME }" matTooltip="Reset Password">
+                        P
+                      </button>
+                    }
+
 
                     <button mat-icon-button class="d-flex align-items-center justify-content-center f-s-14" [routerLink]="['/home/account-statement']" [queryParams]="{ id: row.ID, parent_role: parentUser?.ROLE_NAME}" matTooltip="Account Statement">
                       AS
@@ -206,7 +209,7 @@
             </ng-container>
 
             <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns" class="{{getRowColor(row)}}"></tr>
           </table>
         </div>
 

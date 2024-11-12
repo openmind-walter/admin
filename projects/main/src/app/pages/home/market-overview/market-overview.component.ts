@@ -146,7 +146,7 @@ export class MarketOverviewComponent {
                 borderRadius: 5,
                 dataLabels: {
                   position: 'bottom',
-                  // offsetX: -10,
+                  offsetX: -70,
                   style: {
                     colors: ['#333']
                   },
@@ -154,7 +154,7 @@ export class MarketOverviewComponent {
               },
 
             },
-            
+
           };
         }
       });
