@@ -133,11 +133,12 @@
                     </mat-button-toggle-group>
 
                     @if (selectedRow == row.ID) {
-                      <form class="justify-content-center m-t-8 custom-th">
-                      <mat-form-field appearance="outline"  class="m-r-8 custom-th" color="primary" >
+                      <form class="justify-content-center m-t-8">
+                      <mat-form-field appearance="outline"  class="m-r-8" color="primary" >
                           <input matInput type="number" placeholder="amount" formControlName="amount" (mouseenter)="clear()" required />
                       </mat-form-field>
-                      <mat-form-field appearance="outline" class="m-r-8 custom-th" color="primary">
+
+                      <mat-form-field appearance="outline" class="m-r-8" color="primary">
                           <input class="f-s-8" matInput type="text" placeholder="Add Note" formControlName="description"  required/>
                       </mat-form-field>
 
