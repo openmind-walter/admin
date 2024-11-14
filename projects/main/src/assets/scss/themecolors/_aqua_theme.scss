@@ -9,18 +9,45 @@ $mat-primary: (
   ),
 );
 $mat-secondary: (
-  100: #edfbf7,
-  500: #47d7bc,
-  700: #39c7ad,
+  100: #9cb7dd,
+  500: #78a0d1,
+  700: #5089c6,
   contrast: (
     100: white,
     500: white,
     700: white,
   ),
 );
+
+$mat-success: (
+  100: #c1ecda,
+  500: #a0e2c7,
+  700: #7dd8b5,
+  900: #55cda3,
+  contrast: (
+    100: white,
+    500: white,
+    700: white,
+  ),
+);
+
+$mat-warn: (
+100: #ffacb2,
+  500: #ff8f9a,
+  700: #fc4b6c,
+  contrast: (
+    100: white,
+    500: white,
+    700: white,
+  ),
+);
+
+
 $theme-primary: mat.define-palette($mat-primary, 500);
 $theme-accent: mat.define-palette($mat-secondary, 500);
-$theme-warn: mat.define-palette(mat.$red-palette);
+$theme-warn: mat.define-palette($mat-warn, 500);
+
+$theme-success: mat.define-palette($mat-success, 500);
 
 $aquatheme: mat.define-light-theme(
   (
@@ -59,6 +86,14 @@ $darkaquatheme: mat.define-dark-theme(
 
 .bg-primary {
   background: mat.get-color-from-palette($theme-primary, 500) !important;
+}
+
+.bg-warn {
+  background: mat.get-color-from-palette($theme-warn, 500) !important;
+}
+
+.bg-active {
+  background: mat.get-color-from-palette($mat-secondary, 100) !important;
 }
 
 .horizontal-navbar .parentBox.pactive > a,

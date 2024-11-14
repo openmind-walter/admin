@@ -9,9 +9,9 @@ $mat-primary: (
   ),
 );
 $mat-secondary: (
-  100: #1a97f5,
-  500: #1a97f5,
-  700: #1a97f5,
+  100: #aac9fb,
+  500: #89b8f9,
+  700: #61a7f7,
   contrast: (
     100: white,
     500: white,
@@ -20,8 +20,8 @@ $mat-secondary: (
 );
 
 $mat-warn: (
-  100: #fc4b6c,
-  500: #fc4b6c,
+  100: #ff8f9a,
+  500: #ff7083,
   700: #fc4b6c,
   contrast: (
     100: white,
@@ -78,6 +78,12 @@ $darkbluetheme: mat.define-dark-theme(
 
 .bg-primary {
   background: mat.get-color-from-palette($theme-primary, 500) !important;
+}
+.bg-warn {
+  background: mat.get-color-from-palette($theme-warn, 500) !important;
+}
+.bg-active {
+  background: mat.get-color-from-palette($mat-secondary, 500) !important;
 }
 
 .horizontal-navbar .parentBox.pactive > a,

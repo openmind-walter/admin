@@ -9,18 +9,30 @@ $mat-primary: (
   ),
 );
 $mat-secondary: (
-  100: #fafbef,
-  500: #066a73,
-  700: #066a73,
+  100: #b4cbce,
+  500: #8fb2b7,
+  700: #6a9a9f,
   contrast: (
     100: white,
     500: white,
     700: white,
   ),
 );
+
+$mat-warn: (
+  100: #ff8f9a,
+  500: #ff7083,
+  700: #fc4b6c,
+  contrast: (
+    100: white,
+    500: white,
+    700: white,
+  ),
+);
+
 $theme-primary: mat.define-palette($mat-primary, 500);
 $theme-accent: mat.define-palette($mat-secondary, 500);
-$theme-warn: mat.define-palette(mat.$red-palette);
+$theme-warn: mat.define-palette($mat-warn, 500);
 
 $greentheme: mat.define-light-theme(
   (
@@ -59,6 +71,13 @@ $darkgreentheme: mat.define-dark-theme(
 
 .bg-primary {
   background: mat.get-color-from-palette($theme-primary, 500) !important;
+}
+
+.bg-warn {
+  background: mat.get-color-from-palette($theme-warn, 500) !important;
+}
+.bg-active {
+  background: mat.get-color-from-palette($mat-secondary, 500) !important;
 }
 
 .horizontal-navbar .parentBox.pactive > a,

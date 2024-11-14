@@ -27,6 +27,13 @@
   .mdc-data-table__pagination-rows-per-page-label,
   .mdc-data-table__cell,
   .mat-mdc-icon-button,
+  .mat-mdc-card-subtitle~.mat-mdc-card-title,
+  .mat-mdc-card-title~.mat-mdc-card-subtitle,
+  .mat-mdc-card-title,
+  .mat-mdc-card-header,
+  .mat-mdc-card-header-text,
+  .mat-mdc-card-subtitle,
+  .mat-mdc-card-title-group,
   .mdc-list-item__secondary-text {
     color: $textSecondary;
   }
@@ -57,6 +64,7 @@
 
   .topbar {
     background-color: $darktoolbar;
+    color: $textSecondary;
   }
 
   .cardWithShadow {
@@ -69,7 +77,7 @@
 
   .mat-mdc-paginator,
   .todo-item .edit-view,
-  .mat-button-toggle-appearance-standard,
+  //.mat-button-toggle-appearance-standard,
   .mat-tree,
   .mat-expansion-panel {
     background: $darkcardbg !important;

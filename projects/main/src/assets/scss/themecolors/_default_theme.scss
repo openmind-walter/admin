@@ -20,9 +20,20 @@ $mat-secondary: (
 );
 
 $mat-warn: (
-  100: #fc4b6c,
-  500: #fc4b6c,
-  700: #fc4b6c,
+  100: #ffd09f,
+  500: #ffc180,
+  700: #fbb260,
+  contrast: (
+    100: white,
+    500: white,
+    700: white,
+  ),
+);
+
+$mat-active: (
+  100: #b3b6bd,
+  500: #8e939e,
+  700: #6b7180,
   contrast: (
     100: white,
     500: white,
@@ -34,12 +45,16 @@ $theme-primary: mat.define-palette($mat-primary, 500);
 $theme-accent: mat.define-palette($mat-secondary, 500);
 $theme-warn: mat.define-palette($mat-warn, 500);
 
+$theme-active: mat.define-palette($mat-active, 500);
+
+
 $orangetheme: mat.define-light-theme(
   (
     color: (
       primary: $theme-primary,
       accent: $theme-accent,
       warn: $theme-warn,
+      active: $theme-active,
     ),
     typography:
       mat.define-typography-config(
@@ -80,6 +95,23 @@ $darkorangetheme: mat.define-dark-theme(
   background: mat.get-color-from-palette($theme-primary, 500) !important;
 }
 
+.bg-warn {
+  background: mat.get-color-from-palette($theme-warn, 500) !important;
+}
+
+.bg-active {
+  background: mat.get-color-from-palette($theme-active, 500) !important;
+}
+
+.dark-theme {
+  .bg-active {
+    background: #324f23 !important;
+  }
+  .bg-warn {
+    background: #7e3737 !important;
+  }
+}
+
 .horizontal-navbar .parentBox.pactive > a,
 .horizontal-navbar .parentBox.pactive > a:hover,
 .horizontal-navbar .parentBox.pactive:hover > a {
@@ -102,6 +134,11 @@ $darkorangetheme: mat.define-dark-theme(
   }
 }
 
-a {
-  color: #2a3447;
+.mat-button-toggle-appearance-standard {
+  background: none !important;
 }
+
+//a {
+//  color: rgb(0,0,0,0.87) !important;
+//}
+

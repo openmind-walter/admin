@@ -148,7 +148,7 @@ export class MarketOverviewComponent {
                   position: 'bottom',
                   offsetX: -70,
                   style: {
-                    colors: ['#333']
+                    colors: ['#b3b6bd']
                   },
                 }
               },

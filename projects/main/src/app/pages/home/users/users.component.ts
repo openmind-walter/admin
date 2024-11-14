@@ -65,8 +65,6 @@ export class UsersComponent implements OnInit, AfterViewInit {
   canAddNewUser = true;
   isSearchResult = false;
   searchParam = new FormControl('');
-  dbg = '';
-  wbg = '';
   isActiveUsers = true;
 
   transferFG = new FormGroup({
@@ -221,14 +219,6 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   setSelectedRow(userId: string) {
     this.selectedRow = userId;
-    let type= this.transferFG.value.type;
-    if(type == 'deposit') {
-      this.dbg = 'bg-light-success'
-      this.wbg = '';
-    } else {
-      this.wbg = 'bg-light-error'
-      this.dbg = '';
-    }
     this.error=false;
     this.errorMsg='';
   }
@@ -423,7 +413,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
   }
 
   getRowColor(row: { IS_ACTIVE: any; }) {
-    return row.IS_ACTIVE ? 'bg-light-success' : 'bg-light-error';
+    return row.IS_ACTIVE ? 'bg-active' : 'bg-warn';
   }
   geBalance(row: User) {
     let exposure = Number(row.ROLE_NAME == 'sub_account'? row.WALLET_EXPOSURE : row.EXPOSURE )
