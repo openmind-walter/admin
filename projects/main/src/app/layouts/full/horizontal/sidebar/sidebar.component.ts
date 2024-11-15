@@ -24,7 +24,7 @@ import { environment } from '../../../../../../../shared/src/lib/environments/en
 export class AppHorizontalSidebarComponent implements OnInit {
   navItems = navItems;
   parentActive = '';
- 
+
   mobileQuery: MediaQueryList;
   private _mobileQueryListener: () => void;
 
@@ -92,7 +92,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
     } if (shouldDisplayLivePnLFirst) {
       let livePnLItem = navItems.filter(item => item.displayName === 'Live PnL');
       if (livePnLItem.length > 0) {
-        items = [...livePnLItem, ...items]; 
+        items = [...livePnLItem, ...items];
       }
     }
     if (!shouldDisplayLivePnLFirst && permissions.includes('canViewPL') && !hasLivePnL('Live PnL')) {
@@ -105,7 +105,10 @@ export class AppHorizontalSidebarComponent implements OnInit {
       let item = navItems.filter(item => item.displayName == 'Roles' || item.displayName == 'Bet Status' || item.displayName == 'Bet Info' || item.displayName == 'Betting P/L')
       items = [...items, ...item];
     }
-   
+
+    item = navItems.filter(item => item.displayName == 'Change Password');
+    items = [...items, ...item];
+
     //set sidnav lists based on permissions
 
     this.navItems = items;

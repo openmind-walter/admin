@@ -110,7 +110,41 @@ $darkorangetheme: mat.define-dark-theme(
   .bg-warn {
     background: #7e3737 !important;
   }
+  .blue_theme .bg-active {
+    background: #3a4960 !important;
+  }
+  .blue_theme .bg-warn {
+    background: #a34b56 !important;
+  }
+  .aqua_theme .bg-active {
+    background: #66768d !important;
+  }
+  .aqua_theme .bg-warn {
+    background: #a34b56 !important;
+  }
+
+  .pink_theme .bg-active {
+    background: #c9b2c0 !important;
+  }
+  .pink_theme .bg-warn {
+    background: #b95e68 !important;
+  }
+  .purple_theme .bg-active {
+    background: #b6adc7 !important;
+  }
+  .purple_theme .bg-warn {
+    background: #b3676e !important;
+  }
+
+  .green_theme .bg-active {
+    background: #657876 !important;
+  }
+  .green_theme .bg-warn {
+    background: #784045 !important;
+  }
+
 }
+
 
 .horizontal-navbar .parentBox.pactive > a,
 .horizontal-navbar .parentBox.pactive > a:hover,
@@ -138,7 +172,7 @@ $darkorangetheme: mat.define-dark-theme(
   background: none !important;
 }
 
-//a {
-//  color: rgb(0,0,0,0.87) !important;
-//}
+a {
+  color: #000000 !important;
+}
 

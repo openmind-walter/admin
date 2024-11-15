@@ -25,6 +25,7 @@ import {MarketOverviewComponent} from "./market-overview/market-overview.compone
 import {SettledMarketsComponent} from "./settled-markets/settled-markets.component";
 import { EditUserCommissionComponent } from "./users/edit-user/edit-user-commission/edit-user-commission.componenet";
 import { EditUserRiskComponent } from "./users/edit-user/edit-user-risk/edit-user-risk.componenet";
+import {ResetPasswordComponent} from "./users/reset-password/reset-password.component";
 
 export const HomeRoutes: Routes = [
     {
@@ -134,6 +135,10 @@ export const HomeRoutes: Routes = [
           {
             path: 'market-overview',
             component: MarketOverviewComponent
+          },
+          {
+            path: 'reset-password',
+            component: ResetPasswordComponent
           }
         ]
     }

@@ -86,6 +86,11 @@ export const navItems: NavItem[] = [
     iconName: '',
     route: 'settings/roles',
   },
+  {
+    displayName: 'Change Password',
+    iconName: '',
+    route: 'home/reset-password',
+  }
   //Settings
   // {
   //   displayName: 'Settings',
