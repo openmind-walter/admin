@@ -253,4 +253,57 @@ mat-form-field.small {
   color: #333; /* Optional: Adjust the color */
 }
 
+.stake-setting {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  .stake-config {
+    display: flex;
+    justify-content: space-between;
+    .stake-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.2rem;
+      width: 90%;
+      input {
+        max-width: 60px;
+        text-align: right;
+      }
+      span {
+        min-width: 60px;
+        display: inline-block;
+        padding: 0.4em 0.2em 0.4em;
+        margin-bottom: 0.4em;
+        color: #333;
+        text-align: center;
+        white-space: nowrap;
+        vertical-align: baseline;
+        border-radius: 0.25em;
+        background-color: #ddd;
+        cursor: pointer;
+        font-size: 11px;
+      }
+      .active-stake {
+        background-color: #777;
+        color: #fff;
+      }
+    }
+    .stake-edit-btn {
+      border: 0.1em solid #e5e5e5;
+      padding: 0.3em 8px;
+      color: #333;
+      cursor: pointer;
+      line-height: 1;
+    }
+  }
+  .stake-save-btn {
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid #e5e5e5;
+    padding: 4px 5px;
+    font-size: 14px;
+    align-self: center;
+  }
+}
+
 
