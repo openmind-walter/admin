@@ -60,7 +60,7 @@ export class BetInfoComponent implements OnInit {
   displayedColumns1: string[] = ['bet_id', 'side', 'name', 'role_name', 'stake', 'odds', 'profit', 'commission', 'pl', 'status'];
   displayedColumns2: string[] = ['name', 'role_name', 'c', 'commission', 'r', 'risk_paid', 'ex_rate', 'total_earnings'];
   recentBets: MatTableDataSource<RecentBets> = new MatTableDataSource();
-  recentBetsColumns: string[] = ['select', 'id', 'name', 'size', 'odds', 'odds_matched', 'bf_size'];
+  recentBetsColumns: string[] = ['select', 'id', 'name', 'size', 'odds', 'odds_matched', 'bf_size','size_cancelled','size_matched'];  
   selectedRowIndex: number | null = null;
   dateControl = new FormControl<Date | null>(null);
   selectedDate = new FormControl();
@@ -432,6 +432,8 @@ export interface RecentBets {
   PRICE: number,
   PRICE_MATCHED: number,
   SIZE: number,
+  SIZE_CANCELLED:number,
+  SIZE_MATCHED:number,
 }
 
 

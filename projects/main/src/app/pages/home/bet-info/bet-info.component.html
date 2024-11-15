@@ -265,6 +265,16 @@
         <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Size</th>
         <td mat-cell *matCellDef="let row">{{ row.SIZE }}</td>
       </ng-container>
+
+      <ng-container matColumnDef="size_cancelled">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Size Cancelled</th>
+        <td mat-cell *matCellDef="let row">{{ row.SIZE_CANCELLED }}</td>
+      </ng-container>
+      <ng-container matColumnDef="size_matched">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Size Matched</th>
+        <td mat-cell *matCellDef="let row">{{ row.SIZE_MATCHED }}</td>
+      </ng-container>
+      
       <tr mat-header-row *matHeaderRowDef="recentBetsColumns"></tr>
       <tr mat-row *matRowDef="let row; let rowIndex = index; columns: recentBetsColumns;"
         (click)="onRowClick(row, rowIndex,paginator.pageIndex)"
