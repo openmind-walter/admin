@@ -266,20 +266,23 @@ mat-form-field.small {
       gap: 0.2rem;
       width: 90%;
       input {
-        max-width: 60px;
+        max-width: 130px;
         text-align: right;
+        min-height: 44px;
+        //border-radius: 0.25em;
       }
       span {
-        min-width: 60px;
+        min-width: 130px;
+        min-height: 44px;
         display: inline-block;
         padding: 0.4em 0.2em 0.4em;
         margin-bottom: 0.4em;
-        color: #333;
+        //color: #333;
         text-align: center;
         white-space: nowrap;
         vertical-align: baseline;
         border-radius: 0.25em;
-        background-color: #ddd;
+        //background-color: #ddd;
         cursor: pointer;
         font-size: 11px;
       }
