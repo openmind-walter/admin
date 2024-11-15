@@ -1,5 +1,15 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormArray,
+  FormBuilder,
+  FormGroup,
+  FormsModule,
+  ReactiveFormsModule,
+  Validators,
+  ValidationErrors,
+  ValidatorFn,
+  AbstractControl
+} from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -10,36 +20,37 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { ApiService } from '../../../../../../../shared/src/lib/services/api.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import {MatLabel} from "@angular/material/form-field";
 
 @Component({
   selector: 'app-bet-configuration',
   standalone: true,
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    MatRadioModule,
-    MatCardModule,
-    MatButtonModule,
-    MatToolbarModule,
-    MatIconModule,
-    RouterLink,
-    FormsModule,
-    MatCheckboxModule,
-  ],
+    imports: [
+        CommonModule,
+        ReactiveFormsModule,
+        MatRadioModule,
+        MatCardModule,
+        MatButtonModule,
+        MatToolbarModule,
+        MatIconModule,
+        RouterLink,
+        FormsModule,
+        MatCheckboxModule,
+        MatLabel,
+    ],
   providers: [ApiService],
   templateUrl: './betslip.component.html'
 })
 export class BetslipComponent implements OnInit {
-  
+
+  requestEp = 'white_label';
   betForm: FormGroup;
-  quickBetAmounts = [5, 10, 20, 50, 100, 200, 500];
-  selectedStake: number | null = null;
-  isEditing: boolean = false;
-  editedIndex: number | null = null;
-  previousQuickBetAmounts: number[] = [];
-  setAsDefault: boolean = false;
-  isDefaultStakeSelected: boolean = false;
-   id: number | null ;
+  quickBetAmounts = [];
+  defaultStakes = [5, 10, 20, 50, 100, 200, 500];
+
+  isEditingStake = false;
+  currentStake :number;
+  id: number | null ;
 
   constructor(
     private snackBar: MatSnackBar,
@@ -49,110 +60,107 @@ export class BetslipComponent implements OnInit {
     private route: ActivatedRoute
   ) {
     this.betForm = this.fb.group({
-      ID: [null],
-      whatIfFigure: ['enable'],
-      cashOut: ['enable'],
+      stakes: this.fb.array([]),
       flashOnPriceChange: ['enable'],
-      appearance: ['oneClick'],
       defaultStake: [null],
       quickBetAmounts: [[]]
-    });
+    }, {validators: this.quickBetValueValidator(0)});
 
-    this.setInitialQuickBetAmount();
+    // this.setInitialQuickBetAmount();
   }
 
   ngOnInit() {
     this.route.paramMap.subscribe(params => {
       const idParam = params.get('id');
      this.id = idParam ? +idParam : null;
-      console.log("route id" + this.id);
       if (this.id) {
-        this.apiService.send2ServerRelative(`white_label/get_bet_configuration?ID=${this.id}`)
+        this.apiService.send2ServerRelative(`${this.requestEp}/get_bet_configuration?ID=${this.id}`)
           .subscribe(data => {
             if (data.status === 'ok' && data.result.length > 0) {
               const betSlipData = data.result[0].BETSLIP;
 
               this.betForm.patchValue({
-                ID: this.id,
-                whatIfFigure: betSlipData.betSlipSettings?.whatIfFigure || this.betForm.value.whatIfFigure,
-                cashOut: betSlipData.betSlipSettings?.cashOut || this.betForm.value.cashOut,
-                flashOnPriceChange: betSlipData.betSlipSettings?.flashOnPriceChange || this.betForm.value.flashOnPriceChange,
-                appearance: betSlipData.betSlipSettings?.appearance || this.betForm.value.appearance,
-                defaultStake: betSlipData.betSlipSettings?.defaultStake || this.betForm.value.defaultStake,
+                flashOnPriceChange: betSlipData?.betSlipSettings?.flashOnPriceChange || this.betForm.value.flashOnPriceChange,
+                defaultStake: betSlipData?.betSlipSettings?.defaultStake || this.betForm.value.defaultStake,
               });
-              this.quickBetAmounts = betSlipData.quickBetAmounts || this.quickBetAmounts;
-
-              this.selectedStake = this.betForm.value.defaultStake;
-              this.isDefaultStakeSelected = betSlipData.betSlipSettings?.defaultStake !== null && betSlipData.betSlipSettings?.defaultStake !== undefined;
+              this.quickBetAmounts = betSlipData?.quickBetAmounts || this.defaultStakes;
+              this.initializeStakes();
             } else {
-              this.setInitialQuickBetAmount();
+              this.initializeStakes();
             }
           }, error => {
-            console.error('Error fetching bet configuration:', error);
-            this.setInitialQuickBetAmount();
+            this.initializeStakes();
           });
       }
     });
   }
 
-  setInitialQuickBetAmount() {
-    const defaultStake = this.betForm.get('defaultStake')?.value;
-    if (defaultStake && this.quickBetAmounts.includes(defaultStake)) {
-      this.selectedStake = defaultStake;
-      this.betForm.patchValue({ quickBetAmounts: [defaultStake] });
-    }
+  private initializeStakes() {
+    const stakesFormArray = this.betForm.get('stakes') as FormArray;
+    this.quickBetAmounts.forEach(item => {
+      stakesFormArray.push(this.fb.control(item, Validators.required)); // Create a FormControl for each amount
+    });
   }
 
-  selectStake(amount: number) {
-    this.selectedStake = amount;
-    if (this.isDefaultStakeSelected) {
-      this.betForm.patchValue({ defaultStake: amount });
-    }
-    this.betForm.patchValue({ quickBetAmounts: this.quickBetAmounts });
-  }
+  quickBetValueValidator(minimumValue: number): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      const formArray = control as FormArray;
+      const errors: ValidationErrors = {};
 
-  onCheckboxChange(event: any) {
-    this.isDefaultStakeSelected = event.checked;
-    if (!this.isDefaultStakeSelected) {
-      this.betForm.patchValue({ defaultStake: null });
-    }
-  }
+      if (!formArray || formArray.length === 0) {
+        return null; // No validation if the FormArray is empty
+      }
 
-  toggleEditMode() {
-    this.isEditing = !this.isEditing;
-    if (this.isEditing) {
-      this.previousQuickBetAmounts = [...this.quickBetAmounts];
-    } else {
-      this.editedIndex = null;
-    }
-  }
+      // Validate the first control value
+      const firstValue = formArray.controls[0]?.value;
+      if (firstValue < minimumValue) {
+        errors['minValueRequirement'] = true;
+      }
 
-  makeEditable(event: MouseEvent, index: number) {
-    this.editedIndex = index;
-  }
+      const controls = formArray.controls;
 
-  updateEditedStake(index: number, event: FocusEvent) {
-    const newValue = Number((event.target as HTMLButtonElement).innerText);
-    if (!isNaN(newValue) && newValue > 0) {
-      this.quickBetAmounts[index] = newValue;
-      this.betForm.patchValue({ quickBetAmounts: [...this.quickBetAmounts] });
-    }
-    this.isEditing = false;
-    this.editedIndex = null;
+      for (let i = 0; i < controls.length; i++) {
+        const currentControl = controls[i];
+        const currentValue = currentControl.value;
+
+        // Check against the left neighbor for strict inequality
+        if (i > 0) {
+          const leftValue = +controls[i - 1].value;
+          if (currentValue <= leftValue) {
+            errors["lessThanOrEqualLeft"] = true;
+          }
+        }
+
+        // Check against the right neighbor for strict inequality
+        if (i < controls.length - 1) {
+          const rightValue = +controls[i + 1].value;
+          if (currentValue >= rightValue) {
+            errors["greaterThanOrEqualRight"] = true;
+          }
+        }
+
+        // Apply errors to the current control if there are any, otherwise clear errors
+        if (Object.keys(errors).length > 0) {
+          currentControl.setErrors(errors);
+        } else {
+          currentControl.setErrors(null);
+        }
+      }
+
+      return errors; // Valid
+    };
   }
 
   onSubmit() {
+    let formValues = this.betForm.value;
     if (this.betForm.valid) {
       const data = {
         ID: this.id,
         BETSLIP: {
-          quickBetAmounts: this.quickBetAmounts,
+          quickBetAmounts: formValues.stakes,
           betSlipSettings: {
-            whatIfFigure: this.betForm.value.whatIfFigure,
-            cashOut: this.betForm.value.cashOut,
-            flashOnPriceChange: this.betForm.value.flashOnPriceChange,
-            appearance: this.betForm.value.appearance,
-            defaultStake: this.betForm.value.defaultStake,
+            flashOnPriceChange: formValues.flashOnPriceChange,
+            defaultStake: formValues.defaultStake,
           }
         }
       };
@@ -160,7 +168,6 @@ export class BetslipComponent implements OnInit {
       let response = this.apiService.send2ServerRelative('white_label/update_bet_configuration', true, data);
       response.subscribe(data => {
         if (data.status === 'ok') {
-          console.log('Bet slip configuration submitted successfully:', data);
           this.openSnackBar('Bet slip submitted successfully!', 'Close');
           setTimeout(() => {
             this.router.navigate(['/home/white-label']);
