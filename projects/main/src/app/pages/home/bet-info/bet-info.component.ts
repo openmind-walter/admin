@@ -90,21 +90,24 @@ export class BetInfoComponent implements OnInit {
         startWith({}),
         switchMap(() => {
           this.isLoadingResults = true;
-          // tslint:disable-next-line - Disables all
-          return this.fetch(
-            this.requestBetByDateUrl + '/',
-            this.sort.active,
-            this.sort.direction,
-            this.paginator.pageIndex,
-          );
+          // Commented out the fetch call:
+          // return this.fetch(
+          //   this.requestBetByDateUrl + '/',
+          //   this.sort.active,
+          //   this.sort.direction,
+          //   this.paginator.pageIndex,
+          // );
+  
+          // Placeholder to avoid errors:
+          return observableOf([]); // Simulates an empty response for testing purposes
         }),
         map((data) => {
           // Flip flag to show that loading has finished.
           this.isLoadingResults = false;
           this.isRateLimitReached = false;
           this.isSearchResult = false;
-
-          return data.result;
+  
+          return data;
         }),
         catchError(() => {
           this.isLoadingResults = false;
@@ -118,7 +121,7 @@ export class BetInfoComponent implements OnInit {
         this.isSearchResult = false;
       });
   }
-
+  
   fetch(
     url: string,
     sort: string,
@@ -175,6 +178,7 @@ export class BetInfoComponent implements OnInit {
     let resp = this.apiService.send2ServerRelative(searchUrl, true);
     resp.subscribe((data: any) => {
       if (data.status == 'ok') {
+        console.log(data.result);
         this.recentBets.data = data.result;
         this.recentBets.paginator = this.paginator;
         this.paginator.pageIndex = 0;
@@ -209,6 +213,7 @@ export class BetInfoComponent implements OnInit {
     resp.subscribe((data: any) => {
       if (data.status === 'ok' && data.result) {
         this.recentBets.data = data.result;
+        console.log(this.recentBets.data);
       } else {
         console.error('Failed to fetch bets or no data available');
       }
