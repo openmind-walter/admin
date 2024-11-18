@@ -11,6 +11,29 @@
             <input matInput placeholder="Search here" [formControl]="searchParam" />
           </mat-form-field>
         </div>
+        <form [formGroup]="countryFg">
+          <div class="d-flex text-right">
+            <div class="m-r-8">
+              <mat-form-field appearance="outline" color="primary" class="hide-hint small">
+                <input matInput placeholder="Country Name" formControlName="name" required/>
+              </mat-form-field>
+            </div>
+            <div class="m-r-8">
+              <mat-form-field appearance="outline" color="primary" class="hide-hint small">
+                <input matInput placeholder="Country Code" formControlName="code" />
+                @if (countryFg.get('code')?.hasError('invalidCountryCode') && (countryFg.get('invalidCountryCode')?.touched || countryFg.get('invalidCountryCode')?.dirty)) {
+                  <mat-error>Country Code Exists!</mat-error>
+                }
+              </mat-form-field>
+            </div>
+
+            <div class="">
+              <button mat-flat-button class="fetch-button" color="primary" (click)="create()" [disabled]="countryFg.get('code')?.errors?.['invalidCountryCode'] || countryFg.get('code')?.errors?.['required'] || countryFg.get('name')?.errors?.['required'] ">
+                Create
+              </button>
+            </div>
+          </div>
+        </form>
       </div>
 
     </div>

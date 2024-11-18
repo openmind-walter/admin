@@ -13,7 +13,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCardModule } from '@angular/material/card';
 import { MatTableModule } from '@angular/material/table';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { FormControl } from '@angular/forms';
+import {FormControl, FormGroup, Validators} from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
@@ -42,6 +42,11 @@ export class CountriesTableComponent implements AfterViewInit {
   data: CountryList[] = [];
   searchParam = new FormControl('');
   isSearchResult = false;
+  countryFg = new FormGroup({
+    name: new FormControl('', Validators.required),
+    code: new FormControl('', Validators.required),
+  });
+
 
   maxLength = 100;
   resultsLength = 20;
@@ -51,7 +56,7 @@ export class CountriesTableComponent implements AfterViewInit {
 
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
-  
+
   constructor(
     private apiService: ApiService,
     private router: Router,
@@ -64,7 +69,7 @@ export class CountriesTableComponent implements AfterViewInit {
        this.isSearchResult = false;
      } else {
        this.search();
-     } 
+     }
     })
   }
 
@@ -159,6 +164,29 @@ export class CountriesTableComponent implements AfterViewInit {
         this.isSearchResult = true;
       }
     });
+  }
+
+  create() {
+    if (this.countryFg.valid) {
+      let formValues = this.countryFg.value;
+      let body = {
+        NAME: formValues.name,
+        COUNTRY_CODE: formValues.code,
+      };
+
+      let resp = this.apiService.send2ServerRelative(
+        `${this.requestEP}`,
+        true,
+        body,
+      );
+      resp.subscribe((data) => {
+        if (data.status == 'ok') {
+          window.location.reload();
+        } else {
+          this.countryFg.get('code')?.setErrors({ invalidCountryCode: data.result[0]})
+        }
+      });
+    }
   }
 }
 
