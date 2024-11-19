@@ -48,8 +48,13 @@ export class BetslipComponent implements OnInit {
   requestEp = 'white_label';
   stakeForm: FormGroup;
   quickBetAmounts = [];
-  defaultStakes = [5, 10, 20, 50, 100, 200, 500];
-
+  defaultStakes = ["5", "10", "20", "50", "100", "200", "500"];
+  SHORT_NUMBER_SUFFIXES: { [key: string]: number } = {
+    K: 1e3,  // 1,000
+    M: 1e6,  // 1,000,000
+    B: 1e9,  // 1,000,000,000
+    T: 1e12  // 1,000,000,000,000
+  };
   isEditingStake = false;
   currentStake :number;
   id: number | null ;
@@ -71,14 +76,19 @@ export class BetslipComponent implements OnInit {
 
 ascendingOrderValidator(): ValidatorFn {
   return (control: AbstractControl): { [key: string]: any } | null => {
-    const stakes: number[] = control.value;
-
-    if (stakes[0] <= 0) {
-      return { 'minimumStake': true };
-    }
+    const stakes: string[] = control.value;
+    const regex = new RegExp(/^[0-9]*(\.[0-9]*)?[KMBT]?$/, 'i')
     for (let i = 1; i < stakes.length; i++) {
-      if (stakes[i] <= stakes[i - 1]) {
-        return { 'notInAscendingOrder': true };
+      const currentValue = this.getNumericValue(stakes[i]);
+
+      // Check for forbidden characters
+      if (!regex.test(stakes[i])) {
+        return { 'forbiddenValue': true };
+      }
+
+      // Check against the left neighbor for strict inequality
+      if (currentValue <= 0) {
+        return { 'minimumStake': true };
       }
     }
     return null; // Return null if valid
@@ -152,5 +162,37 @@ ascendingOrderValidator(): ValidatorFn {
       horizontalPosition: 'right',
       verticalPosition: 'top',
     });
+  }
+
+  getNumericValue(value: string ) {
+    const stringValue = value.toString();
+
+    // Check if it's a valid number and return immediately
+    const numericValue = +value;
+    if (!isNaN(numericValue) && stringValue.trim() !== '') {
+      return numericValue;
+    }
+
+    const regex = /^([\d.]+)([KMBT]?)$/i;
+    const match = stringValue.match(regex);
+
+    if (!match) {
+      throw new Error(`Invalid input format: ${value}`);
+    }
+
+    const baseValue = parseFloat(match[1]);
+    const suffix = match[2].toUpperCase();
+
+    // If there is no suffix, return the parsed number
+    if (!suffix) {
+      return baseValue;
+    }
+
+    const suffixValue = this.SHORT_NUMBER_SUFFIXES[suffix];
+    if (suffixValue == null) {
+      throw new Error(`Unknown suffix: ${suffix}`);
+    }
+
+    return baseValue * suffixValue;
   }
 }

@@ -29,7 +29,7 @@
                 <div class="stake-inputs" formArrayName="stakes">
                   @for (each of quickBetAmounts; track each; let index = $index ) {
                     @if (isEditingStake) {
-                      <input type="number" [formControlName]="index" />
+                      <input type="text" [formControlName]="index" />
                     } @else {
                       <span
                         class="bg-active"
@@ -48,8 +48,8 @@
               <div class="bg-warn">Stake Must Be Greater Than Zero.</div>
             }
 
-            @if (stakeForm.get('stakes')?.errors?.['notInAscendingOrder']) {
-              <div class="bg-warn">Stake Values Are Not In Ascending Order.</div>
+            @if (stakeForm.get('stakes')?.errors?.['forbiddenValue']) {
+              <div class="bg-warn">Invalid Format.</div>
             }
 
         <!-- Save Button -->
