@@ -14,11 +14,11 @@ export const navItems: NavItem[] = [
     iconName: 'home',
     route: 'home/users',
   },
-  {
-    displayName: 'Reports',
-    iconName: 'home',
-    route: 'home/report',
-  },
+  // {
+  //   displayName: 'Reports',
+  //   iconName: 'home',
+  //   route: 'home/report',
+  // },
   {
     displayName: 'Betting P/L',
     iconName: 'home',
@@ -29,12 +29,12 @@ export const navItems: NavItem[] = [
     iconName: 'home',
     route: '/reports',
   },
- 
-  {
-    displayName: 'Bet Status',
-    iconName: 'home',
-    route: 'home/bet',
-  },
+
+  // {
+  //   displayName: 'Bet Status',
+  //   iconName: 'home',
+  //   route: 'home/bet',
+  // },
   {
     displayName: 'Bet Info',
     iconName: 'home',
@@ -58,7 +58,7 @@ export const navItems: NavItem[] = [
   // {
   //   navCap: 'Funds',
   // },
- 
+
   // {
   //   displayName: 'Deposit',
   //   iconName: 'home',

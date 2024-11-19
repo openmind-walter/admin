@@ -413,7 +413,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
   }
 
   getRowColor(row: { IS_ACTIVE: any; }) {
-    return row.IS_ACTIVE ? 'bg-active' : 'bg-warn';
+    return row.IS_ACTIVE ? '' : 'bg-warn';
   }
   geBalance(row: User) {
     let exposure = Number(row.ROLE_NAME == 'sub_account'? row.WALLET_EXPOSURE : row.EXPOSURE )
