@@ -47,7 +47,7 @@ export class BetslipComponent implements OnInit {
 
   requestEp = 'white_label';
   stakeForm: FormGroup;
-  quickBetAmounts = [];
+  quickBetAmounts: string[] = [];
   defaultStakes = ["5", "10", "20", "50", "100", "200", "500"];
   SHORT_NUMBER_SUFFIXES: { [key: string]: number } = {
     K: 1e3,  // 1,000
@@ -56,7 +56,7 @@ export class BetslipComponent implements OnInit {
     T: 1e12  // 1,000,000,000,000
   };
   isEditingStake = false;
-  currentStake :number;
+  currentStake :string;
   id: number | null ;
 
   constructor(
@@ -76,20 +76,23 @@ export class BetslipComponent implements OnInit {
 
 ascendingOrderValidator(): ValidatorFn {
   return (control: AbstractControl): { [key: string]: any } | null => {
-    const stakes: string[] = control.value;
-    const regex = new RegExp(/^[0-9]*(\.[0-9]*)?[KMBT]?$/, 'i')
-    for (let i = 1; i < stakes.length; i++) {
-      const currentValue = this.getNumericValue(stakes[i]);
-
+    let stakes: string[] = control.value;
+    const regex = new RegExp(/^[0-9]*(\.[0-9]*)?[KMBT]?$/, 'i');
+    for (let i = 0; i < stakes.length; i++) {
       // Check for forbidden characters
       if (!regex.test(stakes[i])) {
         return { 'forbiddenValue': true };
       }
-
-      // Check against the left neighbor for strict inequality
-      if (currentValue <= 0) {
+      let currentValue = this.getNumericValue(stakes[i]);
+      if (currentValue != null && currentValue <= 0) {
         return { 'minimumStake': true };
       }
+
+      let firstValue = this.getNumericValue(stakes[0]);
+      if (currentValue != null && firstValue != null && firstValue > currentValue) {
+        return { 'minFirstValue': true };
+      }
+
     }
     return null; // Return null if valid
   };
@@ -120,7 +123,7 @@ ascendingOrderValidator(): ValidatorFn {
     });
   }
 
-  private initializeStakes() {
+   initializeStakes() {
     const stakesFormArray = this.stakeForm.get('stakes') as FormArray;
     this.quickBetAmounts.forEach(item => {
       stakesFormArray.push(this.fb.control(item, Validators.required));
@@ -164,7 +167,7 @@ ascendingOrderValidator(): ValidatorFn {
     });
   }
 
-  getNumericValue(value: string ) {
+  getNumericValue(value: string | number ) {
     const stringValue = value.toString();
 
     // Check if it's a valid number and return immediately
@@ -177,7 +180,7 @@ ascendingOrderValidator(): ValidatorFn {
     const match = stringValue.match(regex);
 
     if (!match) {
-      throw new Error(`Invalid input format: ${value}`);
+      return null;
     }
 
     const baseValue = parseFloat(match[1]);
@@ -190,7 +193,7 @@ ascendingOrderValidator(): ValidatorFn {
 
     const suffixValue = this.SHORT_NUMBER_SUFFIXES[suffix];
     if (suffixValue == null) {
-      throw new Error(`Unknown suffix: ${suffix}`);
+      return null;
     }
 
     return baseValue * suffixValue;

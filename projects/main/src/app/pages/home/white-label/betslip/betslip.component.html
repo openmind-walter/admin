@@ -29,7 +29,7 @@
                 <div class="stake-inputs" formArrayName="stakes">
                   @for (each of quickBetAmounts; track each; let index = $index ) {
                     @if (isEditingStake) {
-                      <input type="text" [formControlName]="index" />
+                      <input [formControlName]="index" />
                     } @else {
                       <span
                         class="bg-active"
@@ -44,23 +44,27 @@
 
             </div>
 
-            @if (stakeForm.get('stakes')?.errors?.['minimumStake']) {
+            @if (stakeForm.get('stakes')?.hasError('minimumStake') && (stakeForm.get('stakes')?.touched || stakeForm.get('stakes')?.dirty) ) {
               <div class="bg-warn">Stake Must Be Greater Than Zero.</div>
             }
 
-            @if (stakeForm.get('stakes')?.errors?.['forbiddenValue']) {
+            @if (stakeForm.get('stakes')?.hasError('forbiddenValue') && (stakeForm.get('stakes')?.touched || stakeForm.get('stakes')?.dirty)) {
               <div class="bg-warn">Invalid Format.</div>
+            }
+
+            @if (stakeForm.get('stakes')?.hasError('minFirstValue') && (stakeForm.get('stakes')?.touched || stakeForm.get('stakes')?.dirty)) {
+              <div class="bg-warn">First Stake Must Be The Minimum.</div>
             }
 
         <!-- Save Button -->
         <div class="m-t-20 d-block ">
           <button mat-raised-button  color="primary"
-                  (click)="isEditingStake = !isEditingStake"
+                  (click)="isEditingStake = !isEditingStake; stakeForm.get('stakes')?.setErrors(null); stakeForm.reset({'stakes': quickBetAmounts})"
                   class="fetch-button m-r-15"
           >
-            {{ isEditingStake ? "Set" : "Edit" }}
+            {{ isEditingStake ? "Cancel" : "Edit" }}
           </button>
-          <button mat-raised-button class="fetch-button" color="primary" (click)="onSubmit()">Save</button>
+          <button mat-raised-button class="fetch-button" color="primary" [disabled]="!stakeForm.valid" (click)="onSubmit()">Save</button>
         </div>
         </div>
       </form>
