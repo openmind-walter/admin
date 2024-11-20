@@ -128,8 +128,8 @@
                     (change)="setSelectedRow(row.ID)"
                     formControlName="type"
                   >
-                    <mat-button-toggle value="deposit">D</mat-button-toggle>
-                    <mat-button-toggle  value="Withdraw">W</mat-button-toggle>
+                    <mat-button-toggle value="deposit" [disabled]="!row.IS_ACTIVE">D</mat-button-toggle>
+                    <mat-button-toggle  value="Withdraw" [disabled]="!row.IS_ACTIVE">W</mat-button-toggle>
                     </mat-button-toggle-group>
 
                   @if (selectedRow == row.ID) {
