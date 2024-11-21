@@ -233,12 +233,17 @@ export class BetInfoComponent implements OnInit {
   }
   getRowClass(row: any): string {
     if (row.STATUS === 'PENDING') {
-      return '';
+        return '';
     } else if (row.STATUS === 'SETTLED') {
-      return row.PRICE_MATCHED > 0 ? 'row-won' : 'row-lost';
+        if (row.RESULT === 'WON') {
+            return 'row-won';
+        } else if (row.RESULT === 'LOST') {
+            return 'row-lost';
+        }
     }
-    return ''; 
-  }
+    return '';
+}
+  
   stake_profit: any = 'Profit';
   wallet_id = "";
   currency_code = "UNSET";
@@ -424,6 +429,7 @@ export interface BetInfos {
   EX_RATE: number,
   PL: any,
   STATUS: any,
+  RESULT: string,
   TYPE: any,
   SIDE: 'BACK' | 'LAY',
   NAME: string,
@@ -441,8 +447,6 @@ export interface RecentBets {
   PRICE: number,
   PRICE_MATCHED: number,
   SIZE: number,
-  SIZE_CANCELLED:number,
-  SIZE_MATCHED:number,
   STATUS: any,
 }
 
