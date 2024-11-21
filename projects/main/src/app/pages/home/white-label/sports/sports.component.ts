@@ -1,20 +1,20 @@
-import { Component, ViewChild, AfterViewInit, OnInit } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort, MatSortModule } from '@angular/material/sort';
-import { ApiService, ApiResponse } from '../../../../../../../shared/src/lib/services/api.service';
-import { Router, RouterLink, ActivatedRoute } from '@angular/router';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatCardModule } from '@angular/material/card';
-import { MatTableModule } from '@angular/material/table';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { ReactiveFormsModule } from '@angular/forms';
-import { MatInputModule } from '@angular/material/input';
-import { MatButton } from '@angular/material/button';
-import { TablerIconsModule } from 'angular-tabler-icons';
-import { MaterialModule } from '../../../../material.module';
+import {AfterViewInit, Component, OnInit} from '@angular/core';
+import {MatPaginator} from '@angular/material/paginator';
+import {MatSortModule} from '@angular/material/sort';
+import {ApiService} from '../../../../../../../shared/src/lib/services/api.service';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
+import {MatCheckboxModule} from '@angular/material/checkbox';
+import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
+import {MatCardModule} from '@angular/material/card';
+import {MatTableModule} from '@angular/material/table';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {ReactiveFormsModule} from '@angular/forms';
+import {MatInputModule} from '@angular/material/input';
+import {MatButton} from '@angular/material/button';
+import {TablerIconsModule} from 'angular-tabler-icons';
+import {MaterialModule} from '../../../../material.module';
 import {MatListModule} from '@angular/material/list';
-import { SportList } from '../../../settings/supported-sports/sports-table/sports-table.component';
+import {SportList} from '../../../settings/supported-sports/sports-table/sports-table.component';
 
 @Component({
   selector: 'sports/:ID',
@@ -38,7 +38,7 @@ import { SportList } from '../../../settings/supported-sports/sports-table/sport
   providers: [ApiService],
   templateUrl: './sports.component.html',
 })
-export class SportsComponent implements OnInit{
+export class SportsComponent implements OnInit, AfterViewInit{
 
     requestEP = 'white_label/sports';
     sportEP = 'sports';
@@ -51,9 +51,11 @@ export class SportsComponent implements OnInit{
     isAllSelected: boolean=false;
     isLoadingResults = true;
     isRateLimitReached = false;
+
     constructor(private apiService: ApiService, private router: Router,  private activatedRoute: ActivatedRoute) {}
+
     ngOnInit(): void {
-      this.fetch(); 
+      this.fetch();
       this.wlID = this.activatedRoute.snapshot.params['ID'];
       this.activatedRoute.queryParamMap.subscribe(p => {
         this.wlName = p.get('name');
@@ -61,8 +63,14 @@ export class SportsComponent implements OnInit{
       this.fetchWlSports(this.wlID);
 
     }
+
+    ngAfterViewInit(): void {
+      this.fetch();
+      this.fetchWlSports(this.wlID);
+    }
+
     onSelectAllChange(event: any): void {
-      const isChecked = event.checked; 
+      const isChecked = event.checked;
       this.data.forEach(sport => {
         sport.IS_ACTIVE = isChecked;
       });
@@ -73,7 +81,7 @@ export class SportsComponent implements OnInit{
         WHITE_LABEL_ID: this.wlID,
         SPORT_IDS: stringRepresentation,
       };
-  
+
       let path = '';
       if (event.checked) {
         path = `${this.requestEP}`;
@@ -90,30 +98,26 @@ export class SportsComponent implements OnInit{
       resp.subscribe((data) => {
         if (data.status == 'ok'){
           this.fetchWlSports(this.wlID);
-        }   else if (data.status === 'rate_limit_reached') {
+        } else {
+          this.isLoadingResults = false;
           this.isRateLimitReached = true;
         }
-           
-      },(error) => {
-        this.isLoadingResults = false;
-        this.isRateLimitReached = true; 
+
       });
-      
+
     }
 
       async fetch() {
-        this.isLoadingResults = true; 
+        this.isLoadingResults = true;
         this.isRateLimitReached = false;
         let resp = this.apiService.send2ServerRelative(this.sportEP);
         resp.subscribe((data) => {
           if (data.status == 'ok') {
             this.sports = data.result;
-          } else if (data.status === 'rate_limit_reached') {
+          } else {
             this.isRateLimitReached = true;
+            this.isLoadingResults = false;
           }
-        },(error) => {
-          this.isLoadingResults = false;
-          this.isRateLimitReached = true;
         });
       }
 
@@ -126,42 +130,34 @@ export class SportsComponent implements OnInit{
            if (data.status == 'ok') {
              this.wlSports = data.result;
              await this.updateSportList();
-           }else if (data.status === 'rate_limit_reached') {
-            this.isRateLimitReached = true;
+           } else {
+             this.isLoadingResults = false;
+             this.isRateLimitReached = true;
           }
-         },(error) => {
-          this.isLoadingResults = false;
-          this.isRateLimitReached = true; 
-        });
+         });
       }
 
       async updateSportList() {
         const activeSportIds = new Set(this.wlSports.map(item => item.SPORT_ID)) || [];
-        const mapedSports = this.sports.map(currentItem1 => ({
+        this.data=this.sports.map(currentItem1 => ({
           ...currentItem1,
           IS_ACTIVE: activeSportIds?.has(currentItem1.SPORT_ID),
         }));
-      
-        this.data=mapedSports;
         const allSelected = this.data.some((sport: any) => sport.IS_ACTIVE !== true);
-            
-        if(!allSelected){
-          this.isAllSelected=true
-        }else{
-          this.isAllSelected =false
-        }
+
+        this.isAllSelected = !allSelected;
       }
 
       onCheckBoxClick(sportId: string, event: any) {
         const isChecked = event.checked;
         this.isAllSelected = isChecked;
-     
+
         const sport = this.data.find(s => s.SPORT_ID === sportId);
-       
+
         this.isAllSelected = isChecked;
         const selectedSportIds = this.data.filter(sport=>sport.SPORT_ID===sportId).map(sport => sport.SPORT_ID);
         const stringRepresentation = `{${selectedSportIds.join(',')}}`;
-       
+
         if (sport) {
           sport.IS_ACTIVE = isChecked;
         }
@@ -171,7 +167,7 @@ export class SportsComponent implements OnInit{
           WHITE_LABEL_ID: this.wlID,
           SPORT_IDS: stringRepresentation,
         };
-    
+
         let path = '';
         if (event.checked) {
           path = `${this.requestEP}`;
@@ -189,12 +185,10 @@ export class SportsComponent implements OnInit{
           this.isLoadingResults = false;
           if (data.status == 'ok'){
             this.fetchWlSports(this.wlID);
-          }else if (data.status === 'rate_limit_reached') {
+          } else {
+            this.isLoadingResults = false;
             this.isRateLimitReached = true;
           }
-        },(error) => {
-          this.isLoadingResults = false;
-          this.isRateLimitReached = true; 
         });
       }
 }

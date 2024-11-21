@@ -1,20 +1,20 @@
-import { Component, ViewChild, AfterViewInit, OnInit } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort, MatSortModule } from '@angular/material/sort';
-import { ApiService, ApiResponse } from '../../../../../../../shared/src/lib/services/api.service';
-import { Router, RouterLink, ActivatedRoute } from '@angular/router';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatCardModule } from '@angular/material/card';
-import { MatTableModule } from '@angular/material/table';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { ReactiveFormsModule } from '@angular/forms';
-import { MatInputModule } from '@angular/material/input';
-import { MatButton } from '@angular/material/button';
-import { MaterialModule } from '../../../../material.module';
+import {AfterViewInit, Component, OnInit} from '@angular/core';
+import {MatPaginator} from '@angular/material/paginator';
+import {MatSortModule} from '@angular/material/sort';
+import {ApiService} from '../../../../../../../shared/src/lib/services/api.service';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
+import {MatCheckboxModule} from '@angular/material/checkbox';
+import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
+import {MatCardModule} from '@angular/material/card';
+import {MatTableModule} from '@angular/material/table';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {ReactiveFormsModule} from '@angular/forms';
+import {MatInputModule} from '@angular/material/input';
+import {MatButton} from '@angular/material/button';
+import {MaterialModule} from '../../../../material.module';
 import {MatListModule} from '@angular/material/list';
-import { CountryList } from '../../../settings/supported-countries/countries-table/countries-table.component';
-import { TablerIconsModule } from 'angular-tabler-icons';
+import {CountryList} from '../../../settings/supported-countries/countries-table/countries-table.component';
+import {TablerIconsModule} from 'angular-tabler-icons';
 
 @Component({
   selector: 'countries/:ID',
@@ -38,7 +38,7 @@ import { TablerIconsModule } from 'angular-tabler-icons';
   providers: [ApiService],
   templateUrl: './countries.component.html',
 })
-export class CountriesComponent implements OnInit{
+export class CountriesComponent implements OnInit, AfterViewInit{
 
     requestEP = 'white_label/country';
     countryEP = 'country';
@@ -52,8 +52,9 @@ export class CountriesComponent implements OnInit{
     isLoadingResults = true;
     isRateLimitReached = false;
     constructor(private apiService: ApiService, private router: Router,  private activatedRoute: ActivatedRoute) {}
+
     ngOnInit(): void {
-      this.fetch(); 
+      this.fetch();
       this.wlID = this.activatedRoute.snapshot.params['ID'];
       this.activatedRoute.queryParamMap.subscribe(p => {
         this.wlName = p.get('name');
@@ -62,8 +63,13 @@ export class CountriesComponent implements OnInit{
 
     }
 
-    onSelectAllChange(event: any): void {
-      const isChecked = event.checked; 
+    ngAfterViewInit() {
+      this.fetch();
+      this.fetchWlCountries(this.wlID);
+    }
+
+  onSelectAllChange(event: any): void {
+      const isChecked = event.checked;
       this.data.forEach(country => {
         country.IS_ACTIVE = isChecked;
       });
@@ -74,7 +80,7 @@ export class CountriesComponent implements OnInit{
         WHITE_LABEL_ID: this.wlID,
         COUNTRY_CODES: stringRepresentation,
       };
-  
+
       let path = '';
       if (event.checked) {
         path = `${this.requestEP}`;
@@ -90,36 +96,32 @@ export class CountriesComponent implements OnInit{
         body,
       );
       resp.subscribe((data) => {
-        this.isLoadingResults = false; 
+        this.isLoadingResults = false;
         if (data.status == 'ok'){
           this.fetchWlCountries(this.wlID);
         }
-        else if (data.status === 'rate_limit_reached') {
+        else {
+          this.isLoadingResults = false;
           this.isRateLimitReached = true;
         }
-
-      },(error) => {
-        this.isLoadingResults = false;
-        this.isRateLimitReached = true; 
       });
-      
     }
       async fetch() {
-        this.isLoadingResults = true; 
+        this.isLoadingResults = true;
         this.isRateLimitReached = false;
+
         let resp = this.apiService.send2ServerRelative(this.countryEP);
         resp.subscribe((data) => {
           this.isLoadingResults = false;
           if (data.status == 'ok') {
             this.countries = data.result;
-          } else if (data.status === 'rate_limit_reached') {
+          } else {
+            this.isLoadingResults = false;
             this.isRateLimitReached = true;
           }
-        },(error) => {
-          this.isLoadingResults = false;
-          this.isRateLimitReached = true;
         });
       }
+
 
       fetchWlCountries(id: number) {
         this.isLoadingResults = true;
@@ -130,29 +132,22 @@ export class CountriesComponent implements OnInit{
            if (data.status == 'ok') {
              this.wlCountries = data.result;
              await this.updateCountryList();
-           }else if (data.status === 'rate_limit_reached') {
+           }else{
             this.isRateLimitReached = true;
+             this.isLoadingResults = false;
           }
-         },(error) => {
-          this.isLoadingResults = false;
-          this.isRateLimitReached = true; 
-        });
+         });
       }
 
       async updateCountryList() {
         const activeCountryIds = new Set(this.wlCountries?.map(item => item.COUNTRY_CODE) || []);
-        const mapedCountries = this.countries.map(currentItem1 => ({
+        this.data=this.countries.map(currentItem1 => ({
           ...currentItem1,
           IS_ACTIVE: activeCountryIds?.has(currentItem1.COUNTRY_CODE),
         }));
-        this.data=mapedCountries;
         const allSelected = this.data.some((country: any) => country.IS_ACTIVE !== true);
-            
-        if(!allSelected){
-          this.isAllSelected=true
-        }else{
-          this.isAllSelected =false
-        }
+
+        this.isAllSelected = !allSelected;
     }
 
       onCheckBoxClick(countryCode: string, event: any) {
@@ -165,13 +160,13 @@ export class CountriesComponent implements OnInit{
         if (country) {
           country.IS_ACTIVE = isChecked;
         }
-        
+
         this.isAllSelected = this.data.every(s => s.IS_ACTIVE);
         let body = {
           WHITE_LABEL_ID: this.wlID,
           COUNTRY_CODES: stringRepresentation,
         };
-    
+
         let path = '';
         if (event.checked) {
           path = `${this.requestEP}`;
@@ -189,16 +184,14 @@ export class CountriesComponent implements OnInit{
           this.isLoadingResults = false;
           if (data.status == 'ok'){
             this.fetchWlCountries(this.wlID);
-          } else if (data.status === 'rate_limit_reached') {
+          } else {
+            this.isLoadingResults = false;
             this.isRateLimitReached = true;
           }
 
-        },(error) => {
-          this.isLoadingResults = false;
-          this.isRateLimitReached = true; 
         });
       }
-    
+
 }
 
 export interface WhiteLabelCountry {
