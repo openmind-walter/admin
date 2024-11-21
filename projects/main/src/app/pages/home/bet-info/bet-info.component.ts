@@ -35,7 +35,6 @@ import { environment } from '../../../../../../shared/src/lib/environments/envir
     MatButton,
     MatTableModule,
     ReactiveFormsModule,
-    DecimalPipe,
     CommonModule,
     MatDatepickerModule,
     MatPaginatorModule,
@@ -60,7 +59,7 @@ export class BetInfoComponent implements OnInit {
   displayedColumns1: string[] = ['bet_id', 'side', 'name', 'role_name', 'stake', 'odds', 'profit', 'commission', 'pl', 'status'];
   displayedColumns2: string[] = ['name', 'role_name', 'c', 'commission', 'r', 'risk_paid', 'ex_rate', 'total_earnings'];
   recentBets: MatTableDataSource<RecentBets> = new MatTableDataSource();
-  recentBetsColumns: string[] = ['select', 'id', 'name', 'size', 'odds', 'odds_matched', 'bf_size','size_cancelled','size_matched'];  
+  recentBetsColumns: string[] = ['select', 'id','side', 'name', 'size', 'odds', 'odds_matched', 'bf_size','size_cancelled','size_matched'];  
   selectedRowIndex: number | null = null;
   dateControl = new FormControl<Date | null>(null);
   selectedDate = new FormControl();
@@ -190,6 +189,7 @@ export class BetInfoComponent implements OnInit {
     resp.subscribe((data: any) => {
       if (data.status === 'ok' && data.result) {
         this.recentBets.data = data.result;
+        console.log(data.result);
       } else {
         console.error('Failed to fetch bets or no data available');
       }
@@ -230,6 +230,14 @@ export class BetInfoComponent implements OnInit {
     return betData.filter((item: any) =>
       item.TYPE === bet_type && item.WALLET_ID == wallet_id
     );
+  }
+  getRowClass(row: any): string {
+    if (row.STATUS === 'PENDING') {
+      return '';
+    } else if (row.STATUS === 'SETTLED') {
+      return row.PRICE_MATCHED > 0 ? 'row-won' : 'row-lost';
+    }
+    return ''; 
   }
   stake_profit: any = 'Profit';
   wallet_id = "";
@@ -427,6 +435,7 @@ export interface BetInfos {
 
 export interface RecentBets {
   ID: number,
+  SIDE: 'BACK' | 'LAY',
   NAME: string,
   BF_SIZE: number,
   PRICE: number,
@@ -434,6 +443,7 @@ export interface RecentBets {
   SIZE: number,
   SIZE_CANCELLED:number,
   SIZE_MATCHED:number,
+  STATUS: any,
 }
 
 
