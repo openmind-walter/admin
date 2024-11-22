@@ -1,0 +1,16 @@
+<form [formGroup]="form">
+<!--  <mat-form-field appearance="outline" color="primary">-->
+<!--    <mat-label>{{ 'Name' | translate }}</mat-label>-->
+<!--    <input formControlName="NAME" matInput required="" />-->
+<!--  </mat-form-field>-->
+  <mat-form-field appearance="outline" color="primary">
+    <mat-label>{{ 'Email' | translate }}</mat-label>
+    <input formControlName="EMAIL" matInput required="" />
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>{{ 'Choose a date' | translate }}</mat-label>
+    <input formControlName="DATEOFBIRTH" matInput [matDatepicker]="picker" />
+    <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+    <mat-datepicker #picker></mat-datepicker>
+  </mat-form-field>
+</form>

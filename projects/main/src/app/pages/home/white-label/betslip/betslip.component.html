@@ -58,7 +58,7 @@
 
         <!-- Save Button -->
         <div class="m-t-20 d-block ">
-          <button mat-raised-button  color="primary"
+          <button mat-raised-button  color="{{isEditingStake? 'warn': 'primary'}}"
                   (click)="isEditingStake = !isEditingStake; stakeForm.get('stakes')?.setErrors(null); stakeForm.reset({'stakes': quickBetAmounts})"
                   class="fetch-button m-r-15"
           >

@@ -1,0 +1,13 @@
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem 0;
+  width: 30%;
+}
+
+@media (max-width: 900px) {
+  form {
+    width: 100% !important;
+  }
+}

@@ -10,6 +10,7 @@ import { FormsModule } from '@angular/forms';
 import { FeatherModule } from 'angular-feather';
 import { MaterialModule } from '../../../../material.module';
 import { ApiService } from '../../../../../../../shared/src/lib/services/api.service';
+import {NgScrollbarModule} from "ngx-scrollbar";
 
 interface notifications {
   id: number;
@@ -43,13 +44,14 @@ interface quicklinks {
 @Component({
   selector: 'app-horizontal-header',
   standalone: true,
-  imports: [
-    RouterModule,
-    TablerIconsModule,
-    MaterialModule,
-    BrandingComponent,
-    FeatherModule,
-  ],
+    imports: [
+        RouterModule,
+        TablerIconsModule,
+        MaterialModule,
+        BrandingComponent,
+        FeatherModule,
+        NgScrollbarModule,
+    ],
   templateUrl: './header.component.html',
 })
 export class AppHorizontalHeaderComponent implements OnInit{

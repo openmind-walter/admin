@@ -1,0 +1,30 @@
+<form [formGroup]="form">
+  <mat-form-field appearance="outline" color="primary">
+    <mat-label>{{ 'Country' | translate }}</mat-label>
+    <mat-select formControlName="COUNTRY">
+      @for (country of countryList; track country) {
+        <mat-option [value]="country.COUNTRY_CODE">{{ country?.NAME }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline" color="primary">
+    <mat-label>{{ 'City' | translate }}</mat-label>
+    <input formControlName="CITY" matInput required="" #u1 />
+  </mat-form-field>
+  <mat-form-field appearance="outline" color="primary">
+    <mat-label>{{ 'State' | translate }}</mat-label>
+    <input formControlName="STATE" matInput required="" #u1 />
+  </mat-form-field>
+  <mat-form-field appearance="outline" color="primary">
+    <mat-label>{{ 'Postcode' | translate }}</mat-label>
+    <input formControlName="POSTCODE" matInput required="" #u1 />
+  </mat-form-field>
+  <mat-form-field appearance="outline" color="primary">
+    <mat-label>{{ 'Address Line 1' | translate }}</mat-label>
+    <input formControlName="ADDRESSLINE1" matInput required="" #u1 />
+  </mat-form-field>
+  <mat-form-field appearance="outline" color="primary">
+    <mat-label>{{ 'Address Line 2' | translate }}</mat-label>
+    <input formControlName="ADDRESSLINE2" matInput required="" #u1 />
+  </mat-form-field>
+</form>

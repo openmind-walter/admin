@@ -38,7 +38,7 @@ import {TablerIconsModule} from 'angular-tabler-icons';
   providers: [ApiService],
   templateUrl: './countries.component.html',
 })
-export class CountriesComponent implements OnInit, AfterViewInit{
+export class CountriesComponent implements  AfterViewInit{
 
     requestEP = 'white_label/country';
     countryEP = 'country';
@@ -51,16 +51,11 @@ export class CountriesComponent implements OnInit, AfterViewInit{
     isAllSelected: boolean=false;
     isLoadingResults = true;
     isRateLimitReached = false;
-    constructor(private apiService: ApiService, private router: Router,  private activatedRoute: ActivatedRoute) {}
-
-    ngOnInit(): void {
-      this.fetch();
+    constructor(private apiService: ApiService, private router: Router,  private activatedRoute: ActivatedRoute) {
       this.wlID = this.activatedRoute.snapshot.params['ID'];
       this.activatedRoute.queryParamMap.subscribe(p => {
         this.wlName = p.get('name');
       });
-      this.fetchWlCountries(this.wlID);
-
     }
 
     ngAfterViewInit() {

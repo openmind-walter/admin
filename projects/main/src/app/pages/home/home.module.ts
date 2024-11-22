@@ -37,7 +37,8 @@ import { CommissionComponent } from './commission/commission.componenet';
       MarketOverviewComponent,
       EditUserCommissionComponent,
       EditUserRiskComponent,
-      ResetPasswordComponent
+      ResetPasswordComponent,
+      MyAccountComponent
     ],
     declarations: [],
   })
@@ -60,4 +61,5 @@ import { MarketOverviewComponent } from "./market-overview/market-overview.compo
 import { EditUserCommissionComponent } from "./users/edit-user/edit-user-commission/edit-user-commission.componenet";
 import { EditUserRiskComponent } from "./users/edit-user/edit-user-risk/edit-user-risk.componenet";
 import { ResetPasswordComponent} from "./users/reset-password/reset-password.component";
+import { MyAccountComponent } from "./my-account/my-account.component";
 

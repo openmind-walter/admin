@@ -38,7 +38,7 @@ import {SportList} from '../../../settings/supported-sports/sports-table/sports-
   providers: [ApiService],
   templateUrl: './sports.component.html',
 })
-export class SportsComponent implements OnInit, AfterViewInit{
+export class SportsComponent implements AfterViewInit{
 
     requestEP = 'white_label/sports';
     sportEP = 'sports';
@@ -52,16 +52,11 @@ export class SportsComponent implements OnInit, AfterViewInit{
     isLoadingResults = true;
     isRateLimitReached = false;
 
-    constructor(private apiService: ApiService, private router: Router,  private activatedRoute: ActivatedRoute) {}
-
-    ngOnInit(): void {
-      this.fetch();
+    constructor(private apiService: ApiService, private router: Router,  private activatedRoute: ActivatedRoute) {
       this.wlID = this.activatedRoute.snapshot.params['ID'];
       this.activatedRoute.queryParamMap.subscribe(p => {
         this.wlName = p.get('name');
       });
-      this.fetchWlSports(this.wlID);
-
     }
 
     ngAfterViewInit(): void {

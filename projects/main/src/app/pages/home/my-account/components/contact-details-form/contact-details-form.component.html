@@ -1,0 +1,18 @@
+<form [formGroup]="form">
+  <mat-form-field appearance="outline" color="primary">
+    <mat-label>{{ "Phone Number" | translate }}</mat-label>
+    <input formControlName="PHONE" matInput required="" #u1 />
+    @if (
+      form.get("phoneNumber")?.errors?.["required"] &&
+      form.get("phoneNumber")?.touched
+    ) {
+      <mat-error> {{ 'Phone number is required.' | translate }} </mat-error>
+    }
+    @if (
+      form.get("phoneNumber")?.errors?.["pattern"] &&
+      form.get("phoneNumber")?.touched
+    ) {
+      <mat-error> {{ "Invalid phone number format." | translate }} </mat-error>
+    }
+  </mat-form-field>
+</form>
