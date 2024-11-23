@@ -102,7 +102,7 @@ ascendingOrderValidator(): ValidatorFn {
       const idParam = params.get('id');
      this.id = idParam ? +idParam : null;
       if (this.id) {
-        this.apiService.send2ServerRelative(`${this.requestEp}/get_bet_configuration?ID=${this.id}`)
+        this.apiService.send2ServerRelative(`${this.requestEp}/get_bet_configuration/${this.id}`)
           .subscribe(data => {
             if (data.status === 'ok' && data.result.length > 0) {
               const betSlipData = data.result[0].BETSLIP;
@@ -111,13 +111,11 @@ ascendingOrderValidator(): ValidatorFn {
                 flashOnPriceChange: betSlipData?.betSlipSettings?.flashOnPriceChange || this.stakeForm.value.flashOnPriceChange,
                 defaultStake: betSlipData?.betSlipSettings?.defaultStake || this.stakeForm.value.defaultStake,
               });
-              this.quickBetAmounts = betSlipData?.quickBetAmounts || this.defaultStakes;
+              this.quickBetAmounts = betSlipData?.quickBetAmounts.length > 0? betSlipData.quickBetAmounts : this.defaultStakes;
               this.initializeStakes();
             } else {
               this.initializeStakes();
             }
-          }, error => {
-            this.initializeStakes();
           });
       }
     });
