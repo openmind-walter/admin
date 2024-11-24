@@ -258,55 +258,34 @@ export class BetInfoComponent implements OnInit {
       this.currency_code = item.CURRENCY_CODE;
       var was_settled = item.SETTLED_ON && item.SETTLED_ON.length > 2;
       profit = -stake;
-      var status = 'pending';
+      var status = item.STATUS || 'PENDING'; 
       this.stake_profit = 'Profit';
       var netProfit: any = 0;
-      var commission: any = 0
-
-      const status_item = this.get_items(betData, ['voided', 'cancelled', 'lapsed'])
-      if (status_item.length === 1) {
-        status = status_item[0].TYPE;
-        netProfit = 0;
-        commission = 0;
+      var commission: any = 0;
+        // Handle different statuses
+      if (status === "SETTLED") {
+        this.stake_profit = "PL"; 
+        profit = +item.AMOUNT; 
+      } else if (status === "PENDING") {
+          this.stake_profit = "Potential Profit"; 
       }
-      else {
-        const settled_item: any = this.get_item(betData, 'settled');
-        if (settled_item.length === 1) {
-          status = settled_item[0].TYPE;  // Set status to the TYPE value when only one item is found
-          profit = +settled_item[0].AMOUNT;
+      // Process commission data
+      const commission_item = this.get_item(betData, 'commission');
+      for (var i = 0; i < commission_item.length; i++) {
+        if (commission_item[i].AMOUNT < 0) {
+            commission = +commission_item[i].AMOUNT; 
         }
-        else {
-          if (was_settled) {
-            status = "settled"
-          }
-          else {
-            this.stake_profit = 'Potential Profit';
-            profit = +parseFloat("" + (item.PRICE - 1) * (+item.STAKE)).toFixed(2);
-          }
-        }
-        const commission_item = this.get_item(betData, 'commission');
-        for (var i = 0; i < commission_item.length; i++) {
-          if (commission_item[i].AMOUNT < 0) {
-            commission = +commission_item[i].AMOUNT;
-
-          }
-          netProfit = parseFloat(profit + commission).toFixed(2);
-        }
-      }
-      const commission_item = betData.filter((item: any) =>
-        item.TYPE === 'commission' && item.WALLET_ID === this.wallet_id
-      );
-      if (commission_item.LoginComponent) {
-        commission = commission_item[0].AMOUNT;
+        netProfit = parseFloat(profit + commission).toFixed(2); 
       }
       BET_STATUS = status;
       return {
         BET_ID: item.BET_ID,
         WALLET_ID: item.WALLET_ID,
         PROFIT: profit,
+        POTENTIAL_PROFIT: item.POTENTIAL_PROFIT,
         COMMISSION: commission,
         RISK: 0,
-        PL: netProfit,
+        PL: netProfit, // Display PL for settled bets
         STATUS: status,
         TYPE: item.TYPE,
         SIDE: item.SIDE,
@@ -423,6 +402,7 @@ export interface BetInfos {
   RISK_PAID: number,
   TOTAL_EARNINGS: number,
   PROFIT: number,
+  POTENTIAL_PROFIT:any,
   COMMISSION: number,
   RISK_PERECENT: number,
   COMMISSION_PERCENT: number,

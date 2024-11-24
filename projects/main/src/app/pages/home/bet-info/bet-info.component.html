@@ -65,16 +65,34 @@
         </td>
       </ng-container>
 
+      <!-- <ng-container matColumnDef="profit">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+          {{ stake_profit }}
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <span>
+            {{ row.PROFIT }} 
+          </span>
+        </td>
+      </ng-container> -->
+
       <ng-container matColumnDef="profit">
         <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
           {{ stake_profit }}
         </th>
         <td mat-cell *matCellDef="let row">
           <span>
-            {{ row.PROFIT }}
+            <!-- Conditionally display profit or PL based on stake_profit -->
+            <ng-container *ngIf="stake_profit === 'Potential Profit'; else showPl">
+              {{ row.POTENTIAL_PROFIT }}
+            </ng-container>
+            <ng-template #showPl>
+              {{ row.PL }}
+            </ng-template>
           </span>
         </td>
       </ng-container>
+      
 
       <ng-container matColumnDef="commission">
         <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
@@ -94,7 +112,7 @@
         </th>
         <td mat-cell *matCellDef="let row">
           <span>
-            {{ row.potential_profit }} {{ row.CURRENCY_CODE }}
+            {{ row.PL}} {{ row.CURRENCY_CODE }}
           </span>
         </td>
       </ng-container>
@@ -285,7 +303,7 @@
       <tr mat-row *matRowDef="let row; let rowIndex = index; columns: recentBetsColumns;"
         (click)="onRowClick(row, rowIndex,paginator.pageIndex)"
         [ngClass]="{'active-row': rowIndex === selectedRowIndex}"
-        [ngClass]="getRowClass(row)">
+        [ngClass]="[getRowClass(row), rowIndex === selectedRowIndex ? 'active-row' : '']">
       </tr>
     </table>
 </div>
