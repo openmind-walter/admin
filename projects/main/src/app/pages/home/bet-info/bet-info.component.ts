@@ -59,7 +59,7 @@ export class BetInfoComponent implements OnInit {
   displayedColumns1: string[] = ['bet_id', 'side', 'name', 'role_name', 'stake', 'odds', 'profit', 'commission', 'pl', 'status'];
   displayedColumns2: string[] = ['name', 'role_name', 'c', 'commission', 'r', 'risk_paid', 'ex_rate', 'total_earnings'];
   recentBets: MatTableDataSource<RecentBets> = new MatTableDataSource();
-  recentBetsColumns: string[] = ['select', 'id','side', 'name', 'size', 'odds', 'odds_matched', 'bf_size','size_cancelled','size_matched'];  
+  recentBetsColumns: string[] = ['select', 'id','side', 'name', 'size', 'odds', 'odds_matched','potential_profit','potential_loss', 'bf_size','size_cancelled','size_matched'];  
   selectedRowIndex: number | null = null;
   dateControl = new FormControl<Date | null>(null);
   selectedDate = new FormControl();
@@ -366,28 +366,54 @@ export class BetInfoComponent implements OnInit {
   }
 
   onBetSelectionChange(betId: number, isSelected: boolean): void {
-    this.exposureValue = 0;
     if (isSelected) {
-      this.selectedBetIds.push(betId);
+      if (!this.selectedBetIds.includes(betId)) {
+        this.selectedBetIds.push(betId);  // Add betId to selectedBetIds if not already present
+      }
     } else {
-      this.selectedBetIds = this.selectedBetIds.filter(id => id !== betId);
+      this.selectedBetIds = this.selectedBetIds.filter(id => id !== betId);  // Remove betId from selectedBetIds
     }
     this.updateExposure();
   }
+  isSelected(betId: number): boolean {
+    return this.selectedBetIds.includes(betId);
+  }
+  // updateExposure(): void {
+  //   this.isLoadingResults = true;
+  //   const betIdsParam = this.selectedBetIds.join(',');
+  //   const url = `${environment.riskCalculatorURL}?BET_IDS=0,${betIdsParam}`;
+  //   this.http.get<any>(url).subscribe(response => {
+  //     this.isLoadingResults = false
+  //     this.exposureValue = response.EXPOSURE;
+  //     if (this.exposureValue == null) {
+  //       this.exposureValue = 0
+  //     }
+  //   },
+  //     error => {
+  //       this.isLoadingResults = false
+  //       console.error('Error fetching exposure data:', error);
+  //       this.exposureValue = 0;
+  //     }
+  //   );
+  // }
+
   updateExposure(): void {
     this.isLoadingResults = true;
+    // If no bet IDs are selected, skip the API call and set exposure to 0
+    if (this.selectedBetIds.length === 0) {
+      this.isLoadingResults = false;
+      this.exposureValue = 0;
+      return;
+    }
     const betIdsParam = this.selectedBetIds.join(',');
     const url = `${environment.riskCalculatorURL}?BET_IDS=0,${betIdsParam}`;
-    console.log(url);
-    this.http.get<any>(url).subscribe(response => {
-      this.isLoadingResults = false
-      this.exposureValue = response.EXPOSURE;
-      if (this.exposureValue == null) {
-        this.exposureValue = 0
-      }
-    },
+    this.http.get<any>(url).subscribe(
+      response => {
+        this.isLoadingResults = false;
+        this.exposureValue = response.EXPOSURE ?? 0;
+      },
       error => {
-        this.isLoadingResults = false
+        this.isLoadingResults = false;
         console.error('Error fetching exposure data:', error);
         this.exposureValue = 0;
       }
