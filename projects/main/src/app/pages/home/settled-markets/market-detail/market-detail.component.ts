@@ -16,7 +16,7 @@ export class MarketDetailComponent implements OnInit{
 
     @Input() data: MarketDetail[];
 
-    displayedColumns: string[] = ['username', 'selection_name','average_odds', 'stake', 'side', 'pnl', 'total_risk', 'total_pnl'];
+    displayedColumns: string[] = ['username', 'selection_name','bet_id', 'average_odds', 'stake', 'side', 'pnl', 'total_risk', 'total_pnl'];
     uData: any;
 
   constructor(
@@ -43,13 +43,13 @@ export class MarketDetailComponent implements OnInit{
     }
   get backSubtotal() {
     return this.data
-      .filter((item) => item.SIDE === "BACK")
+      .filter((item) => item.SIDE === "BACK" || item.SIDE === "UNDER")
       .reduce((acc, item) => acc + this.safeParseFloat(item.PNL), 0);
   }
 
   get laySubtotal() {
     return this.data
-      .filter((item) => item.SIDE === "LAY")
+      .filter((item) => item.SIDE === "LAY" || item.SIDE === "OVER")
       .reduce((acc, item) => acc + this.safeParseFloat(item.PNL), 0);
   }
 
