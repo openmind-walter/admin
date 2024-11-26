@@ -220,16 +220,25 @@
   <h3>Recent Bets</h3>
 
   <div class="search-container">
-    <div class="d-flex text-right">
+    <div class="d-flex text-right align-items-center">
       <div class="m-r-8">
         <mat-form-field appearance="outline" color="primary" class="hide-hint small">
           <input matInput placeholder="User Name" [formControl]="searchParam" />
         </mat-form-field>
       </div>
-      <div>
+      <div class="m-r-32">
         <button mat-raised-button color="primary" (click)="searchByUserName()" class="fetch-button">Search</button>
       </div>
+      <div class="m-r-8">
+        <mat-form-field appearance="outline" color="primary" class="hide-hint small">
+          <input matInput placeholder="Bet ID" [formControl]="searchParam" />
+        </mat-form-field>
+      </div>
+      <div>
+        <button mat-raised-button color="primary" (click)="onFetch()" class="fetch-button">Search</button>
+      </div>
     </div>
+
     <div class="exposure-container text-center">
       <label class="exposure-label">Exposure:  @if(isLoadingResults) {<mat-spinner diameter="20"></mat-spinner>} @else {{{ exposureValue }}}</label>
     </div>
@@ -263,6 +272,15 @@
         <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Bet Id</th>
         <td mat-cell *matCellDef="let row">{{ row.ID }}</td>
       </ng-container>
+      <ng-container matColumnDef="bf_bet_id">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">BF Bet Id</th>
+        <td mat-cell *matCellDef="let row">{{ row.BF_BET_ID }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="betting_type">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Betting Type</th>
+        <td mat-cell *matCellDef="let row">{{ row.BETTING_TYPE }}</td>
+      </ng-container>
 
       <ng-container matColumnDef="side">
         <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Side</th>
@@ -271,7 +289,7 @@
 
       <ng-container matColumnDef="name">
         <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">User Name</th>
-        <td mat-cell *matCellDef="let row">{{ row.USERNAME }}</td>
+        <td mat-cell *matCellDef="let row">{{ row.USERNAME || row.NAME || '' }}</td>
       </ng-container>
       
       <ng-container matColumnDef="bf_size">
@@ -307,7 +325,16 @@
         <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Size Matched</th>
         <td mat-cell *matCellDef="let row">{{ row.SIZE_MATCHED }}</td>
       </ng-container>
-      
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+          Status
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <span>
+            {{ row.STATUS }}
+          </span>
+        </td>
+      </ng-container>
       <tr mat-header-row *matHeaderRowDef="recentBetsColumns"></tr>
       <!-- (click)="onRowClick(row, rowIndex,paginator.pageIndex)" -->
       <tr mat-row *matRowDef="let row; let rowIndex = index; columns: recentBetsColumns;"

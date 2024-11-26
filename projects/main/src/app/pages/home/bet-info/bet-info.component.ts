@@ -59,7 +59,7 @@ export class BetInfoComponent implements OnInit {
   displayedColumns1: string[] = ['bet_id', 'side', 'name', 'role_name', 'stake', 'odds', 'profit', 'commission', 'pl', 'status'];
   displayedColumns2: string[] = ['name', 'role_name', 'c', 'commission', 'r', 'risk_paid', 'ex_rate', 'total_earnings'];
   recentBets: MatTableDataSource<RecentBets> = new MatTableDataSource();
-  recentBetsColumns: string[] = ['select', 'id','side', 'name', 'size', 'odds', 'odds_matched','potential_profit','potential_loss', 'bf_size','size_cancelled','size_matched'];  
+  recentBetsColumns: string[] = ['select', 'id','bf_bet_id','betting_type','side', 'name', 'size', 'odds', 'odds_matched','potential_profit','potential_loss', 'bf_size','size_cancelled','size_matched','status'];  
   selectedRowIndex: number | null = null;
   dateControl = new FormControl<Date | null>(null);
   selectedDate = new FormControl();
@@ -140,10 +140,12 @@ export class BetInfoComponent implements OnInit {
 
 
   onFetch() {
-    const searchValue = this.searchParam.value;
-    console.log('Search value:', searchValue);
-    // Add your logic here to handle the search or fetch action
-    if (searchValue) {
+    const betId = this.searchParam.value?.trim();
+    if (!betId) {
+      console.error('Please enter a valid Bet ID.');
+      return;
+    }
+    if (betId) {
       this.search();
     }
   }
@@ -160,13 +162,35 @@ export class BetInfoComponent implements OnInit {
   async search() {
     const betId = this.searchParam.value;
     const searchUrl = `${this.requestEP}?BET_ID=${betId}`;
+    this.isLoadingResults = true;
+    this.recentBets.data = [];  
+    this.cdr.detectChanges();
     let resp = this.apiService.send2ServerRelative(searchUrl, true);
-    resp.subscribe((data: any) => {
-      if (data.status == 'ok') {
-        this.processApiResponse(data.result);
+    resp.subscribe({
+      next: (data: any) => {
+        this.isLoadingResults = false; 
+  
+        if (data.status === 'ok' && data.result?.length) {
+          this.recentBets = data.result;
+          this.isSearchResult = true;
+          this.resultsLength = data.result.length; 
+        } else {
+          this.recentBets.data = [];
+          this.isSearchResult = false;
+          console.warn('No results found.');
+        }
+  
         this.cdr.detectChanges();
-      }
+      },
+      error: (err) => {
+        this.isLoadingResults = false;
+        console.error('Error fetching data:', err);
+        this.recentBets.data = [];
+        this.isSearchResult = false;
+        this.cdr.detectChanges();
+      },
     });
+  
   }
   async searchByName() {
     var userName = this.searchParam.value;
