@@ -59,7 +59,7 @@ export class BetInfoComponent implements OnInit {
   displayedColumns1: string[] = ['bet_id', 'side', 'name', 'role_name', 'stake', 'odds', 'profit', 'commission', 'pl', 'status'];
   displayedColumns2: string[] = ['name', 'role_name', 'c', 'commission', 'r', 'risk_paid', 'ex_rate', 'total_earnings'];
   recentBets: MatTableDataSource<RecentBets> = new MatTableDataSource();
-  recentBetsColumns: string[] = ['select', 'id','side', 'name', 'size', 'odds', 'odds_matched', 'bf_size','size_cancelled','size_matched'];  
+  recentBetsColumns: string[] = ['select', 'id','bf_bet_id','betting_type','side', 'name', 'size', 'odds', 'odds_matched','potential_profit','potential_loss', 'bf_size','size_cancelled','size_matched','status'];  
   selectedRowIndex: number | null = null;
   dateControl = new FormControl<Date | null>(null);
   selectedDate = new FormControl();
@@ -140,10 +140,12 @@ export class BetInfoComponent implements OnInit {
 
 
   onFetch() {
-    const searchValue = this.searchParam.value;
-    console.log('Search value:', searchValue);
-    // Add your logic here to handle the search or fetch action
-    if (searchValue) {
+    const betId = this.searchParam.value?.trim();
+    if (!betId) {
+      console.error('Please enter a valid Bet ID.');
+      return;
+    }
+    if (betId) {
       this.search();
     }
   }
@@ -160,13 +162,35 @@ export class BetInfoComponent implements OnInit {
   async search() {
     const betId = this.searchParam.value;
     const searchUrl = `${this.requestEP}?BET_ID=${betId}`;
+    this.isLoadingResults = true;
+    this.recentBets.data = [];  
+    this.cdr.detectChanges();
     let resp = this.apiService.send2ServerRelative(searchUrl, true);
-    resp.subscribe((data: any) => {
-      if (data.status == 'ok') {
-        this.processApiResponse(data.result);
+    resp.subscribe({
+      next: (data: any) => {
+        this.isLoadingResults = false; 
+  
+        if (data.status === 'ok' && data.result?.length) {
+          this.recentBets = data.result;
+          this.isSearchResult = true;
+          this.resultsLength = data.result.length; 
+        } else {
+          this.recentBets.data = [];
+          this.isSearchResult = false;
+          console.warn('No results found.');
+        }
+  
         this.cdr.detectChanges();
-      }
+      },
+      error: (err) => {
+        this.isLoadingResults = false;
+        console.error('Error fetching data:', err);
+        this.recentBets.data = [];
+        this.isSearchResult = false;
+        this.cdr.detectChanges();
+      },
     });
+  
   }
   async searchByName() {
     var userName = this.searchParam.value;
@@ -258,55 +282,34 @@ export class BetInfoComponent implements OnInit {
       this.currency_code = item.CURRENCY_CODE;
       var was_settled = item.SETTLED_ON && item.SETTLED_ON.length > 2;
       profit = -stake;
-      var status = 'pending';
+      var status = item.STATUS || 'PENDING'; 
       this.stake_profit = 'Profit';
       var netProfit: any = 0;
-      var commission: any = 0
-
-      const status_item = this.get_items(betData, ['voided', 'cancelled', 'lapsed'])
-      if (status_item.length === 1) {
-        status = status_item[0].TYPE;
-        netProfit = 0;
-        commission = 0;
+      var commission: any = 0;
+        // Handle different statuses
+      if (status === "SETTLED") {
+        this.stake_profit = "PL"; 
+        profit = +item.AMOUNT; 
+      } else if (status === "PENDING") {
+          this.stake_profit = "Potential Profit"; 
       }
-      else {
-        const settled_item: any = this.get_item(betData, 'settled');
-        if (settled_item.length === 1) {
-          status = settled_item[0].TYPE;  // Set status to the TYPE value when only one item is found
-          profit = +settled_item[0].AMOUNT;
+      // Process commission data
+      const commission_item = this.get_item(betData, 'commission');
+      for (var i = 0; i < commission_item.length; i++) {
+        if (commission_item[i].AMOUNT < 0) {
+            commission = +commission_item[i].AMOUNT; 
         }
-        else {
-          if (was_settled) {
-            status = "settled"
-          }
-          else {
-            this.stake_profit = 'Potential Profit';
-            profit = +parseFloat("" + (item.PRICE - 1) * (+item.STAKE)).toFixed(2);
-          }
-        }
-        const commission_item = this.get_item(betData, 'commission');
-        for (var i = 0; i < commission_item.length; i++) {
-          if (commission_item[i].AMOUNT < 0) {
-            commission = +commission_item[i].AMOUNT;
-
-          }
-          netProfit = parseFloat(profit + commission).toFixed(2);
-        }
-      }
-      const commission_item = betData.filter((item: any) =>
-        item.TYPE === 'commission' && item.WALLET_ID === this.wallet_id
-      );
-      if (commission_item.LoginComponent) {
-        commission = commission_item[0].AMOUNT;
+        netProfit = parseFloat(profit + commission).toFixed(2); 
       }
       BET_STATUS = status;
       return {
         BET_ID: item.BET_ID,
         WALLET_ID: item.WALLET_ID,
         PROFIT: profit,
+        POTENTIAL_PROFIT: item.POTENTIAL_PROFIT,
         COMMISSION: commission,
         RISK: 0,
-        PL: netProfit,
+        PL: netProfit, // Display PL for settled bets
         STATUS: status,
         TYPE: item.TYPE,
         SIDE: item.SIDE,
@@ -387,28 +390,54 @@ export class BetInfoComponent implements OnInit {
   }
 
   onBetSelectionChange(betId: number, isSelected: boolean): void {
-    this.exposureValue = 0;
     if (isSelected) {
-      this.selectedBetIds.push(betId);
+      if (!this.selectedBetIds.includes(betId)) {
+        this.selectedBetIds.push(betId);  // Add betId to selectedBetIds if not already present
+      }
     } else {
-      this.selectedBetIds = this.selectedBetIds.filter(id => id !== betId);
+      this.selectedBetIds = this.selectedBetIds.filter(id => id !== betId);  // Remove betId from selectedBetIds
     }
     this.updateExposure();
   }
+  isSelected(betId: number): boolean {
+    return this.selectedBetIds.includes(betId);
+  }
+  // updateExposure(): void {
+  //   this.isLoadingResults = true;
+  //   const betIdsParam = this.selectedBetIds.join(',');
+  //   const url = `${environment.riskCalculatorURL}?BET_IDS=0,${betIdsParam}`;
+  //   this.http.get<any>(url).subscribe(response => {
+  //     this.isLoadingResults = false
+  //     this.exposureValue = response.EXPOSURE;
+  //     if (this.exposureValue == null) {
+  //       this.exposureValue = 0
+  //     }
+  //   },
+  //     error => {
+  //       this.isLoadingResults = false
+  //       console.error('Error fetching exposure data:', error);
+  //       this.exposureValue = 0;
+  //     }
+  //   );
+  // }
+
   updateExposure(): void {
     this.isLoadingResults = true;
+    // If no bet IDs are selected, skip the API call and set exposure to 0
+    if (this.selectedBetIds.length === 0) {
+      this.isLoadingResults = false;
+      this.exposureValue = 0;
+      return;
+    }
     const betIdsParam = this.selectedBetIds.join(',');
     const url = `${environment.riskCalculatorURL}?BET_IDS=0,${betIdsParam}`;
-    console.log(url);
-    this.http.get<any>(url).subscribe(response => {
-      this.isLoadingResults = false
-      this.exposureValue = response.EXPOSURE;
-      if (this.exposureValue == null) {
-        this.exposureValue = 0
-      }
-    },
+    this.http.get<any>(url).subscribe(
+      response => {
+        this.isLoadingResults = false;
+        this.exposureValue = response.EXPOSURE ?? 0;
+      },
       error => {
-        this.isLoadingResults = false
+        this.isLoadingResults = false;
         console.error('Error fetching exposure data:', error);
         this.exposureValue = 0;
       }
@@ -423,6 +452,7 @@ export interface BetInfos {
   RISK_PAID: number,
   TOTAL_EARNINGS: number,
   PROFIT: number,
+  POTENTIAL_PROFIT:any,
   COMMISSION: number,
   RISK_PERECENT: number,
   COMMISSION_PERCENT: number,
