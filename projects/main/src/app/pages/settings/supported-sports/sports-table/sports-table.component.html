@@ -31,9 +31,9 @@
       </div>
       }
 
-      <div class="betkit-table-container responsive-table">
-        <table mat-table [dataSource]="data" class="example-table" matSort matSortActive="is_active" matSortDisableClear
-          matSortDirection="desc">
+      <div class="betkit-table-container responsive-table" [formGroup]="sportFormGroup">
+        <table mat-table [dataSource]="data" class="example-table" matSort matSortActive="sport_id" matSortDisableClear
+          matSortDirection="asc">
 
           <ng-container matColumnDef="sport_id">
             <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
@@ -64,6 +64,66 @@
               </mat-checkbox>
             </td>
           </ng-container>
+
+          <ng-container matColumnDef="internal_risk">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+              Max Internal Risk
+            </th>
+            <td mat-cell *matCellDef="let row">
+              @if(editingRowIndex == row) {
+                <mat-form-field>
+                  <input type="number" matInput placeholder="Internal Risk" formControlName="internalRisk">
+                </mat-form-field>
+
+              } @else{
+                {{ row.MAX_INTERNAL_RISK }}
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="external_risk">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+              Max External Risk
+            </th>
+            <td mat-cell *matCellDef="let row">
+              @if(editingRowIndex == row) {
+                <mat-form-field>
+                  <input type="number" matInput placeholder="External Risk" formControlName="externalRisk">
+                </mat-form-field>
+
+              } @else{
+                {{ row.MAX_EXTERNAL_RISK }}
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="action">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+              Action
+            </th>
+              <td mat-cell *matCellDef="let row">
+
+                @if(editingRowIndex == row) {
+
+                  <div class="f-s-14 d-flex">
+                    <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="updateRow()">
+                      <i-tabler name="check" class="icon-18 d-flex align-items-center"></i-tabler>
+                    </button>
+
+                    <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="cancelUpdate()">
+                      <i-tabler name="x" class="icon-18 d-flex align-items-center"></i-tabler>
+                    </button>
+                  </div>
+                }@else {
+                    <div class="f-s-14 d-flex">
+                      <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="editRow(row)">
+                        <i-tabler name="edit" class="icon-18 d-flex align-items-center"></i-tabler>
+                      </button>
+                    </div>
+                }
+              </td>
+          </ng-container>
+
 
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
           <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
