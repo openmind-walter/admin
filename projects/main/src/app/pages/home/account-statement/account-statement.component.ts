@@ -1,6 +1,6 @@
 import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {MaterialModule} from '../../../material.module';
-import {CommonModule, Location} from '@angular/common';
+import {CommonModule, DatePipe, DecimalPipe, Location} from '@angular/common';
 import {ApiResponse, ApiService,} from '../../../../../../shared/src/lib/services/api.service';
 import {ActivatedRoute, Router} from '@angular/router';
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
@@ -12,6 +12,9 @@ import {catchError, map, startWith, switchMap} from "rxjs/operators";
 import {MarketDetailComponent} from "../settled-markets/market-detail/market-detail.component";
 import {provideNativeDateAdapter} from "@angular/material/core";
 import {User} from "../users/users.component";
+import {CapitalizeFirstPipe} from "../../../../../../shared/src/lib/pipe/capitalize-first.pipe";
+import {downloadJSONAsExcel} from "../../../../../../shared/src/lib/utils/common";
+import {TranslateModule} from "@ngx-translate/core";
 
 
 @Component({
@@ -22,9 +25,10 @@ import {User} from "../users/users.component";
     CommonModule,
     ReactiveFormsModule,
     MatInputModule,
-    MarketDetailComponent
+    MarketDetailComponent,
+    TranslateModule
   ],
-  providers: [provideNativeDateAdapter()],
+  providers: [provideNativeDateAdapter(), DatePipe, DecimalPipe, CapitalizeFirstPipe],
   templateUrl: './account-statement.component.html',
 })
 export class AccountStatementComponent implements OnInit, AfterViewInit{
@@ -53,6 +57,9 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
     private location: Location,
     private activatedRoute: ActivatedRoute,
     private router: Router,
+    private datePipe: DatePipe,
+    private decimalPipe: DecimalPipe,
+    private capFirst: CapitalizeFirstPipe,
   ) {}
 
   ngOnInit() {
@@ -178,6 +185,59 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
   goBack(): void {
     // this.router.navigate(['/home/users'],  { queryParams: { parentId: this.parentUser.PARENT_ID, parentRole: this.parentRole }})
    this.location.back();
+  }
+
+  prepareDataForExcel(data: any[]) {
+    const cap = (text: string) => this.capFirst.transform(text || "");
+    const num = (num: any) => this.decimalPipe.transform(num, "1.2-2");
+
+    const description = (item: any) => {
+      const side = cap(item?.SIDE);
+      if (item?.TRANSFER_DESCRIPTION) {
+        return `${item.TRANSFER_DESCRIPTION} ${side}`;
+      }
+      if (item?.BET_ID === 0) {
+        return cap(item.DESCRIPTION);
+      }
+      return [
+        item?.COMPETITION_NAME,
+        item?.EVENT_NAME,
+        item?.MARKET_NAME,
+        item?.RUNNER_NAME,
+        side,
+      ]
+        .filter(Boolean)
+        .join(" / ");
+    };
+
+    const status = (item: any) =>
+      ["commission", "transfer"].includes(item?.DESCRIPTION)
+        ? cap(item.DESCRIPTION)
+        : cap(item.RESULT);
+
+    const amt = (amount: any, isCredit: boolean) =>
+      +amount * (isCredit ? 1 : -1) > 0 ? num(Math.abs(amount)) : "-";
+
+    return data.map((item) => ({
+      Settled: this.datePipe.transform(item?.SETTLED_ON, "dd-MM-yyyy HH:mm"),
+      "Ref ID": item?.BET_ID,
+      "Transaction Date": this.datePipe.transform(
+        item?.PLACED_ON,
+        "dd-MM-yyyy HH:mm",
+      ),
+      Description: description(item),
+      "Avg. Odds/Runs": num(item?.AVG_ODDS),
+      Stake: num(item?.SIZE),
+      Status: status(item),
+      DR: amt(item?.AMOUNT, false),
+      CR: amt(item?.AMOUNT, true),
+      Balance: num(item?.BALANCE),
+    }));
+  }
+
+  handleDownload() {
+    const excelData = this.prepareDataForExcel(this.data);
+    downloadJSONAsExcel(excelData, "account statement report");
   }
 }
 

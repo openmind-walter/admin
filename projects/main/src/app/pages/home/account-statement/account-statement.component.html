@@ -13,7 +13,7 @@
       </div>
 
       <div class="col-7 d-flex wrap" style="flex-wrap: wrap;">
-        <div class="m-r-8">
+        <div class="m-r-15">
 
           <mat-form-field>
             <mat-label>Enter a date range</mat-label>
@@ -33,13 +33,13 @@
             }
           </mat-form-field>
         </div>
-        <div class="m-r-30">
-          <button mat-flat-button class="" color="primary" (click)="refreshData()" [disabled]="range.get('dateFrom')?.value == null || range.get('dateTo')?.value == null">
+        <div class="m-r-15">
+          <button mat-flat-button class="fetch-button" color="primary" (click)="refreshData()" [disabled]="range.get('dateFrom')?.value == null || range.get('dateTo')?.value == null">
             Filter
           </button>
         </div>
 
-        <div>
+        <div class="m-r-15">
           <mat-form-field>
             <mat-select [formControl]="selectedInterval" placeholder="select interval" (selectionChange)="setDateInterval()">
               <mat-option value="3">Last 3 hours</mat-option>
@@ -49,6 +49,19 @@
             </mat-select>
             <mat-hint>...last 3 hours...</mat-hint>
           </mat-form-field>
+        </div>
+
+        <div>
+          <button
+            class="fetch-button"
+            [disabled]="data.length === 0"
+            mat-flat-button
+            color="primary"
+            (click)="handleDownload()"
+          >
+            <mat-icon>description</mat-icon>
+            {{ "Download Spreadsheet" }}
+          </button>
         </div>
 <!--        <div (click)="refreshData()">-->
 <!--          <mat-icon>refresh</mat-icon>-->
