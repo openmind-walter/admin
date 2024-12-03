@@ -1,0 +1,139 @@
+<mat-card class="cardWithShadow">
+  <div class="p-24">
+    <div class="row justify-content-between">
+      <div class="col-4 align-items-center">
+        <mat-card-title>Supported Sports</mat-card-title>
+      </div>
+
+      <div class="d-flex text-right">
+        <div class="m-r-8">
+          <mat-form-field appearance="outline" color="primary" class="hide-hint small">
+            <input matInput placeholder="Search here" [formControl]="searchParam" />
+          </mat-form-field>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <mat-card-content>
+    <div class="betkit-container m-t-30">
+      @if(isLoadingResults || isRateLimitReached) {
+        <div class="betkit-loading-shade">
+          @if(isLoadingResults) {
+            <mat-spinner></mat-spinner>
+          }
+          @if(isRateLimitReached) {
+            <div class="betkit-rate-limit-reached">
+              Unable To Load Sports.
+            </div>
+          }
+        </div>
+      }
+
+      <div class="betkit-table-container responsive-table" [formGroup]="sportFormGroup">
+        <table mat-table [dataSource]="data" class="example-table" matSort matSortActive="sport_id" matSortDisableClear
+               matSortDirection="asc">
+
+          <ng-container matColumnDef="sport_id">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+              Sport ID
+            </th>
+            <td mat-cell *matCellDef="let row">
+              {{ row.SPORT_ID }}
+            </td>
+          </ng-container>
+
+          <!-- Title Column -->
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+              Name
+            </th>
+            <td mat-cell *matCellDef="let row">
+              {{ row.NAME }}
+            </td>
+          </ng-container>
+
+          <!-- Edit Column -->
+          <ng-container matColumnDef="is_active">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+              Supported
+            </th>
+            <td mat-cell *matCellDef="let row">
+              <mat-checkbox [checked]="row.IS_ACTIVE" (change)="onCheckBoxClick(row.NAME, $event)">
+              </mat-checkbox>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="internal_risk">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+              Max Internal Risk
+            </th>
+            <td mat-cell *matCellDef="let row">
+              @if(editingRowIndex == row) {
+                <mat-form-field>
+                  <input type="number" matInput placeholder="Internal Risk" formControlName="internalRisk">
+                </mat-form-field>
+
+              } @else{
+                {{ row.MAX_INTERNAL_RISK }}
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="external_risk">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+              Max External Risk
+            </th>
+            <td mat-cell *matCellDef="let row">
+              @if(editingRowIndex == row) {
+                <mat-form-field>
+                  <input type="number" matInput placeholder="External Risk" formControlName="externalRisk">
+                </mat-form-field>
+                @if (sportFormGroup.hasError('maxValueLimit') && (sportFormGroup.touched || sportFormGroup.dirty)) {
+                  <mat-error>Total Amount of max internal and external risk should be less than 99.99.</mat-error>
+                }
+
+              } @else{
+                {{ row.MAX_EXTERNAL_RISK }}
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="action">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+              Action
+            </th>
+            <td mat-cell *matCellDef="let row">
+
+              @if(editingRowIndex == row) {
+
+                <div class="f-s-14 d-flex">
+                  <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="updateRow()" [disabled]="sportFormGroup.invalid">
+                    <i-tabler name="check" class="icon-18 d-flex align-items-center"></i-tabler>
+                  </button>
+
+                  <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="cancelUpdate()">
+                    <i-tabler name="x" class="icon-18 d-flex align-items-center"></i-tabler>
+                  </button>
+                </div>
+              }@else {
+                <div class="f-s-14 d-flex">
+                  <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="editRow(row)">
+                    <i-tabler name="edit" class="icon-18 d-flex align-items-center"></i-tabler>
+                  </button>
+                </div>
+              }
+            </td>
+          </ng-container>
+
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table>
+      </div>
+
+      <mat-paginator [length]="resultsLength" [pageSize]="10"></mat-paginator>
+    </div>
+  </mat-card-content>
+</mat-card>

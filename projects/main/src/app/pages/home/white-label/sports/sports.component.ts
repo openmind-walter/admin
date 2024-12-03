@@ -14,7 +14,7 @@ import {MatButton} from '@angular/material/button';
 import {TablerIconsModule} from 'angular-tabler-icons';
 import {MaterialModule} from '../../../../material.module';
 import {MatListModule} from '@angular/material/list';
-import {SportList} from '../../../settings/supported-sports/sports-table/sports-table.component';
+import {Sport} from "../../../settings/supported-sports/supported-sports.component";
 
 @Component({
   selector: 'sports/:ID',
@@ -46,8 +46,8 @@ export class SportsComponent implements AfterViewInit{
     wlName: any;
     addNew = false;
     wlSports: WhiteLabelSport[] = [];
-    sports: SportList[]=[];
-    data: SportList[]=[];
+    sports: Sport[]=[];
+    data: Sport[]=[];
     isAllSelected: boolean=false;
     isLoadingResults = true;
     isRateLimitReached = false;
