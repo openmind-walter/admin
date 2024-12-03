@@ -7,7 +7,7 @@ import {
   trigger,
 } from '@angular/animations';
 import { MaterialModule } from '../../../material.module';
-import { CommonModule } from '@angular/common';
+import {CommonModule, DatePipe, DecimalPipe} from '@angular/common';
 import { merge, Observable, of as observableOf } from 'rxjs';
 import { catchError, map, startWith, switchMap } from 'rxjs/operators';
 import {
@@ -26,6 +26,7 @@ import {provideNativeDateAdapter} from '@angular/material/core';
 import { MarketDetailComponent } from './market-detail/market-detail.component';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
+import {downloadJSONAsExcel} from "../../../../../../shared/src/lib/utils/common";
 @Component({
   selector: 'settled-markets',
   standalone: true,
@@ -42,7 +43,7 @@ import { MatSort, MatSortModule } from '@angular/material/sort';
     MatPaginator,
     MatSortModule
   ],
-  providers: [provideNativeDateAdapter()],
+  providers: [provideNativeDateAdapter(), DatePipe, DecimalPipe],
   templateUrl: './settled-markets.component.html',
   animations: [
     trigger('detailExpand', [
@@ -87,6 +88,8 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
   constructor(
     private apiService: ApiService,
     private router: Router,
+    private datePipe: DatePipe,
+    private decimalPipe: DecimalPipe
   ) {}
 
   ngOnInit(): void {
@@ -265,20 +268,21 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
 
   }
 
-  formatNumber(value:number) {
-    return Number(value).toFixed(2);
+  prepareDataForExcel(data: any[]) {
+    return data.map((each) => ({
+      Market: `${each?.EVENT_NAME || "-"}:${each?.MARKET_NAME || "-"}`,
+      "Start Time": this.datePipe.transform(each?.MARKET_START_TIME, "M/d/yyyy H:mm"),
+      Settled: this.datePipe.transform(each?.SETTLED_ON, "M/d/yyyy H:mm"),
+      "Profit/Loss": this.decimalPipe.transform(each?.PNL, "1.2-2"),
+      "sport": this.selectedSport.value
+    }));
   }
-  formatDate(dateString: string) {
-    const date = new Date(dateString);
-    return date.toLocaleString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: 'numeric',
-      hour12: false
-    });
+
+  handleDownload() {
+    const excelData = this.prepareDataForExcel(this.markets);
+    downloadJSONAsExcel(excelData, `Betting P&L For ${this.selectedSport.value}`);
   }
+
 }
 
 export interface Market {

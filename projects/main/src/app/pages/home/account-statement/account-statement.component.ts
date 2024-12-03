@@ -33,7 +33,7 @@ import {TranslateModule} from "@ngx-translate/core";
 })
 export class AccountStatementComponent implements OnInit, AfterViewInit{
   requestEP='reports/balance_statement/child'
-  data: AccountStatement[];
+  data: AccountStatement[] = [];
   columnsToDisplay = ['settled_on', 'bet_id', 'placed_on','description', 'size','avg_odds','result','dr','cr','balance'];
   uData: any;
   maxLength = 100;
@@ -43,7 +43,7 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
   isRateLimitReached = false;
   selectedInterval = new FormControl('24');
   userId: any;
-  parentUser: User;
+  parentUser = {ID: '', NAME: '', BALANCE: 0, CURRENCY_SYMBOL: '', WALLET_ID: 0};
   parentRole: any;
   readonly range = new FormGroup({
     dateFrom: new FormControl<Date | null>(null),
@@ -60,15 +60,16 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
     private datePipe: DatePipe,
     private decimalPipe: DecimalPipe,
     private capFirst: CapitalizeFirstPipe,
-  ) {}
-
-  ngOnInit() {
+  ) {
     this.uData = this.apiService.getUserData();
     this.activatedRoute.queryParamMap.subscribe(p => {
       this.userId = p.get('id');
       this.parentRole = p.get('parent_role');
     });
 
+  }
+
+  ngOnInit() {
     let id = this.userId? this.userId : this.uData.ID;
     let resp = this.apiService.send2ServerRelative(
       `users/get/${id}`

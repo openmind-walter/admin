@@ -8,7 +8,7 @@
         </mat-card-title>
 
         @if (userId) {
-          <button class="m-t-8" mat-stroked-button (click)="goBack()"><mat-icon> keyboard_backspace </mat-icon>Back</button>
+          <button class="m-t-8 fetch-button" mat-raised-button color="primary" (click)="goBack()"><mat-icon> keyboard_backspace </mat-icon>Back</button>
         }
       </div>
 
@@ -34,7 +34,7 @@
           </mat-form-field>
         </div>
         <div class="m-r-15">
-          <button mat-flat-button class="fetch-button" color="primary" (click)="refreshData()" [disabled]="range.get('dateFrom')?.value == null || range.get('dateTo')?.value == null">
+          <button mat-raised-button class="fetch-button" color="primary" (click)="refreshData()" [disabled]="range.get('dateFrom')?.value == null || range.get('dateTo')?.value == null">
             Filter
           </button>
         </div>
@@ -55,7 +55,7 @@
           <button
             class="fetch-button"
             [disabled]="data.length === 0"
-            mat-flat-button
+            mat-raised-button
             color="primary"
             (click)="handleDownload()"
           >
