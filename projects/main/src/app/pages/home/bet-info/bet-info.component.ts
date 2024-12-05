@@ -59,14 +59,14 @@ export class BetInfoComponent implements OnInit {
   displayedColumns1: string[] = ['bet_id', 'side', 'name', 'role_name', 'stake', 'odds', 'profit', 'commission', 'pl', 'status'];
   displayedColumns2: string[] = ['name', 'role_name', 'c', 'commission', 'r', 'risk_paid', 'ex_rate', 'total_earnings'];
   recentBets: MatTableDataSource<RecentBets> = new MatTableDataSource();
-  recentBetsColumns: string[] = ['select', 'id','bf_bet_id','betting_type','side', 'name', 'size', 'odds', 'odds_matched','potential_profit','potential_loss', 'bf_size','size_cancelled','size_matched','status'];  
+  recentBetsColumns: string[] = ['select', 'id','bf_bet_id','betting_type','side', 'name', 'size', 'odds', 'odds_matched','potential_profit','potential_loss', 'bf_size','size_cancelled','size_matched','status'];
   selectedRowIndex: number | null = null;
   dateControl = new FormControl<Date | null>(null);
   selectedDate = new FormControl();
   isSearchResult = false;
   maxLength = 100;
   resultsLength = 0;
-  itemsPerPage = 10;
+  itemsPerPage = 50;
   isLoadingResults = true;
   isRateLimitReached = false;
   requestRecentBets = 'get_recent_bets';
@@ -163,23 +163,23 @@ export class BetInfoComponent implements OnInit {
     const betId = this.searchParam.value;
     const searchUrl = `${this.requestEP}?BET_ID=${betId}`;
     this.isLoadingResults = true;
-    this.recentBets.data = [];  
+    this.recentBets.data = [];
     this.cdr.detectChanges();
     let resp = this.apiService.send2ServerRelative(searchUrl, true);
     resp.subscribe({
       next: (data: any) => {
-        this.isLoadingResults = false; 
-  
+        this.isLoadingResults = false;
+
         if (data.status === 'ok' && data.result?.length) {
           this.recentBets = data.result;
           this.isSearchResult = true;
-          this.resultsLength = data.result.length; 
+          this.resultsLength = data.result.length;
         } else {
           this.recentBets.data = [];
           this.isSearchResult = false;
           console.warn('No results found.');
         }
-  
+
         this.cdr.detectChanges();
       },
       error: (err) => {
@@ -190,7 +190,7 @@ export class BetInfoComponent implements OnInit {
         this.cdr.detectChanges();
       },
     });
-  
+
   }
   async searchByName() {
     var userName = this.searchParam.value;
@@ -267,7 +267,7 @@ export class BetInfoComponent implements OnInit {
     }
     return '';
 }
-  
+
   stake_profit: any = 'Profit';
   wallet_id = "";
   currency_code = "UNSET";
@@ -282,24 +282,24 @@ export class BetInfoComponent implements OnInit {
       this.currency_code = item.CURRENCY_CODE;
       var was_settled = item.SETTLED_ON && item.SETTLED_ON.length > 2;
       profit = -stake;
-      var status = item.STATUS || 'PENDING'; 
+      var status = item.STATUS || 'PENDING';
       this.stake_profit = 'Profit';
       var netProfit: any = 0;
       var commission: any = 0;
         // Handle different statuses
       if (status === "SETTLED") {
-        this.stake_profit = "PL"; 
-        profit = +item.AMOUNT; 
+        this.stake_profit = "PL";
+        profit = +item.AMOUNT;
       } else if (status === "PENDING") {
-          this.stake_profit = "Potential Profit"; 
+          this.stake_profit = "Potential Profit";
       }
       // Process commission data
       const commission_item = this.get_item(betData, 'commission');
       for (var i = 0; i < commission_item.length; i++) {
         if (commission_item[i].AMOUNT < 0) {
-            commission = +commission_item[i].AMOUNT; 
+            commission = +commission_item[i].AMOUNT;
         }
-        netProfit = parseFloat(profit + commission).toFixed(2); 
+        netProfit = parseFloat(profit + commission).toFixed(2);
       }
       BET_STATUS = status;
       return {
@@ -364,7 +364,7 @@ export class BetInfoComponent implements OnInit {
     this.dataSource2 = Object.values(consolidated).filter((item: any) => {
       return !(item.RISK === '0' && item.RISK_PAID === '0' && item.COMMISSION === '0');
     }) as BetInfos[];
-  
+
     console.log(this.dataSource2);
     this.resultsLength = this.dataSource1.length;
     this.isSearchResult = true;
@@ -372,7 +372,7 @@ export class BetInfoComponent implements OnInit {
   onRowClick(row: any, index: number, currentPage: number): void {
     const betId = row.ID;
     this.selectedRowIndex = index;
-    //  this.cdr.detectChanges(); 
+    //  this.cdr.detectChanges();
     this.fetchBetDetails(betId, currentPage);
   }
   fetchBetDetails(betId: string, currentPage: number): void {

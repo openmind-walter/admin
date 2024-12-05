@@ -26,7 +26,7 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
   data: WhiteLabel[]=[];
   users: User[] = [];
   user: any;
-  displayedColumns: string[] = ['domain_name', 'name', 'bf_account', 'balance', 'exposure', 'available_balance', 'is_active', 'sports', 'countries','bitslip','accounts'];
+  displayedColumns: string[] = ['domain_name', 'name', 'bf_account', 'balance', 'exposure', 'available_balance', 'is_active', 'sports', 'countries','bitslip', 'bm', 'accounts'];
 
   isSearchResult = false;
   searchParam = new FormControl('');

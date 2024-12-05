@@ -27,6 +27,7 @@ import { EditUserCommissionComponent } from "./users/edit-user/edit-user-commiss
 import { EditUserRiskComponent } from "./users/edit-user/edit-user-risk/edit-user-risk.componenet";
 import {ResetPasswordComponent} from "./users/reset-password/reset-password.component";
 import {MyAccountComponent} from "./my-account/my-account.component";
+import {BookMakerComponent} from "./white-label/book-maker/book-maker.component";
 
 export const HomeRoutes: Routes = [
     {
@@ -144,6 +145,10 @@ export const HomeRoutes: Routes = [
           {
             path: 'my-account',
             component: MyAccountComponent
+          },
+          {
+            path: 'book-maker/:ID',
+            component: BookMakerComponent
           }
         ]
     }
