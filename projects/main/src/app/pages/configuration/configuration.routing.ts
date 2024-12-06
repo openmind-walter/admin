@@ -5,6 +5,7 @@ import { AddAccountComponent } from "./betfair-accounts/add-account/add-account.
 import { EditAccountComponent } from "./betfair-accounts/edit-account/edit-account.component";
 import { LinkAccountComponent } from "./betfair-accounts/link-account/link-account.component";
 import { ChangePasswordComponent } from "./change-password/change-password.component";
+import {FeatureFlagComponent} from "./feature-flag/feature-flag.component";
 
 export const ConfigurationRoutes: Routes = [
     {
@@ -33,9 +34,13 @@ export const ConfigurationRoutes: Routes = [
           {
             path: 'change-password',
             component: ChangePasswordComponent
+          },
+          {
+            path: 'feature-flags',
+            component: FeatureFlagComponent
           }
         ]
     }
 
-] 
+]
 

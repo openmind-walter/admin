@@ -69,7 +69,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
       let item = navItems.filter(item => item.displayName == 'Exchange Rate')
       items = [...items, ...item];
     }if (permissions.includes('canConfigureSport')){
-      let item = navItems.filter(item => item.displayName == 'Supported Sports')
+      let item = navItems.filter(item => item.displayName == 'Supported Sports' )
       items = [...items, ...item];
     }if (permissions.includes('canSetupBetFairAccounts')){
       let item = navItems.filter(item => item.displayName == 'Betfair Accounts')
@@ -102,7 +102,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
       let item = navItems.filter(item => item.navCap == 'Funds' ||  item.displayName == 'Deposit' || item.displayName == 'Withdraw' || item.displayName == 'Transfer' || item.displayName == 'Wallets')
       items = [...items, ...item];
     }if (role == 'super_admin'){
-      let item = navItems.filter(item => item.displayName == 'Roles' || item.displayName == 'Bet Status' || item.displayName == 'Bet Info' || item.displayName == 'Betting P/L')
+      let item = navItems.filter(item => item.displayName == 'Roles' || item.displayName == 'Bet Status' || item.displayName == 'Bet Info' || item.displayName == 'Betting P/L'  || item.displayName == 'Feature Flags')
       items = [...items, ...item];
     }
 

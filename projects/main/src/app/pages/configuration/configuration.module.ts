@@ -6,6 +6,7 @@ import { BetfairAccountsComponent } from './betfair-accounts/betfair-accounts.co
 import { AddAccountComponent } from './betfair-accounts/add-account/add-account.component';
 import { LinkAccountComponent } from './betfair-accounts/link-account/link-account.component';
 import { ChangePasswordComponent } from './change-password/change-password.component';
+import { FeatureFlagComponent } from "./feature-flag/feature-flag.component";
 
 
 @NgModule({
@@ -15,7 +16,8 @@ import { ChangePasswordComponent } from './change-password/change-password.compo
       BetfairAccountsComponent,
       AddAccountComponent,
       LinkAccountComponent,
-      ChangePasswordComponent
+      ChangePasswordComponent,
+      FeatureFlagComponent
 
     ],
     declarations: [],

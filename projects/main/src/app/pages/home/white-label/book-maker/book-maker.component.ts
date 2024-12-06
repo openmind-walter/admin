@@ -32,7 +32,7 @@ import { MaterialModule } from '../../../../material.module';
 })
 export class BookMakerComponent implements AfterViewInit{
 
-  requestEP = 'wlbm';
+  requestEP = 'wl-bookmaker';
   wlID: number;
   wlName: any;
   wlAdmin: any;
@@ -42,7 +42,7 @@ export class BookMakerComponent implements AfterViewInit{
   isRateLimitReached = false;
   isAllSelected=false;
   addNew = false;
-  bmId= new FormControl(0, Validators.required);
+  bmId= new FormControl('', Validators.required);
 
   constructor(private apiService: ApiService, private router: Router,  private activatedRoute: ActivatedRoute, private fb: FormBuilder) {
     this.wlID = this.activatedRoute.snapshot.params['ID'];
@@ -78,10 +78,10 @@ export class BookMakerComponent implements AfterViewInit{
   }
 
   async updateBMList() {
-    const activeBMIds = new Set(this.bms?.map(item => item.BOOK_MAKER_ID) || []);
+    const activeBMIds = new Set(this.bms?.map(item => item.BOOKMAKER_ID) || []);
     this.data=this.bms.map(currentItem1 => ({
       ...currentItem1,
-      IS_ACTIVE: activeBMIds?.has(currentItem1.BOOK_MAKER_ID),
+      IS_ACTIVE: activeBMIds?.has(currentItem1.BOOKMAKER_ID),
     }));
     // const allSelected = this.data.some((country: any) => country.IS_ACTIVE !== true);
     // this.isAllSelected = !allSelected;
@@ -93,12 +93,11 @@ export class BookMakerComponent implements AfterViewInit{
 
   AddBM() {
     let body = {
-      IS_ACTIVE: true,
-      BM_ID: this.bmId,
       WHITE_LABEL_ID: this.wlID,
+      BOOKMAKER_ID: this.bmId,
     };
     let resp = this.apiService.send2ServerRelative(
-      this.requestEP + '/add',
+      this.requestEP,
       true,
       body
     );
@@ -112,7 +111,7 @@ export class BookMakerComponent implements AfterViewInit{
   onCheckBoxClick(bmId: number, active: boolean) {
     let body = {
       IS_ACTIVE: !active,
-      ID: bmId,
+      BOOKMAKER_ID: bmId,
       WHITE_LABEL_ID: this.wlID,
     };
     let resp = this.apiService.send2ServerRelative(
@@ -134,7 +133,7 @@ export class BookMakerComponent implements AfterViewInit{
 }
 
 export interface WhiteLabelBM {
-  BOOK_MAKER_ID: number,
+  BOOKMAKER_ID: number,
   WHITE_LABEL_ID: number,
   IS_ACTIVE: boolean
 
