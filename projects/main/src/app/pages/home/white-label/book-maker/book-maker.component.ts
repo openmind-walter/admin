@@ -45,7 +45,7 @@ export class BookMakerComponent implements AfterViewInit{
   bmId= new FormControl('', Validators.required);
 
   constructor(private apiService: ApiService, private router: Router,  private activatedRoute: ActivatedRoute, private fb: FormBuilder) {
-    this.wlID = this.activatedRoute.snapshot.params['ID'];
+    this.wlID = Number(this.activatedRoute.snapshot.params['ID']);
     this.activatedRoute.queryParamMap.subscribe(p => {
       this.wlName = p.get('name');
       this.wlAdmin = p.get('user_id');
@@ -94,7 +94,7 @@ export class BookMakerComponent implements AfterViewInit{
   AddBM() {
     let body = {
       WHITE_LABEL_ID: this.wlID,
-      BOOKMAKER_ID: this.bmId,
+      BOOKMAKER_ID: this.bmId.value,
     };
     let resp = this.apiService.send2ServerRelative(
       this.requestEP,

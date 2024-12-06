@@ -17,7 +17,7 @@
         <button mat-raised-button color="primary" class="fetch-button"  (click)="showAdd()" [disabled]="isRateLimitReached">Add New</button>
       </div>
     </div>
-    <div class="p-15 rounded b-1 m-b-16 m-x-18">
+<!--    <div class="p-15 rounded b-1 m-b-16 m-x-18">-->
       <mat-list #bmList>
         @for (flag of data; track flag) {
           <mat-list-item>
@@ -50,7 +50,7 @@
       @if (addNew) {
         <div class="">
           <mat-form-field appearance="outline" color="primary">
-            <input matInput type="text" placeholder="Bookmaker Id" [formControl]="name">
+            <input matInput type="text" placeholder="Flag Name" [formControl]="name">
           </mat-form-field>
           <div>
             <button mat-flat-button color="warn" class="fetch-button" (click)="cancel()">Cancel</button>
@@ -59,6 +59,6 @@
         </div>
 
       }
-    </div>
+<!--    </div>-->
   </mat-card-content>
 </mat-card>

@@ -21,7 +21,7 @@
         <button mat-raised-button color="primary" class="fetch-button"  (click)="showAdd()" [disabled]="isRateLimitReached">Add New</button>
       </div>
     </div>
-    <div class="p-15 rounded b-1 m-b-16 m-x-18">
+<!--    <div class="p-15 rounded b-1 m-b-16 m-x-18">-->
       <mat-list #bmList>
         @for (bm of data; track bm) {
           <mat-list-item>
@@ -63,6 +63,6 @@
           </div>
 
       }
-    </div>
+<!--    </div>-->
   </mat-card-content>
 </mat-card>
