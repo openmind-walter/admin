@@ -37,7 +37,6 @@ export class BookMakerComponent implements AfterViewInit{
   wlName: any;
   wlAdmin: any;
   data: WhiteLabelBM[] = [];
-  bms: WhiteLabelBM[] = [];
   isLoadingResults = true;
   isRateLimitReached = false;
   isAllSelected=false;
@@ -63,8 +62,7 @@ export class BookMakerComponent implements AfterViewInit{
     .subscribe({ next: async (data) => {
       this.isLoadingResults = false;
       if (data.status == 'ok') {
-        this.bms = data.result;
-        await this.updateBMList();
+        this.data = data.result;
       }else{
         this.isRateLimitReached = true;
         this.isLoadingResults = false;
@@ -75,16 +73,6 @@ export class BookMakerComponent implements AfterViewInit{
       this.isLoadingResults = false;
     }
     });
-  }
-
-  async updateBMList() {
-    const activeBMIds = new Set(this.bms?.map(item => item.BOOKMAKER_ID) || []);
-    this.data=this.bms.map(currentItem1 => ({
-      ...currentItem1,
-      IS_ACTIVE: activeBMIds?.has(currentItem1.BOOKMAKER_ID),
-    }));
-    // const allSelected = this.data.some((country: any) => country.IS_ACTIVE !== true);
-    // this.isAllSelected = !allSelected;
   }
 
   showAdd() {

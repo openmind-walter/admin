@@ -34,7 +34,6 @@ export class FeatureFlagComponent implements AfterViewInit{
 
   requestEP = 'feature-flag';
   data: FeatureFlag[] = [];
-  flags: FeatureFlag[] = [];
   isLoadingResults = true;
   isRateLimitReached = false;
   isAllSelected=false;
@@ -54,8 +53,7 @@ export class FeatureFlagComponent implements AfterViewInit{
       .subscribe({ next: async (data) => {
           this.isLoadingResults = false;
           if (data.status == 'ok') {
-            this.flags = data.result;
-            await this.updateFlags();
+            this.data = data.result;
           }else{
             this.isRateLimitReached = true;
             this.isLoadingResults = false;
@@ -66,16 +64,6 @@ export class FeatureFlagComponent implements AfterViewInit{
           this.isLoadingResults = false;
         }
       });
-  }
-
-  async updateFlags() {
-    const activeFlagIds = new Set(this.flags?.map(item => item.NAME) || []);
-    this.data=this.flags.map(currentItem1 => ({
-      ...currentItem1,
-      IS_ENABLED: activeFlagIds?.has(currentItem1.NAME),
-    }));
-    // const allSelected = this.data.some((country: any) => country.IS_ACTIVE !== true);
-    // this.isAllSelected = !allSelected;
   }
 
   showAdd() {
