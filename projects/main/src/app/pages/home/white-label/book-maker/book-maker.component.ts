@@ -79,7 +79,7 @@ export class BookMakerComponent implements AfterViewInit{
     this.addNew = true;
   }
 
-  AddBM() {
+  addBM() {
     let body = {
       WHITE_LABEL_ID: this.wlID,
       BOOKMAKER_ID: this.bmId.value,
@@ -96,7 +96,24 @@ export class BookMakerComponent implements AfterViewInit{
     });
   }
 
-  onCheckBoxClick(bmId: number, active: boolean) {
+  deleteBM(bmId: string) {
+    let body = {
+      WHITE_LABEL_ID: this.wlID,
+      BOOKMAKER_ID: bmId,
+    };
+    let resp = this.apiService.send2ServerRelative(
+      `${this.requestEP}/delete`,
+      true,
+      body
+    );
+    resp.subscribe((data) => {
+      if (data.status == 'ok')
+        this.fetchWlBM(this.wlID);
+      this.addNew = false;
+    });
+  }
+
+  onCheckBoxClick(bmId: string, active: boolean) {
     let body = {
       IS_ACTIVE: !active,
       BOOKMAKER_ID: bmId,
@@ -121,7 +138,7 @@ export class BookMakerComponent implements AfterViewInit{
 }
 
 export interface WhiteLabelBM {
-  BOOKMAKER_ID: number,
+  BOOKMAKER_ID: string,
   WHITE_LABEL_ID: number,
   IS_ACTIVE: boolean
 

@@ -70,7 +70,7 @@ export class FeatureFlagComponent implements AfterViewInit{
     this.addNew = true;
   }
 
-  AddFlag() {
+  addFlag() {
     let body = {
       NAME: this.name.value,
     };
@@ -85,6 +85,24 @@ export class FeatureFlagComponent implements AfterViewInit{
       this.addNew = false;
     });
   }
+
+  deleteFlag(name:string) {
+    let body = {
+      NAME: name,
+    };
+    let resp = this.apiService.send2ServerRelative(
+      `${this.requestEP}/delete`,
+      true,
+      body
+    );
+    resp.subscribe((data) => {
+      if (data.status == 'ok')
+        this.fetchFlags();
+        this.addNew = false;
+    });
+  }
+
+
 
   onCheckBoxClick(flagName: string, active: boolean) {
     let body = {
