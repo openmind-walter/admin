@@ -160,12 +160,15 @@ export class BetInfoComponent implements OnInit {
     }
   }
   async search() {
-    const betId = this.searchParam.value;
-    const searchUrl = `${this.requestEP}?BET_ID=${betId}`;
+    const betId = this.searchParam.value.split(',').map((i: string) => parseInt(i));
+    const searchUrl = `${this.requestEP}`;
+    let body = {
+      BET_ID: betId
+    }
     this.isLoadingResults = true;
     this.recentBets.data = [];
     this.cdr.detectChanges();
-    let resp = this.apiService.send2ServerRelative(searchUrl, true);
+    let resp = this.apiService.send2ServerRelative(searchUrl, true, body);
     resp.subscribe({
       next: (data: any) => {
         this.isLoadingResults = false;
