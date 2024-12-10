@@ -48,7 +48,7 @@ export class BetInfoComponent implements OnInit {
   selectedBetIds: number[] = [];
   exposureValue: number = 0;
   // accordion = viewChild.required(MatAccordion);
-  searchParam = new FormControl('');
+  searchParam = new FormControl();
   requestEP = 'get_bet_risk_info';
   requestBetByDateUrl = 'get_bets';
   requestBetByUserNameUrl = 'get_bets_by_username';
