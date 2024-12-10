@@ -115,7 +115,7 @@
                 </mat-form-field>
             </td>
             } @else{
-              <td mat-cell *matCellDef="let row;" class="th-right">
+              <td mat-cell *matCellDef="let row;" class="th-right ">
 
                 @if(editingRowIndex == row) {
                   <mat-form-field>
@@ -124,7 +124,7 @@
 
                 } @else{
                   <span>
-                  {{ row.RATE }}
+                  {{ row.RATE | number:"1.2-2" }}
                 </span>
                 }
 

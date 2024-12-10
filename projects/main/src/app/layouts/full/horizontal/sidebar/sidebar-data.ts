@@ -82,6 +82,11 @@ export const navItems: NavItem[] = [
     route: 'settings/supported-sports',
   },
   {
+    displayName: 'Resettlement',
+    iconName: '',
+    route: 'home/resettlement',
+  },
+  {
     displayName: 'Roles',
     iconName: '',
     route: 'settings/roles',

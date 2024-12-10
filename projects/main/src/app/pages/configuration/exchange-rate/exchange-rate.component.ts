@@ -26,6 +26,7 @@ import {
 import { ConfirmationDialogComponent } from '../../dialog/confirmation-dialog.component';
 import { MaterialModule } from '../../../material.module';
 import { Currency } from '../betfair-accounts/add-account/add-account.component';
+import {DecimalPipe} from "@angular/common";
 
 @Component({
   selector: 'exchange-rate',
@@ -43,6 +44,7 @@ import { Currency } from '../betfair-accounts/add-account/add-account.component'
     MatButton,
     MaterialModule,
     TablerIconsModule,
+    DecimalPipe,
   ],
   providers: [ApiService],
   templateUrl: './exchange-rate.component.html',
@@ -85,7 +87,7 @@ export class ExchangeRateComponent implements AfterViewInit {
     return (control: AbstractControl): { [key: string]: any } | null => {
       const code = control.get('code')?.value;
       const refCode = control.get('reference_code')?.value;
-      const forbidden = this.data.filter((d) => d.CODE == code && d.REFERENCE_CODE == refCode && d.SOURCE == 'self').length > 0; 
+      const forbidden = this.data.filter((d) => d.CODE == code && d.REFERENCE_CODE == refCode && d.SOURCE == 'self').length > 0;
       return code && refCode && forbidden ? { 'forbiddenValue': true } : null;
     };
   }
@@ -95,7 +97,7 @@ export class ExchangeRateComponent implements AfterViewInit {
     private apiService: ApiService,
     private dialog: MatDialog,
   ) {
-    
+
   }
 
   fetchAccount() {
@@ -226,7 +228,7 @@ export class ExchangeRateComponent implements AfterViewInit {
       }
     });
   }
-   
+
   }
 
   cancelRow() {

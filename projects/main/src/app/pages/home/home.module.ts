@@ -39,7 +39,8 @@ import { CommissionComponent } from './commission/commission.componenet';
       EditUserRiskComponent,
       ResetPasswordComponent,
       MyAccountComponent,
-      BookMakerComponent
+      BookMakerComponent,
+      ResettlementComponent
     ],
     declarations: [],
   })
@@ -64,4 +65,5 @@ import { EditUserRiskComponent } from "./users/edit-user/edit-user-risk/edit-use
 import { ResetPasswordComponent} from "./users/reset-password/reset-password.component";
 import { MyAccountComponent } from "./my-account/my-account.component";
 import { BookMakerComponent } from "./white-label/book-maker/book-maker.component";
+import { ResettlementComponent } from "./resettlement/resettlement.component";
 
