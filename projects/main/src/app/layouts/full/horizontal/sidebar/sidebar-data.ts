@@ -100,6 +100,11 @@ export const navItems: NavItem[] = [
     displayName: 'Feature Flags',
     iconName: '',
     route: 'configuration/feature-flags',
+  },
+  {
+    displayName: 'Dynamic Data',
+    iconName: '',
+    route: 'home/user-hierarchy',
   }
 ];
 

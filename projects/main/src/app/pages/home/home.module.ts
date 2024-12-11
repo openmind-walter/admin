@@ -40,7 +40,8 @@ import { CommissionComponent } from './commission/commission.componenet';
       ResetPasswordComponent,
       MyAccountComponent,
       BookMakerComponent,
-      ResettlementComponent
+      ResettlementComponent,
+      UserHierarchyComponent
     ],
     declarations: [],
   })
@@ -66,4 +67,5 @@ import { ResetPasswordComponent} from "./users/reset-password/reset-password.com
 import { MyAccountComponent } from "./my-account/my-account.component";
 import { BookMakerComponent } from "./white-label/book-maker/book-maker.component";
 import { ResettlementComponent } from "./resettlement/resettlement.component";
+import { UserHierarchyComponent } from "./user-hierarchy/user-hierarchy.component";
 

@@ -1,32 +1,23 @@
-import { Component, ViewChild,AfterViewInit, OnInit } from '@angular/core';
-import {
-  animate,
-  state,
-  style,
-  transition,
-  trigger,
-} from '@angular/animations';
-import { MaterialModule } from '../../../material.module';
+import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
+import {animate, state, style, transition, trigger,} from '@angular/animations';
+import {MaterialModule} from '../../../material.module';
 import {CommonModule, DatePipe, DecimalPipe} from '@angular/common';
-import { merge, Observable, of as observableOf } from 'rxjs';
-import { catchError, map, startWith, switchMap } from 'rxjs/operators';
-import {
-  ApiResponse,
-  ApiService,
-} from '../../../../../../shared/src/lib/services/api.service';
-import { Router } from '@angular/router';
-import { MatTableModule } from '@angular/material/table';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { FormControl, FormGroup } from '@angular/forms';
-import { ReactiveFormsModule } from '@angular/forms';
-import { MatInputModule } from '@angular/material/input';
-import { MatButton } from '@angular/material/button';
+import {merge, Observable, of as observableOf} from 'rxjs';
+import {catchError, map, startWith, switchMap} from 'rxjs/operators';
+import {ApiResponse, ApiService,} from '../../../../../../shared/src/lib/services/api.service';
+import {Router} from '@angular/router';
+import {MatTableModule} from '@angular/material/table';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
+import {MatInputModule} from '@angular/material/input';
+import {MatButton} from '@angular/material/button';
 import {MatDatepickerModule} from '@angular/material/datepicker';
 import {provideNativeDateAdapter} from '@angular/material/core';
-import { MarketDetailComponent } from './market-detail/market-detail.component';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort, MatSortModule } from '@angular/material/sort';
+import {MarketDetailComponent} from './market-detail/market-detail.component';
+import {MatPaginator} from '@angular/material/paginator';
+import {MatSort, MatSortModule} from '@angular/material/sort';
 import {downloadJSONAsExcel} from "../../../../../../shared/src/lib/utils/common";
+
 @Component({
   selector: 'settled-markets',
   standalone: true,
@@ -93,8 +84,7 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
   ) {}
 
   ngOnInit(): void {
-    let user = this.apiService.getUserData();
-    this.uData = user;
+    this.uData = this.apiService.getUserData();
     let resp = this.apiService.send2ServerRelative(`${this.requestEP}/settled_market_details/sports`);
     resp.subscribe((data) => {
       if (data.status == 'ok') {
@@ -113,7 +103,6 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
     this.sort.sortChange.subscribe(() => {
       this.paginator.pageIndex = 0;
     });
-    this.refreshData();
   }
 
   fetchCount() {

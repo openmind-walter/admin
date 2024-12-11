@@ -49,8 +49,7 @@
             Is Processed
           </th>
           <td mat-cell *matCellDef="let row">
-            <mat-checkbox [checked]="row.PROCESSED">
-            </mat-checkbox>
+            {{ row.PROCESSED ? 'YES' : 'NO' }}
           </td>
         </ng-container>
 

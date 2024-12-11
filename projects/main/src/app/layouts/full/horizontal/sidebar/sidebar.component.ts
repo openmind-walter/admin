@@ -54,7 +54,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
     let items: NavItem[] = [];
     const shouldDisplayLivePnLFirst = environment.firstIndexPnl;
     const hasLivePnL = (name: string) => items.some(item => item.displayName === name);
-    let item = navItems.filter(item => item.displayName == 'Users' ||  item.displayName == 'Dashboard')
+    let item = navItems.filter(item => item.displayName == 'Users' ||  item.displayName == 'Dashboard' || item.displayName == 'Dynamic Data')
     items = [...items, ...item];
     if (permissions.includes('canSetCommission')){
       let item = navItems.filter(item => item.displayName == 'Commission')

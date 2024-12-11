@@ -29,6 +29,7 @@ import {ResetPasswordComponent} from "./users/reset-password/reset-password.comp
 import {MyAccountComponent} from "./my-account/my-account.component";
 import {BookMakerComponent} from "./white-label/book-maker/book-maker.component";
 import {ResettlementComponent} from "./resettlement/resettlement.component";
+import {UserHierarchyComponent} from "./user-hierarchy/user-hierarchy.component";
 
 export const HomeRoutes: Routes = [
     {
@@ -154,6 +155,10 @@ export const HomeRoutes: Routes = [
           {
             path: 'resettlement',
             component: ResettlementComponent
+          },
+          {
+            path: 'user-hierarchy',
+            component: UserHierarchyComponent
           }
         ]
     }
