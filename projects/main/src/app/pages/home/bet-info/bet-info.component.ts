@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, viewChild, OnInit, ChangeDetectorRef, ViewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  viewChild,
+  OnInit,
+  ChangeDetectorRef,
+  ViewChild,
+  AfterViewInit
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
@@ -43,7 +51,7 @@ import { environment } from '../../../../../../shared/src/lib/environments/envir
   templateUrl: './bet-info.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BetInfoComponent implements OnInit {
+export class BetInfoComponent implements OnInit, AfterViewInit {
   [x: string]: any;
   selectedBetIds: number[] = [];
   exposureValue: number = 0;
@@ -59,7 +67,7 @@ export class BetInfoComponent implements OnInit {
   displayedColumns1: string[] = ['bet_id', 'side', 'name', 'role_name', 'stake', 'odds', 'profit', 'commission', 'pl', 'status'];
   displayedColumns2: string[] = ['name', 'role_name', 'c', 'commission', 'r', 'risk_paid', 'ex_rate', 'total_earnings'];
   recentBets: MatTableDataSource<RecentBets> = new MatTableDataSource();
-  recentBetsColumns: string[] = ['select', 'id','bf_bet_id','betting_type','side', 'name', 'size', 'odds', 'odds_matched','potential_profit','potential_loss', 'bf_size','size_cancelled','size_matched','status'];
+  recentBetsColumns: string[] = ['select', 'id','bf_bet_id','betting_type','side', 'name', 'size', 'odds', 'odds_matched','potential_profit','potential_loss', 'bf_size','size_cancelled','size_matched','status', 'result'];
   selectedRowIndex: number | null = null;
   dateControl = new FormControl<Date | null>(null);
   selectedDate = new FormControl();
@@ -67,17 +75,15 @@ export class BetInfoComponent implements OnInit {
   maxLength = 100;
   resultsLength = 0;
   itemsPerPage = 50;
-  isLoadingResults = true;
+  isLoadingResults = false;
   isRateLimitReached = false;
   requestRecentBets = 'get_recent_bets';
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
   data: any;
-  ngAfterViewInit() {
 
+  ngAfterViewInit() {
     this.recentBets.paginator = this.paginator;
-    console.log('Paginator:', this.paginator); // Check if paginator is defined
-    console.log('Sort:', this.sort); // Check if sort is defined
     this.sort.sortChange.subscribe(() => {
       this.paginator.pageIndex = 0;
     });
@@ -132,8 +138,20 @@ export class BetInfoComponent implements OnInit {
     private cdr: ChangeDetectorRef,
     private apiService: ApiService,
     private router: Router,
-    private http: HttpClient
-  ) { }
+    private http: HttpClient,
+
+  ) {
+    this.searchParam.valueChanges.subscribe(value => {
+      if(value?.length == 0) {
+        this.sort.sortChange.emit();
+        window.location.reload();
+        this.isSearchResult = false;
+        this.isLoadingResults = false;
+      } else {
+        this.search();
+      }
+    })
+  }
   ngOnInit(): void {
     this.getRecentBets();
   }
@@ -177,6 +195,8 @@ export class BetInfoComponent implements OnInit {
           this.recentBets = data.result;
           this.isSearchResult = true;
           this.resultsLength = data.result.length;
+          data.result.forEach((item: { ID: number; }) => {this.selectedBetIds.push(item.ID);});
+          this.updateExposure();
         } else {
           this.recentBets.data = [];
           this.isSearchResult = false;
@@ -393,14 +413,13 @@ export class BetInfoComponent implements OnInit {
   }
 
   onBetSelectionChange(betId: number, isSelected: boolean): void {
-    if (isSelected) {
-      if (!this.selectedBetIds.includes(betId)) {
-        this.selectedBetIds.push(betId);  // Add betId to selectedBetIds if not already present
-      }
+
+    isSelected? this.selectedBetIds.push(betId) : this.selectedBetIds.splice(this.selectedBetIds.indexOf(betId), 1);
+    if (this.selectedBetIds.length > 0) {
+      this.updateExposure();
     } else {
-      this.selectedBetIds = this.selectedBetIds.filter(id => id !== betId);  // Remove betId from selectedBetIds
+      this.exposureValue = 0;
     }
-    this.updateExposure();
   }
   isSelected(betId: number): boolean {
     return this.selectedBetIds.includes(betId);
@@ -425,25 +444,22 @@ export class BetInfoComponent implements OnInit {
   // }
 
   updateExposure(): void {
-    this.isLoadingResults = true;
     // If no bet IDs are selected, skip the API call and set exposure to 0
-    if (this.selectedBetIds.length === 0) {
-      this.isLoadingResults = false;
-      this.exposureValue = 0;
-      return;
-    }
     const betIdsParam = this.selectedBetIds.join(',');
     const url = `${environment.riskCalculatorURL}?BET_IDS=0,${betIdsParam}`;
-    this.http.get<any>(url).subscribe(
-      response => {
+    this.isLoadingResults = true;
+    this.http.get(url).subscribe({
+      next: (response: any) => {
         this.isLoadingResults = false;
         this.exposureValue = response.EXPOSURE ?? 0;
+        this.cdr.detectChanges();
       },
-      error => {
+      error: (error: any) => {
         this.isLoadingResults = false;
         console.error('Error fetching exposure data:', error);
         this.exposureValue = 0;
       }
+    }
     );
   }
 }
@@ -481,6 +497,7 @@ export interface RecentBets {
   PRICE_MATCHED: number,
   SIZE: number,
   STATUS: any,
+  RESULT: string,
 }
 
 

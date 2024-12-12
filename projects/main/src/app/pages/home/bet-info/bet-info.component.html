@@ -71,7 +71,7 @@
         </th>
         <td mat-cell *matCellDef="let row">
           <span>
-            {{ row.PROFIT }} 
+            {{ row.PROFIT }}
           </span>
         </td>
       </ng-container>
@@ -91,7 +91,7 @@
           </span>
         </td>
       </ng-container>
-      
+
 
       <ng-container matColumnDef="commission">
         <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
@@ -234,16 +234,14 @@
           <input matInput placeholder="Bet ID" [formControl]="searchParam" />
         </mat-form-field>
       </div>
-      <div>
-        <button mat-raised-button color="primary" (click)="onFetch()" class="fetch-button">Search</button>
+      <div class="exposure-container text-center">
+        <label class="exposure-label">Exposure:  @if(isLoadingResults) {<mat-spinner diameter="20"></mat-spinner>} @else {{{ exposureValue }}}</label>
       </div>
+<!--      <div>-->
+<!--        <button mat-raised-button color="primary" (click)="onFetch()" class="fetch-button">Search</button>-->
+<!--      </div>-->
     </div>
 
-    <div class="exposure-container text-center">
-      <label class="exposure-label">Exposure:  @if(isLoadingResults) {<mat-spinner diameter="20"></mat-spinner>} @else {{{ exposureValue }}}</label>
-    </div>
-    
-    
     <div class="flex-container">
       <mat-form-field appearance="outline" class="small-form-field small">
         <mat-label>Select date</mat-label>
@@ -255,7 +253,7 @@
       <button mat-raised-button color="primary" (click)="onDateChange()" class="search-button">Search</button>
     </div>
 
-   
+
   </div>
 <div class="betkit-container m-t-30">
   <div class="betkit-table-container responsive-table">
@@ -291,7 +289,7 @@
         <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">User Name</th>
         <td mat-cell *matCellDef="let row">{{ row.USERNAME || row.NAME || '' }}</td>
       </ng-container>
-      
+
       <ng-container matColumnDef="bf_size">
         <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Bf Size</th>
         <td mat-cell *matCellDef="let row">{{ row.BF_SIZE }}</td>
@@ -335,10 +333,19 @@
           </span>
         </td>
       </ng-container>
+      <ng-container matColumnDef="result">
+        <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+          Result
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <span>
+            {{ row.RESULT }}
+          </span>
+        </td>
+      </ng-container>
       <tr mat-header-row *matHeaderRowDef="recentBetsColumns"></tr>
       <!-- (click)="onRowClick(row, rowIndex,paginator.pageIndex)" -->
       <tr mat-row *matRowDef="let row; let rowIndex = index; columns: recentBetsColumns;"
-        [ngClass]="{'active-row': rowIndex === selectedRowIndex}"
         [ngClass]="[getRowClass(row), rowIndex === selectedRowIndex ? 'active-row' : '']">
       </tr>
     </table>
