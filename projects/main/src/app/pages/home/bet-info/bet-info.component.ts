@@ -414,12 +414,14 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
 
   onBetSelectionChange(betId: number, isSelected: boolean): void {
 
-    isSelected? this.selectedBetIds.push(betId) : this.selectedBetIds.splice(this.selectedBetIds.indexOf(betId), 1);
-    if (this.selectedBetIds.length > 0) {
-      this.updateExposure();
+    if (isSelected) {
+      if (!this.selectedBetIds.includes(betId)) {
+        this.selectedBetIds.push(betId);  // Add betId to selectedBetIds if not already present
+      }
     } else {
-      this.exposureValue = 0;
+      this.selectedBetIds = this.selectedBetIds.filter(id => id !== betId);  // Remove betId from selectedBetIds
     }
+    this.updateExposure();
   }
   isSelected(betId: number): boolean {
     return this.selectedBetIds.includes(betId);
