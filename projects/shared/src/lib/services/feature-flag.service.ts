@@ -42,11 +42,7 @@ export class FeatureFlagService {
       );
   }
 
-  getFeature(feature
-             :
-             FeatureFlagKeys
-  ):
-    boolean {
+  getFeature(feature: FeatureFlagKeys): boolean {
     return this.featureFlags()[feature] ?? false;
   }
 }
