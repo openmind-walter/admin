@@ -34,7 +34,7 @@ import { AppLockscreenComponent } from './lockscreen/lockscreen.component';
     FormsModule,
     ReactiveFormsModule,
     TablerIconsModule.pick(TablerIcons),
-  
+
     AppErrorComponent,
     AppMaintenanceComponent,
     AppForgotPasswordComponent,
@@ -43,4 +43,4 @@ import { AppLockscreenComponent } from './lockscreen/lockscreen.component';
     AppLockscreenComponent
   ],
 })
-export class AuthenticationModule {}
+export class AuthenticationModule { }
