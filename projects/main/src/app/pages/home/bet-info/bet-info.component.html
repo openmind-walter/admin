@@ -219,8 +219,8 @@
   </div> -->
   <h3>Recent Bets</h3>
 
-  <div class="search-container">
-    <div class="d-flex text-right align-items-center">
+  <div class="search-container" style="flex-wrap: wrap">
+    <div class="d-flex text-right align-items-center" style="flex-wrap: wrap">
       <div class="m-r-8">
         <mat-form-field appearance="outline" color="primary" class="hide-hint small">
           <input matInput placeholder="User Name" [formControl]="searchParam" />
@@ -234,12 +234,16 @@
           <input matInput placeholder="Bet ID" [formControl]="searchParam" />
         </mat-form-field>
       </div>
+      <div>
+        <button mat-raised-button color="primary" (click)="onFetch()" class="fetch-button">Search</button>
+      </div>
+      <div (click)="clear()" class="cursor-pointer">
+        <mat-icon>refresh</mat-icon>
+      </div>
       <div class="exposure-container text-center">
         <label class="exposure-label">Exposure:  @if(isLoadingResults) {<mat-spinner diameter="20"></mat-spinner>} @else {{{ exposureValue }}}</label>
       </div>
-<!--      <div>-->
-<!--        <button mat-raised-button color="primary" (click)="onFetch()" class="fetch-button">Search</button>-->
-<!--      </div>-->
+
     </div>
 
     <div class="flex-container">

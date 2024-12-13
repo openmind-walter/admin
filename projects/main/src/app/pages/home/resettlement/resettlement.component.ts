@@ -10,7 +10,10 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
 import { TablerIconsModule } from 'angular-tabler-icons';
 import { MaterialModule } from '../../../material.module';
-import {DatePipe} from "@angular/common";
+import {DatePipe, DecimalPipe} from "@angular/common";
+import {MarketDetailComponent} from "../settled-markets/market-detail/market-detail.component";
+import {ResettlementDetailComponent} from "./resettlement-detail/resettlement-detail.component";
+import {MarketDetail} from "../settled-markets/settled-markets.component";
 
 @Component({
   selector: 'resettlement',
@@ -26,7 +29,10 @@ import {DatePipe} from "@angular/common";
     MaterialModule,
     TablerIconsModule,
     RouterLink,
-    DatePipe
+    DatePipe,
+    ResettlementDetailComponent,
+    DecimalPipe,
+    MarketDetailComponent
   ],
   providers: [ApiService],
   templateUrl: './resettlement.component.html',
@@ -35,10 +41,12 @@ export class ResettlementComponent implements AfterViewInit{
 
   requestEP = 'resettlement';
   data: Resettlement[] = [];
-  displayedColumns: string[] = ['bf_placebet_id', 'result', 'new_result','processed', 'updated_on'];
+  columnsToDisplay = ['market_id', 'result', 'new_result','processed', 'updated_on'];
+  columnsToDisplayWithExpand = [...this.columnsToDisplay, 'expand'];
+  expandedElement: ResettlementDetail | null = null;
+  resettlementDetails: ResettlementDetail[] = [];
   isLoadingResults = true;
   isRateLimitReached = false;
-
 
   constructor(private apiService: ApiService, private router: Router,  private activatedRoute: ActivatedRoute) {}
 
@@ -65,15 +73,41 @@ export class ResettlementComponent implements AfterViewInit{
         }
       });
   }
+
+
+  getResettlementDetails(market_id: string) {
+    this.apiService.send2ServerRelative(`${this.requestEP}/details/${market_id}`)
+      .subscribe({ next: async (data) => {
+          if (data.status == 'ok') {
+            this.resettlementDetails = data.result;
+          }
+        },
+        error: (error) => {
+        }
+      });
+  }
 }
 
 export interface Resettlement {
   ID: number,
-  BF_PLACEBET_ID: number,
+  MARKET_ID: string,
+  SELECTION_ID: string,
   RESULT: string,
   NEW_RESULT: string,
   PROCESSED: boolean,
   CREATED_ON: string,
   UPDATED_ON: string
+}
+
+export interface ResettlementDetail {
+  BET_ID: number,
+  SIZE: number,
+  SIDE: string,
+  RESULT: string,
+  PRICE: number,
+  SELECTION_ID: string,
+  MARKET_ID: string,
+  USERNAME: string,
+  WALLET_ID: number
 }
 

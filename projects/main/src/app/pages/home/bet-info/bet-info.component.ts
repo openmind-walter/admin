@@ -28,6 +28,7 @@ import { MatSort, MatSortModule } from '@angular/material/sort';
 import { HttpClient } from '@angular/common/http';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { environment } from '../../../../../../shared/src/lib/environments/environment';
+import {MatIcon} from "@angular/material/icon";
 @Component({
   selector: 'bet-info',
   standalone: true,
@@ -46,7 +47,8 @@ import { environment } from '../../../../../../shared/src/lib/environments/envir
     CommonModule,
     MatDatepickerModule,
     MatPaginatorModule,
-    MatSortModule
+    MatSortModule,
+    MatIcon
   ],
   templateUrl: './bet-info.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -60,6 +62,7 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
   requestEP = 'get_bet_risk_info';
   requestBetByDateUrl = 'get_bets';
   requestBetByUserNameUrl = 'get_bets_by_username';
+  requestRecentBets = 'get_recent_bets';
   dataSource1: BetInfos[] = [];
   dataSource2: BetInfos[] = [];
   dataSource3: BetInfos[] = [];
@@ -77,7 +80,6 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
   itemsPerPage = 50;
   isLoadingResults = false;
   isRateLimitReached = false;
-  requestRecentBets = 'get_recent_bets';
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
   data: any;
@@ -94,7 +96,7 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
       .pipe(
         startWith({}),
         switchMap(() => {
-          this.isLoadingResults = true;
+          // this.isLoadingResults = true;
           // tslint:disable-next-line - Disables all
           return this.fetch(
             this.requestBetByDateUrl + '/',
@@ -141,22 +143,25 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
     private http: HttpClient,
 
   ) {
-    this.searchParam.valueChanges.subscribe(value => {
-      if(value?.length == 0) {
-        this.sort.sortChange.emit();
-        window.location.reload();
-        this.isSearchResult = false;
-        this.isLoadingResults = false;
-      } else {
-        this.search();
-      }
-    })
+    // this.searchParam.valueChanges.subscribe(value => {
+    //   if(value?.length == 0) {
+    //     this.sort.sortChange.emit();
+    //     window.location.reload();
+    //     this.isSearchResult = false;
+    //     this.isLoadingResults = false;
+    //   } else {
+    //     this.search();
+    //   }
+    // })
   }
   ngOnInit(): void {
     this.getRecentBets();
   }
 
 
+  clear() {
+    window.location.reload();
+  }
   onFetch() {
     const betId = this.searchParam.value?.trim();
     if (!betId) {
@@ -195,7 +200,10 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
           this.recentBets = data.result;
           this.isSearchResult = true;
           this.resultsLength = data.result.length;
-          data.result.forEach((item: { ID: number; }) => {this.selectedBetIds.push(item.ID);});
+          this.selectedBetIds = [];
+          data.result.forEach((item: { ID: number; }) => {
+            this.selectedBetIds.push(item.ID);
+          });
           this.updateExposure();
         } else {
           this.recentBets.data = [];
