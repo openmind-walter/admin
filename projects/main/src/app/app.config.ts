@@ -35,14 +35,16 @@ import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { customInterceptor } from '../../../shared/src/lib/services/custom.interceptor';
 import { ApiService } from '../../../shared/src/lib/services/api.service';
 import { routes } from './app.routes';
+import {provideFeatureFlag} from "../../../shared/src/lib/providers/feature-flag.provider";
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    importProvidersFrom(HttpClientModule),
+    provideFeatureFlag(),
     provideRouter(routes),
     provideAnimationsAsync(),
     provideHttpClient(withInterceptors([customInterceptor])),
     importProvidersFrom(ApiService),
-    importProvidersFrom(HttpClientModule),
     importProvidersFrom(
       TranslateModule.forRoot({
         loader: {
