@@ -11,62 +11,197 @@
   </div>
 
   <mat-card-content class="b-t-1">
+    <div class="table-responsive-sm">
+      <table mat-table [dataSource]="data" matSort multiTemplateDataRows matSortDirection="desc">
 
-    <div class="betkit-table-container responsive-table">
-      <table mat-table [dataSource]="data" class="">
+                <ng-container matColumnDef="market_id">
+                  <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+                    Market ID
+                  </th>
+                  <td mat-cell *matCellDef="let row">
+                    {{ row.MARKET_ID }}
+                  </td>
+                </ng-container>
 
-        <ng-container matColumnDef="bf_placebet_id">
-          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-            Bet ID
+                <!-- Title Column -->
+                <ng-container matColumnDef="result">
+                  <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+                    Result
+                  </th>
+                  <td mat-cell *matCellDef="let row">
+                    {{ row.RESULT }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="new_result">
+                  <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+                    New Result
+                  </th>
+                  <td mat-cell *matCellDef="let row">
+                    {{ row.NEW_RESULT }}
+                  </td>
+                </ng-container>
+
+                <!-- Edit Column -->
+                <ng-container matColumnDef="processed">
+                  <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+                    Is Processed
+                  </th>
+                  <td mat-cell *matCellDef="let row">
+                    {{ row.PROCESSED ? 'YES' : 'NO' }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="updated_on">
+                  <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+                    Updated On
+                  </th>
+                  <td mat-cell *matCellDef="let row">
+                    {{ row.UPDATED_ON | date: "MMM d, y, H:mm"}}
+                  </td>
+                </ng-container>
+
+        <ng-container matColumnDef="expand">
+          <th mat-header-cell *matHeaderCellDef aria-label="row actions">
+            &nbsp;
           </th>
-          <td mat-cell *matCellDef="let row">
-            {{ row.BF_PLACEBET_ID }}
+          <td mat-cell *matCellDef="let element">
+            <button mat-icon-button aria-label="expand row" (click)="
+                expandedElement = expandedElement === element ? null : element;
+                getResettlementDetails(element.MARKET_ID);
+                $event.stopPropagation()
+              ">
+              @if(expandedElement !== element) {
+                <mat-icon>keyboard_arrow_down</mat-icon>
+              }
+              @if(expandedElement === element) {
+                <mat-icon>keyboard_arrow_up</mat-icon>
+              }
+
+            </button>
           </td>
         </ng-container>
 
-        <!-- Title Column -->
-        <ng-container matColumnDef="result">
-          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-            Result
-          </th>
-          <td mat-cell *matCellDef="let row">
-            {{ row.RESULT }}
+        <!-- Expanded Content Column - The detail row is made up of this one column that spans across all columns -->
+        <ng-container matColumnDef="expandedDetail">
+          <td mat-cell *matCellDef="let element" [attr.colspan]="columnsToDisplay.length">
+            <div [@detailExpand]="
+                element === expandedElement ? 'expanded' : 'collapsed'
+              ">
+
+              <resettlement-detail [data]="resettlementDetails"/>
+
+            </div>
           </td>
         </ng-container>
 
-        <ng-container matColumnDef="new_result">
-          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-            New Result
-          </th>
-          <td mat-cell *matCellDef="let row">
-            {{ row.NEW_RESULT }}
-          </td>
-        </ng-container>
-
-        <!-- Edit Column -->
-        <ng-container matColumnDef="processed">
-          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-            Is Processed
-          </th>
-          <td mat-cell *matCellDef="let row">
-            {{ row.PROCESSED ? 'YES' : 'NO' }}
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="updated_on">
-          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-            Updated On
-          </th>
-          <td mat-cell *matCellDef="let row">
-            {{ row.UPDATED_ON | date: "MMM d, y, H:mm"}}
-          </td>
-        </ng-container>
-
-
-        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        <tr mat-header-row *matHeaderRowDef="columnsToDisplayWithExpand"></tr>
+        <tr mat-row *matRowDef="let element; columns: columnsToDisplayWithExpand" class="example-element-row"
+            [class.example-expanded-row]="expandedElement === element" (click)="
+            expandedElement = expandedElement === element ? null : element;
+             getResettlementDetails(element.MARKET_ID);
+              $event.stopPropagation();
+          "></tr>
+        <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="example-detail-row" [hidden]="row !== expandedElement"></tr>
       </table>
     </div>
+
+
+    <!--    <div class="betkit-table-container responsive-table">-->
+<!--      <table mat-table [dataSource]="data" class="">-->
+
+<!--        <ng-container matColumnDef="market_id">-->
+<!--          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
+<!--            Market ID-->
+<!--          </th>-->
+<!--          <td mat-cell *matCellDef="let row">-->
+<!--            {{ row.MARKET_ID }}-->
+<!--          </td>-->
+<!--        </ng-container>-->
+
+<!--        &lt;!&ndash; Title Column &ndash;&gt;-->
+<!--        <ng-container matColumnDef="result">-->
+<!--          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
+<!--            Result-->
+<!--          </th>-->
+<!--          <td mat-cell *matCellDef="let row">-->
+<!--            {{ row.RESULT }}-->
+<!--          </td>-->
+<!--        </ng-container>-->
+
+<!--        <ng-container matColumnDef="new_result">-->
+<!--          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
+<!--            New Result-->
+<!--          </th>-->
+<!--          <td mat-cell *matCellDef="let row">-->
+<!--            {{ row.NEW_RESULT }}-->
+<!--          </td>-->
+<!--        </ng-container>-->
+
+<!--        &lt;!&ndash; Edit Column &ndash;&gt;-->
+<!--        <ng-container matColumnDef="processed">-->
+<!--          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
+<!--            Is Processed-->
+<!--          </th>-->
+<!--          <td mat-cell *matCellDef="let row">-->
+<!--            {{ row.PROCESSED ? 'YES' : 'NO' }}-->
+<!--          </td>-->
+<!--        </ng-container>-->
+
+<!--        <ng-container matColumnDef="updated_on">-->
+<!--          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
+<!--            Updated On-->
+<!--          </th>-->
+<!--          <td mat-cell *matCellDef="let row">-->
+<!--            {{ row.UPDATED_ON | date: "MMM d, y, H:mm"}}-->
+<!--          </td>-->
+<!--        </ng-container>-->
+
+<!--        <ng-container matColumnDef="expand">-->
+<!--          <th mat-header-cell *matHeaderCellDef aria-label="row actions">-->
+<!--            &nbsp;-->
+<!--          </th>-->
+<!--          <td mat-cell *matCellDef="let element">-->
+<!--            <button mat-icon-button aria-label="expand row" (click)="-->
+<!--                expandedElement = expandedElement === element ? null : element;-->
+<!--                getResettlementDetails(element.MARKET_ID);-->
+<!--                $event.stopPropagation()-->
+<!--              ">-->
+<!--              @if(expandedElement !== element) {-->
+<!--                <mat-icon>keyboard_arrow_down</mat-icon>-->
+<!--              }-->
+<!--              @if(expandedElement === element) {-->
+<!--                <mat-icon>keyboard_arrow_up</mat-icon>-->
+<!--              }-->
+
+<!--            </button>-->
+<!--          </td>-->
+<!--        </ng-container>-->
+
+<!--        &lt;!&ndash; Expanded Content Column - The detail row is made up of this one column that spans across all columns &ndash;&gt;-->
+<!--        <ng-container matColumnDef="expandedDetail">-->
+<!--          <td mat-cell *matCellDef="let element" [attr.colspan]="columnsToDisplay.length">-->
+<!--            <div [@detailExpand]="-->
+<!--                element === expandedElement ? 'expanded' : 'collapsed'-->
+<!--              ">-->
+
+<!--              <resettlement-detail [data]="resettlementDetails"/>-->
+
+<!--            </div>-->
+<!--          </td>-->
+<!--        </ng-container>-->
+
+<!--        <tr mat-header-row *matHeaderRowDef="columnsToDisplay"></tr>-->
+<!--        <tr mat-row *matRowDef="let element; columns: columnsToDisplayWithExpand" class="example-element-row"-->
+<!--            [class.example-expanded-row]="expandedElement === element" (click)="-->
+<!--            expandedElement = expandedElement === element ? null : element;-->
+<!--             getResettlementDetails(element.MARKET_ID);-->
+<!--              $event.stopPropagation();-->
+<!--          "></tr>-->
+<!--        <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="example-detail-row" [hidden]="row !== expandedElement"></tr>-->
+
+<!--      </table>-->
+<!--    </div>-->
 
     @if(isLoadingResults || isRateLimitReached) {
       <div class="">
