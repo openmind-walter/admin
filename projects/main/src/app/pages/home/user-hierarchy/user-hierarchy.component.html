@@ -67,6 +67,10 @@
             </th>
             <td mat-cell *matCellDef="let row" class="">
               {{ row.NAME }}
+              <span (click)="handleCopy(row.NAME)" class="" matTooltip="Copy name">
+                <mat-icon class="" style="font-size: small; position: absolute">content_copy</mat-icon>
+              </span>
+
             </td>
           </ng-container>
 

@@ -157,6 +157,10 @@ export class UserHierarchyComponent implements OnInit, AfterViewInit {
       }
     });
   }
+
+  handleCopy(name: string) {
+    navigator.clipboard.writeText(name)
+  }
 }
 
 export interface ChildUser {
