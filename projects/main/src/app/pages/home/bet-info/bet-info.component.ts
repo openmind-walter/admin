@@ -63,14 +63,11 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
   requestBetByDateUrl = 'get_bets';
   requestBetByUserNameUrl = 'get_bets_by_username';
   requestRecentBets = 'get_recent_bets';
+  resettlementEP = 'resettlement';
   dataSource1: BetInfos[] = [];
   dataSource2: BetInfos[] = [];
-  dataSource3: BetInfos[] = [];
-  dataSource4: BetInfos[] = [];
-  displayedColumns1: string[] = ['bet_id', 'side', 'name', 'role_name', 'stake', 'odds', 'profit', 'commission', 'pl', 'status'];
-  displayedColumns2: string[] = ['name', 'role_name', 'c', 'commission', 'r', 'risk_paid', 'ex_rate', 'total_earnings'];
   recentBets: MatTableDataSource<RecentBets> = new MatTableDataSource();
-  recentBetsColumns: string[] = ['select', 'id','bf_bet_id','betting_type','side', 'name', 'size', 'odds', 'odds_matched','potential_profit','potential_loss', 'bf_size','size_cancelled','size_matched','status', 'result'];
+  recentBetsColumns: string[] = ['select', 'id','bf_bet_id','betting_type','side', 'name', 'size', 'odds', 'odds_matched','potential_profit','potential_loss', 'bf_size','size_cancelled','size_matched','status', 'result', 'action'];
   selectedRowIndex: number | null = null;
   dateControl = new FormControl<Date | null>(null);
   selectedDate = new FormControl();
@@ -472,6 +469,27 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
     }
     );
   }
+
+  resettle(row: RecentBets) {
+    let body = {
+      BET_ID: row.ID,
+      RESULT: row.RESULT == 'WON'? 1 : 0,
+      NEW_RESULT: row.RESULT == 'WON'? 0 : 1,
+      PROCESSED: false,
+      SELECTION_ID: row.SELECTION_ID,
+      MARKET_ID: row.MARKET_ID,
+    }
+
+    let resp = this.apiService.send2ServerRelative(
+      this.resettlementEP,
+      true,
+      body
+    );
+    resp.subscribe((data) => {
+      if (data.status == 'ok')
+        window.location.reload();
+    });
+  }
 }
 
 export interface BetInfos {
@@ -495,7 +513,9 @@ export interface BetInfos {
   ROLE_NAME: string,
   PERCENT: number,
   CURRENCY_CODE: string,
-  FINAL_AMOUNT: number
+  FINAL_AMOUNT: number,
+  SELECTION_ID: number,
+  MARKET_ID: string
 }
 
 export interface RecentBets {
@@ -508,6 +528,8 @@ export interface RecentBets {
   SIZE: number,
   STATUS: any,
   RESULT: string,
+  SELECTION_ID: number,
+  MARKET_ID: string
 }
 
 
