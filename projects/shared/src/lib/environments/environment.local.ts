@@ -3,8 +3,9 @@ export const environment = {
   // bURL: 'http://localhost:8080',
   enableSetRCsubaccount: true,
   enableDashboard: true,
-  firstIndexPnl:false,
+  firstIndexPnl: false,
   sURL: 'https://dev-api.bookiekit.net/v1/api/',
   bURL: 'https://dev-api.bookiekit.net',
   riskCalculatorURL: 'https://dev-feed-rust.bookiekit.net/risk_calculator',
+  sessionTimeout: 600000
 };

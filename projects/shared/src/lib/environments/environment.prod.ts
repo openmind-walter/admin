@@ -2,8 +2,9 @@ export const environment = {
   production: true,
   enableSetRCsubaccount: false,
   enableDashboard: false,
-  firstIndexPnl:true,
+  firstIndexPnl: true,
   sURL: 'https://prod-api.bookiekit.net/v1/api/',
   bURL: 'https://prod-api.bookiekit.net',
   riskCalculatorURL: 'https://prod-feed-rust.bookiekit.net/risk_calculator',
+  sessionTimeout: 600000
 };
