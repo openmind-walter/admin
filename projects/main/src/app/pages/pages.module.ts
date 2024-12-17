@@ -6,6 +6,7 @@ import { PagesRoutes } from './pages.routing.module';
 import { MaterialModule } from '../material.module';
 import { FormsModule } from '@angular/forms';
 import { UsersComponent } from './home/users/users.component';
+import { SessionTimeoutService } from '../../../../shared/src/lib/services/session-timeout.service';
 
 @NgModule({
   imports: [
@@ -15,5 +16,7 @@ import { UsersComponent } from './home/users/users.component';
     RouterModule.forChild(PagesRoutes),
     StarterComponent
   ],
+  providers: [SessionTimeoutService]
+
 })
-export class PagesModule {}
+export class PagesModule { }

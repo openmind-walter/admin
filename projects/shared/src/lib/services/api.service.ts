@@ -25,6 +25,7 @@ export class ApiService {
 
   clearUserToken() {
     localStorage.removeItem('app');
+    localStorage.removeItem('lastActivityTime');
     this.oPermissions = null;
   }
 
