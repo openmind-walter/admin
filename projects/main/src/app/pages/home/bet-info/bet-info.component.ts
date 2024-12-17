@@ -29,6 +29,7 @@ import { HttpClient } from '@angular/common/http';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { environment } from '../../../../../../shared/src/lib/environments/environment';
 import {MatIcon} from "@angular/material/icon";
+import {FeatureFlagService} from "../../../../../../shared/src/lib/services/feature-flag.service";
 @Component({
   selector: 'bet-info',
   standalone: true,
@@ -77,9 +78,26 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
   itemsPerPage = 50;
   isLoadingResults = false;
   isRateLimitReached = false;
+  resettleBets = true;
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
   data: any;
+
+  constructor(
+    private cdr: ChangeDetectorRef,
+    private apiService: ApiService,
+    private router: Router,
+    private http: HttpClient,
+    private readonly featureFlagService: FeatureFlagService,
+
+  ) {
+  }
+
+  ngOnInit(): void {
+    this.getRecentBets();
+    this.resettleBets = this.featureFlagService.getFeature('resettleBets');
+  }
+
 
   ngAfterViewInit() {
     this.recentBets.paginator = this.paginator;
@@ -133,28 +151,6 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
     console.log(ep);
     return this.apiService.send2ServerRelative(ep);
   }
-  constructor(
-    private cdr: ChangeDetectorRef,
-    private apiService: ApiService,
-    private router: Router,
-    private http: HttpClient,
-
-  ) {
-    // this.searchParam.valueChanges.subscribe(value => {
-    //   if(value?.length == 0) {
-    //     this.sort.sortChange.emit();
-    //     window.location.reload();
-    //     this.isSearchResult = false;
-    //     this.isLoadingResults = false;
-    //   } else {
-    //     this.search();
-    //   }
-    // })
-  }
-  ngOnInit(): void {
-    this.getRecentBets();
-  }
-
 
   clear() {
     window.location.reload();

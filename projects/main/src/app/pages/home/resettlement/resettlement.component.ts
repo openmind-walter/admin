@@ -14,6 +14,7 @@ import {DatePipe, DecimalPipe} from "@angular/common";
 import {MarketDetailComponent} from "../settled-markets/market-detail/market-detail.component";
 import {ResettlementDetailComponent} from "./resettlement-detail/resettlement-detail.component";
 import {MarketDetail} from "../settled-markets/settled-markets.component";
+import {animate, state, style, transition, trigger} from "@angular/animations";
 
 @Component({
   selector: 'resettlement',
@@ -36,6 +37,16 @@ import {MarketDetail} from "../settled-markets/settled-markets.component";
   ],
   providers: [ApiService],
   templateUrl: './resettlement.component.html',
+  animations: [
+    trigger('detailExpand', [
+      state('collapsed', style({ height: '0px', minHeight: '0' })),
+      state('expanded', style({ height: '*' })),
+      transition(
+        'expanded <=> collapsed',
+        animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)'),
+      ),
+    ]),
+  ],
 })
 export class ResettlementComponent implements AfterViewInit{
 
