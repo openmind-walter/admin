@@ -5,7 +5,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { ReactiveFormsModule } from '@angular/forms';
+import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
 import { TablerIconsModule } from 'angular-tabler-icons';
@@ -58,6 +58,10 @@ export class ResettlementComponent implements AfterViewInit{
   resettlementDetails: ResettlementDetail[] = [];
   isLoadingResults = true;
   isRateLimitReached = false;
+  username = new FormControl('');
+  marketId = new FormControl('');
+  selectionId = new FormControl();
+
 
   constructor(private apiService: ApiService, private router: Router,  private activatedRoute: ActivatedRoute) {}
 
@@ -97,6 +101,40 @@ export class ResettlementComponent implements AfterViewInit{
         }
       });
   }
+
+  search() {
+    this.isLoadingResults = true
+    let action = !!(this.username.value || this.marketId.value || this.selectionId.value);
+    if(action) {
+      let name = this.username.value ? this.username.value : null;
+      let marketId = this.marketId.value ? this.marketId.value : null;
+      let selectionId = this.selectionId.value ? this.selectionId.value : null;
+      let body = { USERNAME: name, MARKET_ID: marketId, SELECTION_ID: selectionId};
+
+      this.apiService.send2ServerRelative(`${this.requestEP}/search`, true, body)
+        .subscribe({ next: async (data) => {
+            if (data.status == 'ok') {
+              this.data = data.result;
+              this.isLoadingResults = false;
+            }
+          },
+          error: (error) => {
+          this.isLoadingResults = false;
+          this.isRateLimitReached = true;
+          }
+        });
+
+    }
+  }
+
+  clearSearch() {
+    this.username.reset();
+    this.marketId.reset();
+    this.selectionId.reset();
+
+    this.fetchResettlements();
+  }
+
 }
 
 export interface Resettlement {

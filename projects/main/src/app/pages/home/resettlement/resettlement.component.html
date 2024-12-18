@@ -11,6 +11,31 @@
   </div>
 
   <mat-card-content class="b-t-1">
+    <div class="row d-flex">
+      <div class="col-lg-2">
+        <mat-form-field appearance="outline" class="w-100 small" color="primary">
+          <input matInput type="text" [formControl]="username" placeholder="Type username to search"/>
+        </mat-form-field>
+      </div>
+
+      <div class="col-lg-2">
+        <mat-form-field appearance="outline" class="w-100 small" color="primary">
+          <input matInput type="text" [formControl]="marketId" placeholder="Type market Id to search"/>
+        </mat-form-field>
+      </div>
+      <div class="col-lg-2">
+        <mat-form-field appearance="outline" class="w-100 small" color="primary">
+          <input matInput type="number" [formControl]="selectionId" placeholder="Type selection Id to search"/>
+        </mat-form-field>
+      </div>
+      <div class="m-b-20">
+        <button mat-flat-button color="primary" class="fetch-button m-r-8" (click)="search()">Search</button>
+        <button mat-flat-button color="warn" class="m-l-8 fetch-button" (click)="clearSearch()">clear</button>
+      </div>
+    </div>
+
+
+
     <div class="table-responsive-sm">
       <table mat-table [dataSource]="data" matSort multiTemplateDataRows matSortDirection="desc">
 
