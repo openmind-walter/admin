@@ -237,9 +237,7 @@
       <div>
         <button mat-raised-button color="primary" (click)="onFetch()" class="fetch-button">Search</button>
       </div>
-      <div (click)="clear()" class="cursor-pointer">
-        <mat-icon>refresh</mat-icon>
-      </div>
+      <button mat-flat-button color="warn" class="m-l-8 fetch-button" (click)="clear()">clear</button>
       <div class="exposure-container text-center">
         <label class="exposure-label">Exposure:  @if(isLoadingResults) {<mat-spinner diameter="20"></mat-spinner>} @else {{{ exposureValue }}}</label>
       </div>
