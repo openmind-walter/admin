@@ -14,7 +14,7 @@ export class ResettlementDetailComponent {
 
   @Input() data: ResettlementDetail[];
 
-  displayedColumns: string[] = ['bet_id', 'username','wallet_id', 'market_id', 'selection_id', 'side', 'size', 'result'];
+  displayedColumns: string[] = ['bet_id', 'username', 'side', 'stake', 'odds', 'result'];
 
   constructor() {}
 }

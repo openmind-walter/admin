@@ -52,7 +52,7 @@ export class ResettlementComponent implements AfterViewInit{
 
   requestEP = 'resettlement';
   data: Resettlement[] = [];
-  columnsToDisplay = ['market_id', 'result', 'new_result','processed', 'updated_on'];
+  columnsToDisplay = ['market_id', 'selection_id','result', 'new_result','processed', 'market_name','event_name', 'runner_name', 'updated_on'];
   columnsToDisplayWithExpand = [...this.columnsToDisplay, 'expand'];
   expandedElement: ResettlementDetail | null = null;
   resettlementDetails: ResettlementDetail[] = [];
@@ -91,7 +91,11 @@ export class ResettlementComponent implements AfterViewInit{
 
 
   getResettlementDetails(market_id: string) {
-    this.apiService.send2ServerRelative(`${this.requestEP}/details/${market_id}`)
+    let body = {
+      MARKET_ID: market_id,
+      USERNAME: this.username.value ? this.username.value : null
+    }
+    this.apiService.send2ServerRelative(`${this.requestEP}/details`, true, body)
       .subscribe({ next: async (data) => {
           if (data.status == 'ok') {
             this.resettlementDetails = data.result;
@@ -103,9 +107,9 @@ export class ResettlementComponent implements AfterViewInit{
   }
 
   search() {
-    this.isLoadingResults = true
     let action = !!(this.username.value || this.marketId.value || this.selectionId.value);
     if(action) {
+      this.isLoadingResults = true
       let name = this.username.value ? this.username.value : null;
       let marketId = this.marketId.value ? this.marketId.value : null;
       let selectionId = this.selectionId.value ? this.selectionId.value : null;
@@ -139,24 +143,23 @@ export class ResettlementComponent implements AfterViewInit{
 
 export interface Resettlement {
   ID: number,
-  MARKET_ID: string,
-  SELECTION_ID: string,
+  EVENT_NAME: string,
+  MARKET_NAME: string,
+  RUNNER_NAME:string,
+  PROVIDER:string,
   RESULT: string,
-  NEW_RESULT: string,
-  PROCESSED: boolean,
-  CREATED_ON: string,
-  UPDATED_ON: string
+  NEW_RESULT:string,
+  SELECTION_ID: string,
+  MARKET_ID: string,
+  UPDATED_ON: string,
 }
 
 export interface ResettlementDetail {
   BET_ID: number,
-  SIZE: number,
+  ODDS:string,
+  STAKE: string,
   SIDE: string,
   RESULT: string,
-  PRICE: number,
-  SELECTION_ID: string,
-  MARKET_ID: string,
   USERNAME: string,
-  WALLET_ID: number
+  USER_ID:string
 }
-
