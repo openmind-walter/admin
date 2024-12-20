@@ -146,10 +146,6 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
           );
         }),
         map((data) => {
-          // Flip flag to show that loading has finished.
-          this.isLoadingResults = false;
-          this.isRateLimitReached = data.status !== 'ok';
-
           return data.result;
         }),
         catchError(() => {

@@ -5,7 +5,7 @@ import {
   OnInit,
   ChangeDetectorRef,
   ViewChild,
-  AfterViewInit
+  AfterViewInit, inject
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatNativeDateModule } from '@angular/material/core';
@@ -30,6 +30,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { environment } from '../../../../../../shared/src/lib/environments/environment';
 import {MatIcon} from "@angular/material/icon";
 import {FeatureFlagService} from "../../../../../../shared/src/lib/services/feature-flag.service";
+import {SnackbarService} from "../../../../../../shared/src/lib/services/snackbar.service";
 @Component({
   selector: 'bet-info',
   standalone: true,
@@ -82,6 +83,7 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
   data: any;
+  snackbar = inject(SnackbarService);
 
   constructor(
     private cdr: ChangeDetectorRef,
@@ -248,9 +250,9 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
   onDateChange(): void {
     const selectedDate = this.dateControl.value;
     const formattedDate = moment(selectedDate).format('YYYY-MMM-DD');
-    console.log('Formatted Date:', formattedDate);
+
     const betRequestByDate = {
-      FROM_DATE: formattedDate
+      FROM_DATE: selectedDate
     }
 
     let resp = this.apiService.send2ServerRelative(this.requestBetByDateUrl, true, betRequestByDate);
@@ -482,8 +484,16 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
       body
     );
     resp.subscribe((data) => {
-      if (data.status == 'ok')
-        window.location.reload();
+      if (data.status == 'ok') {
+        this.snackbar.openSnackbar({
+          message: `Bet with ID ${row.ID } resettled successfully.!`,
+        });
+        this.getRecentBets();
+      } else {
+        this.snackbar.openSnackbar({
+          message: JSON.stringify(data?.result),
+        });
+      }
     });
   }
 }

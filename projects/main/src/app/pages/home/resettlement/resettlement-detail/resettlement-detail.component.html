@@ -5,7 +5,7 @@
     <table mat-table [dataSource]="data" class="custom-table">
       <ng-container matColumnDef="bet_id">
         <th mat-header-cell *matHeaderCellDef  class="f-w-600 mat-subtitle-1 f-s-16">
-          Bet ID
+          Internal Bet ID
         </th>
         <td mat-cell *matCellDef="let row">
           {{ row.BET_ID }}
@@ -13,7 +13,7 @@
       </ng-container>
       <ng-container matColumnDef="bf_bet_id">
         <th mat-header-cell *matHeaderCellDef  class="f-w-600 mat-subtitle-1 f-s-16">
-          Ref ID
+          Bet ID
         </th>
         <td mat-cell *matCellDef="let row">
           {{ row.BF_BET_ID }}
