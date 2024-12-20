@@ -104,7 +104,7 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
     this.sort.sortChange.subscribe(() => {
       this.paginator.pageIndex = 0;
     });
-    this.refreshData();
+    // this.refreshData();
   }
   async refreshData() {
     merge(this.sort.sortChange, this.paginator.page)
@@ -469,8 +469,8 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
   resettle(row: RecentBets) {
     let body = {
       BET_ID: row.ID,
-      RESULT: row.RESULT == 'WON'? 1 : 0,
-      NEW_RESULT: row.RESULT == 'WON'? 0 : 1,
+      RESULT: row.RESULT,
+      NEW_RESULT: row.RESULT == 'WON'? 'LOST' : 'WON',
       PROCESSED: false,
       SELECTION_ID: row.SELECTION_ID,
       MARKET_ID: row.MARKET_ID,

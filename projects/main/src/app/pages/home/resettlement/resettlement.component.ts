@@ -52,7 +52,7 @@ export class ResettlementComponent implements AfterViewInit{
 
   requestEP = 'resettlement';
   data: Resettlement[] = [];
-  columnsToDisplay = ['market_id', 'selection_id','result', 'new_result','processed', 'market_name','event_name', 'runner_name', 'updated_on'];
+  columnsToDisplay = ['market_id', 'selection_id','result', 'new_result', 'market_name','event_name', 'runner_name', 'updated_on'];
   columnsToDisplayWithExpand = [...this.columnsToDisplay, 'expand'];
   expandedElement: ResettlementDetail | null = null;
   resettlementDetails: ResettlementDetail[] = [];
@@ -156,6 +156,7 @@ export interface Resettlement {
 
 export interface ResettlementDetail {
   BET_ID: number,
+  BF_BET_ID: string,
   ODDS:string,
   STAKE: string,
   SIDE: string,
