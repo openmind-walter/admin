@@ -12,39 +12,40 @@ import { SportsComponent } from './white-label/sports/sports.component';
 import { CommissionComponent } from './commission/commission.componenet';
 
 @NgModule({
-    imports: [
-      RouterModule.forChild(HomeRoutes),
-      UsersComponent,
-      AddUserComponent,
-      EditUserComponent,
-      WhiteLabelComponent,
-      AccountsComponent,
-      CountriesComponent,
-      SportsComponent,
-      CommissionComponent,
-      RiskComponent,
-      WalletComponent,
-      AddWalletComponent,
-      BetComponent,
-      WalletTransferComponent,
-      ReportComponent,
-      TransferComponent,
-      UserDetailsComponent,
-      LiveMarketsComponent,
-      SettledMarketsComponent,
-      ChangePasswordComponent,
-      AccountStatementComponent,
-      MarketOverviewComponent,
-      EditUserCommissionComponent,
-      EditUserRiskComponent,
-      ResetPasswordComponent,
-      MyAccountComponent,
-      BookMakerComponent,
-      ResettlementComponent,
-      UserHierarchyComponent
-    ],
-    declarations: [],
-  })
+  imports: [
+    RouterModule.forChild(HomeRoutes),
+    UsersComponent,
+    AddUserComponent,
+    EditUserComponent,
+    WhiteLabelComponent,
+    AccountsComponent,
+    CountriesComponent,
+    SportsComponent,
+    CommissionComponent,
+    RiskComponent,
+    WalletComponent,
+    AddWalletComponent,
+    BetComponent,
+    WalletTransferComponent,
+    ReportComponent,
+    TransferComponent,
+    UserDetailsComponent,
+    LiveMarketsComponent,
+    SettledMarketsComponent,
+    ChangePasswordComponent,
+    AccountStatementComponent,
+    MarketOverviewComponent,
+    EditUserCommissionComponent,
+    EditUserRiskComponent,
+    ResetPasswordComponent,
+    MyAccountComponent,
+    BookMakerComponent,
+    ResettlementComponent,
+    UserHierarchyComponent,
+    BfBetCheckComponent
+  ],
+  declarations: [],
+})
 export class HomeModule {
 
 }
@@ -63,9 +64,12 @@ import { AccountStatementComponent } from "./account-statement/account-statement
 import { MarketOverviewComponent } from "./market-overview/market-overview.component";
 import { EditUserCommissionComponent } from "./users/edit-user/edit-user-commission/edit-user-commission.componenet";
 import { EditUserRiskComponent } from "./users/edit-user/edit-user-risk/edit-user-risk.componenet";
-import { ResetPasswordComponent} from "./users/reset-password/reset-password.component";
+import { ResetPasswordComponent } from "./users/reset-password/reset-password.component";
 import { MyAccountComponent } from "./my-account/my-account.component";
 import { BookMakerComponent } from "./white-label/book-maker/book-maker.component";
 import { ResettlementComponent } from "./resettlement/resettlement.component";
 import { UserHierarchyComponent } from "./user-hierarchy/user-hierarchy.component";
+import { BfBetCheckComponent } from './bf-bet-status/bf-bet-check.component';
+
+
 

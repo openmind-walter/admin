@@ -1,0 +1,87 @@
+<mat-card class="cardWithShadow theme-card h-50">
+
+    <mat-card-header>
+        <mat-card-title class="m-b-0  m-r-30 p-t-6">Betfair Bet Check</mat-card-title>
+        <div  class="d-flex gap-6">
+            <mat-form-field appearance="outline" class="w-10 small" color="primary">
+    
+                <input matInput type="number"   (keydown.enter)="search()"   [formControl]="bfBetId"  placeholder="Type BF Place Bet ID"/>
+              </mat-form-field>
+              <div class="">
+                <button mat-flat-button color="primary" (click)="search()" class="fetch-button m-r-8" [disabled]="isSearchDisabled">Search</button>
+                <button mat-flat-button color="warn" class="m-l-8 fetch-button" (click)="clearSearch()" [disabled]="isClearDisabled">clear</button>
+              </div>
+        </div>
+     </mat-card-header>
+    <mat-card-content class="b-t-1" style="height: 55vh;">
+        <table mat-table [dataSource]="displayData ? [displayData] : []">
+          <ng-container matColumnDef="internalBetId">
+            <th mat-header-cell *matHeaderCellDef> Internal Bet ID </th>
+            <td mat-cell *matCellDef="let element"> {{element.internalBetId}} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="betId">
+          <th mat-header-cell *matHeaderCellDef> Bet ID </th>
+          <td mat-cell *matCellDef="let element"> {{element.betId}} </td>
+      </ng-container>
+      <ng-container matColumnDef="bf_account">
+        <th mat-header-cell *matHeaderCellDef> BF Account </th>
+        <td mat-cell *matCellDef="let element"> {{element.bf_account}} </td>
+    </ng-container>
+            <ng-container matColumnDef="marketId">
+                <th mat-header-cell *matHeaderCellDef> Market ID </th>
+                <td mat-cell *matCellDef="let element"> {{element.marketId}} </td>
+            </ng-container>
+            <ng-container matColumnDef="selectionId">
+                <th mat-header-cell *matHeaderCellDef> Selection ID </th>
+                <td mat-cell *matCellDef="let element"> {{element.selectionId}} </td>
+            </ng-container>
+
+            <ng-container matColumnDef="betting_type">
+              <th mat-header-cell *matHeaderCellDef> Betting Type </th>
+              <td mat-cell *matCellDef="let element"> {{element.betting_type}} </td>
+          </ng-container>
+            <ng-container matColumnDef="side">
+              <th mat-header-cell *matHeaderCellDef> Side </th>
+              <td mat-cell *matCellDef="let element"> {{element.side}} </td>
+          </ng-container>
+  
+            <ng-container matColumnDef="marketStatus">
+              <th mat-header-cell *matHeaderCellDef> Market Status </th>
+              <td mat-cell *matCellDef="let element"> {{element.marketStatus}} </td>
+          </ng-container>
+
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef> Status </th>
+              <td mat-cell *matCellDef="let element"> {{element.status}} </td>
+          </ng-container>
+
+          <ng-container matColumnDef="settledDate">
+            <th mat-header-cell *matHeaderCellDef> Settled Date </th>
+            <td mat-cell *matCellDef="let element"> 
+              {{ element.settledDate ? (element.settledDate | date: 'MMM d, y, H:mm') : 'N/A' }}  
+            </td>
+        </ng-container>
+
+          <ng-container matColumnDef="result">
+            <th mat-header-cell *matHeaderCellDef> Result </th>
+            <td mat-cell *matCellDef="let element"> {{element.result}} </td>
+        </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="['internalBetId','betId','bf_account', 'marketId', 'selectionId','betting_type' , 'side', 'marketStatus','status','settledDate', 'result' ]"></tr>
+            <tr mat-row *matRowDef="let row; columns: ['internalBetId','betId','bf_account','marketId', 'selectionId','betting_type','side',  'marketStatus','status','settledDate', 'result'];"></tr>
+        </table>
+        <div *ngIf="noDataFound" class="no-data-message "  style="text-align: center; font-size: 1.2em; margin-top: 2rem;">No Matching Place Bet Found</div>
+
+
+        @if(isLoadingResults ) {
+          <div class="betkit-loading-shade">
+            @if(isLoadingResults) {
+              <mat-spinner></mat-spinner>
+            }
+
+          </div>
+        }
+    </mat-card-content>
+
+</mat-card>

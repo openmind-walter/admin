@@ -18,150 +18,157 @@ import { TransferComponent } from "./users/transfer/transfer.component";
 import { UserDetailsComponent } from "./users/user-details/user-details.component";
 import { LiveMarketsComponent } from "./live-markets/live-markets.component";
 import { ChangePasswordComponent } from "./users/change-password/change-password.component";
-import {AccountStatementComponent} from "./account-statement/account-statement.component";
+import { AccountStatementComponent } from "./account-statement/account-statement.component";
 import { BetslipComponent } from "./white-label/betslip/betslip.component";
 import { BetInfoComponent } from "./bet-info/bet-info.component";
-import {MarketOverviewComponent} from "./market-overview/market-overview.component";
-import {SettledMarketsComponent} from "./settled-markets/settled-markets.component";
+import { MarketOverviewComponent } from "./market-overview/market-overview.component";
+import { SettledMarketsComponent } from "./settled-markets/settled-markets.component";
 import { EditUserCommissionComponent } from "./users/edit-user/edit-user-commission/edit-user-commission.componenet";
 import { EditUserRiskComponent } from "./users/edit-user/edit-user-risk/edit-user-risk.componenet";
-import {ResetPasswordComponent} from "./users/reset-password/reset-password.component";
-import {MyAccountComponent} from "./my-account/my-account.component";
-import {BookMakerComponent} from "./white-label/book-maker/book-maker.component";
-import {ResettlementComponent} from "./resettlement/resettlement.component";
-import {UserHierarchyComponent} from "./user-hierarchy/user-hierarchy.component";
+import { ResetPasswordComponent } from "./users/reset-password/reset-password.component";
+import { MyAccountComponent } from "./my-account/my-account.component";
+import { BookMakerComponent } from "./white-label/book-maker/book-maker.component";
+import { ResettlementComponent } from "./resettlement/resettlement.component";
+import { UserHierarchyComponent } from "./user-hierarchy/user-hierarchy.component";
+import { BetStatusComponent } from "./bet/bet-status/bet-status.component";
+import { BfBetCheckComponent } from "./bf-bet-status/bf-bet-check.component";
+
 
 export const HomeRoutes: Routes = [
-    {
-        path: '',
-        children: [
-          {
-            path: 'users',
-            component: UsersComponent,
-          },
+  {
+    path: '',
+    children: [
+      {
+        path: 'users',
+        component: UsersComponent,
+      },
 
-          {
-            path: 'change-password/:ID',
-            component: ChangePasswordComponent
-          },
-          {
-            path: 'add-user',
-            component: AddUserComponent,
-          },
-          {
-            path: 'edit-user/:ID',
-            component: EditUserComponent,
-          },
-          {
-            path: 'edit-user/:ID/commission',
-            component: EditUserCommissionComponent
-          },
-          {
-            path: 'edit-user/:ID/risk',
-            component: EditUserRiskComponent
-          },
-          {
-            path: 'white-label',
-            component: WhiteLabelComponent
-          },
-          {
-            path: 'add',
-            component: AddComponent
-          },
-          {
-            path: 'accounts/:ID',
-            component: AccountsComponent
-          },
-          {
-            path: 'countries/:ID',
-            component: CountriesComponent
-          },
-          {
-            path: 'bitslip/:id',
-            component: BetslipComponent
-          },
-          {
-            path: 'sports/:ID',
-            component: SportsComponent
-          },
-          {
-            path: 'commission',
-            component: CommissionComponent
-          },
-          {
-            path: 'risk',
-            component: RiskComponent
-          },
-          {
-            path: 'bet-info',
-            component: BetInfoComponent
-          },
-          {
-            path: 'wallet',
-            component: WalletComponent
-          },
-          {
-            path: 'wallet/add',
-            component: AddWalletComponent
-          },
-          {
-            path: 'bet',
-            component: BetComponent
-          },
-          {
-            path: 'wallet-transfer',
-            component: WalletTransferComponent
-          },
-          {
-            path: 'report',
-            component: ReportComponent
-          },
-          {
-            path: 'transfer/:ID',
-            component: TransferComponent
-          },
-          {
-            path: 'user-details/:ID',
-            component: UserDetailsComponent
-          },
-          {
-            path: 'live-markets',
-            component: LiveMarketsComponent
-          },
-          {
-            path: 'settled-markets',
-            component: SettledMarketsComponent
-          },
-          {
-            path: 'account-statement',
-            component: AccountStatementComponent
-          },
-          {
-            path: 'market-overview',
-            component: MarketOverviewComponent
-          },
-          {
-            path: 'reset-password',
-            component: ResetPasswordComponent
-          },
-          {
-            path: 'my-account',
-            component: MyAccountComponent
-          },
-          {
-            path: 'book-maker/:ID',
-            component: BookMakerComponent
-          },
-          {
-            path: 'resettlement',
-            component: ResettlementComponent
-          },
-          {
-            path: 'user-hierarchy',
-            component: UserHierarchyComponent
-          }
-        ]
-    }
+      {
+        path: 'change-password/:ID',
+        component: ChangePasswordComponent
+      },
+      {
+        path: 'add-user',
+        component: AddUserComponent,
+      },
+      {
+        path: 'edit-user/:ID',
+        component: EditUserComponent,
+      },
+      {
+        path: 'edit-user/:ID/commission',
+        component: EditUserCommissionComponent
+      },
+      {
+        path: 'edit-user/:ID/risk',
+        component: EditUserRiskComponent
+      },
+      {
+        path: 'white-label',
+        component: WhiteLabelComponent
+      },
+      {
+        path: 'add',
+        component: AddComponent
+      },
+      {
+        path: 'accounts/:ID',
+        component: AccountsComponent
+      },
+      {
+        path: 'countries/:ID',
+        component: CountriesComponent
+      },
+      {
+        path: 'bitslip/:id',
+        component: BetslipComponent
+      },
+      {
+        path: 'sports/:ID',
+        component: SportsComponent
+      },
+      {
+        path: 'commission',
+        component: CommissionComponent
+      },
+      {
+        path: 'risk',
+        component: RiskComponent
+      },
+      {
+        path: 'bet-info',
+        component: BetInfoComponent
+      },
+      {
+        path: 'wallet',
+        component: WalletComponent
+      },
+      {
+        path: 'wallet/add',
+        component: AddWalletComponent
+      },
+      {
+        path: 'bet',
+        component: BetComponent
+      },
+      {
+        path: 'wallet-transfer',
+        component: WalletTransferComponent
+      },
+      {
+        path: 'report',
+        component: ReportComponent
+      },
+      {
+        path: 'transfer/:ID',
+        component: TransferComponent
+      },
+      {
+        path: 'user-details/:ID',
+        component: UserDetailsComponent
+      },
+      {
+        path: 'live-markets',
+        component: LiveMarketsComponent
+      },
+      {
+        path: 'settled-markets',
+        component: SettledMarketsComponent
+      },
+      {
+        path: 'account-statement',
+        component: AccountStatementComponent
+      },
+      {
+        path: 'market-overview',
+        component: MarketOverviewComponent
+      },
+      {
+        path: 'reset-password',
+        component: ResetPasswordComponent
+      },
+      {
+        path: 'my-account',
+        component: MyAccountComponent
+      },
+      {
+        path: 'book-maker/:ID',
+        component: BookMakerComponent
+      },
+      {
+        path: 'resettlement',
+        component: ResettlementComponent
+      },
+      {
+        path: 'user-hierarchy',
+        component: UserHierarchyComponent
+      },
+      {
+        path: 'bf-bet-check',
+        component: BfBetCheckComponent
+      }
+    ]
+  }
 
 ]
 

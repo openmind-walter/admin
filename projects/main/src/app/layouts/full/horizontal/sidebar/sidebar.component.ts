@@ -1,14 +1,14 @@
-import {ChangeDetectorRef, Component, OnInit,} from '@angular/core';
-import {navItems} from './sidebar-data';
-import {Router} from '@angular/router';
-import {MediaMatcher} from '@angular/cdk/layout';
-import {AppHorizontalNavItemComponent} from './nav-item/nav-item.component';
-import {CommonModule} from '@angular/common';
-import {NavService} from '../../../../../../../shared/src/lib/services/nav.service';
-import {NavItem} from "../../vertical/sidebar/nav-item/nav-item";
-import {ApiService} from "../../../../../../../shared/src/lib/services/api.service";
-import {environment} from '../../../../../../../shared/src/lib/environments/environment';
-import {FeatureFlagService} from "../../../../../../../shared/src/lib/services/feature-flag.service";
+import { ChangeDetectorRef, Component, OnInit, } from '@angular/core';
+import { navItems } from './sidebar-data';
+import { Router } from '@angular/router';
+import { MediaMatcher } from '@angular/cdk/layout';
+import { AppHorizontalNavItemComponent } from './nav-item/nav-item.component';
+import { CommonModule } from '@angular/common';
+import { NavService } from '../../../../../../../shared/src/lib/services/nav.service';
+import { NavItem } from "../../vertical/sidebar/nav-item/nav-item";
+import { ApiService } from "../../../../../../../shared/src/lib/services/api.service";
+import { environment } from '../../../../../../../shared/src/lib/environments/environment';
+import { FeatureFlagService } from "../../../../../../../shared/src/lib/services/feature-flag.service";
 
 @Component({
   selector: 'app-horizontal-sidebar',
@@ -115,7 +115,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
       items = [...items, ...item];
     }
     if (role == 'super_admin') {
-      let item = navItems.filter(item => item.displayName == 'Roles' || item.displayName == 'Bet Status' || item.displayName == 'Bet Info' || item.displayName == 'Betting P/L')
+      let item = navItems.filter(item => item.displayName == 'Roles' || item.displayName == 'Bet Status' || item.displayName == 'Bet Info' || item.displayName == 'Betting P/L' || item.displayName == 'BF Bet Check')
       if (this.featureFlagService.getFeature('enableFeatureFlag')) {
         let item = navItems.filter(item => item.displayName == 'Feature Flags')
         items = [...items, ...item]
@@ -124,6 +124,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
         let item = navItems.filter(item => item.displayName == 'Resettlement')
         items = [...items, ...item]
       }
+
       items = [...items, ...item];
     }
 
