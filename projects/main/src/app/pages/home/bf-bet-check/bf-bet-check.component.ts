@@ -57,8 +57,6 @@ export class BfBetCheckComponent  {
     this.apiService.send2ServerRelative(`bf_placement/by_bf_bet/${this.bfBetId.value}`, false)
       .subscribe({
         next: data => {
-          console.log(data);
-       
           if (data.status === 'ok') {
             const bets = data.result as BF_PlaceBet_By_BF[];
             if (bets.length > 0) {
@@ -75,7 +73,6 @@ export class BfBetCheckComponent  {
           }
         },
         error: err => {
-          console.error(err);
           this.isLoadingResults = false;
           this.noDataFound = true; 
           this.displayData = null;
@@ -139,7 +136,6 @@ export class BfBetCheckComponent  {
           }
         },
         error: err => {
-          console.error(err);
           this.noDataFound = true; 
           this.displayData = null;
           this.isLoadingResults = false;
@@ -164,7 +160,6 @@ export class BfBetCheckComponent  {
             }
           },
           error: err => {
-            console.error(err);
             resolve(false);
           }
         });

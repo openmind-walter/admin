@@ -69,7 +69,7 @@ import { MyAccountComponent } from "./my-account/my-account.component";
 import { BookMakerComponent } from "./white-label/book-maker/book-maker.component";
 import { ResettlementComponent } from "./resettlement/resettlement.component";
 import { UserHierarchyComponent } from "./user-hierarchy/user-hierarchy.component";
-import { BfBetCheckComponent } from './bf-bet-status/bf-bet-check.component';
+import { BfBetCheckComponent } from './bf-bet-check/bf-bet-check.component';
 
 
 
