@@ -26,7 +26,7 @@ export class SessionTimeoutService {
   }
 
   private saveSessionActivity(): void {
-    if (this.sessionTimeout > 0 && this.apiService.getUserData()) {
+    if (this.sessionTimeout > 0 && this.apiService.getUserToken()) {
       const currentTime = Date.now();
       localStorage.setItem(this.sessionKey, currentTime.toString());
     }
@@ -35,8 +35,8 @@ export class SessionTimeoutService {
   private resetTimeout(): void {
     clearTimeout(this.timeout);
     this.saveSessionActivity();
-    if (this.sessionTimeout > 0 && this.apiService.getUserData()) {
-      this.timeout = setTimeout(() => this.logout(), this.sessionTimeout * 1000);
+    if (this.sessionTimeout > 0 && this.apiService.getUserToken() ) {
+      this.timeout = setTimeout(() => this.logout(), this.sessionTimeout );
     }
   }
 
