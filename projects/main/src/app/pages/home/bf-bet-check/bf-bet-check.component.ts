@@ -13,7 +13,7 @@ import { environment } from '../../../../../../shared/src/lib/environments/envir
   selector: 'app-betfair-bet-status',
   standalone: true,
   imports: [
-    CommonModule, 
+    CommonModule,
     MatCardModule,
     MatFormFieldModule,
     ReactiveFormsModule,
@@ -34,26 +34,26 @@ import { environment } from '../../../../../../shared/src/lib/environments/envir
   ],
   providers: [ApiService],
 })
-export class BfBetCheckComponent  {
+export class BfBetCheckComponent {
   bfBetId = new FormControl('');
   isLoadingResults = false;
   isSearchDisabled = true;
   isClearDisabled = true;
-  marketBook: MarketBook | null = null; 
-  displayData: DisplayData | null = null; 
-  noDataFound = false; 
+  marketBook: MarketBook | null = null;
+  displayData: DisplayData | null = null;
+  noDataFound = false;
 
   constructor(private apiService: ApiService) {
     this.bfBetId.valueChanges.subscribe(value => {
-      this.isSearchDisabled = `${value}`?.length <12;
+      this.isSearchDisabled = `${value}`?.length < 12;
       this.isClearDisabled = `${value}`?.length == 0;
     });
   }
 
   search() {
-    if (!this.bfBetId.value || this.bfBetId.value==this.displayData?.betId) return;
+    if (!this.bfBetId.value || this.bfBetId.value == this.displayData?.betId) return;
     this.isLoadingResults = true;
-    this.noDataFound = false; 
+    this.noDataFound = false;
     this.apiService.send2ServerRelative(`bf_placement/by_bf_bet/${this.bfBetId.value}`, false)
       .subscribe({
         next: data => {
@@ -62,19 +62,19 @@ export class BfBetCheckComponent  {
             if (bets.length > 0) {
               this.fetchMarketBook(bets[0]);
             } else {
-              this.noDataFound = true; 
+              this.noDataFound = true;
               this.displayData = null;
               this.isLoadingResults = false;
             }
           } else {
-            this.noDataFound = true; 
+            this.noDataFound = true;
             this.displayData = null;
             this.isLoadingResults = false;
           }
         },
         error: err => {
           this.isLoadingResults = false;
-          this.noDataFound = true; 
+          this.noDataFound = true;
           this.displayData = null;
         }
       });
@@ -91,7 +91,7 @@ export class BfBetCheckComponent  {
               this.displayData = {
                 marketId: marketBook.marketId,
                 selectionId: runner.selectionId,
-                status: '', 
+                status: '',
                 marketStatus: marketBook.status,
                 internalBetId: bet.ID,
                 betId: bet.BF_BET_ID,
@@ -103,13 +103,18 @@ export class BfBetCheckComponent  {
                 bf_account: bet.BF_ACCOUNT,
               };
 
-              this.updateSettledOrder(bet, BetStatus .CANCELLED).then(cancelled => {
-                if (!cancelled ) {
-                  if( this.displayData && marketBook.status == MarketStatus.OPEN) this.displayData.status = runner.status;       
-                  this.updateSettledOrder(bet, BetStatus .LAPSED).then(lapsed => {
+              this.updateSettledOrder(bet, BetStatus.CANCELLED).then(cancelled => {
+                if (!cancelled) {
+                  if (this.displayData && marketBook.status == MarketStatus.OPEN) this.displayData.status = runner.status;
+                  if( this.displayData&& bet.STATUS == BetStatus.CANCELLED && marketBook.status == MarketStatus.OPEN) {
+                    this.displayData.status = bet.STATUS;
+                    this.isLoadingResults = false;
+                  }
+                   else
+                  this.updateSettledOrder(bet, BetStatus.LAPSED).then(lapsed => {
                     if (!lapsed && marketBook.status == MarketStatus.CLOSED) {
                       this.updateSettledOrder(bet, BetStatus.SETTLED).then(settled => {
-                        if (!settled) 
+                        if (!settled)
                           this.updateSettledOrder(bet, BetStatus.VOIDED).finally(() => {
                             this.isLoadingResults = false;
                           });
@@ -126,17 +131,17 @@ export class BfBetCheckComponent  {
               });
             } else {
               this.isLoadingResults = false;
-              this.noDataFound = true; 
+              this.noDataFound = true;
               this.displayData = null;
             }
           } else {
             this.isLoadingResults = false;
-            this.noDataFound = true; 
+            this.noDataFound = true;
             this.displayData = null;
           }
         },
         error: err => {
-          this.noDataFound = true; 
+          this.noDataFound = true;
           this.displayData = null;
           this.isLoadingResults = false;
         }
@@ -151,7 +156,7 @@ export class BfBetCheckComponent  {
             if (data?.message === 'Success' && data.data.length > 0) {
               if (this.displayData) {
                 this.displayData.status = status;
-                this.displayData.settledDate = data.data[0]?.settledDate ??  'N/A';
+                this.displayData.settledDate = data.data[0]?.settledDate ?? 'N/A';
                 this.displayData.result = data.data[0]?.betOutcome ?? 'N/A';
               }
               resolve(true);
@@ -168,11 +173,11 @@ export class BfBetCheckComponent  {
 
   clearSearch() {
     this.bfBetId.reset();
-    this.isSearchDisabled = true; 
+    this.isSearchDisabled = true;
     this.isClearDisabled = true;
-    this.marketBook = null; 
-    this.displayData = null; 
-    this.noDataFound = false; 
+    this.marketBook = null;
+    this.displayData = null;
+    this.noDataFound = false;
   }
 }
 
@@ -181,11 +186,11 @@ interface DisplayData {
   marketId: string;
   selectionId: number;
   status: string;
-  marketStatus: string; 
+  marketStatus: string;
   internalBetId: number;
   side: Side;
-  betting_type: string ;
-  settledDate: string| null;
+  betting_type: string;
+  settledDate: string | null;
   sizeCancelled: number,
   result: string;
   bf_account: string;
@@ -196,14 +201,14 @@ interface BF_PlaceBet_By_BF {
   BF_BET_ID: string;
   MARKET_ID: string;
   SELECTION_ID: number;
-  STATUS: string;
+  STATUS: BetStatus
   BF_ACCOUNT: string;
   BF_MESSAGE: string;
   SIDE: Side;
   BETTING_TYPE: string;
 }
 
- interface MarketBook {
+interface MarketBook {
   marketId: string;
   isMarketDataDelayed: boolean;
   status: MarketStatus;
@@ -222,19 +227,19 @@ interface BF_PlaceBet_By_BF {
   runners: Runner[];
 }
 
- interface Runner {
+interface Runner {
   selectionId: number;
   handicap: number;
   status: RunnerStatus;
   totalMatched: number;
 }
 
- enum Side {
+enum Side {
   BACK = "BACK",
   LAY = "LAY",
 }
 
- enum RunnerStatus {
+enum RunnerStatus {
   ACTIVE = "ACTIVE",
   WINNER = "WINNER",
   LOSER = "LOSER",
@@ -243,16 +248,17 @@ interface BF_PlaceBet_By_BF {
   HIDDEN = "HIDDEN",
 }
 
- enum MarketStatus {
+enum MarketStatus {
   INACTIVE = "INACTIVE",
   OPEN = "OPEN",
   SUSPENDED = "SUSPENDED",
   CLOSED = "CLOSED",
 }
 
- enum BetStatus {
+enum BetStatus {
   CANCELLED = "CANCELLED",
   LAPSED = "LAPSED",
   SETTLED = "SETTLED",
   VOIDED = "VOIDED",
+  PENDING = "PENDING"
 }
