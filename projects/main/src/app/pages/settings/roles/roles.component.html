@@ -33,6 +33,18 @@
     </div>
   </div>
 <mat-card-content>
+  @if(isLoadingResults || isRateLimitReached) {
+    <div class="betkit-loading-shade">
+      @if(isLoadingResults) {
+        <mat-spinner></mat-spinner>
+      }
+      @if(isRateLimitReached) {
+        <div class="betkit-rate-limit-reached">
+          Unable To Load Sports.
+        </div>
+      }
+    </div>
+  }
   <div class="m-t-30 table-responsive-sm">
     <table mat-table [dataSource]="data" multiTemplateDataRows>
       @for(column of columnsToDisplay; track column) {

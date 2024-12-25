@@ -14,7 +14,7 @@ import { MatButtonModule } from "@angular/material/button";
 import { MatSelectModule } from "@angular/material/select";
 import { JsonPipe } from "@angular/common";
 import { TranslateModule } from "@ngx-translate/core";
-import {CountryList} from "../../../../settings/supported-countries/countries-table/countries-table.component";
+import { CountryList } from "../../../../settings/supported-countries/supported-countries.component";
 
 @Component({
   selector: "app-address-form",

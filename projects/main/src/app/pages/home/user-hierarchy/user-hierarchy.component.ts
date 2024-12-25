@@ -18,6 +18,7 @@ import {MaterialModule} from '../../../material.module';
 
 import {MatDialog,} from '@angular/material/dialog';
 import {DecimalPipe} from "@angular/common";
+import { pageSizeOptions } from '../../../../../../shared/src/lib/utils/common';
 
 @Component({
   selector: 'user-hierarchy',
@@ -57,6 +58,7 @@ export class UserHierarchyComponent implements OnInit, AfterViewInit {
   itemsPerPage = 10;
   isLoadingResults = true;
   isRateLimitReached = false;
+  protected readonly pageSizeOptions = pageSizeOptions;
 
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
@@ -83,6 +85,9 @@ export class UserHierarchyComponent implements OnInit, AfterViewInit {
     // If the user changes the sort order, reset back to the first page.
     this.sort.sortChange.subscribe(() => {
       this.paginator.pageIndex = 0;
+    });
+    this.paginator.page.subscribe(() => {
+      this.itemsPerPage = this.paginator.pageSize;
     });
     this.refreshData();
   }

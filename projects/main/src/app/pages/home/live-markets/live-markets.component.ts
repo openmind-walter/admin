@@ -26,6 +26,7 @@ import { MatButton } from '@angular/material/button';
 import {MatDatepickerModule} from '@angular/material/datepicker';
 import {provideNativeDateAdapter} from '@angular/material/core';
 import { MDetailComponent } from './market-detail/m-detail.component';
+import { pageSizeOptions } from '../../../../../../shared/src/lib/utils/common';
 @Component({
   selector: 'live-markets',
   standalone: true,
@@ -67,6 +68,7 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
   maxLength = 100;
   resultsLength = 0;
   itemsPerPage = 10;
+  protected readonly pageSizeOptions = pageSizeOptions;
   isLoadingResults = true;
   isRateLimitReached = false;
   isSuperAdmin = false;
@@ -101,6 +103,9 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
     // If the user changes the sort order, reset back to the first page.
     this.sort.sortChange.subscribe(() => {
       this.paginator.pageIndex = 0;
+    });
+    this.paginator.page.subscribe(() => {
+      this.itemsPerPage = this.paginator.pageSize;
     });
     this.refreshData();
   }

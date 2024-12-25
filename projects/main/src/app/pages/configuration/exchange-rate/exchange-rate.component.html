@@ -195,7 +195,7 @@
       </div>
 
       <div [hidden]="isSearchResult">
-        <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage" (page)="onPageChange()"></mat-paginator>
+        <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage" [pageSizeOptions]="pageSizeOptions" (page)="onPageChange()"></mat-paginator>
       </div>
     </div>
   </mat-card-content>

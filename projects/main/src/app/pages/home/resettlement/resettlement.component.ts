@@ -119,8 +119,10 @@ export class ResettlementComponent implements AfterViewInit{
         .subscribe({ next: async (data) => {
             if (data.status == 'ok') {
               this.data = data.result;
-              this.isLoadingResults = false;
+            } else {
+              this.data = [];
             }
+            this.isLoadingResults = false;
           },
           error: (error) => {
           this.isLoadingResults = false;

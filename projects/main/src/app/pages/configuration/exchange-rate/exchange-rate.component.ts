@@ -7,7 +7,6 @@ import {
   ApiResponse,
   ApiService,
 } from '../../../../../../shared/src/lib/services/api.service';
-import { Router } from '@angular/router';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCardModule } from '@angular/material/card';
@@ -27,6 +26,7 @@ import { ConfirmationDialogComponent } from '../../dialog/confirmation-dialog.co
 import { MaterialModule } from '../../../material.module';
 import { Currency } from '../betfair-accounts/add-account/add-account.component';
 import {DecimalPipe} from "@angular/common";
+import { pageSizeOptions } from '../../../../../../shared/src/lib/utils/common';
 
 @Component({
   selector: 'exchange-rate',
@@ -79,6 +79,7 @@ export class ExchangeRateComponent implements AfterViewInit {
   itemsPerPage = 10;
   isLoadingResults = true;
   isRateLimitReached = false;
+  protected readonly pageSizeOptions = pageSizeOptions;
 
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);

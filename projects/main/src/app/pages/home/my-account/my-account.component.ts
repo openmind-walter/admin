@@ -11,7 +11,7 @@ import { MatIconModule } from "@angular/material/icon";
 import {ApiService} from "../../../../../../shared/src/lib/services/api.service";
 import {SnackbarService} from "../../../../../../shared/src/lib/services/snackbar.service";
 import {LoaderService} from "../../../../../../shared/src/lib/services/loader.service";
-import {CountryList} from "../../settings/supported-countries/countries-table/countries-table.component";
+import { CountryList } from "../../settings/supported-countries/supported-countries.component";
 import {MatCard} from "@angular/material/card";
 
 @Component({

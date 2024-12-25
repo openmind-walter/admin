@@ -11,9 +11,8 @@ import {merge, Observable, of as observableOf} from "rxjs";
 import {catchError, map, startWith, switchMap} from "rxjs/operators";
 import {MarketDetailComponent} from "../settled-markets/market-detail/market-detail.component";
 import {provideNativeDateAdapter} from "@angular/material/core";
-import {User} from "../users/users.component";
 import {CapitalizeFirstPipe} from "../../../../../../shared/src/lib/pipe/capitalize-first.pipe";
-import {downloadJSONAsExcel} from "../../../../../../shared/src/lib/utils/common";
+import {downloadJSONAsExcel, pageSizeOptions} from "../../../../../../shared/src/lib/utils/common";
 import {TranslateModule} from "@ngx-translate/core";
 
 
@@ -38,7 +37,7 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
   uData: any;
   maxLength = 100;
   resultsLength = 0;
-  itemsPerPage = 20;
+  itemsPerPage = 10;
   isLoadingResults = true;
   isRateLimitReached = false;
   selectedInterval = new FormControl('24');
@@ -49,6 +48,7 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
     dateFrom: new FormControl<Date | null>(null),
     dateTo: new FormControl<Date | null>(null),
   });
+  protected readonly pageSizeOptions = pageSizeOptions;
 
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
@@ -108,6 +108,10 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
   ngAfterViewInit() {
     this.sort.sortChange.subscribe(() => {
       this.paginator.pageIndex = 0;
+    });
+
+    this.paginator.page.subscribe(() => {
+      this.itemsPerPage = this.paginator.pageSize;
     });
     this.refreshData();
   }
@@ -236,6 +240,7 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
     const excelData = this.prepareDataForExcel(this.data);
     downloadJSONAsExcel(excelData, "account statement report");
   }
+
 }
 
 export interface AccountStatement {

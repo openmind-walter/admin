@@ -13,7 +13,7 @@ import {MatInputModule} from '@angular/material/input';
 import {MatButton} from '@angular/material/button';
 import {MaterialModule} from '../../../../material.module';
 import {MatListModule} from '@angular/material/list';
-import {CountryList} from '../../../settings/supported-countries/countries-table/countries-table.component';
+import { CountryList } from "../../../settings/supported-countries/supported-countries.component";
 import {TablerIconsModule} from 'angular-tabler-icons';
 
 @Component({

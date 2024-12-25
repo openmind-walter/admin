@@ -15,6 +15,7 @@ import {
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import {AbstractControl, FormControl, FormGroup, ValidatorFn, Validators} from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
+import { pageSizeOptions } from '../../../../../../shared/src/lib/utils/common';
 @Component({
     selector: 'app-supported-sports',
     standalone: true,
@@ -26,7 +27,7 @@ import { ReactiveFormsModule } from '@angular/forms';
       ReactiveFormsModule],
     templateUrl: './supported-sports.component.html',
   })
-export class SupportedSportsComponent {
+export class SupportedSportsComponent implements AfterViewInit {
   requestEP = 'sports';
   displayedColumns: string[] = ['sport_id','name', 'is_active', 'internal_risk', 'external_risk', 'action'];
   data: Sport[] = [];
@@ -38,8 +39,8 @@ export class SupportedSportsComponent {
   itemsPerPage = 10;
   isLoadingResults = true;
   isRateLimitReached = false;
-
   editingRowIndex: Sport;
+  protected readonly pageSizeOptions = pageSizeOptions;
 
   maxRiskValidator: ValidatorFn = (
     control: AbstractControl
@@ -75,6 +76,9 @@ export class SupportedSportsComponent {
     // If the user changes the sort order, reset back to the first page.
     this.sort.sortChange.subscribe(() => {
       this.paginator.pageIndex = 0;
+    });
+    this.paginator.page.subscribe(() => {
+      this.itemsPerPage = this.paginator.pageSize;
     });
     this.refreshData();
   }
