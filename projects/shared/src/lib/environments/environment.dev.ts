@@ -3,7 +3,7 @@ export const environment = {
   bURL: 'https://dev-api.bookiekit.net',
   enableSetRCsubaccount: true,
   enableDashboard: true,
-  firstIndexPnl:false,
+  firstIndexPnl: false,
   riskCalculatorURL: 'https://dev-feed-rust.bookiekit.net/risk_calculator',
-  sessionTimeout:600000
+  sessionTimeout: 3600000
 };
