@@ -24,6 +24,7 @@ import {
   MatDialogRef,
   MAT_DIALOG_DATA,
 } from '@angular/material/dialog';
+import { pageSizeOptions } from '../../../../../../shared/src/lib/utils/common';
 
 @Component({
   selector: 'betfair-accounts',
@@ -66,6 +67,7 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
   maxLength = 100;
   resultsLength = 0;
   itemsPerPage = 10;
+  protected readonly pageSizeOptions = pageSizeOptions;
   isLoadingResults = true;
   isRateLimitReached = false;
   isSuperAdmin = false;
@@ -106,6 +108,9 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
   }
   ngAfterViewInit(): void {
     // If the user changes the sort order, reset back to the first page.
+    this.sort.sortChange.subscribe(() => {
+      this.paginator.pageIndex = 0;
+    });
     this.sort.sortChange.subscribe(() => {
       this.paginator.pageIndex = 0;
     });

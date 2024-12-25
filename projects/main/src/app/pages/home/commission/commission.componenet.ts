@@ -1,31 +1,31 @@
-import { Component, ViewChild, AfterViewInit, OnInit } from '@angular/core';
-import { ApiService } from '../../../../../../shared/src/lib/services/api.service';
-import { Router, RouterLink } from '@angular/router';
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { ReactiveFormsModule } from '@angular/forms';
-import { MatInputModule } from '@angular/material/input';
-import { MatButton } from '@angular/material/button';
-import { TablerIconsModule } from 'angular-tabler-icons';
-import { MatTableModule } from '@angular/material/table';
-import { Sport } from '../risk/risk.componenet';
-import { MatButtonModule } from '@angular/material/button';
+import {Component, OnInit} from '@angular/core';
+import {ApiService} from '../../../../../../shared/src/lib/services/api.service';
+import {Router, RouterLink} from '@angular/router';
+import {MatCardModule} from '@angular/material/card';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
+import {MatInputModule} from '@angular/material/input';
+import {MatButton, MatButtonModule} from '@angular/material/button';
+import {TablerIconsModule} from 'angular-tabler-icons';
+import {MatTableModule} from '@angular/material/table';
+import {Sport} from '../risk/risk.componenet';
+import {MatProgressSpinner} from "@angular/material/progress-spinner";
 
 @Component({
     selector: 'commission',
     standalone: true,
-    imports: [
-      MatCardModule,
-      MatFormFieldModule,
-      ReactiveFormsModule,
-      MatInputModule,
-      MatButton,
-      TablerIconsModule,
-      RouterLink,
-      MatTableModule,
-      MatButtonModule
-    ],
+  imports: [
+    MatCardModule,
+    MatFormFieldModule,
+    ReactiveFormsModule,
+    MatInputModule,
+    MatButton,
+    TablerIconsModule,
+    RouterLink,
+    MatTableModule,
+    MatButtonModule,
+    MatProgressSpinner
+  ],
     providers: [ApiService],
     templateUrl: './commission.component.html',
   })
@@ -36,6 +36,8 @@ export class CommissionComponent implements OnInit {
     activeSports: Sport[]=[];
     commissions: Commission[];
     displayedColumns: string[] = ['name', 'rate', 'action', 'add_row'];
+    isLoadingResults = true;
+    isRateLimitReached = false;
     commissionFG = new FormGroup({
       rate: new FormControl('', Validators.required)
     })
@@ -57,7 +59,8 @@ export class CommissionComponent implements OnInit {
           if (data.status == 'ok') {
             this.fetchCommissions(data.result)
           } else {
-            //Show error
+            this.isLoadingResults=false;
+            this.isRateLimitReached=true;
           }
         })
 
@@ -78,17 +81,16 @@ export class CommissionComponent implements OnInit {
               commissionMap.set(commission.SPORT_ID, commission);
             });
 
-            let activeSports = sports.map((currentItem1: Sport) => {
+            this.activeSports = sports.map((currentItem1: Sport) => {
               const matchingItem = commissionMap.get(currentItem1.SPORT_ID);
               return {
                 ...currentItem1,
                 RATE: matchingItem ? matchingItem.RATE : null,
               };
             });
-
-            this.activeSports = activeSports;
+            this.isLoadingResults = false;
           } else {
-            //Show error
+           this.isRateLimitReached=true;
           }
         })
 
@@ -102,8 +104,7 @@ export class CommissionComponent implements OnInit {
       resp.subscribe((data) => {
         if (data.status == 'ok' && data.result.length > 0) {
             this.commissionHierarchy = data.result;
-            let total = data.result.reduce((sum:number, commission:any) => sum + Number(commission.RATE), 0);
-            this.totalCommission = total;
+          this.totalCommission = data.result.reduce((sum: number, commission: any) => sum + Number(commission.RATE), 0);
         } else {
           //Show error
         }

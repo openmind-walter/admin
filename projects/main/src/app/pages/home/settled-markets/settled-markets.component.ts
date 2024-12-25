@@ -16,7 +16,7 @@ import {provideNativeDateAdapter} from '@angular/material/core';
 import {MarketDetailComponent} from './market-detail/market-detail.component';
 import {MatPaginator} from '@angular/material/paginator';
 import {MatSort, MatSortModule} from '@angular/material/sort';
-import {downloadJSONAsExcel} from "../../../../../../shared/src/lib/utils/common";
+import {downloadJSONAsExcel, pageSizeOptions} from "../../../../../../shared/src/lib/utils/common";
 
 @Component({
   selector: 'settled-markets',
@@ -60,6 +60,7 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
   maxLength = 500;
   resultsLength = 0;
   itemsPerPage = 100;
+  protected readonly pageSizeOptions = pageSizeOptions;
   isLoadingResults = true;
   isRateLimitReached = false;
   selectedSport = new FormControl('');
@@ -102,6 +103,9 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
   ngAfterViewInit(): void {
     this.sort.sortChange.subscribe(() => {
       this.paginator.pageIndex = 0;
+    });
+    this.paginator.page.subscribe(() => {
+      this.itemsPerPage = this.paginator.pageSize;
     });
   }
 

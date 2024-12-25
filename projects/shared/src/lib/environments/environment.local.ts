@@ -8,5 +8,5 @@ export const environment = {
   bURL: 'https://dev-api.bookiekit.net',
   mURL: 'https://dev-market.bookiekit.net',
   riskCalculatorURL: 'https://dev-feed-rust.bookiekit.net/risk_calculator',
-  sessionTimeout: 600000
+  sessionTimeout: 3600000
 };

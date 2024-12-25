@@ -31,6 +31,7 @@ import { environment } from '../../../../../../shared/src/lib/environments/envir
 import {MatIcon} from "@angular/material/icon";
 import {FeatureFlagService} from "../../../../../../shared/src/lib/services/feature-flag.service";
 import {SnackbarService} from "../../../../../../shared/src/lib/services/snackbar.service";
+import { pageSizeOptions } from '../../../../../../shared/src/lib/utils/common';
 @Component({
   selector: 'bet-info',
   standalone: true,
@@ -77,7 +78,8 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
   maxLength = 100;
   resultsLength = 0;
   itemsPerPage = 50;
-  isLoadingResults = false;
+  protected readonly pageSizeOptions = pageSizeOptions;
+  isLoadingResults = true;
   isRateLimitReached = false;
   resettleBets = true;
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
@@ -105,6 +107,9 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
     this.recentBets.paginator = this.paginator;
     this.sort.sortChange.subscribe(() => {
       this.paginator.pageIndex = 0;
+    });
+    this.paginator.page.subscribe(() => {
+      this.itemsPerPage = this.paginator.pageSize;
     });
     // this.refreshData();
   }
@@ -239,10 +244,10 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
     resp.subscribe((data: any) => {
       if (data.status === 'ok' && data.result) {
         this.recentBets.data = data.result;
-        console.log(data.result);
       } else {
         console.error('Failed to fetch bets or no data available');
       }
+      this.isLoadingResults = false;
     }, error => {
       console.error('Error fetching bets:', error);
     });

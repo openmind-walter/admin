@@ -1,30 +1,38 @@
-import { Component, ViewChild, AfterViewInit, OnInit } from '@angular/core';
-import { ApiService } from '../../../../../../shared/src/lib/services/api.service';
-import { Router, RouterLink } from '@angular/router';
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { FormControl, FormGroup, Validators, AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
-import { ReactiveFormsModule } from '@angular/forms';
-import { MatInputModule } from '@angular/material/input';
-import { MatButton } from '@angular/material/button';
-import { TablerIconsModule } from 'angular-tabler-icons';
-import { MatTableModule } from '@angular/material/table';
-import { MatButtonModule } from '@angular/material/button';
+import {Component, OnInit} from '@angular/core';
+import {ApiService} from '../../../../../../shared/src/lib/services/api.service';
+import {Router, RouterLink} from '@angular/router';
+import {MatCardModule} from '@angular/material/card';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {
+  AbstractControl,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidationErrors,
+  ValidatorFn,
+  Validators
+} from '@angular/forms';
+import {MatInputModule} from '@angular/material/input';
+import {MatButton, MatButtonModule} from '@angular/material/button';
+import {TablerIconsModule} from 'angular-tabler-icons';
+import {MatTableModule} from '@angular/material/table';
+import {MatProgressSpinner} from "@angular/material/progress-spinner";
 
 @Component({
     selector: 'risk',
     standalone: true,
-    imports: [
-      MatCardModule,
-      MatFormFieldModule,
-      ReactiveFormsModule,
-      MatInputModule,
-      MatButton,
-      TablerIconsModule,
-      RouterLink,
-      MatTableModule,
-      MatButtonModule
-    ],
+  imports: [
+    MatCardModule,
+    MatFormFieldModule,
+    ReactiveFormsModule,
+    MatInputModule,
+    MatButton,
+    TablerIconsModule,
+    RouterLink,
+    MatTableModule,
+    MatButtonModule,
+    MatProgressSpinner
+  ],
     providers: [ApiService],
     templateUrl: './risk.component.html',
   })
@@ -40,11 +48,13 @@ export class RiskComponent implements OnInit {
     riskHierarchy: any;
     totalRisk = 0;
     maxAllowedRisk: number;
+    isLoadingResults = true;
+    isRateLimitReached = false;
 
     riskFG = new FormGroup({
       rate: new FormControl('', [Validators.required, this.maxValueValidator()])
     })
-    
+
     constructor(private apiService: ApiService, private router: Router) {}
 
     maxValueValidator(): ValidatorFn {
@@ -58,8 +68,8 @@ export class RiskComponent implements OnInit {
 
    ngOnInit(): void {
     this.fetchSports();
-   } 
-   
+   }
+
    async fetchSports() {
     let resp = this.apiService.send2ServerRelative(
         `${this.sportsEP}`
@@ -69,7 +79,7 @@ export class RiskComponent implements OnInit {
         if (data.status == 'ok') {
           this.fetchRisks(data.result)
         } else {
-          //Show error
+          this.isRateLimitReached = true;
         }
       })
 
@@ -91,16 +101,16 @@ export class RiskComponent implements OnInit {
           });
 
           // Reduce sports to activeSports using the riskMap
-          let activeSports = sports.map((currentItem1: Sport) => {
+          this.activeSports = sports.map((currentItem1: Sport) => {
             const matchingItem = riskMap.get(currentItem1.SPORT_ID);
             return {
               ...currentItem1,
               RATE: matchingItem ? matchingItem.RATE : null,
             };
           });
-          this.activeSports = activeSports;
+          this.isLoadingResults = false;
         } else {
-          //Show error
+          this.isRateLimitReached=true;
         }
       })
 
@@ -126,7 +136,7 @@ export class RiskComponent implements OnInit {
               this.totalRisk = total;
             }
             this.maxAllowedRisk = sport.MAX_EXTERNAL_RISK - this.totalRisk;
-            
+
         } else {
            this.maxAllowedRisk = sport.MAX_EXTERNAL_RISK;
         }
@@ -136,16 +146,16 @@ export class RiskComponent implements OnInit {
   setRisk() {
       if(this.riskFG.valid) {
           let rate = this.riskFG.value.rate
-        
+
           let body = {
               SPORT_ID: this.editingRowIndex,
               RATE: rate,
           }
-  
+
           let resp = this.apiService.send2ServerRelative(
                 `${this.requestEP}`, true, body
             );
-  
+
             resp.subscribe((data) => {
               if (data.status == 'ok') {
                   window.location.reload();
@@ -159,16 +169,16 @@ export class RiskComponent implements OnInit {
         updateRisk() {
           if(this.riskFG.valid) {
               let rate = this.riskFG.value.rate
-            
+
               let body = {
                   SPORT_ID: this.editingRowIndex,
                   RATE: rate,
               }
-      
+
               let resp = this.apiService.send2ServerRelative(
                     `${this.requestEP}/update`, true, body
                 );
-      
+
                 resp.subscribe((data) => {
                   if (data.status == 'ok') {
                       window.location.reload();

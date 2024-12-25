@@ -22,6 +22,18 @@
         </div>
     </div>
 
+    @if(isLoadingResults || isRateLimitReached) {
+      <div class="betkit-loading-shade">
+        @if(isLoadingResults) {
+          <mat-spinner></mat-spinner>
+        }
+        @if(isRateLimitReached) {
+          <div class="betkit-rate-limit-reached">
+            Unable to load data.
+          </div>
+        }
+      </div>
+    }
     <div class="table-responsive-sm">
       <table mat-table [dataSource]="data" matSort multiTemplateDataRows matSortDirection="desc">
 
@@ -81,7 +93,7 @@
     </div>
 
     <div [hidden]="filteredResult">
-        <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage"></mat-paginator>
+        <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage" [pageSizeOptions]="pageSizeOptions"></mat-paginator>
       </div>
   </mat-card-content>
   </mat-card>

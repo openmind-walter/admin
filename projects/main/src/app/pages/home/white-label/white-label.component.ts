@@ -13,6 +13,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
 import { User } from '../users/users.component';
 import { ApiService, ApiResponse } from '../../../../../../shared/src/lib/services/api.service';
+import {pageSizeOptions} from "../../../../../../shared/src/lib/utils/common";
 
 @Component({
   selector: 'white-label',
@@ -34,6 +35,7 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
   maxLength = 100;
   resultsLength = 0;
   itemsPerPage = 10;
+  protected readonly pageSizeOptions = pageSizeOptions;
   isLoadingResults = true;
   isRateLimitReached = false;
 
@@ -60,6 +62,9 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
   ngAfterViewInit(): void {
     console.log('INIT');
     // If the user changes the sort order, reset back to the first page.
+    this.sort.sortChange.subscribe(() => {
+      this.paginator.pageIndex = 0;
+    });
     this.sort.sortChange.subscribe(() => {
       this.paginator.pageIndex = 0;
     });
