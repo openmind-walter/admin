@@ -11,7 +11,7 @@ export const navItems: NavItem[] = [
       iconName: '',
       route: '/starter',
     }
-  ]:[] ),
+  ] : []),
 
   {
     displayName: 'Users',
