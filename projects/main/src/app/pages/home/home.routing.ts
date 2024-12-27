@@ -164,7 +164,7 @@ export const HomeRoutes: Routes = [
         component: UserHierarchyComponent
       },
       {
-        path: 'bf-bet-check',
+        path: 'bf-bet-check/:bf_bet_id',
         component: BfBetCheckComponent
       }
     ]

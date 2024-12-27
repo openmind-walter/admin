@@ -1,4 +1,4 @@
-import { AfterViewInit, Component } from '@angular/core';
+import { AfterViewInit, Component, OnInit } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -8,6 +8,7 @@ import { animate, state, style, transition, trigger } from "@angular/animations"
 import { ApiService } from '../../../../../../shared/src/lib/services/api.service';
 import { MaterialModule } from '../../../material.module';
 import { environment } from '../../../../../../shared/src/lib/environments/environment';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'app-betfair-bet-status',
@@ -18,7 +19,6 @@ import { environment } from '../../../../../../shared/src/lib/environments/envir
     MatFormFieldModule,
     ReactiveFormsModule,
     MatFormFieldModule,
-    MatButton,
     MaterialModule,
   ],
   templateUrl: './bf-bet-check.component.html',
@@ -34,8 +34,8 @@ import { environment } from '../../../../../../shared/src/lib/environments/envir
   ],
   providers: [ApiService],
 })
-export class BfBetCheckComponent {
-  bfBetId = new FormControl('');
+export class BfBetCheckComponent implements OnInit {
+  bfBetId!: string;
   isLoadingResults = false;
   isSearchDisabled = true;
   isClearDisabled = true;
@@ -43,18 +43,38 @@ export class BfBetCheckComponent {
   displayData: DisplayData | null = null;
   noDataFound = false;
 
-  constructor(private apiService: ApiService) {
-    this.bfBetId.valueChanges.subscribe(value => {
-      this.isSearchDisabled = `${value}`?.length < 12;
-      this.isClearDisabled = `${value}`?.length == 0;
+  constructor(private route: ActivatedRoute, private router: Router, private apiService: ApiService) {
+
+  }
+
+
+
+
+  navigateToBetInfo() {
+    this.router.navigate(['home/bet-info']);
+  }
+
+
+
+
+
+
+
+  ngOnInit(): void {
+    this.route.paramMap.subscribe(params => {
+      const bfBetId = params.get('bf_bet_id');
+      if (bfBetId) {
+        this.bfBetId = bfBetId;
+        this.search();
+      }
     });
   }
 
   search() {
-    if (!this.bfBetId.value || this.bfBetId.value == this.displayData?.betId) return;
+    if (!this.bfBetId) return;
     this.isLoadingResults = true;
     this.noDataFound = false;
-    this.apiService.send2ServerRelative(`bf_placement/by_bf_bet/${this.bfBetId.value}`, false)
+    this.apiService.send2ServerRelative(`bf_placement/by_bf_bet/${this.bfBetId}`, false)
       .subscribe({
         next: data => {
           if (data.status === 'ok') {
@@ -106,25 +126,25 @@ export class BfBetCheckComponent {
               this.updateSettledOrder(bet, BetStatus.CANCELLED).then(cancelled => {
                 if (!cancelled) {
                   if (this.displayData && marketBook.status == MarketStatus.OPEN) this.displayData.status = runner.status;
-                  if( this.displayData&& bet.STATUS == BetStatus.CANCELLED && marketBook.status == MarketStatus.OPEN) {
+                  if (this.displayData && bet.STATUS == BetStatus.CANCELLED && marketBook.status == MarketStatus.OPEN) {
                     this.displayData.status = bet.STATUS;
                     this.isLoadingResults = false;
                   }
-                   else
-                  this.updateSettledOrder(bet, BetStatus.LAPSED).then(lapsed => {
-                    if (!lapsed && marketBook.status == MarketStatus.CLOSED) {
-                      this.updateSettledOrder(bet, BetStatus.SETTLED).then(settled => {
-                        if (!settled)
-                          this.updateSettledOrder(bet, BetStatus.VOIDED).finally(() => {
+                  else
+                    this.updateSettledOrder(bet, BetStatus.LAPSED).then(lapsed => {
+                      if (!lapsed && marketBook.status == MarketStatus.CLOSED) {
+                        this.updateSettledOrder(bet, BetStatus.SETTLED).then(settled => {
+                          if (!settled)
+                            this.updateSettledOrder(bet, BetStatus.VOIDED).finally(() => {
+                              this.isLoadingResults = false;
+                            });
+                          else
                             this.isLoadingResults = false;
-                          });
-                        else
-                          this.isLoadingResults = false;
-                      });
-                    } else {
-                      this.isLoadingResults = false;
-                    }
-                  });
+                        });
+                      } else {
+                        this.isLoadingResults = false;
+                      }
+                    });
                 } else {
                   this.isLoadingResults = false;
                 }
@@ -171,14 +191,7 @@ export class BfBetCheckComponent {
     });
   }
 
-  clearSearch() {
-    this.bfBetId.reset();
-    this.isSearchDisabled = true;
-    this.isClearDisabled = true;
-    this.marketBook = null;
-    this.displayData = null;
-    this.noDataFound = false;
-  }
+
 }
 
 interface DisplayData {

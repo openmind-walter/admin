@@ -32,6 +32,7 @@ import {MatIcon} from "@angular/material/icon";
 import {FeatureFlagService} from "../../../../../../shared/src/lib/services/feature-flag.service";
 import {SnackbarService} from "../../../../../../shared/src/lib/services/snackbar.service";
 import { pageSizeOptions } from '../../../../../../shared/src/lib/utils/common';
+import { MatTooltipModule } from '@angular/material/tooltip';
 @Component({
   selector: 'bet-info',
   standalone: true,
@@ -51,7 +52,8 @@ import { pageSizeOptions } from '../../../../../../shared/src/lib/utils/common';
     MatDatepickerModule,
     MatPaginatorModule,
     MatSortModule,
-    MatIcon
+    MatIcon,
+    MatTooltipModule,
   ],
   templateUrl: './bet-info.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -500,6 +502,10 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
         });
       }
     });
+  }
+
+  navigateToBetCheck(bfBetId: string) {
+    this.router.navigate([`home/bf-bet-check/${bfBetId}`]);
   }
 }
 

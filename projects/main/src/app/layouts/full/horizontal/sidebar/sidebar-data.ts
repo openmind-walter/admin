@@ -86,12 +86,6 @@ export const navItems: NavItem[] = [
     iconName: '',
     route: 'home/resettlement',
   },
-
-  {
-    displayName: 'BF Bet Check',
-    iconName: '',
-    route: 'home/bf-bet-check',
-  },
   {
     displayName: 'Roles',
     iconName: '',
