@@ -468,8 +468,8 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
       },
       error: (error: any) => {
         this.isLoadingResults = false;
-        console.error('Error fetching exposure data:', error);
         this.exposureValue = 0;
+        this.cdr.detectChanges();
       }
     }
     );
