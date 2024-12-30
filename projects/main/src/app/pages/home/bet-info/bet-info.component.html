@@ -75,6 +75,16 @@
         </td>
       </ng-container>
 
+      <ng-container matColumnDef="market_id">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Market ID</th>
+        <td mat-cell *matCellDef="let row">{{ row.MARKET_ID }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="selection_id">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Selection ID</th>
+        <td mat-cell *matCellDef="let row">{{ row.SELECTION_ID }}</td>
+      </ng-container>
+
       <ng-container matColumnDef="betting_type">
         <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Betting Type</th>
         <td mat-cell *matCellDef="let row">{{ row.BETTING_TYPE }}</td>

@@ -72,7 +72,7 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
   dataSource1: BetInfos[] = [];
   dataSource2: BetInfos[] = [];
   recentBets: MatTableDataSource<RecentBets> = new MatTableDataSource();
-  recentBetsColumns: string[] = ['select', 'id','bf_bet_id','betting_type','side', 'name', 'size', 'odds', 'odds_matched','potential_profit','potential_loss', 'bf_size','size_cancelled','size_matched','status', 'result', 'action'];
+  recentBetsColumns: string[] = ['select', 'id','bf_bet_id','market_id', 'selection_id','betting_type','side', 'name', 'size', 'odds', 'odds_matched','potential_profit','potential_loss', 'bf_size','size_cancelled','size_matched','status', 'result', 'action'];
   selectedRowIndex: number | null = null;
   dateControl = new FormControl<Date | null>(null);
   selectedDate = new FormControl();
