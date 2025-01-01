@@ -32,6 +32,7 @@ import { ResettlementComponent } from "./resettlement/resettlement.component";
 import { UserHierarchyComponent } from "./user-hierarchy/user-hierarchy.component";
 import { BetStatusComponent } from "./bet/bet-status/bet-status.component";
 import { BfBetCheckComponent } from "./bf-bet-check/bf-bet-check.component";
+import {AuditLogComponent} from "./audit-log/audit-log.component";
 
 
 export const HomeRoutes: Routes = [
@@ -166,6 +167,10 @@ export const HomeRoutes: Routes = [
       {
         path: 'bf-bet-check/:bf_bet_id',
         component: BfBetCheckComponent
+      },
+      {
+        path: 'audit-log',
+        component: AuditLogComponent
       }
     ]
   }

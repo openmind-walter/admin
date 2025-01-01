@@ -105,6 +105,11 @@ export const navItems: NavItem[] = [
     displayName: 'Dynamic Data',
     iconName: '',
     route: 'home/user-hierarchy',
+  },
+  {
+    displayName: 'Audit Log',
+    iconName: '',
+    route: 'home/audit-log',
   }
 ];
 
