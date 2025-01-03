@@ -13,21 +13,23 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
 import { User } from '../users/users.component';
 import { ApiService, ApiResponse } from '../../../../../../shared/src/lib/services/api.service';
-import {pageSizeOptions} from "../../../../../../shared/src/lib/utils/common";
+import { pageSizeOptions } from "../../../../../../shared/src/lib/utils/common";
+import { FeatureFlag } from '../../../../../../shared/src/lib/types/feature-flag.type';
 
 @Component({
   selector: 'white-label',
   standalone: true,
-  imports:[MaterialModule, CommonModule, MatFormFieldModule, ReactiveFormsModule, MatInputModule, RouterLink, MatPaginator, MatSortModule],
+  imports: [MaterialModule, CommonModule, MatFormFieldModule, ReactiveFormsModule, MatInputModule, RouterLink, MatPaginator, MatSortModule],
   templateUrl: './white-label.component.html',
 })
 export class WhiteLabelComponent implements AfterViewInit, OnInit {
   requestEP = 'white_label';
+  requestFG = 'feature-flag';
   userEP = 'users';
-  data: WhiteLabel[]=[];
+  data: WhiteLabel[] = [];
   users: User[] = [];
   user: any;
-  displayedColumns: string[] = ['domain_name', 'name', 'bf_account', 'balance', 'exposure', 'available_balance', 'is_active', 'sports', 'countries','bitslip', 'bm', 'accounts'];
+  displayedColumns: string[] = ['domain_name', 'name', 'bf_account', 'balance', 'exposure', 'available_balance', 'is_active', 'sports', 'countries', 'bitslip', 'bm', 'accounts'];
 
   isSearchResult = false;
   searchParam = new FormControl('');
@@ -38,6 +40,8 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
   protected readonly pageSizeOptions = pageSizeOptions;
   isLoadingResults = true;
   isRateLimitReached = false;
+  fetchFlagList: FeatureFlag[] = [];
+  showBM = false;
 
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
@@ -45,14 +49,14 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
   // tslint:disable-next-line - Disables all
   constructor(private apiService: ApiService, private router: Router, private fb: FormBuilder) {
 
-      this.searchParam.valueChanges.subscribe(value => {
-        if(value?.length == 0) {
-         this.refreshData();
-         this.isSearchResult = false;
-       } else {
-         this.search();
-       }
-      })
+    this.searchParam.valueChanges.subscribe(value => {
+      if (value?.length == 0) {
+        this.refreshData();
+        this.isSearchResult = false;
+      } else {
+        this.search();
+      }
+    })
   }
 
   ngOnInit(): void {
@@ -70,6 +74,27 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
     });
     this.refreshData();
     this.fetchUsers();
+    this.fetchFlags()
+
+  }
+
+  fetchFlags() {
+    this.apiService.send2ServerRelative(`${this.requestFG}`)
+      .subscribe({
+        next: async (data) => {
+          this.isLoadingResults = false;
+          if (data.status == 'ok') {
+            this.fetchFlagList = data.result;
+          }
+        }
+      });
+  }
+
+  checkFlag(name: string) {
+    if (this.fetchFlagList.length == 0) return false;
+    let flag = this.fetchFlagList.find(f => f.NAME == name);
+    if (!flag) return false;
+    return flag?.IS_ENABLED;
   }
 
   fetchAccount() {
@@ -153,60 +178,60 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
     });
   }
 
-  onCheckBoxClick(name: string, adminUser:string, event: any) {
+  onCheckBoxClick(name: string, adminUser: string, event: any) {
     let body = {
       IS_ACTIVE: event.checked,
       DOMAIN_NAME: name,
     };
 
-    if(event.checked) {
+    if (event.checked) {
       let index = this.data.findIndex(wl => wl.NAME == adminUser && wl.IS_ACTIVE) == -1;
-      if(index) {
+      if (index) {
         let resp = this.apiService.send2ServerRelative(
+          this.requestEP + '/enable_disable',
+          true,
+          body
+        );
+        resp.subscribe((data) => {
+          if (data.status == 'ok')
+            this.refreshData();
+        });
+      } else {
+        console.log('There is acitve admin user')
+        this.refreshData();
+      }
+    } else {
+      let resp = this.apiService.send2ServerRelative(
         this.requestEP + '/enable_disable',
         true,
         body
       );
       resp.subscribe((data) => {
         if (data.status == 'ok')
-        this.refreshData();
+          this.refreshData();
       });
-    } else {
-      console.log('There is acitve admin user')
-      this.refreshData();
     }
-  } else {
-    let resp = this.apiService.send2ServerRelative(
-      this.requestEP + '/enable_disable',
-      true,
-      body
-    );
-    resp.subscribe((data) => {
-      if (data.status == 'ok')
-      this.refreshData();
-    });
-  }
 
   }
 
   geBalance(row: WhiteLabel) {
-    let exposure = Number(row.EXPOSURE )
+    let exposure = Number(row.EXPOSURE)
     return Number(row.AVAILABLE_TO_BET_BALANCE) + Math.abs(exposure);
   }
 
 }
 
 export interface WhiteLabel {
-    ID: string,
-    DOMAIN_NAME: string,
-    NAME: string,
-    USER_ID: string,
-    CREATED_ON: string,
-    IS_ACTIVE: boolean,
-    AVAILABLE_TO_BET_BALANCE: number,
-    EXPOSURE: number,
-    CURRENCY_CODE: string,
-    COUNTRY_CODE: string,
-    BF_ACCOUNT_NAME: string,
+  ID: string,
+  DOMAIN_NAME: string,
+  NAME: string,
+  USER_ID: string,
+  CREATED_ON: string,
+  IS_ACTIVE: boolean,
+  AVAILABLE_TO_BET_BALANCE: number,
+  EXPOSURE: number,
+  CURRENCY_CODE: string,
+  COUNTRY_CODE: string,
+  BF_ACCOUNT_NAME: string,
 
-  }
+}
