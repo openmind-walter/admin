@@ -43,7 +43,10 @@ import { CommissionComponent } from './commission/commission.componenet';
     ResettlementComponent,
     UserHierarchyComponent,
     BfBetCheckComponent,
-    AuditLogComponent
+    AuditLogComponent,
+    ServicesConfigComponent,
+    ServiceSettingsComponent
+
   ],
   declarations: [],
 })
@@ -72,6 +75,9 @@ import { ResettlementComponent } from "./resettlement/resettlement.component";
 import { UserHierarchyComponent } from "./user-hierarchy/user-hierarchy.component";
 import { BfBetCheckComponent } from './bf-bet-check/bf-bet-check.component';
 import { AuditLogComponent } from "./audit-log/audit-log.component";
+import { ServicesConfigComponent } from './service-config/services-config.component';
+import { ServiceSettingsComponent } from './service-config/service-settings/service-settings.component';
+
 
 
 
