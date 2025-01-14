@@ -115,7 +115,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
       items = [...items, ...item];
     }
     if (role == 'super_admin') {
-      let item = navItems.filter(item => item.displayName == 'Roles' || item.displayName == 'Bet Status' || item.displayName == 'Bet Info' || item.displayName == 'Betting P/L' || item.displayName == 'Audit Log')
+      let item = navItems.filter(item => item.displayName == 'Roles' || item.displayName == 'Bet Status' || item.displayName == 'Bet Info' || item.displayName == 'Betting P/L' || item.displayName == 'Audit Log' || item.displayName=='Services Config' )
       if (this.featureFlagService.getFeature('enableFeatureFlag')) {
         let item = navItems.filter(item => item.displayName == 'Feature Flags')
         items = [...items, ...item]

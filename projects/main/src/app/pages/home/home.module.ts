@@ -44,7 +44,10 @@ import { CommissionComponent } from './commission/commission.componenet';
     UserHierarchyComponent,
     BfBetCheckComponent,
     AuditLogComponent,
-    DashboardComponent
+    DashboardComponent,
+    ServicesConfigComponent,
+    ServiceSettingsComponent
+
   ],
   declarations: [],
 })
@@ -74,6 +77,9 @@ import { UserHierarchyComponent } from "./user-hierarchy/user-hierarchy.componen
 import { BfBetCheckComponent } from './bf-bet-check/bf-bet-check.component';
 import { AuditLogComponent } from "./audit-log/audit-log.component";
 import { DashboardComponent } from "./dashboard/dashboard.component";
+import { ServicesConfigComponent } from './service-config/services-config.component';
+import { ServiceSettingsComponent } from './service-config/service-settings/service-settings.component';
+
 
 
 

@@ -110,6 +110,11 @@ export const navItems: NavItem[] = [
     displayName: 'Audit Log',
     iconName: '',
     route: 'home/audit-log',
+  },
+  {
+    displayName: 'Services Config',
+    iconName: '',
+    route: 'home/services-config',
   }
 ];
 

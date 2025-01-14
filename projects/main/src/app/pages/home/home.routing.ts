@@ -34,6 +34,8 @@ import { BetStatusComponent } from "./bet/bet-status/bet-status.component";
 import { BfBetCheckComponent } from "./bf-bet-check/bf-bet-check.component";
 import {AuditLogComponent} from "./audit-log/audit-log.component";
 import {DashboardComponent} from "./dashboard/dashboard.component";
+import { ServicesConfigComponent } from "./service-config/services-config.component";
+
 
 
 export const HomeRoutes: Routes = [
@@ -176,6 +178,10 @@ export const HomeRoutes: Routes = [
       {
         path: 'dashboard',
         component: DashboardComponent
+      },
+      {
+        path: 'services-config',
+        component: ServicesConfigComponent
       }
     ]
   }
