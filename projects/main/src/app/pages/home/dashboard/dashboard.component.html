@@ -1,0 +1,73 @@
+  <div class="row">
+    <div class="col-lg-4"></div>
+    <div class="col-lg-4"></div>
+    <div class="col-lg-4">
+      <mat-card class="cardWithShadow">
+        <mat-card-content>
+          <mat-card-title class="lh-lg mat-headline-4 f-s-18 f-w-500 m-t-4">
+            Available Funds: <h4 class="f-w-600 f-s-20 m-0"> {{userDetail.CURRENCY_SYMBOL}}{{userDetail.BALANCE | number: "1.2-2"}}</h4>
+          </mat-card-title>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+
+  <div class="row">
+    @if (userRole != 'super_admin') {
+      <div class="col-lg-4">
+        <d-details title="Funds Received from {{title}}" [currency]="userDetail.CURRENCY_SYMBOL" [fund]="funds.FUNDS_FROM_PARENT" />
+      </div>
+    }
+
+
+    <div class="col-lg-4">
+      <d-details title="Funds transferred to {{titleOne}}" [currency]="userDetail.CURRENCY_SYMBOL" [fund]="funds.FUNDS_TO_CHILDREN" />
+    </div>
+
+    <div class="col-lg-4">
+      @if(loading) {
+        <div class="betkit-loading-shade">
+            <mat-spinner diameter="50"></mat-spinner>
+        </div>
+      }
+      <d-details title="Net Betting P/L for SUB_ACCOUNTS:" [currency]="userDetail.CURRENCY_SYMBOL" [fund]="pls.NET_BETTING_PL" />
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-4"></div>
+    <div class="col-lg-4"></div>
+    <div class="col-lg-4">
+      @if(loading) {
+        <div class="betkit-loading-shade">
+          <mat-spinner diameter="50"></mat-spinner>
+        </div>
+      }
+      <d-details title="Sports P/L:" [currency]="userDetail.CURRENCY_SYMBOL" [fund]="pls.NET_SPORTS_PL"/>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-lg-4">
+      <d-details title="Withdrawals Received From {{titleOne}}" [currency]="userDetail.CURRENCY_SYMBOL" [fund]="funds.FUNDS_FROM_CHILDREN"/>
+    </div>
+
+    <div class="col-lg-4">
+      <mat-card class=" cardWithShadow">
+        <mat-card-content>
+          <mat-card-title class="lh-lg mat-headline-4 f-s-18 f-w-500 m-t-4"
+          >Current Exposure:</mat-card-title
+          >
+          <div class="hstack align-items-end gap-6 m-t-24">
+            <h4 class="f-w-600 f-s-20 m-0">{{userDetail.EXPOSURE}}</h4>
+          </div>
+
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <div class="col-lg-4">
+      <d-details title="Net Available Balance With {{titleOne}}" [currency]="userDetail.CURRENCY_SYMBOL" [fund]="childUsersBalance.BALANCE_AGGREGATE"/>
+    </div>
+  </div>
+

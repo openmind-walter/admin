@@ -33,6 +33,7 @@ import { UserHierarchyComponent } from "./user-hierarchy/user-hierarchy.componen
 import { BetStatusComponent } from "./bet/bet-status/bet-status.component";
 import { BfBetCheckComponent } from "./bf-bet-check/bf-bet-check.component";
 import {AuditLogComponent} from "./audit-log/audit-log.component";
+import {DashboardComponent} from "./dashboard/dashboard.component";
 
 
 export const HomeRoutes: Routes = [
@@ -171,6 +172,10 @@ export const HomeRoutes: Routes = [
       {
         path: 'audit-log',
         component: AuditLogComponent
+      },
+      {
+        path: 'dashboard',
+        component: DashboardComponent
       }
     ]
   }
