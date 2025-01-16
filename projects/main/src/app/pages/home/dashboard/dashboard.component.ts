@@ -31,9 +31,10 @@ export class DashboardComponent implements OnInit {
 
   apiService = inject(ApiService);
   userRole = this.apiService.getUserData().ROLE;
-  userDetail: User;
-  childUsersBalance: Balance;
-  funds: Fund;
+  userDetail = { BALANCE: 0, CURRENCY_SYMBOL:''};
+  childUsersBalance: Balance = {BALANCE_AGGREGATE: 0, CURRENCY_SYMBOL: ''};
+  childUserExposure = { TOTAL_EXPOSURE: 0 } ;
+  funds: Fund = {FUNDS_TO_CHILDREN: 0, FUNDS_FROM_CHILDREN: 0, FUNDS_FROM_PARENT: 0, FUNDS_TO_PARENT: 0};
   pls = { NET_BETTING_PL: 0, NET_SPORTS_PL: 0 }
   title ='';
   titleOne ='';
@@ -43,6 +44,7 @@ export class DashboardComponent implements OnInit {
     let u = this.apiService.getUserData();
     this.getUserDetail(u.ID);
     this.getChildrenNetBalance();
+    this.getChildrenTotalExposure();
     this.getFunds();
     this.getPlSummary();
     this.setTitle(u.ROLE);
@@ -66,6 +68,17 @@ export class DashboardComponent implements OnInit {
     resp.subscribe((data) => {
       if (data.status == 'ok') {
         this.childUsersBalance = data.result[0];
+      }
+    });
+  }
+
+  getChildrenTotalExposure() {
+    let resp = this.apiService.send2ServerRelative(
+      `users/get_children/exposure`
+    );
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+        this.childUserExposure = data.result[0];
       }
     });
   }
@@ -111,7 +124,6 @@ export class DashboardComponent implements OnInit {
 }
 
 export interface Balance {
-  CURRENCY_CODE: string,
   CURRENCY_SYMBOL: string,
   BALANCE_AGGREGATE: number
 }
@@ -122,4 +134,12 @@ export interface Fund {
   FUNDS_TO_PARENT: number,
   FUNDS_TO_CHILDREN: number,
 
+}
+
+export interface Children  {
+  id: string,
+  name: string,
+  role_name: string,
+  balance: number,
+  risk_exposure: number,
 }

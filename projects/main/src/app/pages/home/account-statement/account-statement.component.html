@@ -124,7 +124,7 @@
             Size
           </th>
           <td mat-cell *matCellDef="let row" class="th-right">
-            {{ row.DESCRIPTION == 'commission' ? '--': row.SIZE}}
+            {{ row.DESCRIPTION == 'commission' ? '--': row.SIZE | number: "1.2-2"}}
           </td>
         </ng-container>
 
