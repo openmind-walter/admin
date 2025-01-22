@@ -95,7 +95,7 @@
                 Balance
               </th>
               <td mat-cell *matCellDef="let row" class="">
-                {{ geBalance(row) | number: "1.2-2" }} {{ row.CURRENCY }}
+                {{ row.BALANCE | number: "1.2-2" }} {{ row.CURRENCY }}
               </td>
             </ng-container>
 
@@ -113,7 +113,7 @@
                 Available Balance
               </th>
               <td mat-cell *matCellDef="let row" class="">
-                {{ row.BALANCE | number: "1.2-2" }} {{ row.CURRENCY }}
+                {{ geBalance(row) | number: "1.2-2" }} {{ row.CURRENCY }}
               </td>
             </ng-container>
 

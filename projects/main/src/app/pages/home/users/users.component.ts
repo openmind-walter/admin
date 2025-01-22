@@ -423,7 +423,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
   }
   geBalance(row: User) {
     let exposure = Number(row.ROLE_NAME == 'sub_account'? row.WALLET_EXPOSURE : row.EXPOSURE )
-    return Number(row.BALANCE) + Math.abs(exposure);
+    return Number(row.BALANCE) - Math.abs(exposure);
 
   }
 

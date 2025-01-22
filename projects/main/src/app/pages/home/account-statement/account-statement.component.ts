@@ -33,7 +33,7 @@ import {TranslateModule} from "@ngx-translate/core";
 export class AccountStatementComponent implements OnInit, AfterViewInit{
   requestEP='reports/balance_statement/child'
   data: AccountStatement[] = [];
-  columnsToDisplay = ['settled_on', 'bet_id', 'placed_on','description', 'size','avg_odds','result','dr','cr','balance'];
+  columnsToDisplay = ['settled_on', 'bet_id', 'placed_on','description', 'provider', 'size','avg_odds','result','dr','cr','balance'];
   uData: any;
   maxLength = 100;
   resultsLength = 0;
@@ -266,7 +266,8 @@ export interface AccountStatement {
   SIZE: number,
   SPORT: string,
   START_TIME: string,
-  WALLET_ID: number
+  WALLET_ID: number,
+  PROVIDER: string,
 }
 
 
