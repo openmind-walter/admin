@@ -17,6 +17,7 @@ export type FeatureFlags = {
     enableFeatureFlag: boolean;
     enableResettlement: boolean;
     resettleBets: boolean;
+    showProvider: boolean;
 };
 
 type _FeatureFlagKeys = keyof FeatureFlags;

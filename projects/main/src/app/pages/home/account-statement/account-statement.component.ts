@@ -14,6 +14,7 @@ import {provideNativeDateAdapter} from "@angular/material/core";
 import {CapitalizeFirstPipe} from "../../../../../../shared/src/lib/pipe/capitalize-first.pipe";
 import {downloadJSONAsExcel, pageSizeOptions} from "../../../../../../shared/src/lib/utils/common";
 import {TranslateModule} from "@ngx-translate/core";
+import {FeatureFlagService} from "../../../../../../shared/src/lib/services/feature-flag.service";
 
 
 @Component({
@@ -33,7 +34,7 @@ import {TranslateModule} from "@ngx-translate/core";
 export class AccountStatementComponent implements OnInit, AfterViewInit{
   requestEP='reports/balance_statement/child'
   data: AccountStatement[] = [];
-  columnsToDisplay = ['settled_on', 'bet_id', 'placed_on','description', 'provider', 'size','avg_odds','result','dr','cr','balance'];
+  columnsToDisplay = ['settled_on', 'bet_id', 'placed_on','description', 'size','avg_odds','result','dr','cr','balance'];
   uData: any;
   maxLength = 100;
   resultsLength = 0;
@@ -48,6 +49,7 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
     dateFrom: new FormControl<Date | null>(null),
     dateTo: new FormControl<Date | null>(null),
   });
+  showProvider = false;
   protected readonly pageSizeOptions = pageSizeOptions;
 
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
@@ -60,6 +62,7 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
     private datePipe: DatePipe,
     private decimalPipe: DecimalPipe,
     private capFirst: CapitalizeFirstPipe,
+    private readonly featureFlagService: FeatureFlagService
   ) {
     this.uData = this.apiService.getUserData();
     this.activatedRoute.queryParamMap.subscribe(p => {
@@ -80,6 +83,12 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
         this.setDateInterval();
       }
     });
+
+    this.showProvider = this.featureFlagService.getFeature('showProvider');
+
+    if (this.showProvider) {
+      this.columnsToDisplay.push('provider');
+    }
   }
 
 

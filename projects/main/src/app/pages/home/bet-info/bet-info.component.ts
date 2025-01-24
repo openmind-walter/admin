@@ -84,6 +84,7 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
   isLoadingResults = true;
   isRateLimitReached = false;
   resettleBets = true;
+  showProvider = false;
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
   data: any;
@@ -102,6 +103,11 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
   ngOnInit(): void {
     this.getRecentBets();
     this.resettleBets = this.featureFlagService.getFeature('resettleBets');
+    this.showProvider = this.featureFlagService.getFeature('showProvider');
+
+    if (this.showProvider) {
+      this.recentBetsColumns.push('provider');
+    }
   }
 
 

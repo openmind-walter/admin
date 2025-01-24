@@ -9,6 +9,8 @@ import {MarketOverviewComponent} from "../market-overview/market-overview.compon
 import {User} from "../users/users.component";
 import {DecimalPipe} from "@angular/common";
 import { DetailsComponent } from "./details/details.component";
+import {catchError, finalize} from "rxjs/operators";
+import {of as observableOf} from "rxjs";
 
 @Component({
   selector: 'dashboard',
@@ -96,15 +98,24 @@ export class DashboardComponent implements OnInit {
 
   getPlSummary() {
     this.loading = true;
-    let resp = this.apiService.send2ServerRelative(
+   this.apiService.send2ServerRelative(
       `bets/pl_summary_report`
-    );
-    resp.subscribe((data) => {
+    )
+     .pipe(
+       finalize(() => {
+         this.loading = false; // Ensures loading is false regardless of success or error
+       })
+     )
+    .subscribe({ next: (data) => {
       if (data.status == 'ok') {
         this.pls = data.result[0];
         this.loading = false;
       }
-    });
+    },
+      error:(err) => {
+      console.log(err)
+      }
+    })
   }
 
   setTitle(role: string) {
