@@ -35,6 +35,7 @@ import { BfBetCheckComponent } from "./bf-bet-check/bf-bet-check.component";
 import {AuditLogComponent} from "./audit-log/audit-log.component";
 import {DashboardComponent} from "./dashboard/dashboard.component";
 import { ServicesConfigComponent } from "./service-config/services-config.component";
+import { NaviagationConfigComponent } from "./naviagation-config/naviagation-config.component";
 
 
 
@@ -182,7 +183,13 @@ export const HomeRoutes: Routes = [
       {
         path: 'services-config',
         component: ServicesConfigComponent
+      },
+      {
+        path: 'naviagatio-config',
+        component: NaviagationConfigComponent
       }
+
+      
     ]
   }
 

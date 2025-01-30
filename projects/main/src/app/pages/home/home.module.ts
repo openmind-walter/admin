@@ -46,8 +46,8 @@ import { CommissionComponent } from './commission/commission.componenet';
     AuditLogComponent,
     DashboardComponent,
     ServicesConfigComponent,
-    ServiceSettingsComponent
-
+    ServiceSettingsComponent,
+    NaviagationConfigComponent
   ],
   declarations: [],
 })
@@ -79,6 +79,7 @@ import { AuditLogComponent } from "./audit-log/audit-log.component";
 import { DashboardComponent } from "./dashboard/dashboard.component";
 import { ServicesConfigComponent } from './service-config/services-config.component';
 import { ServiceSettingsComponent } from './service-config/service-settings/service-settings.component';
+import { NaviagationConfigComponent } from './naviagation-config/naviagation-config.component';
 
 
 
