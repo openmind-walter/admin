@@ -7,13 +7,12 @@
 
   <mat-card-content class="b-t-1 p-y-24">
     <mat-card-subtitle class="text-muted">
-      Select items to hide or  open from the navigation menu.
+      Select items to hide or open from the navigation menu.
     </mat-card-subtitle>
 
     <div class="navigation-container">
       <div class="menu-column">
         <mat-tree [dataSource]="dataSource" [treeControl]="treeControl">
-          
           <!-- Leaf Nodes (Non-expandable) -->
           <mat-tree-node
             *matTreeNodeDef="let node"
@@ -21,7 +20,14 @@
             class="checklist-leaf-node"
           >
             <div class="node-content">
-              <button class="m-x-10" mat-button color="primary">Hide</button>
+              <button
+                (click)="hideNav(node, $event)"
+                class="m-x-10"
+                mat-button
+                color="primary"
+              >
+                Hide
+              </button>
               <span>{{ node.name }} </span>
             </div>
           </mat-tree-node>
@@ -39,11 +45,20 @@
                 [attr.aria-label]="'Toggle ' + node.name"
                 (click)="onNodeClick(node, $event)"
               >
-                {{ treeControl.isExpanded(node) ? 'expand_more' : 'chevron_right' }}
+                {{
+                  treeControl.isExpanded(node) ? "expand_more" : "chevron_right"
+                }}
               </mat-icon>
 
-              <div class="node-content"    (click)="onNodeClick(node, $event)">
-                <button class="m-x-10" mat-button color="primary">Hide</button>
+              <div class="node-content" (click)="onNodeClick(node, $event)">
+                <button
+                  class="m-x-10"
+                  (click)="hideNav(node, $event)"
+                  mat-button
+                  color="primary"
+                >
+                  Hide
+                </button>
                 <span>{{ node.name }}</span>
               </div>
             </div>
@@ -55,7 +70,7 @@
       <div class="hidden-items-column">
         <h3 class="column-title">Hidden Items</h3>
         <div *ngFor="let item of hiddenItems" class="hidden-item">
-        <div   (click)="onNodeClick(item, $event)">  {{ item }}</div> 
+          <div (click)="onNodeClick(item, $event)">{{ item }}</div>
         </div>
       </div>
     </div>

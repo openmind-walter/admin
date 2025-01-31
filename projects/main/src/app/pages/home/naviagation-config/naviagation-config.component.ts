@@ -10,17 +10,17 @@ import { MatTreeFlatDataSource, MatTreeFlattener, MatTreeModule } from '@angular
 import { ApiService } from '../../../../../../shared/src/lib/services/api.service';
 
 export class TodoItemNode {
-  id: string;
+  id!: string;
   name!: string;
   type!: string;
-  parents: string[] = [];
+  parents: TodoItemNode[] = [];
   children?: TodoItemNode[];
 }
 
 export class TodoItemFlatNode {
-  id!: string;
-  name!: string;
-  type!: string;
+  id: string;
+  name: string;
+  type: string;
   level!: number;
   expandable!: boolean;
 }
@@ -130,30 +130,97 @@ export class NaviagationConfigComponent {
     flatNode.name = node.name;
     flatNode.type = node.type;
     flatNode.level = level;
-    flatNode.expandable = node.type !== "MARKET" ;
+    flatNode.expandable = node.type !== "MARKET";
     this.flatNodeMap.set(flatNode, node);
     return flatNode;
   };
 
   fetchInitialData() {
+    const user = this.apiService.getUserData();
+    this.getSports()
+    this.getProfileHiddenNav(user.ID);
+    this. getHiddenNav(user.ID);
+  }
 
+
+  getProfileHiddenNav(userId: string) {
+    let resp = this.apiService.send2ServerRelative(`navigation_list/hidden/${userId}`, false);
+    resp.subscribe((data: any) => {
+      if (data.status == 'ok') {
+        console.log(data.result);
+      }
+    });
+  }
+
+
+  getSports() {
     this.apiService.send2Server(environment.mURL + `/navigation/sports?locale=en`, false)
       .subscribe({
         next: data => {
           if (data?.message == 'Success') {
             this.dataSource.data = data.data;
 
+
           }
 
         }
 
       })
-    // Root node mock data, initially without children
+  }
+
+  getHiddenNav(userId: string) {
+    let resp = this.apiService.send2ServerRelative(`navigation_list/${userId}`, false);
+    resp.subscribe((data: any) => {
+      if (data.status == 'ok') {
+        console.log(data.result);
+      }
+    });
+  }
+
+
+  getNavName(data: TodoItemNode): string {
+    if (!data || !data.parents) {
+      return data?.name || '';
+    }
+    const parentNames = data.parents.map(parent => parent.name);
+    parentNames.push(data.name);
+
+    return parentNames.join(' / ');
+  }
+
+
+  hideNav(node: TodoItemFlatNode, event: MouseEvent) {
+    event.stopPropagation();
+
+    const parentNode = this.flatNodeMap.get(node);
+    if (parentNode) {
+      // 
+
+      const user = this.apiService.getUserData();
+
+      const body = {
+        NAV_ID: node.id,
+        NAV_NAME: this.getNavName(parentNode),
+        TYPE: node.type,
+        USER_ID: user.ID,
+      };
+
+      this.apiService.send2ServerRelative(`navigation_list`, true, body)
+        .subscribe((data) => {
+          if (data.status == 'ok') {
+            console.log(data)
+          }
+        });
+    }
+
 
   }
 
+
+
+
   onNodeClick(node: TodoItemFlatNode, event: MouseEvent) {
-    event.stopPropagation(); 
+    event.stopPropagation();
     const parentNode = this.flatNodeMap.get(node);
     if (!node.expandable || parentNode?.children?.length) return;
     const expandedNodes = this.treeControl.expansionModel.selected.map(n => n.id);
@@ -166,19 +233,19 @@ export class NaviagationConfigComponent {
             // Clear children for non-‘EVENT_TYPE’ nodes (adjust this as needed)
             node.children = [];
           }
-        }); 
-     
+        });
+
         break;
       case 'EVENT':
         apiUrl = `/navigation/event/${node.id}?locale=en`;
-  
+
         // Call another API for 'EVENT' type node
         this.apiService.send2Server(environment.mURL + `/navigation/event-market/${node.id}?locale=en`, false).subscribe({
           next: data => {
             if (data?.message == 'Success') {
               // Handle the event market data (e.g., add it to the node or parent)
               const eventMarketNodes = data?.data;
-             
+
               if (parentNode?.children) {
                 parentNode.children.push(...eventMarketNodes);  // Assuming you're adding this data as children of the parent node
               }
@@ -190,7 +257,7 @@ export class NaviagationConfigComponent {
         apiUrl = `/navigation/group/${node.id}?locale=en`;
         break;
     }
-  
+
     if (apiUrl) {
       this.apiService.send2Server(environment.mURL + apiUrl, false).subscribe({
         next: data => {
@@ -198,7 +265,7 @@ export class NaviagationConfigComponent {
             const nodes = data?.data;
             parentNode!.children = nodes;
             this.dataSource.data = [...this.dataSource.data];
-  
+
             // Restore expanded state
             this.restoreExpandedState(expandedNodes);
             this.treeControl.expand(node);
@@ -207,7 +274,7 @@ export class NaviagationConfigComponent {
       });
     }
   }
-  
+
   private restoreExpandedState(expandedNodeIds: string[]) {
     this.treeControl.dataNodes.forEach(node => {
       if (expandedNodeIds.includes(node.id)) {
