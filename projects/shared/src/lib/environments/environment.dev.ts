@@ -5,6 +5,5 @@ export const environment = {
   enableSetRCsubaccount: true,
   enableDashboard: true,
   firstIndexPnl: false,
-  riskCalculatorURL: 'https://dev-feed-rust.bookiekit.net/risk_calculator',
-  sessionTimeout: 3600000
+  riskCalculatorURL: 'https://dev-feed-rust.bookiekit.net/risk_calculator'
 };
