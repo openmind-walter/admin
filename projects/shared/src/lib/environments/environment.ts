@@ -7,6 +7,5 @@ export const environment = {
   enableDashboard: true,
   firstIndexPnl: false,
   apiUrl: 'http://localhost:4200',
-  riskCalculatorURL: 'https://dev-feed-rust.bookiekit.net/risk_calculator',
-  sessionTimeout: 3600000
+  riskCalculatorURL: 'https://dev-feed-rust.bookiekit.net/risk_calculator'
 };
