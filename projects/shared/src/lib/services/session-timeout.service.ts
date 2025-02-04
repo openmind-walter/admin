@@ -3,17 +3,21 @@ import { Router } from '@angular/router';
 import { ApiService } from './api.service';
 import { environment } from '../environments/environment';
 
+
 @Injectable({
   providedIn: 'root'
 })
 export class SessionTimeoutService {
   private timeout: any;
-  private readonly sessionTimeout: number = environment.sessionTimeout;
+  private  sessionTimeoutTime: number=3600000;
   private sessionKey = 'lastActivityTime';
 
-  constructor(private router: Router, private apiService: ApiService) { }
+  constructor(private router: Router, private apiService: ApiService) {
+    this.getSessionTimeOut()
+  }
 
   setupSessionTimeout() {
+    this.getSessionTimeOut()
     this.restoreSession();
     this.resetTimeout();
     this.addActivityListeners();
@@ -25,8 +29,20 @@ export class SessionTimeoutService {
     });
   }
 
+
+  getSessionTimeOut() {
+    this.apiService.send2ServerRelative(`service_config/admin/SESSION-TIMEOUT`, false)
+      .subscribe((data) => {
+        if (data.status == 'ok' && data?.result?.length) {
+          let time = Number(data.result[0]?.VALUE);
+          if (time)
+            this.sessionTimeoutTime = time;
+        }
+      });
+  }
+
   private saveSessionActivity(): void {
-    if (this.sessionTimeout > 0 && this.apiService.getUserToken()) {
+    if (  this.sessionTimeoutTime  > 0 && this.apiService.getUserToken()) {
       const currentTime = Date.now();
       localStorage.setItem(this.sessionKey, currentTime.toString());
     }
@@ -35,8 +51,8 @@ export class SessionTimeoutService {
   private resetTimeout(): void {
     clearTimeout(this.timeout);
     this.saveSessionActivity();
-    if (this.sessionTimeout > 0 && this.apiService.getUserToken() ) {
-      this.timeout = setTimeout(() => this.logout(), this.sessionTimeout );
+    if (  this.sessionTimeoutTime  > 0 && this.apiService.getUserToken()) {
+      this.timeout = setTimeout(() => this.logout(),  this.sessionTimeoutTime );
     }
   }
 
@@ -44,7 +60,7 @@ export class SessionTimeoutService {
     const lastActivity = localStorage.getItem(this.sessionKey);
     if (lastActivity) {
       const elapsedTime = Date.now() - parseInt(lastActivity, 10);
-      if (elapsedTime > this.sessionTimeout) {
+      if (elapsedTime >   this.sessionTimeoutTime ) {
         this.logout();
       }
     }
