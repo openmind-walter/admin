@@ -32,10 +32,10 @@ import { ResettlementComponent } from "./resettlement/resettlement.component";
 import { UserHierarchyComponent } from "./user-hierarchy/user-hierarchy.component";
 import { BetStatusComponent } from "./bet/bet-status/bet-status.component";
 import { BfBetCheckComponent } from "./bf-bet-check/bf-bet-check.component";
-import {AuditLogComponent} from "./audit-log/audit-log.component";
-import {DashboardComponent} from "./dashboard/dashboard.component";
+import { AuditLogComponent } from "./audit-log/audit-log.component";
+import { DashboardComponent } from "./dashboard/dashboard.component";
 import { ServicesConfigComponent } from "./service-config/services-config.component";
-import { NaviagationConfigComponent } from "./naviagation-config/naviagation-config.component";
+import { NavigationConfigComponent } from "./naviagation-config/navigation-config.component";
 
 
 
@@ -185,11 +185,11 @@ export const HomeRoutes: Routes = [
         component: ServicesConfigComponent
       },
       {
-        path: 'naviagatio-config',
-        component: NaviagationConfigComponent
+        path: 'navigation-config',
+        component: NavigationConfigComponent
       }
 
-      
+
     ]
   }
 

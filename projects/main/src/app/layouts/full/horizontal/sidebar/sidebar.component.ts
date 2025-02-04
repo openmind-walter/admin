@@ -50,7 +50,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
     let items: NavItem[] = [];
     const shouldDisplayLivePnLFirst = environment.firstIndexPnl;
     const hasLivePnL = (name: string) => items.some(item => item.displayName === name);
-    let item = navItems.filter(item => item.displayName == 'Users' || item.displayName == 'Dynamic Data' || item.displayName=='Naviagation Config')
+    let item = navItems.filter(item => item.displayName == 'Users' || item.displayName == 'Dynamic Data' || item.displayName=='Navigation Config')
     items = [...items, ...item];
     if (this.featureFlagService.getFeature('enableDashboard')) {
       let item = navItems.filter(item => item.displayName == 'Dashboard')
