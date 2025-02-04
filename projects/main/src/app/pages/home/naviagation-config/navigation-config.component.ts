@@ -7,6 +7,7 @@ import { MatTreeFlatDataSource, MatTreeFlattener, MatTreeModule } from '@angular
 import { ApiService } from '../../../../../../shared/src/lib/services/api.service';
 import { MaterialModule } from '../../../material.module';
 import { CommonModule } from '@angular/common';
+import { parseISO, format } from 'date-fns';
 
 @Component({
   selector: 'app-navigation-config',
@@ -324,7 +325,15 @@ export class NavigationConfigComponent {
       this.apiService.send2Server(environment.mURL + apiUrl, false).subscribe({
         next: data => {
           if (data?.message == 'Success') {
-            const nodes = data.data.filter((p: Nav) => !this.isHiddenNav(p.id));
+            let nodes = data.data.filter((p: Nav) => !this.isHiddenNav(p.id)) as Nav[];
+
+            if (node.id == '2147483666' || node.id == '2147483999') {
+              nodes = nodes.map(node => {
+                return node?.startTime
+                  ? { ...node, name: `${format(parseISO(node.startTime), 'HH:mm')} ${node?.name}` }
+                  : node;
+              });
+            }
             parentNode!.children = nodes;
             this.dataSource.data = [...this.dataSource.data];
             this.restoreExpandedState(expandedNodes);
@@ -404,6 +413,7 @@ class Nav {
   type!: string;
   parents: Nav[] = [];
   children?: Nav[];
+  startTime?: string;
 }
 
 
