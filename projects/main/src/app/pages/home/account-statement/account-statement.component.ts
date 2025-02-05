@@ -49,7 +49,6 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
     dateFrom: new FormControl<Date | null>(null),
     dateTo: new FormControl<Date | null>(null),
   });
-  showProvider = false;
   protected readonly pageSizeOptions = pageSizeOptions;
 
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
@@ -83,12 +82,6 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
         this.setDateInterval();
       }
     });
-
-    this.showProvider = this.featureFlagService.getFeature('showProvider');
-
-    if (this.showProvider) {
-      this.columnsToDisplay.push('provider');
-    }
   }
 
 
