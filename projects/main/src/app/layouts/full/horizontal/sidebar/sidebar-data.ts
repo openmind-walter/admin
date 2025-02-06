@@ -115,7 +115,13 @@ export const navItems: NavItem[] = [
     displayName: 'Services Config',
     iconName: '',
     route: 'home/services-config',
+  },
+  {
+    displayName: 'Navigation Config',
+    iconName: '',
+    route: 'home/navigation-config',
   }
 ];
 
 
+// 

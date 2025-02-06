@@ -1,0 +1,156 @@
+<mat-card class="cardWithShadow theme-card">
+  <mat-card-header>
+    <div>
+      <mat-card-title class="m-b-0">Navigation Configuration</mat-card-title>
+    </div>
+  </mat-card-header>
+
+  <mat-card-content class="b-t-1 p-y-24">
+    <div class="navigation-container">
+      <div class="menu-column">
+        <mat-tree [dataSource]="dataSource" [treeControl]="treeControl">
+          <!-- Leaf Nodes (Non-expandable) -->
+          <mat-tree-node
+            *matTreeNodeDef="let node"
+            matTreeNodePadding
+            class="checklist-leaf-node"
+          >
+            <div class="node-content">
+              @if ( isUserHiddenNav(node.id) ) {
+              <button
+                color="primary"
+                class="m-x-10 btn-action styled-btn"
+                mat-flat-button
+                (click)="openItem(node.id, $event)"
+              >
+                Open
+              </button>
+
+              } @else {
+              <button
+                color="primary"
+                mat-stroked-button
+                class="m-x-10 btn-action styled-btn"
+                (click)="hideNav(node, $event); $event.stopPropagation()"
+              >
+                Hide
+              </button>
+              }
+
+              <span
+                [class]="
+                  !isUserHiddenNav(node.id) && node.type != 'MARKET'
+                    ? 'nav'
+                    : ''
+                "
+                >{{ node.name }}</span
+              >
+            </div>
+          </mat-tree-node>
+
+          <!-- Expandable Nodes -->
+          <mat-tree-node
+            *matTreeNodeDef="let node; when: hasChild"
+            matTreeNodePadding
+            class="expandable-node"
+          >
+            <div class="d-flex align-items-center">
+              <!-- Click to fetch new data -->
+              <mat-icon
+                (click)="
+                  !isUserHiddenNav(node.id)
+                    ? onNodeClick(node, $event, false)
+                    : null
+                "
+                mat-icon-button
+                matTreeNodeToggle
+                class="btn-action"
+                [attr.aria-label]="'Toggle ' + node.name"
+              >
+                {{
+                  !isUserHiddenNav(node.id)
+                    ? treeControl.isExpanded(node)
+                      ? "expand_more"
+                      : "chevron_right"
+                    : ""
+                }}
+              </mat-icon>
+
+              <div
+                class="node-content"
+                (click)="
+                  !isUserHiddenNav(node.id)
+                    ? onNodeClick(node, $event, true)
+                    : null
+                "
+              >
+                @if (isUserHiddenNav(node.id) ) {
+                <button
+                  class="m-x-10 btn-action styled-btn"
+                  mat-flat-button
+                  (click)="openItem(node.id, $event)"
+                  color="primary"
+                >
+                  Open
+                </button>
+
+                } @else {
+                <button
+                  mat-stroked-button
+                  color="primary"
+                  (click)="hideNav(node, $event); $event.stopPropagation()"
+                  class="m-x-10 btn-action styled-btn"
+                >
+                  Hide
+                </button>
+                }
+                <span
+                  [class]="
+                    !isUserHiddenNav(node.id) && node.type != 'MARKET'
+                      ? 'nav'
+                      : ''
+                  "
+                  >{{ node.name }}</span
+                >
+              </div>
+            </div>
+          </mat-tree-node>
+        </mat-tree>
+      </div>
+
+      <!-- Hidden Items Column -->
+      <div class="hidden-items-column">
+        <h3 class="hidden-items-title">Hidden Items</h3>
+      
+        <ng-container *ngIf="groupedHiddenNavs?.length; else noHiddenItems">
+          <div class="hidden-items-column-items" *ngFor="let entry of groupedHiddenNavs">
+            <h4>{{ getTypeName(entry.type) }}</h4>
+      
+            <div class="hidden-items-column">
+              <div *ngFor="let item of entry.hiddenNavs" class="hidden-item card">
+                <div>
+                  <button
+                    class="m-x-10 btn-action styled-btn"
+                    mat-flat-button
+                    (click)="openItem(item.NAV_ID, $event, item.ID)"
+                    color="primary"
+                  >
+                    Open
+                  </button>
+                  {{ item.NAV_NAME }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      
+        <ng-template #noHiddenItems>
+          <div class="no-hidden-item card">
+            <p>No hidden items available</p>
+          </div>
+        </ng-template>
+      </div>
+      
+    </div>
+  </mat-card-content>
+</mat-card>
