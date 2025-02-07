@@ -25,6 +25,7 @@ import {
 import { ConfirmationDialogComponent } from '../../dialog/confirmation-dialog.component';
 import {DecimalPipe} from "@angular/common";
 import { pageSizeOptions } from '../../../../../../shared/src/lib/utils/common';
+import {DetailsComponent} from "../dashboard/details/details.component";
 
 @Component({
   selector: 'users',
@@ -43,7 +44,8 @@ import { pageSizeOptions } from '../../../../../../shared/src/lib/utils/common';
     MaterialModule,
     TablerIconsModule,
     RouterLink,
-    DecimalPipe
+    DecimalPipe,
+    DetailsComponent
   ],
 
   providers: [ApiService],
@@ -53,7 +55,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   requestEP = 'users';
   walletEP = 'wallet';
-  displayedColumns: string[] = ['name', 'balance','exposure','available_balance','deposit', 'action'];
+  displayedColumns: string[] = ['name', 'betting_pnl', 'balance','exposure','available_balance','deposit', 'action'];
   data: User[] = [];
   hiddenData: User[] = [];
   uData: any;
@@ -67,6 +69,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
   isSearchResult = false;
   searchParam = new FormControl('');
   isActiveUsers = true;
+  downLineData = {TOTAL_BALANCE: 0, TOTAL_EXPOSURE: 0};
 
   transferFG = new FormGroup({
     amount: new FormControl('',[Validators.required]),
@@ -123,6 +126,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
       this.itemsPerPage = this.paginator.pageSize;
     });
     this.refreshData();
+    this.getDownlineBalance();
   }
 
   reload(id:string, role:string) {
@@ -131,6 +135,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
     this.accountType = this.checkAccountType(role);
     this.refreshData();
     this.getParentUserDetail(id);
+    this.getDownlineBalance();
   }
 
   checkAccountType(role:string) {
@@ -273,7 +278,6 @@ export class UsersComponent implements OnInit, AfterViewInit {
         this.data = data.filter(d => !d.IS_HIDDEN);
         this.hiddenData = data.filter(d => d.IS_HIDDEN);
         this.isLoadingResults = false;
-
       });
   }
 
@@ -287,6 +291,16 @@ export class UsersComponent implements OnInit, AfterViewInit {
     return this.apiService.send2ServerRelative(ep);
   }
 
+  getDownlineBalance() {
+    let resp = this.apiService.send2ServerRelative(
+      `${this.requestEP}/get_downline_balance/${this.userId}`
+    );
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+        this.downLineData = data.result[0];
+      }
+    });
+  }
   async search() {
     let resp = this.apiService.send2ServerRelative(
       `${this.requestEP}/search/${this.userId}/${this.searchParam.value}`
@@ -374,6 +388,24 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   }
 
+  blockUnblock(userId: string, blocked: boolean) {
+    let body = {
+      IS_BLOCKED: !blocked,
+      ID: userId,
+    };
+    let resp = this.apiService.send2ServerRelative(
+      this.requestEP + '/block_unblock',
+      true,
+      body
+    );
+    resp.subscribe((data) => {
+      if (data.status == 'ok')
+        this.refreshData();
+      this.selectedTab.setValue('active');
+    });
+
+  }
+
   transfer(walletId: number) {
     if(this.transferFG.valid) {
       let formValues = this.transferFG.value;
@@ -448,6 +480,8 @@ export interface User {
   WALLET_EXPOSURE: number,
   CURRENCY: string,
   CURRENCY_SYMBOL: string,
-  IS_HIDDEN: boolean
+  IS_HIDDEN: boolean,
+  IS_BLOCKED: boolean,
+  BETTING_PNL: number,
 
 }

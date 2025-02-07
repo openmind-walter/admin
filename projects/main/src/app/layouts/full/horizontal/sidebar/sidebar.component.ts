@@ -52,10 +52,11 @@ export class AppHorizontalSidebarComponent implements OnInit {
     const hasLivePnL = (name: string) => items.some(item => item.displayName === name);
     let item = navItems.filter(item => item.displayName == 'Users' || item.displayName == 'Dynamic Data')
     items = [...items, ...item];
-    if (this.featureFlagService.getFeature('enableDashboard')) {
-      let item = navItems.filter(item => item.displayName == 'Dashboard')
-      items = [...items, ...item]
-    }
+
+    // if (this.featureFlagService.getFeature('enableDashboard')) {
+    //   let item = navItems.filter(item => item.displayName == 'Dashboard')
+    //   items = [...items, ...item]
+    // }
     if (permissions.includes('canSetCommission')) {
       let item = navItems.filter(item => item.displayName == 'Commission')
       items = [...items, ...item]
