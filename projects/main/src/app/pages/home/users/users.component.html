@@ -32,6 +32,7 @@
             </button>
           </div>
           }
+          
 
         </div>
 
@@ -233,9 +234,18 @@
                       AS
                     </button>
 
+                    @if(accountType == 'Sub Accounts' ) {
+                    <button   mat-icon-button class="f-s-14" (click)="navigateToNavigationConfig(row.ID, row.NAME)" matTooltip="Navigation Config">
+                      <span >NC </span>
+                    </button>
+                  }
+
                     <button mat-icon-button class="f-s-14" (click)="blockUnblock(row.ID, row.IS_BLOCKED)" matTooltip="{{row.IS_BLOCKED ? 'Unblock' : 'Block'}}">
                       <span >{{row.IS_BLOCKED ? 'UB' : 'B'}}</span>
                     </button>
+
+
+                 
                   }
 
                   @if (!row.IS_ACTIVE) {

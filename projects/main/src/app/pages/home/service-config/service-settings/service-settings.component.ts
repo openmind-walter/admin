@@ -120,6 +120,8 @@ export class ServiceSettingsComponent implements OnChanges{
         next: data => {
           if (data.status == 'ok') {
             this.data= data.result[0];
+            if( this.data?.SETTINGS)
+            this.initialSettings = this.data.SETTINGS;
             this.refreshServicesConfig.emit(data.result[0])
           }
 
