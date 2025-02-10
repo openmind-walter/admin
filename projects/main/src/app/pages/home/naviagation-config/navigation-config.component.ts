@@ -190,25 +190,7 @@ export class NavigationConfigComponent  {
       this.cUrl = params.get('cUrl');
     });
 
-
-    // this.routerSubscription = this.router.events.subscribe((event) => {
-    //   if (event instanceof NavigationEnd) {
-    //     const currentUrlTree = this.router.parseUrl(event.url);
-    //     if (!currentUrlTree.queryParams['userId']) {
-    //       // Reset values if no query params are present
-    //       this.userId = null;
-    //       this.name = null;
-    //       this.cUrl = null;
-
-    //       console.log("-----------------------",currentUrlTree.queryParams['userId'])
-    //     }
-    //     this.treeControl = new FlatTreeControl(this.getLevel, this.isExpandable);
-    //     this.dataSource = new MatTreeFlatDataSource(this.treeControl, this.treeFlattener);
-    //     this.fetchInitialData();
-    //   }
-    // });
-
-       this.treeControl = new FlatTreeControl(this.getLevel, this.isExpandable);
+      this.treeControl = new FlatTreeControl(this.getLevel, this.isExpandable);
       this.dataSource = new MatTreeFlatDataSource(this.treeControl, this.treeFlattener);
       this.routerSubscription = this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
