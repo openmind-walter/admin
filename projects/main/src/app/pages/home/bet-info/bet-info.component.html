@@ -70,8 +70,13 @@
       </ng-container>
       <ng-container matColumnDef="bf_bet_id">
         <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Bet ID</th>
-        <td mat-cell *matCellDef="let row" (click)="navigateToBetCheck(row.BF_BET_ID)" matTooltip="BF Bet Check">
-          <span  class="bet-id">{{ row.BF_BET_ID }}</span>
+        <td mat-cell *matCellDef="let row" >
+          <ng-container *ngIf="row.PROVIDER === 'BF'; else plainText">
+            <a matTooltip="BF Bet Check" (click)="navigateToBetCheck(row.BF_BET_ID)" class="bet-id link"> {{ row.BF_BET_ID }} </a>
+          </ng-container>
+          <ng-template #plainText>
+            <span class="bet-id">{{ row.BF_BET_ID }}</span>
+          </ng-template>
         </td>
       </ng-container>
 

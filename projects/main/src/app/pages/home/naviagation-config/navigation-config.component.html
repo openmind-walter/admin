@@ -1,8 +1,21 @@
 <mat-card class="cardWithShadow theme-card">
   <mat-card-header>
-    <div>
-      <mat-card-title class="m-b-0">Navigation Configuration</mat-card-title>
-    </div>
+
+      <mat-card-title class="header-row"
+        >
+        <button
+        mat-icon-button
+        *ngIf="subName"
+        (click)="navigateToUser()"
+        aria-label="Back to users"
+      >
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+        
+      <div>   Navigation Configuration </div>
+        <div *ngIf="subName" class="custom-subtitle">User: {{ subName }}</div>
+      </mat-card-title>
+
   </mat-card-header>
 
   <mat-card-content class="b-t-1 p-y-24">
@@ -121,13 +134,19 @@
       <!-- Hidden Items Column -->
       <div class="hidden-items-column">
         <h3 class="hidden-items-title">Hidden Items</h3>
-      
+
         <ng-container *ngIf="groupedHiddenNavs?.length; else noHiddenItems">
-          <div class="hidden-items-column-items" *ngFor="let entry of groupedHiddenNavs">
+          <div
+            class="hidden-items-column-items"
+            *ngFor="let entry of groupedHiddenNavs"
+          >
             <h4>{{ getTypeName(entry.type) }}</h4>
-      
+
             <div class="hidden-items-column">
-              <div *ngFor="let item of entry.hiddenNavs" class="hidden-item card">
+              <div
+                *ngFor="let item of entry.hiddenNavs"
+                class="hidden-item card"
+              >
                 <div>
                   <button
                     class="m-x-10 btn-action styled-btn"
@@ -143,14 +162,19 @@
             </div>
           </div>
         </ng-container>
-      
+
         <ng-template #noHiddenItems>
           <div class="no-hidden-item card">
             <p>No hidden items available</p>
           </div>
         </ng-template>
       </div>
-      
     </div>
+
+    @if(isLoadingResults ) {
+    <div class="betkit-loading-shade">
+      <mat-spinner></mat-spinner>
+    </div>
+    }
   </mat-card-content>
 </mat-card>
