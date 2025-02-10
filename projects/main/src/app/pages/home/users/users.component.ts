@@ -461,6 +461,15 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   protected readonly Math = Math;
   protected readonly Number = Number;
+
+  navigateToNavigationConfig(userId: string,name:string) {
+  
+    const cUrl = this.router.url;
+    
+    this.router.navigate(['/home/navigation-config'], { queryParams: { userId, name, cUrl } });
+  }
+          
+
 }
 
 export interface User {

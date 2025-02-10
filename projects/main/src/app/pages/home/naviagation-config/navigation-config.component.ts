@@ -8,6 +8,10 @@ import { ApiService } from '../../../../../../shared/src/lib/services/api.servic
 import { MaterialModule } from '../../../material.module';
 import { CommonModule } from '@angular/common';
 import { parseISO, format } from 'date-fns';
+import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
+import {  Subscription } from 'rxjs';
+import { filter } from 'rxjs/operators';
+
 
 @Component({
   selector: 'app-navigation-config',
@@ -131,10 +135,36 @@ import { parseISO, format } from 'date-fns';
   font-size:0.8rem;
   padding: 4px 8px;
 }
+.custom-subtitle {
+  padding-left:1rem;
+  font-size: 1.1rem;
+  color: #666;
+}
+.header-row {
+  display: flex;
+  align-items: center;
+  padding:0;
+
+  // gap: 8px; 
+}
+
+
+
+
+.user-subtitle {
+  font-size: 0.875rem;
+  color: #555;
+}
+.back-btn{
+  width:1rem;
+  height:1rem;
+  font-size: 0.875rem;
+}
+
   `],
 })
 
-export class NavigationConfigComponent {
+export class NavigationConfigComponent  {
   flatNodeMap = new Map<TodoItemFlatNode, Nav>();
   nestedNodeMap = new Map<Nav, TodoItemFlatNode>();
   treeControl: FlatTreeControl<TodoItemFlatNode>;
@@ -142,19 +172,69 @@ export class NavigationConfigComponent {
   dataSource: MatTreeFlatDataSource<Nav, TodoItemFlatNode>;
   hiddenUserNavs: HiddenUserNav[] = []
   groupedHiddenNavs: GroupedHiddenNav[] | null = null;
-  hiddenNavs: HiddenNav[] = []
+  hiddenNavs: HiddenNav[] = [];
+  isLoadingResults = true;
 
-  constructor(private apiService: ApiService) {
+  constructor(private apiService: ApiService, private route: ActivatedRoute, private router: Router) {
     this.treeFlattener = new MatTreeFlattener(
       this.transformer,
       this.getLevel,
       this.isExpandable,
       this.getChildren
     );
-    this.treeControl = new FlatTreeControl(this.getLevel, this.isExpandable);
-    this.dataSource = new MatTreeFlatDataSource(this.treeControl, this.treeFlattener);
+
+
+    this.route.queryParamMap.subscribe((params) => {
+      this.sebUserId = params.get('userId');
+      this.subName = params.get('name');
+      this.cUrl = params.get('cUrl');
+    });
+
+
+    // this.routerSubscription = this.router.events.subscribe((event) => {
+    //   if (event instanceof NavigationEnd) {
+    //     const currentUrlTree = this.router.parseUrl(event.url);
+    //     if (!currentUrlTree.queryParams['userId']) {
+    //       // Reset values if no query params are present
+    //       this.userId = null;
+    //       this.name = null;
+    //       this.cUrl = null;
+
+    //       console.log("-----------------------",currentUrlTree.queryParams['userId'])
+    //     }
+    //     this.treeControl = new FlatTreeControl(this.getLevel, this.isExpandable);
+    //     this.dataSource = new MatTreeFlatDataSource(this.treeControl, this.treeFlattener);
+    //     this.fetchInitialData();
+    //   }
+    // });
+
+       this.treeControl = new FlatTreeControl(this.getLevel, this.isExpandable);
+      this.dataSource = new MatTreeFlatDataSource(this.treeControl, this.treeFlattener);
+      this.routerSubscription = this.router.events
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+    .subscribe((event) => {
+      const currentUrlTree = this.router.parseUrl(event.url);
+      const hasUserIdParam = !!currentUrlTree.queryParams['userId'];
+  
+      if (!hasUserIdParam) {
+         this.isLoadingResults = true;
+        this.sebUserId = null;
+        this.subName = null;
+        this.cUrl = null;
+      }
+      this.fetchInitialData();
+    });
+
     this.fetchInitialData();
   }
+
+
+  sebUserId: string | null = null;
+  subName: string | null = null;
+  cUrl: string | null = null;
+  private routerSubscription!: Subscription;
+
+
 
   getLevel = (node: TodoItemFlatNode) => node.level;
   isExpandable = (node: TodoItemFlatNode) => node.expandable;
@@ -172,10 +252,19 @@ export class NavigationConfigComponent {
     return flatNode;
   };
 
+  navigateToUser() {
+    this.router.navigate([this.cUrl]);
+  }
+
   fetchInitialData() {
+    if(!this.isLoadingResults)  return;
     const user = this.apiService.getUserData();
-    this.getUserHiddenNav(user.ID);
-    this.getHiddenNav(user.PARERNT_ID);
+    if (!this.sebUserId && !this.subName) {
+      this.getHiddenNav(user.PARERNT_ID);
+    }
+    else this.getSports();
+
+    this.getUserHiddenNav(this.sebUserId ?? user.ID);
   }
 
 
@@ -191,16 +280,19 @@ export class NavigationConfigComponent {
 
 
   getSports() {
-    return this.apiService.send2Server(environment.mURL + `/navigation/sports?locale=en`, false)
+    this.apiService.send2Server(environment.mURL + `/navigation/sports?locale=en`, false)
       .subscribe({
         next: data => {
-          if (data?.message == 'Success') {
-            this.dataSource.data = data.data.filter((p: Nav) => !this.isHiddenNav(p.id));
+          if (data?.message === 'Success') {
+            this.dataSource.data = this.subName ? data.data : data.data.filter((p: Nav) => !this.isHiddenNav(p.id));
           }
-
+          this.isLoadingResults = false;
+        },
+        error: err => {
+          console.error('Error fetching sports:', err);
+          this.isLoadingResults = false;
         }
-
-      })
+      });
   }
 
   getHiddenNav(parentId?: string) {
@@ -269,13 +361,13 @@ export class NavigationConfigComponent {
         NAV_ID: node.id,
         NAV_NAME: this.getNavName(parentNode)?.replace("'s", ' '),
         TYPE: node.type,
-        USER_ID: user.ID,
+        USER_ID: this.sebUserId ?? user.ID,
       };
 
       this.apiService.send2ServerRelative(`navigation_list`, true, body)
         .subscribe((data) => {
           if (data.status == 'ok') {
-            this.getUserHiddenNav(user.ID)
+            this.getUserHiddenNav(this.sebUserId ?? user.ID)
           }
         });
     }
@@ -379,7 +471,7 @@ export class NavigationConfigComponent {
     this.apiService.send2ServerRelative(`navigation_list/delete`, true, body)
       .subscribe((data) => {
         if (data.status == 'ok') {
-          this.getUserHiddenNav(user.ID);
+          this.getUserHiddenNav(this.sebUserId?? user.ID);
         }
       });
   }
