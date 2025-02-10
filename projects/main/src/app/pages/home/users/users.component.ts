@@ -55,7 +55,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   requestEP = 'users';
   walletEP = 'wallet';
-  displayedColumns: string[] = ['name', 'betting_pnl', 'balance','exposure','available_balance','deposit', 'action'];
+  displayedColumns: string[] = ['name','credit_balance', 'betting_pnl', 'balance','exposure','available_balance','deposit', 'action'];
   data: User[] = [];
   hiddenData: User[] = [];
   uData: any;
@@ -70,6 +70,9 @@ export class UsersComponent implements OnInit, AfterViewInit {
   searchParam = new FormControl('');
   isActiveUsers = true;
   downLineData = {TOTAL_BALANCE: 0, TOTAL_EXPOSURE: 0};
+  funds: Fund = {FUNDS_TO_CHILDREN: 0, FUNDS_FROM_CHILDREN: 0, FUNDS_FROM_PARENT: 0, FUNDS_TO_PARENT: 0};
+  title ='';
+  titleOne ='';
 
   transferFG = new FormGroup({
     amount: new FormControl('',[Validators.required]),
@@ -114,6 +117,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
     this.userId = u.ID;
     this.accountType = this.checkAccountType(u.ROLE);
     this.getParentUserDetail(u.ID);
+    this.getFunds();
 
   }
   ngAfterViewInit(): void {
@@ -143,16 +147,24 @@ export class UsersComponent implements OnInit, AfterViewInit {
     switch (role) {
       case 'super_admin':
         type = "Admin Accounts";
+        this.titleOne = 'ADMINS';
         break;
       case 'admin':
         type = "Super Master Accounts";
+        this.title = 'SUPER ADMIN';
+        this.titleOne = 'SUPER MASTERS';
         break;
       case 'super_master':
         type = "Master Accounts";
+        this.title = 'ADMIN';
+        this.titleOne = 'MASTERS';
         break;
       default:
         type = "Sub Accounts";
+        this.title = 'SUPER MASTER';
+        this.titleOne = 'SUB ACCOUNTS';
     }
+
     return type;
 
   }
@@ -298,6 +310,17 @@ export class UsersComponent implements OnInit, AfterViewInit {
     resp.subscribe((data) => {
       if (data.status == 'ok') {
         this.downLineData = data.result[0];
+      }
+    });
+  }
+
+  getFunds() {
+    let resp = this.apiService.send2ServerRelative(
+      `users/summary_report`
+    );
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+        this.funds = data.result[0];
       }
     });
   }
@@ -483,5 +506,14 @@ export interface User {
   IS_HIDDEN: boolean,
   IS_BLOCKED: boolean,
   BETTING_PNL: number,
+  CREDIT_BALANCE: number,
+
+}
+
+export interface Fund {
+  FUNDS_FROM_PARENT: number,
+  FUNDS_FROM_CHILDREN: number,
+  FUNDS_TO_PARENT: number,
+  FUNDS_TO_CHILDREN: number,
 
 }
