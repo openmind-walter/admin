@@ -192,7 +192,8 @@ export class NavigationConfigComponent  {
 
       this.treeControl = new FlatTreeControl(this.getLevel, this.isExpandable);
       this.dataSource = new MatTreeFlatDataSource(this.treeControl, this.treeFlattener);
-      this.routerSubscription = this.router.events
+    if(this.sebUserId)
+    {  this.routerSubscription = this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
     .subscribe((event) => {
       const currentUrlTree = this.router.parseUrl(event.url);
@@ -206,6 +207,7 @@ export class NavigationConfigComponent  {
       }
       this.fetchInitialData();
     });
+  }
 
     this.fetchInitialData();
   }
