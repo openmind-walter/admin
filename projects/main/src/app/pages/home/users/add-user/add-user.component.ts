@@ -52,15 +52,25 @@ export class AddUserComponent implements OnInit{
     currencies: Currency[] = [];
     selectedTabIndex: number = 0;
     enableSetRCsubaccount: boolean=environment.enableSetRCsubaccount;
+
+  passwordMatchValidiator: ValidatorFn = (
+    control: AbstractControl
+  ): { [key: string]: any } | null => {
+    const password = control.get('password');
+    const confirmPassword = control.get('confirmPassword');
+    return password && confirmPassword && password.value !== confirmPassword.value ? {passwordNoMatch: true} : null;
+  };
+
     userFG = new FormGroup({
-      email: new FormControl('',[Validators.required, this.emailValidator()]),
+      email: new FormControl('',[this.emailValidator()]),
       name: new FormControl('', [Validators.required, this.customValidator()]),
       password: new FormControl('', [Validators.required]),
+      confirmPassword: new FormControl('', [Validators.required]),
       role: new FormControl('', Validators.required),
       currency: new FormControl(),
       enableLossLimit: new FormControl(false),
       lossLimit: new FormControl(0)
-    })
+    }, { validators: this.passwordMatchValidiator })
 
     onTabChange(index: number) {
       this.selectedTabIndex = index;

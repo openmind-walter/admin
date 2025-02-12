@@ -32,7 +32,7 @@
             </button>
           </div>
           }
-          
+
 
         </div>
 
@@ -229,6 +229,9 @@
                       </button>
                     }
 
+                    <button mat-icon-button class="f-s-14" [routerLink]="['/home/my-account']" [queryParams]="{ID: row.ID, name: row.NAME }" matTooltip="Profile">
+                      PR
+                    </button>
 
                     <button mat-icon-button class="f-s-14" [routerLink]="['/home/account-statement']" [queryParams]="{ id: row.ID, parent_role: parentUser.ROLE_NAME}" matTooltip="Account Statement">
                       AS
@@ -245,7 +248,7 @@
                     </button>
 
 
-                 
+
                   }
 
                   @if (!row.IS_ACTIVE) {

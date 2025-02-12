@@ -40,16 +40,16 @@ export class AboutYouFormComponent implements OnInit {
 
   constructor(private fb: FormBuilder) {
     this.form = this.fb.group({
-      NAME: [""],
-      EMAIL: [""],
+      FIRST_NAME: [""],
+      LAST_NAME: [""],
       DATEOFBIRTH: [""],
     });
   }
 
   ngOnInit() {
     this.form.setValue({
-      NAME: this.initialValue?.NAME,
-      EMAIL: this.initialValue?.EMAIL,
+      FIRST_NAME: this.initialValue?.FIRST_NAME,
+      LAST_NAME: this.initialValue?.LAST_NAME,
       DATEOFBIRTH: this.initialValue?.DATEOFBIRTH,
     });
     this.form.valueChanges.subscribe((value) => {

@@ -31,13 +31,15 @@ export class ContactDetailsFormComponent implements OnInit {
 
   constructor(private fb: FormBuilder) {
     this.form = this.fb.group({
-      PHONE: ["", [Validators.pattern(/^\+?[0-9\s\-]+$/), Validators.required]],
+      PHONE: ["", [Validators.pattern(/^\+?[0-9\s\-]+$/)]],
+      EMAIL: ["", []],
     });
   }
 
   ngOnInit() {
     this.form.patchValue({
       PHONE: this.initialValue?.PHONE,
+      EMAIL: this.initialValue?.EMAIL,
     });
     this.form.valueChanges.subscribe((value) => {
       this.onChange.emit(value);

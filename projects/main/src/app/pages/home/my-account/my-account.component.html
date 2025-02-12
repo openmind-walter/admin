@@ -3,6 +3,7 @@
   <div class="">
 <div class="account-wrapper">
   <h1>{{ "My Account" | translate }}</h1>
+  <p>{{userName}}</p>
   <div class="sections-wrapper">
     <div class="section">
       <h4 class="bg-active p-15">{{ "About You" | translate }}</h4>
@@ -17,10 +18,18 @@
         <tbody>
           <tr>
             <td>
-              <h4>{{ "Name" | translate }}</h4>
+              <h4>{{ "First Name" | translate }}</h4>
             </td>
             <td>
-              <b>{{ myAccount?.NAME }}</b>
+              <b>{{ myAccount?.FIRST_NAME }}</b>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <h4>{{ "Last Name" | translate }}</h4>
+            </td>
+            <td>
+              <b>{{ myAccount?.LAST_NAME }}</b>
             </td>
           </tr>
           <tr>
@@ -29,14 +38,6 @@
             </td>
             <td>
               <b>{{ myAccount?.NAME }}</b>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <h4>{{ "E-mail" | translate }}</h4>
-            </td>
-            <td>
-              <b>{{ myAccount?.EMAIL }}</b>
             </td>
           </tr>
           <tr>
@@ -68,6 +69,14 @@
             </td>
             <td>
               <b>{{ myAccount?.PHONE }}</b>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <h4>{{ "E-mail" | translate }}</h4>
+            </td>
+            <td>
+              <b>{{ myAccount?.EMAIL }}</b>
             </td>
           </tr>
         </tbody>

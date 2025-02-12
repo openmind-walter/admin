@@ -15,4 +15,8 @@
       <mat-error> {{ "Invalid phone number format." | translate }} </mat-error>
     }
   </mat-form-field>
+  <mat-form-field appearance="outline" color="primary">
+    <mat-label>{{ 'Email' | translate }}</mat-label>
+    <input formControlName="EMAIL" matInput required="" />
+  </mat-form-field>
 </form>

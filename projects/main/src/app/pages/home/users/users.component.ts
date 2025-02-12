@@ -64,7 +64,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
   selectedTab= new FormControl('active');
   selectedParent = new FormControl('');
   parents: User[] = [];
-  parentUser: User;
+  parentUser: ParentUser = {ROLE_NAME: '', CURRENCY_SYMBOL: '', BALANCE: 0, WALLET_ID: 0}
   canAddNewUser = true;
   isSearchResult = false;
   searchParam = new FormControl('');
@@ -486,12 +486,12 @@ export class UsersComponent implements OnInit, AfterViewInit {
   protected readonly Number = Number;
 
   navigateToNavigationConfig(userId: string,name:string) {
-  
+
     const cUrl = this.router.url;
-    
+
     this.router.navigate(['/home/navigation-config'], { queryParams: { userId, name, cUrl } });
   }
-          
+
 
 }
 
@@ -525,4 +525,11 @@ export interface Fund {
   FUNDS_TO_PARENT: number,
   FUNDS_TO_CHILDREN: number,
 
+}
+
+export interface ParentUser {
+  BALANCE: number,
+  CURRENCY_SYMBOL: string,
+  ROLE_NAME: string,
+  WALLET_ID: number,
 }

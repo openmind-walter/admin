@@ -13,6 +13,7 @@ import {SnackbarService} from "../../../../../../shared/src/lib/services/snackba
 import {LoaderService} from "../../../../../../shared/src/lib/services/loader.service";
 import { CountryList } from "../../settings/supported-countries/supported-countries.component";
 import {MatCard} from "@angular/material/card";
+import {ActivatedRoute} from "@angular/router";
 
 @Component({
   selector: "my-account",
@@ -39,8 +40,20 @@ export class MyAccountComponent implements OnInit {
   apiService = inject(ApiService);
   snackbar = inject(SnackbarService);
   countries: CountryList[];
+  userId: any;
+  userName: any;
 
-  constructor() {}
+  constructor( private activatedRoute: ActivatedRoute ) {
+    this.activatedRoute.queryParamMap.subscribe(p => {
+      this.userId = p.get('ID');
+      this.userName = p.get('name');
+    });
+    if (!this.userId) {
+      const uData = this.apiService.getUserData();
+      this.userId = uData.ID;
+      this.userName = uData.NAME;
+    }
+  }
 
   ngOnInit() {
     this.getUserAccount();
@@ -48,9 +61,9 @@ export class MyAccountComponent implements OnInit {
   }
 
   getUserAccount() {
-    const uData = this.apiService.getUserData();
+
     this.apiService
-      .send2ServerRelative(`${this.requestEP}/getById/${uData.ID}`)
+      .send2ServerRelative(`${this.requestEP}/getById/${this.userId}`)
       .subscribe((response: any) => {
         if (response.status === "ok") {
           this.myAccount = response?.result[0];
@@ -73,9 +86,8 @@ export class MyAccountComponent implements OnInit {
   }
 
   handleSubmit() {
-    const uData = this.apiService.getUserData();
     this.apiService
-      .send2ServerRelative(`${this.requestEP}/update_profile`, true, { ...this.myAccount, USER_ID: uData.ID })
+      .send2ServerRelative(`${this.requestEP}/update_profile`, true, { ...this.myAccount, USER_ID: this.userId })
       .subscribe((response: any) => {
         // console.log(response);
         if (response?.status === "ok") {
