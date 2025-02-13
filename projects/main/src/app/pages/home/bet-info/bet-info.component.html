@@ -3,6 +3,7 @@
 <div>
   <h3>Recent Bets</h3>
 
+
   <div class="search-container" style="flex-wrap: wrap">
     <div class="d-flex text-right align-items-center" style="flex-wrap: wrap">
       <div class="m-r-8">
@@ -75,7 +76,9 @@
             <a matTooltip="BF Bet Check" (click)="navigateToBetCheck(row.BF_BET_ID)" class="bet-id link"> {{ row.BF_BET_ID }} </a>
           </ng-container>
           <ng-template #plainText>
-            <span class="bet-id">{{ row.BF_BET_ID }}</span>
+
+            <a matTooltip="SB Bet Check" (click)="openBetCheckModal(row)" class="bet-id link"> {{ row.BF_BET_ID }} </a>
+
           </ng-template>
         </td>
       </ng-container>

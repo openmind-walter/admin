@@ -47,7 +47,8 @@ import { CommissionComponent } from './commission/commission.componenet';
     DashboardComponent,
     ServicesConfigComponent,
     ServiceSettingsComponent,
-    NavigationConfigComponent
+    NavigationConfigComponent,
+    SbBetCheckComponent
   ],
   declarations: [],
 })
@@ -80,6 +81,7 @@ import { DashboardComponent } from "./dashboard/dashboard.component";
 import { ServicesConfigComponent } from './service-config/services-config.component';
 import { ServiceSettingsComponent } from './service-config/service-settings/service-settings.component';
 import { NavigationConfigComponent } from './naviagation-config/navigation-config.component';
+import { SbBetCheckComponent } from './sb-bet-check/sb-bet-check.component';
 
 
 
