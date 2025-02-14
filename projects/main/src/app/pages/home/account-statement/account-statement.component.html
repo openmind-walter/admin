@@ -135,10 +135,10 @@
         </ng-container>
 
         <ng-container matColumnDef="f_odds">
-          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
             Price
           </th>
-          <td mat-cell *matCellDef="let row">
+          <td mat-cell *matCellDef="let row" class="th-right">
             {{ row.F_ODDS }}
           </td>
         </ng-container>
@@ -148,7 +148,7 @@
            Odds/Runs
           </th>
           <td mat-cell *matCellDef="let row" class="th-right">
-            {{ row.DESCRIPTION == 'commission' ? '--': row.AVG_ODDS }}
+            {{ row.DESCRIPTION == 'commission' ? '--': ((row.PROVIDER == 'FA' || row.PROVIDER == 'BM') ?  (row.AVG_ODDS | truncateDecimal) : row.AVG_ODDS) }}
           </td>
         </ng-container>
 

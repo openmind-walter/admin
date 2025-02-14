@@ -15,6 +15,7 @@ import {CapitalizeFirstPipe} from "../../../../../../shared/src/lib/pipe/capital
 import {downloadJSONAsExcel, pageSizeOptions} from "../../../../../../shared/src/lib/utils/common";
 import {TranslateModule} from "@ngx-translate/core";
 import {FeatureFlagService} from "../../../../../../shared/src/lib/services/feature-flag.service";
+import { TruncateDecimalPipe } from "../../../../../../shared/src/lib/pipe/truncate-decimal.pipe";
 
 
 @Component({
@@ -26,7 +27,8 @@ import {FeatureFlagService} from "../../../../../../shared/src/lib/services/feat
     ReactiveFormsModule,
     MatInputModule,
     MarketDetailComponent,
-    TranslateModule
+    TranslateModule,
+    TruncateDecimalPipe
   ],
   providers: [provideNativeDateAdapter(), DatePipe, DecimalPipe, CapitalizeFirstPipe],
   templateUrl: './account-statement.component.html',
