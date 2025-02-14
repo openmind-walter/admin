@@ -5,7 +5,7 @@ import { animate, state, style, transition, trigger } from "@angular/animations"
 import { MAT_DIALOG_DATA, MatDialogContent, MatDialogRef } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { CommonModule } from '@angular/common';
-import { format, fromUnixTime } from 'date-fns';
+import { format, fromUnixTime, parseISO } from 'date-fns';
 import { BetInfos } from '../bet-info/bet-info.component';
 
 import { MaterialModule } from '../../../material.module';
@@ -150,8 +150,15 @@ export class SbBetCheckComponent implements OnInit, OnDestroy {
       .subscribe((data: any) => {
         if (data.status === 'ok' && data?.result?.length > 0) {
           const eventresult = { ...data.result[0] } as Partial<EventsResult>;
-          const created_at = eventresult?.RESULT?.created_at ?? eventresult.CREATED_ON
-          this.sbResult = created_at ? { ...eventresult?.RESULT, created_at: format(fromUnixTime(created_at), 'yyyy-MM-dd HH:mm:ss') } : eventresult?.RESULT;
+          const created_at = eventresult?.RESULT?.created_at
+          ? format(fromUnixTime(eventresult.RESULT.created_at), "yyyy-MM-dd HH:mm:ss")
+          : eventresult.CREATED_ON
+          ? format(parseISO(eventresult.CREATED_ON), "yyyy-MM-dd HH:mm:ss")
+          : "";
+        
+        this.sbResult = created_at
+          ? { ...eventresult?.RESULT, created_at }
+          : eventresult?.RESULT;
           this.eventsResult = eventresult as EventsResult;
         
         }
