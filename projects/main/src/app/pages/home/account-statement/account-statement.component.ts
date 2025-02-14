@@ -34,7 +34,7 @@ import {FeatureFlagService} from "../../../../../../shared/src/lib/services/feat
 export class AccountStatementComponent implements OnInit, AfterViewInit{
   requestEP='reports/balance_statement/child'
   data: AccountStatement[] = [];
-  columnsToDisplay = ['settled_on', 'bet_id', 'placed_on','description', 'size','avg_odds','result','dr','cr','balance'];
+  columnsToDisplay = ['settled_on', 'bet_id', 'placed_on','description', 'size', 'f_odds', 'avg_odds','result','dr','cr','balance'];
   uData: any;
   maxLength = 100;
   resultsLength = 0;
@@ -270,6 +270,7 @@ export interface AccountStatement {
   START_TIME: string,
   WALLET_ID: number,
   PROVIDER: string,
+  F_ODDS: number,
 }
 
 
