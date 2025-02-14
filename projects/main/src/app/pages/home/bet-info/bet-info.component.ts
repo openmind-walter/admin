@@ -28,11 +28,13 @@ import { MatSort, MatSortModule } from '@angular/material/sort';
 import { HttpClient } from '@angular/common/http';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { environment } from '../../../../../../shared/src/lib/environments/environment';
-import {MatIcon} from "@angular/material/icon";
-import {FeatureFlagService} from "../../../../../../shared/src/lib/services/feature-flag.service";
-import {SnackbarService} from "../../../../../../shared/src/lib/services/snackbar.service";
+import { MatIcon } from "@angular/material/icon";
+import { FeatureFlagService } from "../../../../../../shared/src/lib/services/feature-flag.service";
+import { SnackbarService } from "../../../../../../shared/src/lib/services/snackbar.service";
 import { pageSizeOptions } from '../../../../../../shared/src/lib/utils/common';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatDialog } from '@angular/material/dialog';
+import { SbBetCheckComponent } from '../sb-bet-check/sb-bet-check.component';
 @Component({
   selector: 'bet-info',
   standalone: true,
@@ -54,6 +56,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
     MatSortModule,
     MatIcon,
     MatTooltipModule,
+
   ],
   templateUrl: './bet-info.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -72,7 +75,7 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
   dataSource1: BetInfos[] = [];
   dataSource2: BetInfos[] = [];
   recentBets: MatTableDataSource<RecentBets> = new MatTableDataSource();
-  recentBetsColumns: string[] = ['select', 'id','bf_bet_id','market_id', 'selection_id','betting_type','side', 'name', 'size', 'odds', 'odds_matched','potential_profit','potential_loss', 'bf_size','size_cancelled','size_matched','status', 'result', 'action'];
+  recentBetsColumns: string[] = ['select', 'id', 'bf_bet_id', 'market_id', 'selection_id', 'betting_type', 'side', 'name', 'size', 'odds', 'odds_matched', 'potential_profit', 'potential_loss', 'bf_size', 'size_cancelled', 'size_matched', 'status', 'result', 'action'];
   selectedRowIndex: number | null = null;
   dateControl = new FormControl<Date | null>(null);
   selectedDate = new FormControl();
@@ -96,6 +99,7 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
     private router: Router,
     private http: HttpClient,
     private readonly featureFlagService: FeatureFlagService,
+    private dialog: MatDialog
 
   ) {
   }
@@ -296,16 +300,16 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
   }
   getRowClass(row: any): string {
     if (row.STATUS === 'PENDING') {
-        return '';
+      return '';
     } else if (row.STATUS === 'SETTLED') {
-        if (row.RESULT === 'WON') {
-            return 'row-won';
-        } else if (row.RESULT === 'LOST') {
-            return 'row-lost';
-        }
+      if (row.RESULT === 'WON') {
+        return 'row-won';
+      } else if (row.RESULT === 'LOST') {
+        return 'row-lost';
+      }
     }
     return '';
-}
+  }
 
   stake_profit: any = 'Profit';
   wallet_id = "";
@@ -325,18 +329,18 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
       this.stake_profit = 'Profit';
       var netProfit: any = 0;
       var commission: any = 0;
-        // Handle different statuses
+      // Handle different statuses
       if (status === "SETTLED") {
         this.stake_profit = "PL";
         profit = +item.AMOUNT;
       } else if (status === "PENDING") {
-          this.stake_profit = "Potential Profit";
+        this.stake_profit = "Potential Profit";
       }
       // Process commission data
       const commission_item = this.get_item(betData, 'commission');
       for (var i = 0; i < commission_item.length; i++) {
         if (commission_item[i].AMOUNT < 0) {
-            commission = +commission_item[i].AMOUNT;
+          commission = +commission_item[i].AMOUNT;
         }
         netProfit = parseFloat(profit + commission).toFixed(2);
       }
@@ -485,7 +489,7 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
     let body = {
       BET_ID: row.ID,
       RESULT: row.RESULT,
-      NEW_RESULT: row.RESULT == 'WON'? 'LOST' : 'WON',
+      NEW_RESULT: row.RESULT == 'WON' ? 'LOST' : 'WON',
       PROCESSED: false,
       SELECTION_ID: row.SELECTION_ID,
       MARKET_ID: row.MARKET_ID,
@@ -499,7 +503,7 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
     resp.subscribe((data) => {
       if (data.status == 'ok') {
         this.snackbar.openSnackbar({
-          message: `Bet with ID ${row.ID } resettled successfully.!`,
+          message: `Bet with ID ${row.ID} resettled successfully.!`,
         });
         this.getRecentBets();
       } else {
@@ -513,6 +517,13 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
   navigateToBetCheck(bfBetId: string) {
     this.router.navigate([`home/bf-bet-check/${bfBetId}`]);
   }
+
+  openBetCheckModal(bet: BetInfos): void {
+    this.dialog.open(SbBetCheckComponent, {
+      data: bet,
+      width: '40rem'
+    });
+  }
 }
 
 export interface BetInfos {
@@ -522,7 +533,7 @@ export interface BetInfos {
   RISK_PAID: number,
   TOTAL_EARNINGS: number,
   PROFIT: number,
-  POTENTIAL_PROFIT:any,
+  POTENTIAL_PROFIT: any,
   COMMISSION: number,
   RISK_PERECENT: number,
   COMMISSION_PERCENT: number,
@@ -538,7 +549,11 @@ export interface BetInfos {
   CURRENCY_CODE: string,
   FINAL_AMOUNT: number,
   SELECTION_ID: number,
-  MARKET_ID: string
+  MARKET_ID: string,
+  PROVIDER_ID: string,
+  BETTING_TYPE: string,
+  ID: number,
+  PRICE: number,
 }
 
 export interface RecentBets {

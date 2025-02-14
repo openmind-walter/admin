@@ -1,0 +1,40 @@
+<div class="modal-header">
+  <h3>SB Bet Check </h3>
+  <mat-icon class="close-icon" (click)="close()">close</mat-icon>
+</div>
+
+<hr class="horizontal-line" />
+
+<mat-dialog-content class="modal-content">
+  <div class="section">
+    <h3>Result</h3>
+    <div *ngIf="eventsResult; else notSettled" class="event-result">
+      <pre>{{ sbResult | json }}</pre>
+    </div>
+    <ng-template #notSettled>
+      <p class="not-settled"> Not Settled Yet</p>
+    </ng-template>
+  </div>
+
+  <div class="divider"></div>
+  <div class="section">
+    <h3>Place Bet Details</h3>
+    <ul class="bet-details">
+      <li><span class="slightly-emphasized">Status:</span> {{ data.STATUS }}</li>
+      <li><span class="slightly-emphasized">Betting Type:</span> {{ data.BETTING_TYPE }}</li>
+      <li><span class="slightly-emphasized">Bet ID:</span> {{ data.ID }}</li>
+      <li><span class="slightly-emphasized">Provider ID:</span> {{ data.PROVIDER_ID }}</li>
+      <li><span class="slightly-emphasized">Market ID:</span> {{ data.MARKET_ID }}</li>
+      <li><span class="slightly-emphasized">Selection ID:</span> {{ data.SELECTION_ID }}</li>
+      <li><span class="slightly-emphasized">Side:</span> {{ data.SIDE }}</li>
+      <li><span class="slightly-emphasized">Odds:</span> {{ data.PRICE }}</li>
+      <li><span class="slightly-emphasized">Result:</span> {{ data.RESULT || 'N/A' }}</li>
+    </ul>
+  </div>
+  @if(isLoadingResults ) {
+    <div class="betkit-loading-shade">
+      <mat-spinner></mat-spinner>
+    </div>
+    }
+  
+</mat-dialog-content>
