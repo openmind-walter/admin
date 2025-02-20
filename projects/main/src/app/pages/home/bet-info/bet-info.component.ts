@@ -21,7 +21,6 @@ import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatButton } from '@angular/material/button';
 import { CommonModule, DecimalPipe } from "@angular/common";
 import { ApiResponse, ApiService } from '../../../../../../shared/src/lib/services/api.service';
-import { Router } from '@angular/router';
 import moment from 'moment';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
@@ -35,6 +34,7 @@ import { pageSizeOptions } from '../../../../../../shared/src/lib/utils/common';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialog } from '@angular/material/dialog';
 import { SbBetCheckComponent } from '../sb-bet-check/sb-bet-check.component';
+import { BfBetCheckComponent } from '../bf-bet-check/bf-bet-check.component';
 @Component({
   selector: 'bet-info',
   standalone: true,
@@ -75,7 +75,7 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
   dataSource1: BetInfos[] = [];
   dataSource2: BetInfos[] = [];
   recentBets: MatTableDataSource<RecentBets> = new MatTableDataSource();
-  recentBetsColumns: string[] = ['select', 'id', 'bf_bet_id', 'market_id', 'selection_id', 'betting_type', 'side', 'name', 'size', 'odds', 'odds_matched', 'potential_profit', 'potential_loss', 'bf_size', 'size_cancelled', 'size_matched', 'status', 'result', 'action'];
+  recentBetsColumns: string[] = ['select', 'id', 'bf_bet_id', 'market_id', 'selection_id', 'selection_name', 'betting_type', 'side', 'name', 'size', 'odds', 'odds_matched', 'potential_profit', 'potential_loss', 'bf_size', 'size_cancelled', 'size_matched', 'status', 'result', 'settled_on', 'action'];
   selectedRowIndex: number | null = null;
   dateControl = new FormControl<Date | null>(null);
   selectedDate = new FormControl();
@@ -96,7 +96,6 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
   constructor(
     private cdr: ChangeDetectorRef,
     private apiService: ApiService,
-    private router: Router,
     private http: HttpClient,
     private readonly featureFlagService: FeatureFlagService,
     private dialog: MatDialog
@@ -514,14 +513,18 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
     });
   }
 
-  navigateToBetCheck(bfBetId: string) {
-    this.router.navigate([`home/bf-bet-check/${bfBetId}`]);
-  }
 
-  openBetCheckModal(bet: BetInfos): void {
+
+  openBetCheckSbModal(bet: BetInfos): void {
     this.dialog.open(SbBetCheckComponent, {
       data: bet,
-      width: '40rem'
+      width: '55rem'
+    });
+  }
+  openBetCheckBfModal(bet: BetInfos): void {
+    this.dialog.open(BfBetCheckComponent, {
+      data: bet,
+      width: '55rem'
     });
   }
 }
@@ -554,6 +557,9 @@ export interface BetInfos {
   BETTING_TYPE: string,
   ID: number,
   PRICE: number,
+  SELECTION_NAME?: string,
+  SETTLED_ON?: string,
+  BF_BET_ID?:string
 }
 
 export interface RecentBets {

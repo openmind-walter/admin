@@ -6,6 +6,8 @@
 <hr class="horizontal-line" />
 
 <mat-dialog-content class="modal-content">
+
+  
   <div class="section">
     <h3>Result</h3>
     <div *ngIf="eventsResult; else notSettled" class="event-result">
@@ -26,6 +28,7 @@
       <li><span class="slightly-emphasized">Provider ID:</span> {{ data.PROVIDER_ID }}</li>
       <li><span class="slightly-emphasized">Market ID:</span> {{ data.MARKET_ID }}</li>
       <li><span class="slightly-emphasized">Selection ID:</span> {{ data.SELECTION_ID }}</li>
+      <li><span class="slightly-emphasized">Selection Name:</span> {{ data.SELECTION_NAME }}</li>
       <li><span class="slightly-emphasized">Side:</span> {{ data.SIDE }}</li>
       <li><span class="slightly-emphasized">Odds:</span> {{ data.PRICE }}</li>
       <li><span class="slightly-emphasized">Result:</span> {{ data.RESULT || 'N/A' }}</li>
