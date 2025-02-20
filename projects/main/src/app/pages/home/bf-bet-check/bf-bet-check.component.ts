@@ -1,6 +1,5 @@
-import { AfterViewInit, Component, OnInit } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { MatButton } from '@angular/material/button';
+import { Component, Inject, OnInit } from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { CommonModule } from '@angular/common'; // Import CommonModule
@@ -8,7 +7,9 @@ import { animate, state, style, transition, trigger } from "@angular/animations"
 import { ApiService } from '../../../../../../shared/src/lib/services/api.service';
 import { MaterialModule } from '../../../material.module';
 import { environment } from '../../../../../../shared/src/lib/environments/environment';
-import { ActivatedRoute, Router } from '@angular/router';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { BetInfos } from '../bet-info/bet-info.component';
+
 
 @Component({
   selector: 'app-betfair-bet-status',
@@ -33,9 +34,110 @@ import { ActivatedRoute, Router } from '@angular/router';
     ]),
   ],
   providers: [ApiService],
+  styles: [`
+
+
+    .close-icon {
+      font-size: 1.5rem;
+    
+      cursor: pointer;
+      color: #666;
+      position: absolute;
+      top: 0.8rem;
+      right: 0.8rem;
+      transition: color 0.2s;
+    
+      &:hover {
+        color: #000;
+      }
+    }
+    
+    .modal-header {
+      padding: 0px 15px;  
+    }
+    
+    .horizontal-line {
+      border: none;
+      height: 1px;
+      background-color: #ddd;
+      margin: 0;
+    }
+    
+ 
+
+  .bet-list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .slightly-emphasized {
+    font-weight: bold;
+    color: #333;
+  }
+  .no-data-message {
+    text-align: center;
+    font-size: 1.2em;
+    margin-top: 2rem;
+  }
+    
+.content {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 15px;
+  padding-top: 5px; 
+  padding: 10px;
+   border: 1px solid #ccc;
+   border-radius: 5px;
+   margin-bottom: 10px;
+   background: #f9f9f9;
+}
+  
+  .section {
+  flex: 1;
+}
+
+  .bet-field {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+  }
+
+  .label {
+    font-weight: bold;
+    color: #333;
+    flex: 1;
+    text-align: left;
+  }
+
+  .value {
+    flex: 1;
+    text-align: right;
+    color: #555;
+  }
+
+    
+  .divider {
+  width: 1px;
+  background-color: #ddd;
+  height: auto;
+  margin: 10px 15px;
+}
+
+.bet-field {
+      margin: 5px 0;
+    }
+
+    .no-data-message {
+      text-align: center;
+      font-size: 1.2em;
+      margin-top: 2rem;
+    }
+    
+    `]
 })
 export class BfBetCheckComponent implements OnInit {
-  bfBetId!: string;
+
   isLoadingResults = false;
   isSearchDisabled = true;
   isClearDisabled = true;
@@ -43,41 +145,31 @@ export class BfBetCheckComponent implements OnInit {
   displayData: DisplayData | null = null;
   noDataFound = false;
 
-  constructor(private route: ActivatedRoute, private router: Router, private apiService: ApiService) {
+  constructor(public dialogRef: MatDialogRef<BfBetCheckComponent>, private apiService: ApiService,
+    @Inject(MAT_DIALOG_DATA) public data: BetInfos
+  ) {
 
   }
-
-
-
-
-  navigateToBetInfo() {
-    this.router.navigate(['home/bet-info']);
-  }
-
-
-
-
-
-
 
   ngOnInit(): void {
-    this.route.paramMap.subscribe(params => {
-      const bfBetId = params.get('bf_bet_id');
-      if (bfBetId) {
-        this.bfBetId = bfBetId;
-        this.search();
-      }
-    });
+    if (this.data?.BF_BET_ID)
+      this.search(this.data.BF_BET_ID);
   }
 
-  search() {
-    if (!this.bfBetId) return;
+  close(): void {
+    this.dialogRef.close();
+    this.displayData = null;
+  }
+
+
+  search(bfBetId: string) {
+    if (!bfBetId) return;
     this.isLoadingResults = true;
     this.noDataFound = false;
-    this.apiService.send2ServerRelative(`bf_placement/by_bf_bet/${this.bfBetId}`, false)
+    this.apiService.send2ServerRelative(`bf_placement/by_bf_bet/${bfBetId}`, false)
       .subscribe({
         next: data => {
-          if (data.status === 'ok') {
+          if (data.status == 'ok') {
             const bets = data.result as BF_PlaceBet_By_BF[];
             if (bets.length > 0) {
               this.fetchMarketBook(bets[0]);
