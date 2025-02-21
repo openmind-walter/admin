@@ -18,7 +18,7 @@ import { MaterialModule } from '../../../material.module';
     MatIcon,
     MatButton,
     CommonModule,
-  MaterialModule,
+    MaterialModule,
   ],
   providers: [ApiService],
   templateUrl: './sb-bet-check.component.html',
@@ -70,7 +70,11 @@ import { MaterialModule } from '../../../material.module';
   justify-content: space-between;
   gap: 15px;
   padding-top: 5px; 
+  background: #f9f9f9;
 }
+
+
+
 
 .section {
   flex: 1;
@@ -84,7 +88,7 @@ import { MaterialModule } from '../../../material.module';
 }
 
 .not-settled {
-  color:  #c0c0c0;
+  color:rgb(143, 133, 133);
   font-weight: bold;
 }
 
@@ -140,29 +144,28 @@ export class SbBetCheckComponent implements OnInit, OnDestroy {
   }
 
   getSbMarketSettlement(provider_id: string, market_id: string, selection_id: number) {
-    if (!provider_id || !market_id || !selection_id)
-    {
-      this.isLoadingResults=false;
+    if (!provider_id || !market_id || !selection_id) {
+      this.isLoadingResults = false;
       return;
     }
 
-   this.apiService.send2ServerRelative(`events_result/${provider_id}/${market_id}/${selection_id}`, false)
+    this.apiService.send2ServerRelative(`events_result/${provider_id}/${market_id}/${selection_id}`, false)
       .subscribe((data: any) => {
         if (data.status === 'ok' && data?.result?.length > 0) {
           const eventresult = { ...data.result[0] } as Partial<EventsResult>;
           const created_at = eventresult?.RESULT?.created_at
-          ? format(fromUnixTime(eventresult.RESULT.created_at), "yyyy-MM-dd HH:mm:ss")
-          : eventresult.CREATED_ON
-          ? format(parseISO(eventresult.CREATED_ON), "yyyy-MM-dd HH:mm:ss")
-          : "";
-        
-        this.sbResult = created_at
-          ? { ...eventresult?.RESULT, created_at }
-          : eventresult?.RESULT;
+            ? format(fromUnixTime(eventresult.RESULT.created_at), "yyyy-MM-dd HH:mm:ss")
+            : eventresult.CREATED_ON
+              ? format(parseISO(eventresult.CREATED_ON), "yyyy-MM-dd HH:mm:ss")
+              : "";
+
+          this.sbResult = created_at
+            ? { ...eventresult?.RESULT, created_at }
+            : eventresult?.RESULT;
           this.eventsResult = eventresult as EventsResult;
-        
+
         }
-        this.isLoadingResults=false;
+        this.isLoadingResults = false;
       });
   }
 

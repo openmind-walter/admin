@@ -1,66 +1,52 @@
-<mat-card class="cardWithShadow theme-card h-50">
-    <mat-card-header>
-        <div style="display: flex; align-items: center;">
-            <button mat-icon-button (click)="navigateToBetInfo()" aria-label="Back to Bet Info">
-                <mat-icon>arrow_back</mat-icon>
-            </button>
-            <mat-card-title class="m-b-0 m-r-30 p-t-6">Betfair Bet Check</mat-card-title>
-        </div>
-    </mat-card-header>
-    <mat-card-content class="b-t-1" style="height: 55vh;">
-        <table mat-table [dataSource]="displayData ? [displayData] : []">
-            <ng-container matColumnDef="internalBetId">
-                <th mat-header-cell *matHeaderCellDef> Internal Bet ID </th>
-                <td mat-cell *matCellDef="let element"> {{element.internalBetId}} </td>
-            </ng-container>
-            <ng-container matColumnDef="betId">
-                <th mat-header-cell *matHeaderCellDef> Bet ID </th>
-                <td mat-cell *matCellDef="let element"> {{element.betId}} </td>
-            </ng-container>
-            <ng-container matColumnDef="bf_account">
-                <th mat-header-cell *matHeaderCellDef> BF Account </th>
-                <td mat-cell *matCellDef="let element"> {{element.bf_account}} </td>
-            </ng-container>
-            <ng-container matColumnDef="marketId">
-                <th mat-header-cell *matHeaderCellDef> Market ID </th>
-                <td mat-cell *matCellDef="let element"> {{element.marketId}} </td>
-            </ng-container>
-            <ng-container matColumnDef="selectionId">
-                <th mat-header-cell *matHeaderCellDef> Selection ID </th>
-                <td mat-cell *matCellDef="let element"> {{element.selectionId}} </td>
-            </ng-container>
-            <ng-container matColumnDef="betting_type">
-                <th mat-header-cell *matHeaderCellDef> Betting Type </th>
-                <td mat-cell *matCellDef="let element"> {{element.betting_type}} </td>
-            </ng-container>
-            <ng-container matColumnDef="side">
-                <th mat-header-cell *matHeaderCellDef> Side </th>
-                <td mat-cell *matCellDef="let element"> {{element.side}} </td>
-            </ng-container>
-            <ng-container matColumnDef="marketStatus">
-                <th mat-header-cell *matHeaderCellDef> Market Status </th>
-                <td mat-cell *matCellDef="let element"> {{element.marketStatus}} </td>
-            </ng-container>
-            <ng-container matColumnDef="status">
-                <th mat-header-cell *matHeaderCellDef> Status </th>
-                <td mat-cell *matCellDef="let element"> {{element.status}} </td>
-            </ng-container>
-            <ng-container matColumnDef="settledDate">
-                <th mat-header-cell *matHeaderCellDef> Settled Date </th>
-                <td mat-cell *matCellDef="let element"> 
-                    {{ element.settledDate ? (element.settledDate | date: 'MMM d, y, H:mm') : 'N/A' }}  
-                </td>
-            </ng-container>
-            <ng-container matColumnDef="result">
-                <th mat-header-cell *matHeaderCellDef> Result </th>
-                <td mat-cell *matCellDef="let element"> {{element.result}} </td>
-            </ng-container>
-            <tr mat-header-row *matHeaderRowDef="['internalBetId','betId','bf_account', 'marketId', 'selectionId','betting_type' , 'side', 'marketStatus','status','settledDate', 'result' ]"></tr>
-            <tr mat-row *matRowDef="let row; columns: ['internalBetId','betId','bf_account','marketId', 'selectionId','betting_type','side',  'marketStatus','status','settledDate', 'result'];"></tr>
-        </table>
-        <div *ngIf="noDataFound" class="no-data-message" style="text-align: center; font-size: 1.2em; margin-top: 2rem;">No Matching Place Bet Found</div>
-        <div *ngIf="isLoadingResults" class="betkit-loading-shade">
+
+<div class="modal-header">
+    <h3>Betfair Bet Check </h3>
+    <mat-icon class="close-icon" (click)="close()">close</mat-icon>
+  </div>
+  
+  <hr class="horizontal-line" />
+  
+  <mat-dialog-content >
+    <div  style="height: 35vh;">
+        <div *ngIf="displayData; else noDataTemplate">
+       
+              <div class="content">
+                <div class="section">
+                  <div class="bet-field"><strong>Internal Bet ID:</strong> {{  displayData.internalBetId }}</div>        
+                  <div class="bet-field"><strong>Bet ID:</strong> {{ displayData.betId }}</div>
+                  <div class="bet-field"><strong>BF Account:</strong> {{ displayData.bf_account }}</div>
+                  <div class="bet-field"><strong>Market ID:</strong> {{ displayData.marketId }}</div>
+                  <div class="bet-field"><strong>Selection ID:</strong> {{ displayData.selectionId }}</div>
+                  <div class="bet-field"><strong>Selection Name:</strong> {{data.SELECTION_NAME}} </div>
+                </div>
+                <div class="divider"></div>
+                <div class="section">
+                  <div class="bet-field"><strong>Betting Type:</strong> {{ displayData.betting_type }}</div>
+                  <div class="bet-field"><strong>Side:</strong> {{ displayData.side }}</div>
+                  <div class="bet-field"><strong>Market Status:</strong> {{ displayData.marketStatus }}</div>
+                  <div class="bet-field"><strong>Status:</strong> {{ displayData.status }}</div>
+                  <div class="bet-field"><strong>Settled Date:</strong> 
+                    {{ displayData.settledDate ? (displayData.settledDate | date: 'MMM d, y, H:mm') : 'N/A' }}
+                  </div>
+                  <div class="bet-field"><strong>Result:</strong> {{ displayData.result }}</div>
+                </div>
+              </div>      
+          </div>
+          
+          <!-- No Data Template -->
+          <ng-template #noDataTemplate>
+            <div class="no-data-message">No Matching Place Bet Found</div>
+          </ng-template>
+          
+          <!-- Loading Spinner -->
+          <div *ngIf="isLoadingResults" class="betkit-loading-shade">
             <mat-spinner></mat-spinner>
-        </div>
-    </mat-card-content>
-</mat-card>
+          </div>
+
+                <div *ngIf="noDataFound" class="no-data-message" style="text-align: center; font-size: 1.2em; margin-top: 2rem;">No Matching Place Bet Found</div>
+                <div *ngIf="isLoadingResults" class="betkit-loading-shade">
+                    <mat-spinner></mat-spinner>
+                </div>
+    </div>
+ 
+  </mat-dialog-content>
