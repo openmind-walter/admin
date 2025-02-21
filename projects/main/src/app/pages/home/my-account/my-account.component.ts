@@ -3,7 +3,7 @@ import { MatButtonModule } from "@angular/material/button";
 import { AddressFormComponent } from "./components/address-form/address-form.component";
 import { ContactDetailsFormComponent } from "./components/contact-details-form/contact-details-form.component";
 import { AboutYouFormComponent } from "./components/about-you-form/about-you-form.component";
-import { PercentPipe } from "@angular/common";
+import {DatePipe, PercentPipe} from "@angular/common";
 
 import { MatProgressBarModule } from "@angular/material/progress-bar";
 import { TranslateModule } from "@ngx-translate/core";
@@ -28,6 +28,7 @@ import {ActivatedRoute} from "@angular/router";
     TranslateModule,
     MatIconModule,
     MatCard,
+    DatePipe,
   ],
   templateUrl: "./my-account.component.html",
   styleUrl: "./my-account.component.scss",

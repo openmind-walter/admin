@@ -45,7 +45,15 @@
               <h4>{{ "Date of Birth" | translate }}</h4>
             </td>
             <td>
-              <b>{{ myAccount?.DATEOFBIRTH }}</b>
+              <b>{{ myAccount?.DATEOFBIRTH | date }}</b>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <h4>{{ "Created Date" }}</h4>
+            </td>
+            <td>
+              <b>{{ myAccount?.CREATED_ON | date: "MMM d, y, H:mm"  }}</b>
             </td>
           </tr>
         </tbody>
