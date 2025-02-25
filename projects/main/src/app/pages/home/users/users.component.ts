@@ -140,6 +140,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
     this.refreshData();
     this.getParentUserDetail(id);
     this.getDownlineBalance();
+    this.getFunds();
   }
 
   checkAccountType(role:string) {
@@ -316,7 +317,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   getFunds() {
     let resp = this.apiService.send2ServerRelative(
-      `users/summary_report`
+      `users/summary_report/${this.userId}`
     );
     resp.subscribe((data) => {
       if (data.status == 'ok') {

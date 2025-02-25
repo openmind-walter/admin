@@ -33,13 +33,20 @@
           </div>
           }
 
-
         </div>
-
       </div>
     </div>
 
-  <div class="d-flex justify-content-center gap-30">
+  <div class="d-flex justify-content-end p-x-24">
+    <mat-card class="p-15 f-s-16">
+      <div class="d-flex gap-10">
+        <span>Available Balance:</span>
+        <span class="f-w-600"> {{ parentUser.BALANCE | number: "1.2-2"}}</span>
+      </div>
+    </mat-card>
+  </div>
+
+  <div class="d-flex justify-content-between flex-wrap p-x-24">
     @if (parentUser.ROLE_NAME != 'super_admin') {
       <div>
         <d-details title="Funds Received from Upline" [fund]="funds.FUNDS_FROM_PARENT" />
@@ -71,7 +78,7 @@
   </div>
 
     <mat-card-content>
-      <div class="betkit-container m-t-30">
+      <div class="betkit-container">
         @if(isLoadingResults || isRateLimitReached) {
         <div class="betkit-loading-shade">
           @if(isLoadingResults) {
