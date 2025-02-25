@@ -257,7 +257,10 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
     resp.subscribe((data) => {
       if (data.status == 'ok') {
         const excelData = this.prepareDataForExcel(data.result);
-        downloadJSONAsExcel(excelData, `${this.range.value.dateFrom}_${this.range.value.dateTo}`);
+        let dateFrom = this.datePipe.transform(this.range.value.dateFrom, "dd-MM-yyyy");
+        let dateTo = this.datePipe.transform(this.range.value.dateTo, "dd-MM-yyyy");
+
+        downloadJSONAsExcel(excelData, `${dateFrom}_${dateTo}`);
       }
 
     });
