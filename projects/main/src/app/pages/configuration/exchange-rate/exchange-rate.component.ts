@@ -309,7 +309,7 @@ export class ExchangeRateComponent implements AfterViewInit {
       exitAnimationDuration,
       data: {
         confirmation: true,
-        onDelete: () => this.deleteRate(row),
+        onAction: () => this.deleteRate(row),
       },
     });
 

@@ -1,29 +1,30 @@
 <mat-card class="cardWithShadow">
     <div class="p-24">
-      <div class="row justify-content-between">
+      <div class="row justify-content-between gap-10">
         <div class="col align-items-center">
 
           <div class="d-flex flex-wrap">
-            @for (parent of parents; track $index) {
-              <button mat-raised-button  [accessKey]="parent.ID" (click)="switchParent(parent.ID)" color="{{userId == parent.ID ? 'primary':''}}" style="border-radius: 0; padding: 25px">
-                <span class="d-block f-s-20 f-w-500">
-                  {{ parent.NAME }}
-                </span>
-                <span class="">
-               {{parent.CURRENCY_SYMBOL}}{{parent.BALANCE | number: "1.2-2"}}
-            </span>
-              </button>
+            @if (uData.ID == parentUser.ID) {
+
+            } @else {
+              @for (parent of parents; track $index) {
+                <a class="text-underline nav" [accessKey]="parent.ID" (click)="switchParent(parent.ID)">
+                  <span>{{ parent.NAME }}</span>
+                </a>
+                <mat-icon *ngIf="!isLastIndex($index)">keyboard_double_arrow_right</mat-icon>
+              }
             }
+
           </div>
 
         </div>
 
-        <div class="d-flex text-right">
-          <div class="m-r-8">
-            <mat-form-field appearance="outline" color="primary" class="hide-hint small">
-              <input matInput placeholder="Search here" [formControl]="searchParam" />
-            </mat-form-field>
-          </div>
+        <div class="d-flex text-right p-x-24">
+<!--          <div class="m-r-8">-->
+<!--            <mat-form-field appearance="outline" color="primary" class="hide-hint small">-->
+<!--              <input matInput placeholder="Search here" [formControl]="searchParam" />-->
+<!--            </mat-form-field>-->
+<!--          </div>-->
 
           @if (canAddNewUser) {
             <div class="">
@@ -115,9 +116,14 @@
                 Username
               </th>
               <td mat-cell *matCellDef="let row" >
-                <a [routerLink]="['/home/users']" (click)="reload(row.ID, row.ROLE_NAME)">
-                  <span> {{row.NAME }}</span>
-                </a>
+                @if (row.ROLE_NAME != 'sub_account') {
+                  <a [routerLink]="['/home/users']" (click)="reload(row.ID, row.ROLE_NAME)">
+                    <span> {{row.NAME }}</span>
+                  </a>
+                } @else {
+                  {{row.NAME }}
+                }
+
               </td>
             </ng-container>
 
@@ -210,16 +216,21 @@
               <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
                 Deposit/Withdraw
               </th>
-              <td mat-cell *matCellDef="let row" [formGroup]="transferFG">
+              <td mat-cell *matCellDef="let row" [formGroup]="transferFG" class="">
                 @if (selectedTab.value == 'active') {
 
-                    <mat-button-toggle-group class="m-r-8"
-                    (change)="setSelectedRow(row.ID)"
-                    formControlName="type"
-                  >
-                    <mat-button-toggle value="deposit" [disabled]="!row.IS_ACTIVE">D</mat-button-toggle>
-                    <mat-button-toggle  value="Withdraw" [disabled]="!row.IS_ACTIVE">W</mat-button-toggle>
-                    </mat-button-toggle-group>
+<!--                    <mat-button-toggle-group class="m-r-8"-->
+<!--                    (change)="setSelectedRow(row.ID)"-->
+<!--                    formControlName="type"-->
+<!--                  >-->
+<!--                    <mat-button-toggle value="deposit" [disabled]="!row.IS_ACTIVE">D</mat-button-toggle>-->
+<!--                    <mat-button-toggle  value="Withdraw" [disabled]="!row.IS_ACTIVE">W</mat-button-toggle>-->
+<!--                    </mat-button-toggle-group>-->
+
+                  <div class="d-flex flex-wrap gap-10">
+                    <button mat-flat-button color="primary" class="btn-mini" (click)="openDialog(row, 'Deposit', false, '0', '0')">Deposit</button>
+                    <button mat-flat-button color="primary" class="btn-mini" (click)="openDialog(row, 'Withdraw', false, '0', '0')">Withdraw</button>
+                  </div>
 
                   @if (selectedRow == row.ID) {
                       <form class="justify-content-center m-t-8 ">
@@ -235,7 +246,7 @@
                             <input matInput type="password" placeholder="password" formControlName="password" (mouseenter)="clear()" required=""/>
                         </mat-form-field>
                          <div class="f-s-14 d-flex">
-                            <button mat-icon-button class="d-flex align-items-center justify-content-center m-r-15 " (click)="transfer(row.WALLET_ID)">
+                            <button mat-icon-button class="d-flex align-items-center justify-content-center m-r-15 ">
                               <i-tabler name="check" class="icon-18 d-flex align-items-center"></i-tabler>
                             </button>
                             <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="cancel()">
@@ -257,54 +268,55 @@
               </td>
             </ng-container>
 
-            <ng-container matColumnDef="action">
+            <ng-container matColumnDef="action" >
               <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
                 Action
               </th>
-              <td mat-cell *matCellDef="let row">
-                <div class="f-s-14 d-flex flex-wrap">
+              <td mat-cell *matCellDef="let row" class="custom-cell-width">
+                <div class="f-s-14 d-flex flex-wrap gap-8">
                   @if (!row.IS_HIDDEN) {
 
                     @if(row.ROLE_NAME == 'sub_account' && uData.ROLE == 'master') {
-                      <button mat-icon-button class="f-s-14" [routerLink]="['/home/edit-user', row.ID]" [queryParams]="{ name: row.NAME }" matTooltip="Edit">
+                      <button mat-flat-button color="primary" class="f-s-14 btn-mini" [routerLink]="['/home/edit-user', row.ID]" [queryParams]="{ name: row.NAME }" matTooltip="Edit">
                          E
                       </button>
                     }
 
-                  <button mat-icon-button class="f-s-14" (click)="onCheckBoxClick(row.ID, row.IS_ACTIVE)" matTooltip="{{row.IS_ACTIVE ? 'Suspend' : 'Activate'}}">
+                  <button mat-flat-button color="warn" class="f-s-14 btn-mini" (click)="onCheckBoxClick(row.ID, row.IS_ACTIVE)" matTooltip="{{row.IS_ACTIVE ? 'Suspend' : 'Activate'}}">
                     <span >{{row.IS_ACTIVE ? 'S' : 'A'}}</span>
                   </button>
 
                     @if (row.IS_ACTIVE) {
-                      <button mat-icon-button class="f-s-14" [routerLink]="['/home/change-password', row.ID]" [queryParams]="{ name: row.NAME }" matTooltip="Reset Password">
+                      <button mat-flat-button color="primary" class="f-s-14 btn-mini" [routerLink]="['/home/change-password', row.ID]" [queryParams]="{ name: row.NAME }" matTooltip="Reset Password">
                         P
                       </button>
                     }
 
-                    <button mat-icon-button class="f-s-14" [routerLink]="['/home/my-account']" [queryParams]="{ID: row.ID, name: row.NAME }" matTooltip="Profile">
+                    <button mat-flat-button color="primary" class="f-s-14 btn-mini" [routerLink]="['/home/my-account']" [queryParams]="{ID: row.ID, name: row.NAME }" matTooltip="Profile">
                       PR
                     </button>
 
-                    <button mat-icon-button class="f-s-14" [routerLink]="['/home/account-statement']" [queryParams]="{ id: row.ID, parent_role: parentUser.ROLE_NAME}" matTooltip="Account Statement">
+                    <button mat-flat-button color="primary" class="f-s-14 btn-mini" [routerLink]="['/home/account-statement']" [queryParams]="{ id: row.ID, parent_role: parentUser.ROLE_NAME}" matTooltip="Account Statement">
                       AS
                     </button>
 
                     @if(accountType == 'Sub Accounts' ) {
-                    <button   mat-icon-button class="f-s-14" (click)="navigateToNavigationConfig(row.ID, row.NAME)" matTooltip="Navigation Config">
-                      <span >NC </span>
+                    <button  mat-flat-button color="primary" class="f-s-14 btn-mini" (click)="navigateToNavigationConfig(row.ID, row.NAME)" matTooltip="Navigation Config">
+                      <span >N</span>
                     </button>
+<!--                      <button mat-flat-button color="primary" class="f-s-14 btn-mini" (click)="navigateToCommissionConfig(row.ID, row.NAME)" matTooltip="Commission Management">-->
+<!--                        <span >CM </span>-->
+<!--                      </button>-->
                   }
 
-                    <button mat-icon-button class="f-s-14" (click)="blockUnblock(row.ID, row.IS_BLOCKED)" matTooltip="{{row.IS_BLOCKED ? 'Unblock' : 'Block'}}">
+                    <button mat-flat-button color="primary" class="f-s-14 btn-mini" (click)="blockUnblock(row.ID, row.IS_BLOCKED)" matTooltip="{{row.IS_BLOCKED ? 'Unblock' : 'Block'}}">
                       <span >{{row.IS_BLOCKED ? 'UB' : 'B'}}</span>
                     </button>
-
-
 
                   }
 
                   @if (!row.IS_ACTIVE) {
-                    <button mat-icon-button class="f-s-14" (click)="hideAccount(row.ID, row.IS_HIDDEN)" matTooltip="{{row.IS_HIDDEN ? 'Unhide' : 'Hide'}}">
+                    <button mat-flat-button color="primary" class="f-s-14 btn-mini" (click)="hideAccount(row.ID, row.IS_HIDDEN)" matTooltip="{{row.IS_HIDDEN ? 'Unhide' : 'Hide'}}">
                       <span >{{row.IS_HIDDEN ? 'U' : 'H'}}</span>
                     </button>
                   }

@@ -43,7 +43,7 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
   itemsPerPage = 10;
   isLoadingResults = true;
   isRateLimitReached = false;
-  selectedInterval = new FormControl('24');
+  selectedInterval = new FormControl('23');
   userId: any;
   parentUser = {ID: '', NAME: '', BALANCE: 0, CURRENCY_SYMBOL: '', WALLET_ID: 0};
   parentRole: any;
@@ -241,8 +241,27 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
   }
 
   handleDownload() {
-    const excelData = this.prepareDataForExcel(this.data);
-    downloadJSONAsExcel(excelData, "account statement report");
+    let user = this.userId? this.userId : this.parentUser?.ID;
+    let ep = `${this.requestEP}/${user}/0/10000/bet_id/desc`; //Create separate end point for download of all the data
+    let body = {
+      FROM_DATE: this.range.value.dateFrom,
+      TO_DATE: this.range.value.dateTo,
+      WALLET_ID: this.parentUser?.WALLET_ID
+    }
+
+    let resp = this.apiService.send2ServerRelative(
+      ep,
+      true,
+      body
+    );
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+        const excelData = this.prepareDataForExcel(data.result);
+        downloadJSONAsExcel(excelData, `${this.range.value.dateFrom}_${this.range.value.dateTo}`);
+      }
+
+    });
+
   }
 
 }

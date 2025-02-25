@@ -23,7 +23,7 @@ import {
   MAT_DIALOG_DATA,
 } from '@angular/material/dialog';
 import { ConfirmationDialogComponent } from '../../dialog/confirmation-dialog.component';
-import {DecimalPipe} from "@angular/common";
+import {DecimalPipe, NgIf} from "@angular/common";
 import { pageSizeOptions } from '../../../../../../shared/src/lib/utils/common';
 import {DetailsComponent} from "../dashboard/details/details.component";
 
@@ -45,7 +45,8 @@ import {DetailsComponent} from "../dashboard/details/details.component";
     TablerIconsModule,
     RouterLink,
     DecimalPipe,
-    DetailsComponent
+    DetailsComponent,
+    NgIf
   ],
 
   providers: [ApiService],
@@ -64,7 +65,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
   selectedTab= new FormControl('active');
   selectedParent = new FormControl('');
   parents: User[] = [];
-  parentUser: ParentUser = {ROLE_NAME: '', CURRENCY_SYMBOL: '', BALANCE: 0, WALLET_ID: 0}
+  parentUser: ParentUser = { ID: '',ROLE_NAME: '', CURRENCY_SYMBOL: '', BALANCE: 0, WALLET_ID: 0 }
   canAddNewUser = true;
   isSearchResult = false;
   searchParam = new FormControl('');
@@ -239,6 +240,9 @@ export class UsersComponent implements OnInit, AfterViewInit {
     this.isActiveUsers = true;
 
   }
+  isLastIndex(index: number): boolean {
+    return index === this.parents.length - 1;
+  }
 
   setSelectedRow(userId: string) {
     this.selectedRow = userId;
@@ -356,19 +360,24 @@ export class UsersComponent implements OnInit, AfterViewInit {
     });
   }
 
+
   openDialog(
-    username: string,
+    row: User,
+    title: string,
     confirmation: boolean,
     enterAnimationDuration: string,
     exitAnimationDuration: string
   ): void {
+    // this.setSelectedRow(row.ID);
     const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
       width: '450px',
       enterAnimationDuration,
       exitAnimationDuration,
       data: {
         confirmation: confirmation,
-        onDelete: () => this.deleteAccount(username),
+        title: title,
+        description: '',
+        onAction: (amount: number, description: string, password: any) => this.transfer(row.WALLET_ID, title.toLowerCase(), amount, description,password),
       },
     });
 
@@ -376,6 +385,27 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
     });
   }
+
+  // openDialog(
+  //   username: string,
+  //   confirmation: boolean,
+  //   enterAnimationDuration: string,
+  //   exitAnimationDuration: string
+  // ): void {
+  //   const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+  //     width: '450px',
+  //     enterAnimationDuration,
+  //     exitAnimationDuration,
+  //     data: {
+  //       confirmation: confirmation,
+  //       onAction: () => this.deleteAccount(username),
+  //     },
+  //   });
+  //
+  //   dialogRef.afterClosed().subscribe((result) => {
+  //
+  //   });
+  // }
 
   onCheckBoxClick(userId: string, active: boolean) {
     let body = {
@@ -430,18 +460,17 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   }
 
-  transfer(walletId: number) {
-    if(this.transferFG.valid) {
-      let formValues = this.transferFG.value;
-      let from = formValues.type == 'deposit' ? this.parentUser.WALLET_ID : walletId;
-      let to = formValues.type == 'deposit' ? walletId : this.parentUser.WALLET_ID;
+  transfer(walletId: number, type: string, amount: number, description: string, password: any ) {
+    if(amount > 0 && password) {
+      let from = type == 'deposit' ? this.parentUser.WALLET_ID : walletId;
+      let to = type == 'deposit' ? walletId : this.parentUser.WALLET_ID;
         let body = {
             SOURCE_WALLET_ID: from,
             DESTINATION_WALLET_ID: to,
-            AMOUNT: formValues.amount,
+            AMOUNT: amount,
             IS_SELF_TRANSFER: false,
-            DESCRIPTION: formValues.description,
-            PASSWORD: formValues.password
+            DESCRIPTION: description,
+            PASSWORD: password
         }
 
         let resp = this.apiService.send2ServerRelative(
@@ -530,6 +559,7 @@ export interface Fund {
 }
 
 export interface ParentUser {
+  ID: string,
   BALANCE: number,
   CURRENCY_SYMBOL: string,
   ROLE_NAME: string,
