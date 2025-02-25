@@ -39,30 +39,35 @@
       </div>
     </div>
 
-  <div class="d-flex justify-content-center gap-16">
-    <div>
-      <d-details title="Downline Balance:" [fund]="downLineData.TOTAL_BALANCE" [currency]="parentUser.CURRENCY_SYMBOL"></d-details>
-    </div>
-
-    <div>
-      <d-details title="Total Exposure:" [fund]="downLineData.TOTAL_EXPOSURE" [currency]="parentUser.CURRENCY_SYMBOL"></d-details>
-    </div>
-  </div>
-
-  <div class="d-flex justify-content-center gap-16">
+  <div class="d-flex justify-content-center gap-30">
     @if (parentUser.ROLE_NAME != 'super_admin') {
-    <div>
-      <d-details title="Credit Received from {{title}}" [currency]="parentUser.CURRENCY_SYMBOL" [fund]="funds.FUNDS_FROM_PARENT" />
-    </div>
+      <div>
+        <d-details title="Funds Received from Upline" [fund]="funds.FUNDS_FROM_PARENT" />
+      </div>
     }
     <div>
-      <d-details title="Total Amount distributed to {{titleOne}}" [currency]="parentUser.CURRENCY_SYMBOL" [fund]="funds.FUNDS_TO_CHILDREN" />
+      <d-details title="Funds distributed to Downline" [fund]="funds.FUNDS_TO_CHILDREN" />
     </div>
 
     <div>
-      <d-details title="Available Funds:" [fund]="parentUser.BALANCE" [currency]="parentUser.CURRENCY_SYMBOL"></d-details>
+      <d-details title="Downline Betting P/L" [fund]="downLineData.TOTAL_BETTING_PNL" />
     </div>
 
+    <div>
+      <d-details title="Total Downline Withdrawal" [fund]="-downLineData.TOTAL_WITHDRAWAL"></d-details>
+    </div>
+
+    <div>
+      <d-details title="Total Downline Balance" [fund]="downLineData.TOTAL_BALANCE"></d-details>
+    </div>
+
+    <div>
+      <d-details title="Downline Exposure" [fund]="downLineData.TOTAL_EXPOSURE"></d-details>
+    </div>
+
+    <div>
+      <d-details title="Downline Available Balance" [fund]="getBalance(downLineData.TOTAL_BALANCE, downLineData.TOTAL_EXPOSURE)"></d-details>
+    </div>
   </div>
 
     <mat-card-content>
@@ -100,7 +105,7 @@
 
             <ng-container matColumnDef="name">
               <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
-                Name
+                Username
               </th>
               <td mat-cell *matCellDef="let row" >
                 <a [routerLink]="['/home/users']" (click)="reload(row.ID, row.ROLE_NAME)">
@@ -109,12 +114,40 @@
               </td>
             </ng-container>
 
-            <ng-container matColumnDef="credit_balance">
+            <ng-container matColumnDef="role_name">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+                Type
+              </th>
+              <td mat-cell *matCellDef="let row" >
+                <span> {{row.ROLE_NAME }}</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="credit_deposit">
               <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
-                Credit Balance
+                Credit Deposit
               </th>
               <td mat-cell *matCellDef="let row" class="th-right">
-                {{ row.CREDIT_BALANCE | number: "1.2-2"}} {{ row.CURRENCY }}
+                {{ 0 }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="cash_deposit">
+              <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
+                Cash Deposit
+              </th>
+              <td mat-cell *matCellDef="let row" class="th-right">
+                {{ row.CASH_DEPOSIT | number: "1.2-2"}}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="total_deposit">
+              <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
+                Total Deposit
+              </th>
+              <td mat-cell *matCellDef="let row" class="th-right">
+<!--                Add Credit and Cash deposit when Credit deposit is available-->
+                {{ row.CASH_DEPOSIT | number: "1.2-2"}}
               </td>
             </ng-container>
 
@@ -123,7 +156,19 @@
                 P/L
               </th>
               <td mat-cell *matCellDef="let row" class="th-right">
-                {{ row.BETTING_PNL  | number: "1.2-2" }} {{ row.CURRENCY }}
+                <span style="{{row.BETTING_PNL >= 0 ? '' : ''}}">
+                  {{ row.BETTING_PNL  | number: "1.2-2" }}
+                </span>
+
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="withdrawal">
+              <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
+                Withdrawal
+              </th>
+              <td mat-cell *matCellDef="let row" class="th-right">
+                {{-row.WITHDRAWAL | number: "1.2-2"}}
               </td>
             </ng-container>
 
@@ -132,7 +177,7 @@
                 Balance
               </th>
               <td mat-cell *matCellDef="let row" class="th-right">
-                {{ row.BALANCE | number: "1.2-2" }} {{ row.CURRENCY }}
+                {{ row.BALANCE | number: "1.2-2" }}
               </td>
             </ng-container>
 
@@ -141,7 +186,7 @@
                 Exposure
               </th>
               <td mat-cell *matCellDef="let row" class="th-right">
-                {{ row.EXPOSURE | number: "1.2-2" }} {{ row.CURRENCY }}
+                {{ row.EXPOSURE | number: "1.2-2" }}
               </td>
             </ng-container>
 
@@ -150,7 +195,7 @@
                 Available Balance
               </th>
               <td mat-cell *matCellDef="let row" class="th-right">
-                {{ geBalance(row) | number: "1.2-2" }} {{ row.CURRENCY }}
+                {{ getBalance(row.BALANCE, row.EXPOSURE) | number: "1.2-2" }}
               </td>
             </ng-container>
 

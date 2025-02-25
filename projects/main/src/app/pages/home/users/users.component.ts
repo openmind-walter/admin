@@ -55,7 +55,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   requestEP = 'users';
   walletEP = 'wallet';
-  displayedColumns: string[] = ['name','credit_balance', 'betting_pnl', 'balance','exposure','available_balance','deposit', 'action'];
+  displayedColumns: string[] = ['name','role_name','credit_deposit','cash_deposit', 'total_deposit','withdrawal', 'betting_pnl', 'balance','exposure','available_balance','deposit', 'action'];
   data: User[] = [];
   hiddenData: User[] = [];
   uData: any;
@@ -69,7 +69,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
   isSearchResult = false;
   searchParam = new FormControl('');
   isActiveUsers = true;
-  downLineData = {TOTAL_BALANCE: 0, TOTAL_EXPOSURE: 0};
+  downLineData = {TOTAL_BALANCE: 0, TOTAL_EXPOSURE: 0, TOTAL_BETTING_PNL: 0 , TOTAL_WITHDRAWAL: 0};
   funds: Fund = {FUNDS_TO_CHILDREN: 0, FUNDS_FROM_CHILDREN: 0, FUNDS_FROM_PARENT: 0, FUNDS_TO_PARENT: 0};
   title ='';
   titleOne ='';
@@ -476,9 +476,8 @@ export class UsersComponent implements OnInit, AfterViewInit {
   getRowColor(row: { IS_ACTIVE: any; }) {
     return row.IS_ACTIVE ? '' : 'bg-warn';
   }
-  geBalance(row: User) {
-    let exposure = Number(row.ROLE_NAME == 'sub_account'? row.WALLET_EXPOSURE : row.EXPOSURE )
-    return Number(row.BALANCE) - Math.abs(exposure);
+  getBalance(balance: number, exposure: number) {
+    return Number(balance) - Math.abs(exposure);
 
   }
 
@@ -516,6 +515,8 @@ export interface User {
   IS_BLOCKED: boolean,
   BETTING_PNL: number,
   CREDIT_BALANCE: number,
+  CASH_DEPOSIT: number,
+  WITHDRAWAL: number,
 
 }
 
