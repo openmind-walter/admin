@@ -36,6 +36,7 @@ import { AuditLogComponent } from "./audit-log/audit-log.component";
 import { DashboardComponent } from "./dashboard/dashboard.component";
 import { ServicesConfigComponent } from "./service-config/services-config.component";
 import { NavigationConfigComponent } from "./naviagation-config/navigation-config.component";
+import { BmFancyConfigComponent } from "./bm-fancy-config/bm-fancy-config.component";
 
 
 
@@ -187,9 +188,11 @@ export const HomeRoutes: Routes = [
       {
         path: 'navigation-config',
         component: NavigationConfigComponent
+      },
+      {
+        path: 'bm-fancy-config',
+        component: BmFancyConfigComponent
       }
-
-
     ]
   }
 

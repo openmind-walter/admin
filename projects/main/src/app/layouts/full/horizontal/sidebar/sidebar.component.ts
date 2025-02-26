@@ -53,6 +53,8 @@ export class AppHorizontalSidebarComponent implements OnInit {
     let item = navItems.filter(item => item.displayName == 'Users' || item.displayName == 'Dynamic Data' || item.displayName=='Navigation Config')
     items = [...items, ...item];
 
+  
+
     // if (this.featureFlagService.getFeature('enableDashboard')) {
     //   let item = navItems.filter(item => item.displayName == 'Dashboard')
     //   items = [...items, ...item]
@@ -126,6 +128,11 @@ export class AppHorizontalSidebarComponent implements OnInit {
         items = [...items, ...item]
       }
 
+      items = [...items, ...item];
+    }
+
+    if (role == 'super_admin' || role == 'admin') {
+      let item = navItems.filter(item => item.displayName == 'BM Fancy Config')
       items = [...items, ...item];
     }
 
