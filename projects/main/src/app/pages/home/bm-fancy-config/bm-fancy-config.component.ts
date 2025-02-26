@@ -4,6 +4,7 @@ import { MaterialModule } from '../../../material.module';
 import { CommonModule } from '@angular/common';
 import { MatCard, MatCardHeader, MatCardContent, MatCardTitle } from '@angular/material/card';
 import { ReactiveFormsModule, FormGroup, FormControl } from '@angular/forms';
+import { config } from 'rxjs';
 
 
 @Component({
@@ -17,7 +18,7 @@ import { ReactiveFormsModule, FormGroup, FormControl } from '@angular/forms';
     MatCardTitle,
     MaterialModule,
     CommonModule,
-    ReactiveFormsModule 
+    ReactiveFormsModule
   ],
   styles: [`
     .form-container {
@@ -75,8 +76,8 @@ export class BmFancyConfigComponent implements OnInit {
           if (data.status == 'ok' && data.result?.length > 0) {
             const conig = data.result[0] as BMFancyConfig;
             this.bmFancyConfigForm.patchValue({
-              minBetSize: conig.MIN_BET_SIZE,
-              maxBetSize: conig.MAX_BET_SIZE
+              minBetSize:  parseFloat(conig.MIN_BET_SIZE),
+              maxBetSize:  parseFloat(conig.MAX_BET_SIZE)
             });
             this.bmFancyconfig = conig;
           }
@@ -106,7 +107,7 @@ export class BmFancyConfigComponent implements OnInit {
         .subscribe((data) => {
           if (data.status == 'ok') {
             console.log('Config updated successfully:', data);
-       
+
             this.bmFancyConfigForm.reset();
             this.fetchInitialData();
           }
@@ -122,11 +123,14 @@ export class BmFancyConfigComponent implements OnInit {
     const minBetSize = this.bmFancyConfigForm.get('minBetSize')?.value;
     const maxBetSize = this.bmFancyConfigForm.get('maxBetSize')?.value;
 
-    return !this.isFormChanged() ||  this.isLoadingResults ||
+    return !this.isFormChanged() || this.isLoadingResults ||
       !minBetSize || !maxBetSize || minBetSize > maxBetSize;
   }
 
-
+  get formattedMaxBetSize(): string {
+    const maxBetSize = Number(this.bmFancyconfig.MAX_BET_SIZE);
+    return maxBetSize % 1 === 0 ? maxBetSize.toString() : maxBetSize.toFixed(2);
+  }
 
 }
 
