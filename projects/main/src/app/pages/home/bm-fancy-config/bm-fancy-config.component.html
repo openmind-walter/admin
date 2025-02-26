@@ -1,0 +1,39 @@
+<mat-card class="cardWithShadow theme-card">
+  <mat-card-header>
+      <mat-card-title class="header-row">
+      <div> Bookmaker Fancy Configuration </div>
+    
+      </mat-card-title>
+
+  </mat-card-header>
+
+  <mat-card-content class="b-t-1 p-y-24">
+    <div class="form-container">
+    <form [formGroup]="bmFancyConfigForm" (ngSubmit)="onSubmit()" >
+      <div class="form-group">
+        <mat-form-field appearance="fill">
+          <mat-label>Minimum Bet Size</mat-label>
+          <input matInput formControlName="minBetSize" type="number" [disabled]="isLoadingResults">
+        </mat-form-field>
+      </div>
+
+      <div class="form-group">
+        <mat-form-field appearance="fill">
+          <mat-label>Maximum Bet Size</mat-label>
+          <input matInput formControlName="maxBetSize" type="number" [disabled]="isLoadingResults">
+        </mat-form-field>
+      </div>
+
+      <button mat-raised-button color="primary" type="submit" [disabled]="isSaveButtonDisabled()">Save</button>
+    </form>
+
+    </div>
+
+
+    @if(isLoadingResults ) {
+    <div class="betkit-loading-shade">
+      <mat-spinner></mat-spinner>
+    </div>
+    }
+  </mat-card-content>
+</mat-card>

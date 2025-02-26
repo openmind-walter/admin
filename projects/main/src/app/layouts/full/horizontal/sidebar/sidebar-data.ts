@@ -121,7 +121,13 @@ export const navItems: NavItem[] = [
     iconName: '',
     route: 'home/navigation-config',
   }
+  ,
+  {
+    displayName: 'BM Fancy Config',
+    iconName: '',
+    route: 'home/bm-fancy-config',
+  }
 ];
 
 
-// 
+
