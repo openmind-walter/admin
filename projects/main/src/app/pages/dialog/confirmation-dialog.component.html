@@ -5,31 +5,69 @@
 </div>
 <div mat-dialog-actions class="p-24 p-t-0">
   <button mat-stroked-button color="warn" mat-dialog-close>No</button>
-  <button mat-flat-button color="primary" mat-dialog-close cdkFocusInitial (click)="data.onDelete()">
+  <button mat-flat-button color="primary" mat-dialog-close cdkFocusInitial (click)="data.onAction()">
     Yes
   </button>
 </div>
 } @else {
-  <h5 mat-dialog-title class="mat-subtitle-1">User Hierarchy</h5>
- <div mat-dialog-content class="mat-subtitle-2 lh-16">
-  <div>
-    <mat-list #userDetails>
-      @for (user of data.user.HIERARCHY; track user) {
-        <mat-list-item>
-          <div class="row justify-content-between">
-            <div class="col-4">
-              {{user.NAME}}
-            </div>
-            <div class="text-right col-8 ">
-              {{user.ROLE}}
-            </div>
-          </div>
-          
-        </mat-list-item>
-      }
-    </mat-list>
+  <div class="text-center p-15">
+    <h5 mat-dialog-title>{{ data.title }} Funds</h5>
+    <div mat-dialog-content class="mat-subtitle-2 lh-16">
+      <mat-button-toggle-group
+        class=""
+        name="favoriteColor"
+        aria-label="Favorite Color"
+        (change)="setType($event)"
+        [value]="selectedValue"
+        [hideSingleSelectionIndicator]="hideSingleSelectionIndicator()"
+      >
+        <mat-button-toggle value="credit">Credit</mat-button-toggle>
+        <mat-button-toggle value="cash" class="text-right">Cash</mat-button-toggle>
+      </mat-button-toggle-group>
+
+    </div>
+
+    <div>
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Amount</mat-label>
+        <input type="number" matInput placeholder="" [formControl]="amount" required>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Description</mat-label>
+        <input type="text" matInput placeholder="" [formControl]="description" >
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-label>Password</mat-label>
+        <input type="password" matInput placeholder="" [formControl]="password" required>
+      </mat-form-field>
+
+    </div>
+    <div>
+      <span class="d-flex gap-10 justify-content-center">
+      <button mat-flat-button color="primary" mat-dialog-close cdkFocusInitial (click)="data.onAction(amount.value, description.value, password.value)">Confirm</button>
+       <button mat-flat-button  color="warn" mat-dialog-close>Close</button>
+      </span>
+
+    </div>
   </div>
- </div>
-  
+
 }
+
+<!--For commission and risk-->
+<!--<h5 mat-dialog-title class="mat-subtitle-1 text-center">{{ data.title }}</h5>-->
+<!--<div mat-dialog-content class="mat-subtitle-2 lh-16">-->
+<!--  <mat-form-field appearance="outline">-->
+<!--    <mat-label>{{data.type}}</mat-label>-->
+<!--    <input type="number" matInput placeholder="{{data.type}}" [formControl]="amount">-->
+<!--    <mat-icon matSuffix>percentage</mat-icon>-->
+<!--  </mat-form-field>-->
+<!--</div>-->
+<!--<div mat-dialog-actions class="p-24 p-t-0">-->
+<!--  <button mat-stroked-button color="warn" mat-dialog-close>Close</button>-->
+<!--  <button mat-flat-button color="primary" mat-dialog-close cdkFocusInitial (click)="data.onAction(amount.value)">-->
+<!--    Ok-->
+<!--  </button>-->
+<!--</div>-->
 
