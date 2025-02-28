@@ -128,17 +128,8 @@ export class RiskComponent implements OnInit {
       );
 
       resp.subscribe((data) => {
-        if (data.status == 'ok' && data.result.length > 0) {
-            this.riskHierarchy = data.result;
-            data.result.shift(); // The first hierarchy is super admin which will not be added under max external risk.
-            if(data.result.length) {
-              let total = data.result.reduce((sum:number, risk:any) => sum + Number(risk.RATE), 0);
-              this.totalRisk = total;
-            }
-            this.maxAllowedRisk = sport.MAX_EXTERNAL_RISK - this.totalRisk;
-
-        } else {
-           this.maxAllowedRisk = sport.MAX_EXTERNAL_RISK;
+        if (data.status == 'ok') {
+          this.maxAllowedRisk = data.result[0]['GET_MAX_ALLOWED_RISK'];
         }
       })
     }
