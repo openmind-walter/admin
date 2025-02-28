@@ -1,7 +1,7 @@
-<mat-card class="cardWithShadow">
-  <div class="p-24">
-    <div class="row justify-content-between">
-      <div class="col-4 align-items-center">
+<div class="">
+
+    <div class="row justify-content-between p-x-15">
+      <div class=" align-items-center">
         <mat-card-title>Betfair Accounts</mat-card-title>
       </div>
 
@@ -14,16 +14,16 @@
 
 
         <div class="">
-          <button mat-flat-button class="fetch-button" color="primary" [routerLink]="['/configuration/add-account']" disabled={{!canCreateAccount}}>
+          <button mat-flat-button class="" color="primary" [routerLink]="['/configuration/add-account']" disabled={{!canCreateAccount}}>
             Create New
           </button>
         </div>
       </div>
 
     </div>
-  </div>
+
   <mat-card-content>
-    <div class="betkit-container m-t-30">
+    <div class="betkit-container">
       @if(isLoadingResults || isRateLimitReached) {
       <div class="betkit-loading-shade">
         @if(isLoadingResults) {
@@ -166,4 +166,4 @@
       </div>
     </div>
   </mat-card-content>
-</mat-card>
+</div>

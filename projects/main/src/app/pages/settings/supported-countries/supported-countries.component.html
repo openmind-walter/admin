@@ -1,5 +1,5 @@
-<mat-card class="cardWithShadow">
-  <div class="p-24">
+<div class="">
+  <div class="">
     <div class="row justify-content-between">
       <div class="col-4 align-items-center">
         <mat-card-title>Supported Countries</mat-card-title>
@@ -27,8 +27,8 @@
             </mat-form-field>
           </div>
 
-          <div class="m-2">
-            <button mat-flat-button class="fetch-button" color="primary" (click)="create()" [disabled]="countryFg.get('code')?.errors?.['invalidCountryCode'] || countryFg.get('code')?.errors?.['required'] || countryFg.get('name')?.errors?.['required'] ">
+          <div class="m-r-8">
+            <button mat-flat-button class="" color="primary" (click)="create()" [disabled]="countryFg.get('code')?.errors?.['invalidCountryCode'] || countryFg.get('code')?.errors?.['required'] || countryFg.get('name')?.errors?.['required'] ">
               Create
             </button>
           </div>
@@ -39,7 +39,7 @@
     </div>
   </div>
   <mat-card-content>
-    <div class="betkit-container m-t-30">
+    <div class="betkit-container">
       @if(isLoadingResults || isRateLimitReached) {
         <div class="betkit-loading-shade">
           @if(isLoadingResults) {
@@ -97,4 +97,4 @@
       </div>
     </div>
   </mat-card-content>
-</mat-card>
+</div>

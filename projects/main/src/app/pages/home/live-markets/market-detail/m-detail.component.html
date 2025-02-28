@@ -1,11 +1,11 @@
 
 <div class="betkit-table-container responsive-table">
-  <mat-button-toggle-group (change)="switchTab()" [formControl]="selectedTab">
+  <mat-button-toggle-group (change)="switchTab()" [formControl]="selectedTab" >
   <mat-button-toggle value="selection">By Selection</mat-button-toggle>
   <mat-button-toggle value="account">By Account</mat-button-toggle>
 </mat-button-toggle-group>
 
-    <div class="p-b-20" style="background-color: #2a3447;">
+    <div class="p-b-20 b-g-primary">
       <mat-card-title class="text-center align-items-center" style="color: white;">
         @if (selectedTab.value == 'account') {
           <span class="f-w-500">

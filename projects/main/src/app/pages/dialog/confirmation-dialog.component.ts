@@ -37,12 +37,20 @@ import {MatButtonToggleModule} from '@angular/material/button-toggle';
   export class ConfirmationDialogComponent {
   hideSingleSelectionIndicator = signal(true);
   selectedValue = 'cash';
+  isCredit= false;
     constructor(@Inject(MAT_DIALOG_DATA) public data: any, public dialogRef: MatDialogRef<ConfirmationDialogComponent>) {
     }
 
-  setType(event: any) {
-      this.selectedValue = event.value;
+  switchTab(value: string) {
+      if (value === 'credit') {
+        this.isCredit = true;
+        this.selectedValue = 'credit';
+      } else {
+        this.isCredit = false;
+        this.selectedValue = 'cash';
+      }
   }
+
     amount = new FormControl(Validators.required);
     description = new FormControl(this.data?.description ? this.data?.description : '');
     password = new FormControl(Validators.required);

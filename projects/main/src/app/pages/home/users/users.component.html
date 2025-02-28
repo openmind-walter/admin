@@ -1,9 +1,8 @@
-<mat-card class="cardWithShadow">
-    <div class="p-24">
+<div class="">
       <div class="row justify-content-between gap-10">
         <div class="col align-items-center">
 
-          <div class="d-flex flex-wrap">
+          <div class="d-flex flex-wrap p-b-15">
             @if (uData.ID == parentUser.ID) {
 
             } @else {
@@ -19,35 +18,26 @@
 
         </div>
 
-        <div class="d-flex text-right p-x-24">
+        <div class="d-flex text-right">
 <!--          <div class="m-r-8">-->
 <!--            <mat-form-field appearance="outline" color="primary" class="hide-hint small">-->
 <!--              <input matInput placeholder="Search here" [formControl]="searchParam" />-->
 <!--            </mat-form-field>-->
 <!--          </div>-->
 
-          @if (canAddNewUser) {
-            <div class="">
-            <button mat-flat-button class="fetch-button" color="primary" [routerLink]="['/home/add-user']">
-              Create New
-            </button>
-          </div>
-          }
-
-        </div>
       </div>
     </div>
 
-  <div class="d-flex justify-content-end p-x-24">
-    <mat-card class="p-15 f-s-16">
-      <div class="d-flex gap-10">
-        <span>Available Balance:</span>
-        <span class="f-w-600"> {{ parentUser.BALANCE | number: "1.2-2"}}</span>
-      </div>
-    </mat-card>
-  </div>
 
-  <div class="d-flex justify-content-between flex-wrap p-x-24">
+  @if (canAddNewUser) {
+  <div class="d-flex justify-content-end p-b-15">
+      <button mat-flat-button class="" color="primary" [routerLink]="['/home/add-user']">
+        Create New
+      </button>
+  </div>
+  }
+
+  <div class="d-flex justify-content-between flex-wrap">
     @if (parentUser.ROLE_NAME != 'super_admin') {
       <div>
         <d-details title="Funds Received from Upline" [fund]="funds.FUNDS_FROM_PARENT" />
@@ -94,17 +84,16 @@
         }
 
         <div class="d-flex flex-wrap">
-          <button mat-raised-button (click)="switchTab('active')" color="{{isActiveUsers? 'primary': ''}}"  style="border-radius: 0; padding: 25px">
+          <button mat-raised-button (click)="switchTab('active')" color="{{isActiveUsers? 'primary': ''}}" class="b-r-l ">
             <span class="d-block f-w-500">
               {{ accountType }}
             </span>
           </button>
-          <button mat-raised-button (click)="switchTab('hidden')" color="{{!isActiveUsers? 'primary': ''}}" style="border-radius: 0; padding: 25px">
+          <button mat-raised-button (click)="switchTab('hidden')" color="{{!isActiveUsers? 'primary': ''}}" class="b-r-r">
             <span class="d-block f-w-500">
               Hidden
             </span>
           </button>
-
         </div>
 
         <div class="betkit-table-container responsive-table">
@@ -117,7 +106,7 @@
               </th>
               <td mat-cell *matCellDef="let row" >
                 @if (row.ROLE_NAME != 'sub_account') {
-                  <a [routerLink]="['/home/users']" (click)="reload(row.ID, row.ROLE_NAME)">
+                  <a [routerLink]="['/home/users']" (click)="reload(row.ID, row.NAME, row.ROLE_NAME)">
                     <span> {{row.NAME }}</span>
                   </a>
                 } @else {
@@ -140,7 +129,7 @@
               <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
                 Credit Deposit
               </th>
-              <td mat-cell *matCellDef="let row" class="th-right">
+              <td mat-cell *matCellDef="let row" class="th-right text-g">
                 {{ 0 }}
               </td>
             </ng-container>
@@ -149,7 +138,7 @@
               <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
                 Cash Deposit
               </th>
-              <td mat-cell *matCellDef="let row" class="th-right">
+              <td mat-cell *matCellDef="let row" class="th-right text-g">
                 {{ row.CASH_DEPOSIT | number: "1.2-2"}}
               </td>
             </ng-container>
@@ -158,7 +147,7 @@
               <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
                 Total Deposit
               </th>
-              <td mat-cell *matCellDef="let row" class="th-right">
+              <td mat-cell *matCellDef="let row" class="th-right text-g">
 <!--                Add Credit and Cash deposit when Credit deposit is available-->
                 {{ row.CASH_DEPOSIT | number: "1.2-2"}}
               </td>
@@ -169,7 +158,7 @@
                 P/L
               </th>
               <td mat-cell *matCellDef="let row" class="th-right">
-                <span style="{{row.BETTING_PNL >= 0 ? '' : ''}}">
+                <span class="{{row.BETTING_PNL >= 0 ? 'text-g' : 'text-r'}}">
                   {{ row.BETTING_PNL  | number: "1.2-2" }}
                 </span>
 
@@ -180,7 +169,7 @@
               <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
                 Withdrawal
               </th>
-              <td mat-cell *matCellDef="let row" class="th-right">
+              <td mat-cell *matCellDef="let row" class="th-right text-r">
                 {{-row.WITHDRAWAL | number: "1.2-2"}}
               </td>
             </ng-container>
@@ -189,7 +178,7 @@
               <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
                 Balance
               </th>
-              <td mat-cell *matCellDef="let row" class="th-right">
+              <td mat-cell *matCellDef="let row" class="th-right text-g">
                 {{ row.BALANCE | number: "1.2-2" }}
               </td>
             </ng-container>
@@ -199,7 +188,9 @@
                 Exposure
               </th>
               <td mat-cell *matCellDef="let row" class="th-right">
-                {{ row.EXPOSURE | number: "1.2-2" }}
+                 <span class="{{row.EXPOSURE >= 0 ? 'text-g' : 'text-r'}}">
+                  {{ row.EXPOSURE | number: "1.2-2" }}
+                 </span>
               </td>
             </ng-container>
 
@@ -207,7 +198,7 @@
               <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
                 Available Balance
               </th>
-              <td mat-cell *matCellDef="let row" class="th-right">
+              <td mat-cell *matCellDef="let row" class="th-right text-g">
                 {{ getBalance(row.BALANCE, row.EXPOSURE) | number: "1.2-2" }}
               </td>
             </ng-container>
@@ -227,9 +218,9 @@
 <!--                    <mat-button-toggle  value="Withdraw" [disabled]="!row.IS_ACTIVE">W</mat-button-toggle>-->
 <!--                    </mat-button-toggle-group>-->
 
-                  <div class="d-flex flex-wrap gap-10">
-                    <button mat-flat-button color="primary" class="btn-mini" (click)="openDialog(row, 'Deposit', false, '0', '0')">Deposit</button>
-                    <button mat-flat-button color="primary" class="btn-mini" (click)="openDialog(row, 'Withdraw', false, '0', '0')">Withdraw</button>
+                  <div class="d-flex flex-wrap gap-8">
+                    <button  class="btn-mini b-b-gr text-b" (click)="openDialog(row, 'Deposit', false, '0', '0')">Deposit</button>
+                    <button  class="btn-mini b-b-gr text-b" (click)="openDialog(row, 'Withdraw', false, '0', '0')">Withdraw</button>
                   </div>
 
                   @if (selectedRow == row.ID) {
@@ -273,50 +264,47 @@
                 Action
               </th>
               <td mat-cell *matCellDef="let row" class="custom-cell-width">
-                <div class="f-s-14 d-flex flex-wrap gap-8">
+                <div class="f-s-12 d-flex flex-wrap gap-8">
                   @if (!row.IS_HIDDEN) {
 
+                    <button class="f-s-14 btn-mini b-p" (click)="blockUnblock(row.ID, row.IS_BLOCKED)" matTooltip="{{row.IS_BLOCKED ? 'Unblock' : 'Block'}}">
+                      <span >{{row.IS_BLOCKED ? 'UB' : 'B'}}</span>
+                    </button>
+
                     @if(row.ROLE_NAME == 'sub_account' && uData.ROLE == 'master') {
-                      <button mat-flat-button color="primary" class="f-s-14 btn-mini" [routerLink]="['/home/edit-user', row.ID]" [queryParams]="{ name: row.NAME }" matTooltip="Edit">
-                         E
+                      <button class="f-s-12 btn-mini b-bl" [routerLink]="['/home/edit-user', row.ID]" [queryParams]="{ name: row.NAME }" matTooltip="Edit">
+                        E
                       </button>
                     }
 
-                  <button mat-flat-button color="warn" class="f-s-14 btn-mini" (click)="onCheckBoxClick(row.ID, row.IS_ACTIVE)" matTooltip="{{row.IS_ACTIVE ? 'Suspend' : 'Activate'}}">
-                    <span >{{row.IS_ACTIVE ? 'S' : 'A'}}</span>
-                  </button>
+                    <button class="f-s-12 btn-mini b-br" (click)="onCheckBoxClick(row.ID, row.IS_ACTIVE)" matTooltip="{{row.IS_ACTIVE ? 'Suspend' : 'Activate'}}">
+                      <span >{{row.IS_ACTIVE ? 'S' : 'A'}}</span>
+                    </button>
 
                     @if (row.IS_ACTIVE) {
-                      <button mat-flat-button color="primary" class="f-s-14 btn-mini" [routerLink]="['/home/change-password', row.ID]" [queryParams]="{ name: row.NAME }" matTooltip="Reset Password">
+                      <button class="f-s-12 btn-mini b-blue" [routerLink]="['/home/change-password', row.ID]" [queryParams]="{ name: row.NAME }" matTooltip="Reset Password">
                         P
                       </button>
                     }
 
-                    <button mat-flat-button color="primary" class="f-s-14 btn-mini" [routerLink]="['/home/my-account']" [queryParams]="{ID: row.ID, name: row.NAME }" matTooltip="Profile">
+                    @if(accountType == 'Sub Accounts' ) {
+                      <button class="f-s-12 btn-mini b-green" (click)="navigateToNavigationConfig(row.ID, row.NAME)" matTooltip="Navigation Config">
+                        <span >N</span>
+                      </button>
+                    }
+
+                    <button class="f-s-12 btn-mini b-yl" [routerLink]="['/home/my-account']" [queryParams]="{ID: row.ID, name: row.NAME }" matTooltip="Profile">
                       PR
                     </button>
 
-                    <button mat-flat-button color="primary" class="f-s-14 btn-mini" [routerLink]="['/home/account-statement']" [queryParams]="{ id: row.ID, parent_role: parentUser.ROLE_NAME}" matTooltip="Account Statement">
+                    <button class="f-s-12 btn-mini b-li-blue" [routerLink]="['/home/account-statement']" [queryParams]="{ id: row.ID, parent_role: parentUser.ROLE_NAME}" matTooltip="Account Statement">
                       AS
-                    </button>
-
-                    @if(accountType == 'Sub Accounts' ) {
-                    <button  mat-flat-button color="primary" class="f-s-14 btn-mini" (click)="navigateToNavigationConfig(row.ID, row.NAME)" matTooltip="Navigation Config">
-                      <span >N</span>
-                    </button>
-<!--                      <button mat-flat-button color="primary" class="f-s-14 btn-mini" (click)="navigateToCommissionConfig(row.ID, row.NAME)" matTooltip="Commission Management">-->
-<!--                        <span >CM </span>-->
-<!--                      </button>-->
-                  }
-
-                    <button mat-flat-button color="primary" class="f-s-14 btn-mini" (click)="blockUnblock(row.ID, row.IS_BLOCKED)" matTooltip="{{row.IS_BLOCKED ? 'Unblock' : 'Block'}}">
-                      <span >{{row.IS_BLOCKED ? 'UB' : 'B'}}</span>
                     </button>
 
                   }
 
                   @if (!row.IS_ACTIVE) {
-                    <button mat-flat-button color="primary" class="f-s-14 btn-mini" (click)="hideAccount(row.ID, row.IS_HIDDEN)" matTooltip="{{row.IS_HIDDEN ? 'Unhide' : 'Hide'}}">
+                    <button class="f-s-12 btn-mini b-bl" (click)="hideAccount(row.ID, row.IS_HIDDEN)" matTooltip="{{row.IS_HIDDEN ? 'Unhide' : 'Hide'}}">
                       <span >{{row.IS_HIDDEN ? 'U' : 'H'}}</span>
                     </button>
                   }
@@ -335,4 +323,4 @@
         </div>
       </div>
     </mat-card-content>
-  </mat-card>
+  </div>

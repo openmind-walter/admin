@@ -1,8 +1,20 @@
-<mat-card class="cardWithShadow theme-card">
+<div class="">
       <form [formGroup]="userFG">
         <mat-card-content>
           <div class="row">
             <div class="col-lg-6">
+              <!-- input -->
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">First Name</mat-label>
+              <mat-form-field appearance="outline" class="w-100" color="primary">
+                <input matInput type="text" formControlName="firstName" />
+              </mat-form-field>
+
+              <!-- input -->
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Last Name</mat-label>
+              <mat-form-field appearance="outline" class="w-100" color="primary">
+                <input matInput type="text" formControlName="lastName" />
+              </mat-form-field>
+
               <!-- input -->
               <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">User Name</mat-label>
               <mat-form-field appearance="outline" class="w-100" color="primary">
@@ -67,12 +79,61 @@
 
 
             </div>
+            <div class="col-lg-6">
+              <!-- input -->
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Country</mat-label>
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-select formControlName="selectedCountry">
+                  @for(option of countries; track option) {
+                    <mat-option [value]="option.COUNTRY_CODE">{{
+                        option.NAME
+                      }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+
+              <!-- input -->
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">City</mat-label>
+              <mat-form-field appearance="outline" class="w-100" color="primary">
+                <input matInput type="text" formControlName="city" />
+              </mat-form-field>
+
+              <!-- input -->
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Address - Line 1</mat-label>
+              <mat-form-field appearance="outline" class="w-100" color="primary">
+                <input matInput type="text" formControlName="addressLine1" />
+              </mat-form-field>
+
+              <!-- input -->
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Address - Line 2</mat-label>
+              <mat-form-field appearance="outline" class="w-100" color="primary">
+                <input matInput type="text" formControlName="addressLine2" />
+              </mat-form-field>
+
+              <!-- input -->
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Postal Code</mat-label>
+              <mat-form-field appearance="outline" class="w-100" color="primary">
+                <input matInput type="text" formControlName="postalCode" />
+              </mat-form-field>
+
+              <!-- input -->
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Phone Number</mat-label>
+              <mat-form-field appearance="outline" class="w-100" color="primary">
+                <input matInput type="text" formControlName="phone" />
+              </mat-form-field>
+
+              <!-- input -->
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Email</mat-label>
+              <mat-form-field appearance="outline" class="w-100" color="primary">
+                <input matInput type="text" formControlName="email" />
+              </mat-form-field>
+            </div>
           </div>
 
           <div class="m-t-12">
-            <button mat-flat-button color="primary" class="fetch-button" (click)="addUser()">Submit</button>
-            <button mat-flat-button color="warn" class="m-l-8 fetch-button" [routerLink]="['/home/users']">Cancel</button>
+            <button mat-flat-button color="primary" class="" (click)="addUser()">Submit</button>
+            <button mat-flat-button color="warn" class="m-l-8 " [routerLink]="['/home/users']">Cancel</button>
           </div>
         </mat-card-content>
       </form>
-</mat-card>
+</div>

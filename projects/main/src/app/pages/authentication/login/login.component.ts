@@ -56,8 +56,8 @@ export class AppLoginComponent implements OnInit{
   async check(uname: string, p: string) {
     const isAuthenticated = await this.oApiService.performLogin(uname, p);
     if (isAuthenticated){
-      this.routes.navigate(['/starter']);
-    } 
+      this.routes.navigate(['home/users']);
+    }
     else this.msg = 'Invalid Username or Password';
   }
 }

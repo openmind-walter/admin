@@ -1,12 +1,12 @@
-<mat-card class="">
-  <div class="p-15 f-s-16">
+
+  <div class="p-15 f-s-16 custom-card">
     <div class=""
     >{{title}}</div
     >
     <div class="text-center">
-      <h4 class="f-w-600 m-0">
+      <h4 class=" m-0 {{fund < 0 ? 'text-r-b' : 'f-w-600'}}  ">
         {{fund | number: "1.2-2"}}
       </h4>
     </div>
   </div>
-</mat-card>
+

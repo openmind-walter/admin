@@ -1,14 +1,14 @@
-<mat-card class="cardWithShadow">
-    <div class="p-24">
-      <div class="row justify-content-between">
-        <div class="col-4 align-items-center">
-          <mat-card-title>{{uData.NAME}}</mat-card-title>
+<div class="">
+    <div class="">
+      <div class="row justify-content-between p-x-15">
+        <div class="align-items-center">
+          <mat-card-title>{{ selectedUserName }}</mat-card-title>
         </div>
       </div>
     </div>
   <mat-card-content>
-    <div class="m-t-30 d-flex">
-        <mat-form-field>
+    <div class="d-flex gap-8">
+        <mat-form-field appearance="outline">
         <mat-select [formControl]="selectedSport" placeholder="select sport" (selectionChange)="filterData()">
             @for (sport of sports; track $index) {
                 <mat-option [value]="sport.SPORT">{{sport.SPORT}}</mat-option>
@@ -17,9 +17,9 @@
         </mat-select>
         <mat-hint>Select Sport</mat-hint>
         </mat-form-field>
-        <div (click)="refreshData()">
+        <button mat-raised-button color="primary" (click)="refreshData()">
           <mat-icon>refresh</mat-icon>
-        </div>
+        </button>
     </div>
 
     @if(isLoadingResults || isRateLimitReached) {
@@ -96,4 +96,4 @@
         <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage" [pageSizeOptions]="pageSizeOptions"></mat-paginator>
       </div>
   </mat-card-content>
-  </mat-card>
+  </div>

@@ -1,7 +1,7 @@
-<mat-card class="cardWithShadow">
-  <div class="p-24">
-    <div class="row justify-content-between">
-      <div class="col-4 align-items-center">
+<div class="">
+  <div class="">
+    <div class="row justify-content-between p-x-15">
+      <div class=" align-items-center">
         <mat-card-title>White Label Configuration</mat-card-title>
       </div>
 
@@ -16,7 +16,7 @@
 
         @if (user.ROLE == 'super_admin') {
         <div class="">
-          <button mat-flat-button class="fetch-button" color="primary" [routerLink]="['/home/add']">
+          <button mat-flat-button color="primary" [routerLink]="['/home/add']">
             Create New
           </button>
         </div>
@@ -27,7 +27,7 @@
     </div>
   </div>
   <mat-card-content>
-    <div class="betkit-container m-t-30">
+    <div class="betkit-container">
       @if(isLoadingResults || isRateLimitReached) {
       <div class="betkit-loading-shade">
         @if(isLoadingResults) {
@@ -181,4 +181,4 @@
 
     </div>
   </mat-card-content>
-</mat-card>
+</div>

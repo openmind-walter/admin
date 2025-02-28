@@ -1,5 +1,5 @@
-<mat-card class="cardWithShadow theme-card">
-  <mat-card-header>
+<div class=" theme-card">
+  <div>
 
       <mat-card-title class="header-row"
         >
@@ -11,14 +11,14 @@
       >
         <mat-icon>arrow_back</mat-icon>
       </button>
-        
+
       <div>   Navigation Configuration </div>
         <div *ngIf="subName" class="custom-subtitle">User: {{ subName }}</div>
       </mat-card-title>
 
-  </mat-card-header>
+  </div>
 
-  <mat-card-content class="b-t-1 p-y-24">
+  <mat-card-content class=" p-y-24">
     <div class="navigation-container">
       <div class="menu-column">
         <mat-tree [dataSource]="dataSource" [treeControl]="treeControl">
@@ -177,4 +177,4 @@
     </div>
     }
   </mat-card-content>
-</mat-card>
+</div>

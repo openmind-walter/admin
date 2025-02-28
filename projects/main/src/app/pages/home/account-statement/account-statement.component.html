@@ -1,22 +1,17 @@
-<mat-card class="cardWithShadow">
-  <div class="p-24">
-    <div class="row justify-content-between">
-      <div class="col-4 align-items-center">
-        <mat-card-title>
-            <span class="d-block">{{parentUser.NAME}}</span>
-            <span>{{parentUser.CURRENCY_SYMBOL}}{{parentUser.BALANCE | number:"1.2-2"}}</span>
-        </mat-card-title>
-
+<div class="">
+  <div class="">
+    <div class="row justify-content-between p-x-15">
+      <div class=" align-items-center">
         @if (userId) {
           <button class="m-t-8 fetch-button" mat-raised-button color="primary" (click)="goBack()"><mat-icon> keyboard_backspace </mat-icon>Back</button>
         }
       </div>
 
-      <div class="col-7 d-flex wrap" style="flex-wrap: wrap;">
-        <div class="m-r-15">
+      <div class="col-7 d-flex flex-wrap gap-8">
+        <div>
 
-          <mat-form-field>
-            <mat-label>Enter a date range</mat-label>
+          <mat-form-field appearance="outline">
+<!--            <mat-label>Enter a date range</mat-label>-->
             <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
               <input matStartDate formControlName="dateFrom" placeholder="Start date">
               <input matEndDate formControlName="dateTo" placeholder="End date">
@@ -33,14 +28,14 @@
             }
           </mat-form-field>
         </div>
-        <div class="m-r-15">
-          <button mat-raised-button class="fetch-button" color="primary" (click)="refreshData()" [disabled]="range.get('dateFrom')?.value == null || range.get('dateTo')?.value == null">
+        <div>
+          <button mat-raised-button color="primary" (click)="refreshData()" [disabled]="range.get('dateFrom')?.value == null || range.get('dateTo')?.value == null">
             Filter
           </button>
         </div>
 
-        <div class="m-r-15">
-          <mat-form-field>
+        <div>
+          <mat-form-field appearance="outline">
             <mat-select [formControl]="selectedInterval" placeholder="select interval" (selectionChange)="setDateInterval()">
               <mat-option value="23">For Today</mat-option>
               <mat-option value="48">From Yesterday</mat-option>
@@ -55,7 +50,6 @@
 
         <div>
           <button
-            class="fetch-button"
             [disabled]="data.length === 0"
             mat-raised-button
             color="primary"
@@ -192,5 +186,5 @@
       <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage" [pageSizeOptions]="pageSizeOptions"></mat-paginator>
     </div>
   </mat-card-content>
-</mat-card>
+</div>
 

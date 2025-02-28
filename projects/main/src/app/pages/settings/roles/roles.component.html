@@ -1,7 +1,7 @@
-<mat-card class="cardWithShadow">
-  <div class="p-24">
-    <div class="row justify-content-between">
-      <div class="col-4 align-items-center">
+<div class="">
+  <div class="">
+    <div class="row justify-content-between p-x-15">
+      <div class="align-items-center">
         <mat-card-title>Roles</mat-card-title>
       </div>
 
@@ -22,7 +22,7 @@
         </div>
 
         <div class="">
-          <button mat-flat-button class="fetch-button" color="primary" (click)="create()" [disabled]="roleFg.get('name')?.errors?.['forbiddenValue'] || roleFg.get('name')?.errors?.['required'] ">
+          <button mat-flat-button class="" color="primary" (click)="create()" [disabled]="roleFg.get('name')?.errors?.['forbiddenValue'] || roleFg.get('name')?.errors?.['required'] ">
             Create
           </button>
         </div>
@@ -45,7 +45,7 @@
       }
     </div>
   }
-  <div class="m-t-30 table-responsive-sm">
+  <div class=" table-responsive-sm">
     <table mat-table [dataSource]="data" multiTemplateDataRows>
       @for(column of columnsToDisplay; track column) {
       <ng-container matColumnDef="{{ column }}">
@@ -127,4 +127,4 @@
     </table>
   </div>
 </mat-card-content>
-</mat-card>
+</div>

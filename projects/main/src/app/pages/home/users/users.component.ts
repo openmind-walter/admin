@@ -119,6 +119,8 @@ export class UsersComponent implements OnInit, AfterViewInit {
     this.accountType = this.checkAccountType(u.ROLE);
     this.getParentUserDetail(u.ID);
     this.getFunds();
+    localStorage.removeItem('userId');
+    localStorage.removeItem('userName');
 
   }
   ngAfterViewInit(): void {
@@ -134,7 +136,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
     this.getDownlineBalance();
   }
 
-  reload(id:string, role:string) {
+  reload(id:string, name: string, role:string) {
     this.userId = id ;
     this.canAddNewUser = false;
     this.accountType = this.checkAccountType(role);
@@ -142,6 +144,16 @@ export class UsersComponent implements OnInit, AfterViewInit {
     this.getParentUserDetail(id);
     this.getDownlineBalance();
     this.getFunds();
+
+    //   set selected parent id globally
+    if(id !== this.uData.ID) {
+      localStorage.setItem('userId', id);
+      localStorage.setItem('userName', name);
+
+    } else {
+      localStorage.removeItem('userId');
+      localStorage.removeItem('userName');
+    }
   }
 
   checkAccountType(role:string) {
@@ -192,6 +204,8 @@ export class UsersComponent implements OnInit, AfterViewInit {
         this.parentUser = user;
         this.parents = [...this.parents, user];
         this.selectedParent.setValue(user.ID);
+
+
       }
     });
   }
@@ -212,6 +226,15 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
         if(this.uData.ID == id) {
           this.canAddNewUser = true;
+        }
+
+        //   set selected parent id globally
+        if( id !== this.uData.ID) {
+          localStorage.setItem('userId', id);
+          localStorage.setItem('userName', user.NAME);
+        } else {
+          localStorage.removeItem('userId');
+          localStorage.removeItem('userName');
         }
       }
     });
@@ -519,6 +542,13 @@ export class UsersComponent implements OnInit, AfterViewInit {
     const cUrl = this.router.url;
 
     this.router.navigate(['/home/navigation-config'], { queryParams: { userId, name, cUrl } });
+  }
+
+  navigateToCommissionConfig(userId: string,name:string) {
+
+    const cUrl = this.router.url;
+
+    this.router.navigate(['/home/commission-management'], { queryParams: { userId, name, cUrl } });
   }
 
 

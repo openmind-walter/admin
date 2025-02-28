@@ -9,7 +9,7 @@ import { CoreService } from '../../../../../../../shared/src/lib/services/core.s
       @if (options.theme === 'light') {
         <a href="/">
           <img
-            src="./assets/images/logos/light-mode.png"
+            src="./assets/images/logos/dark-mode.png"
             class="align-middle m-2"
             alt="logo"
           />

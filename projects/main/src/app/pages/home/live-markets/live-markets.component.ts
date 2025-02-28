@@ -1,32 +1,22 @@
-import { Component, ViewChild,AfterViewInit, OnInit } from '@angular/core';
-import {
-  animate,
-  state,
-  style,
-  transition,
-  trigger,
-} from '@angular/animations';
-import { MaterialModule } from '../../../material.module';
-import { CommonModule } from '@angular/common';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort, MatSortModule } from '@angular/material/sort';
-import { merge, Observable, of as observableOf } from 'rxjs';
-import { catchError, map, startWith, switchMap } from 'rxjs/operators';
-import {
-  ApiResponse,
-  ApiService,
-} from '../../../../../../shared/src/lib/services/api.service';
-import { Router, RouterLink } from '@angular/router';
-import { MatTableModule } from '@angular/material/table';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { FormControl, FormGroup } from '@angular/forms';
-import { ReactiveFormsModule } from '@angular/forms';
-import { MatInputModule } from '@angular/material/input';
-import { MatButton } from '@angular/material/button';
+import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
+import {animate, state, style, transition, trigger,} from '@angular/animations';
+import {MaterialModule} from '../../../material.module';
+import {CommonModule} from '@angular/common';
+import {MatPaginator} from '@angular/material/paginator';
+import {MatSort, MatSortModule} from '@angular/material/sort';
+import {merge, Observable, of as observableOf} from 'rxjs';
+import {catchError, map, startWith, switchMap} from 'rxjs/operators';
+import {ApiResponse, ApiService,} from '../../../../../../shared/src/lib/services/api.service';
+import {Router} from '@angular/router';
+import {MatTableModule} from '@angular/material/table';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
+import {MatInputModule} from '@angular/material/input';
 import {MatDatepickerModule} from '@angular/material/datepicker';
 import {provideNativeDateAdapter} from '@angular/material/core';
-import { MDetailComponent } from './market-detail/m-detail.component';
-import { pageSizeOptions } from '../../../../../../shared/src/lib/utils/common';
+import {MDetailComponent} from './market-detail/m-detail.component';
+import {pageSizeOptions} from '../../../../../../shared/src/lib/utils/common';
+
 @Component({
   selector: 'live-markets',
   standalone: true,
@@ -36,14 +26,12 @@ import { pageSizeOptions } from '../../../../../../shared/src/lib/utils/common';
     MatFormFieldModule,
     ReactiveFormsModule,
     MatInputModule,
-    MatButton,
     MatTableModule,
     MatDatepickerModule,
     MDetailComponent,
     MatPaginator,
-    MatSortModule,
-    RouterLink
-],
+    MatSortModule
+  ],
   providers: [provideNativeDateAdapter()],
   templateUrl: './live-markets.component.html',
   animations: [
@@ -77,6 +65,8 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
   sports = [{SPORT:''}];
   selectedSport = new FormControl('');
   filteredResult = false;
+  selectedUserId: string;
+  selectedUserName: string;
 
   readonly range = new FormGroup({
     start: new FormControl<Date | null>(null),
@@ -113,7 +103,7 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
   fetchCount() {
     this.maxLength = 100;
     this.apiService
-      .send2ServerRelative(`${this.requestEP}/live_markets/count`)
+      .send2ServerRelative(`${this.requestEP}/live_markets/count/${this.selectedUserId}`)
       .subscribe((data) => {
         if (data.status == 'ok') {
           this.maxLength = data.result[0]['COUNT'];
@@ -123,7 +113,9 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
   }
 
   async fetchSports() {
-    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/live_markets/sports`);
+    this.selectedUserId = localStorage.getItem('userId') ? localStorage.getItem('userId') : this.uData.ID;
+    this.selectedUserName = localStorage.getItem('userName') ? localStorage.getItem('userName') : this.uData.NAME;
+    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/live_markets/sports/${this.selectedUserId}`);
     resp.subscribe((data) => {
       if (data.status == 'ok') {
          this.sports = data.result
@@ -173,7 +165,7 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
     order: string,
     page: number,
   ): Observable<ApiResponse> {
-    let ep = `${url}live_markets/${page}/${this.itemsPerPage}`;
+    let ep = `${url}live_markets/${this.selectedUserId}/${page}/${this.itemsPerPage}`;
     return this.apiService.send2ServerRelative(ep);
   }
 
@@ -190,7 +182,7 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
 
   filterData() {
     let sport = this.selectedSport.value;
-    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/live_markets_filter/${sport}`);
+    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/live_markets_filter/${sport}/${this.selectedUserId}`);
     resp.subscribe((data) => {
       if (data.status == 'ok') {
         this.data = data.result;

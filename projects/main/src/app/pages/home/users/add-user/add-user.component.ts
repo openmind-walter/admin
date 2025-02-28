@@ -44,12 +44,14 @@ export class AddUserComponent implements OnInit{
 
     requestEP = 'users';
     currencyEP = 'currency';
+    countryEP = 'country';
     walletEP = 'wallet';
     roleEP = 'roles'
     data: User[] = [];
     user: User;
     roles: RoleList[] = [];
     currencies: Currency[] = [];
+    countries: any[] = [];
     selectedTabIndex: number = 0;
     enableSetRCsubaccount: boolean=environment.enableSetRCsubaccount;
 
@@ -62,12 +64,20 @@ export class AddUserComponent implements OnInit{
   };
 
     userFG = new FormGroup({
-      email: new FormControl('',[this.emailValidator()]),
+      email: new FormControl(),
+      phone: new FormControl(),
       name: new FormControl('', [Validators.required, this.customValidator()]),
+      firstName: new FormControl(),
+      lastName: new FormControl(),
       password: new FormControl('', [Validators.required]),
       confirmPassword: new FormControl('', [Validators.required]),
       role: new FormControl('', Validators.required),
       currency: new FormControl(),
+      selectedCountry: new FormControl(),
+      city: new FormControl(),
+      addressLine1: new FormControl(),
+      addressLine2: new FormControl(),
+      postalCode: new FormControl(),
       enableLossLimit: new FormControl(false),
       lossLimit: new FormControl(0)
     }, { validators: this.passwordMatchValidiator })
@@ -96,6 +106,7 @@ export class AddUserComponent implements OnInit{
       this.fetchData();
       this.fetchRoles();
       this.fetchCurrencies();
+      this.fetchCountries();
     }
 
       async fetchData() {
@@ -149,6 +160,14 @@ export class AddUserComponent implements OnInit{
           }
         });
       }
+   fetchCountries() {
+    let resp = this.apiService.send2ServerRelative(this.countryEP);
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+        this.countries = data.result;
+      }
+    });
+  }
 
       addUser() {
         if(this.userFG.valid) {
