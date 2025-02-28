@@ -37,7 +37,7 @@
   </div>
   }
 
-  <div class="d-flex justify-content-between flex-wrap">
+  <div class="d-flex justify-content-between flex-wrap gap-8">
     @if (parentUser.ROLE_NAME != 'super_admin') {
       <div>
         <d-details title="Funds Received from Upline" [fund]="funds.FUNDS_FROM_PARENT" />
