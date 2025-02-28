@@ -83,12 +83,12 @@ import { filter } from 'rxjs/operators';
 
 .nav {
   cursor: pointer;
-  color: #007bff;
+  color:#5AC2BC;
   text-decoration: none; 
 }
 
 .nav a:hover {
-  color: #0056b3; 
+  color:#5AC2BC;
   text-decoration: underline; 
 }
 .btn-action{
