@@ -437,14 +437,14 @@ mat-form-field.small {
 
 
 .custom-cell-width {
-  max-width: 280px !important;
-  width: 280px !important;
+  max-width: 250px !important;
+  width: 250px !important;
 }
 
 .btn-mini {
   min-width: 0 !important;
   padding: 0 7px 0 7px;
-  height: 30px !important;
+  height: 25px !important;
   border-radius: 4px !important;
   color: white;
   border: none;
@@ -487,28 +487,26 @@ mat-form-field.small {
   //border-right: 1px solid;
   padding: 5px;
   background: #5ac2bc;
+  color: white;
   border-radius: 42px;
   border-bottom-right-radius: 0;
   border-top-right-radius: 0;
-  width: 150px;
+  width: auto;
 }
 
 .custom-form-field-solid {
+  border: 1px solid rgba(0, 0, 0, 0.38) ;
   border-radius: 42px;
   display: flex;
-  padding: 5px;
-  width: 400px;
+  gap: 5px;
 
   input {
-    border-bottom-right-radius: 42px;
-    border-top-right-radius: 42px;
-    background: none;
-    border-left: none;
     width: 100%;
-    border-color: #5ac2bc;
-
+    border: none;
+    background: none;
     &:focus-visible {
       border: none;
+      outline: none;
     }
   };
 }
@@ -525,6 +523,10 @@ mat-form-field.small {
   font-size: 36px !important;
   height: 36px !important;
   width: 36px !important;
+}
+
+.gap-5 {
+  gap: 5px;
 }
 .topbar {
   background-color: black !important;

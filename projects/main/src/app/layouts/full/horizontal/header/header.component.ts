@@ -1,16 +1,18 @@
-import { Component, Output, EventEmitter, Input, OnInit } from '@angular/core';
-import { CoreService } from '../../../../../../../shared/src/lib/services/core.service';
-import { MatDialog } from '@angular/material/dialog';
-import { navItems } from '../../vertical/sidebar/sidebar-data';
-import { TranslateService } from '@ngx-translate/core';
-import { Router, RouterModule } from '@angular/router';
-import { TablerIconsModule } from 'angular-tabler-icons';
-import { BrandingComponent } from '../../vertical/sidebar/branding.component';
-import { FormsModule } from '@angular/forms';
-import { FeatherModule } from 'angular-feather';
-import { MaterialModule } from '../../../../material.module';
-import { ApiService } from '../../../../../../../shared/src/lib/services/api.service';
+import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
+import {CoreService} from '../../../../../../../shared/src/lib/services/core.service';
+import {MatDialog} from '@angular/material/dialog';
+import {navItems} from '../../vertical/sidebar/sidebar-data';
+import {TranslateService} from '@ngx-translate/core';
+import {Router, RouterModule} from '@angular/router';
+import {TablerIconsModule} from 'angular-tabler-icons';
+import {BrandingComponent} from '../../vertical/sidebar/branding.component';
+import {FormControl, FormsModule, ReactiveFormsModule} from '@angular/forms';
+import {FeatherModule} from 'angular-feather';
+import {MaterialModule} from '../../../../material.module';
+import {ApiService} from '../../../../../../../shared/src/lib/services/api.service';
 import {NgScrollbarModule} from "ngx-scrollbar";
+import {DecimalPipe, NgIf} from "@angular/common";
+import {SearchService} from "../../../../../../../shared/src/lib/services/search.service";
 
 interface notifications {
   id: number;
@@ -44,14 +46,17 @@ interface quicklinks {
 @Component({
   selector: 'app-horizontal-header',
   standalone: true,
-    imports: [
-        RouterModule,
-        TablerIconsModule,
-        MaterialModule,
-        BrandingComponent,
-        FeatherModule,
-        NgScrollbarModule,
-    ],
+  imports: [
+    RouterModule,
+    TablerIconsModule,
+    MaterialModule,
+    BrandingComponent,
+    FeatherModule,
+    NgScrollbarModule,
+    ReactiveFormsModule,
+    NgIf,
+    DecimalPipe,
+  ],
   templateUrl: './header.component.html',
 })
 export class AppHorizontalHeaderComponent implements OnInit{
@@ -63,6 +68,7 @@ export class AppHorizontalHeaderComponent implements OnInit{
 
   showFiller = false;
   userData: any;
+  searchParam = new FormControl('');
 
   public selectedLanguage: any = {
     language: 'English',
@@ -100,14 +106,20 @@ export class AppHorizontalHeaderComponent implements OnInit{
     public dialog: MatDialog,
     private translate: TranslateService,
     private apiService: ApiService,
-    private router: Router
+    private router: Router,
+    private searchService: SearchService,
   ) {
     translate.setDefaultLang('en');
+
+    this.searchParam.valueChanges.subscribe(value => {
+      this.searchService.searchEvent.emit(value);
+    })
+
   }
 
   ngOnInit(): void {
-    let userData = this.getUserData();
-    this.userData = userData;
+    let uData = this.apiService.getUserData();
+    this.getUserDetails(uData.ID);
   }
 
   openDialog() {
@@ -126,9 +138,25 @@ export class AppHorizontalHeaderComponent implements OnInit{
   getUserData() {
     return this.apiService.getUserData();
   }
+
+ getUserDetails(id:string) {
+    let resp = this.apiService.send2ServerRelative(
+      `users/get/${id}`
+    );
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+        this.userData = data.result[0];
+      }
+    })
+  }
+
   logOut() {
     this.apiService.clearUserToken();
     this.router.navigate(['/authentication/login'])
+  }
+
+  get isSearchPage() {
+   return this.router.url === '/home/users';
   }
   notifications: notifications[] = [
     {

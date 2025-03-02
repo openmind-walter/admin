@@ -1,31 +1,27 @@
-import { Component, ViewChild, AfterViewInit, OnInit } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort, MatSortModule } from '@angular/material/sort';
-import { merge, Observable, of as observableOf } from 'rxjs';
-import { catchError, map, startWith, switchMap } from 'rxjs/operators';
-import { ApiService, ApiResponse } from '../../../../../../shared/src/lib/services/api.service';
-import { Router, RouterLink, ActivatedRoute } from '@angular/router';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatCardModule } from '@angular/material/card';
-import { MatTableModule } from '@angular/material/table';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { ReactiveFormsModule } from '@angular/forms';
-import { MatInputModule } from '@angular/material/input';
-import { MatButton } from '@angular/material/button';
-import { TablerIconsModule } from 'angular-tabler-icons';
-import { MaterialModule } from '../../../material.module';
+import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
+import {MatPaginator} from '@angular/material/paginator';
+import {MatSort, MatSortModule} from '@angular/material/sort';
+import {merge, Observable, of as observableOf} from 'rxjs';
+import {catchError, map, startWith, switchMap} from 'rxjs/operators';
+import {ApiResponse, ApiService} from '../../../../../../shared/src/lib/services/api.service';
+import {Router, RouterLink} from '@angular/router';
+import {MatCheckboxModule} from '@angular/material/checkbox';
+import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
+import {MatCardModule} from '@angular/material/card';
+import {MatTableModule} from '@angular/material/table';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
+import {MatInputModule} from '@angular/material/input';
+import {MatButton} from '@angular/material/button';
+import {TablerIconsModule} from 'angular-tabler-icons';
+import {MaterialModule} from '../../../material.module';
 
-import {
-  MatDialog,
-  MatDialogRef,
-  MAT_DIALOG_DATA,
-} from '@angular/material/dialog';
-import { ConfirmationDialogComponent } from '../../dialog/confirmation-dialog.component';
+import {MatDialog, MatDialogRef,} from '@angular/material/dialog';
+import {ConfirmationDialogComponent} from '../../dialog/confirmation-dialog.component';
 import {DecimalPipe, NgIf} from "@angular/common";
-import { pageSizeOptions } from '../../../../../../shared/src/lib/utils/common';
+import {pageSizeOptions} from '../../../../../../shared/src/lib/utils/common';
 import {DetailsComponent} from "../dashboard/details/details.component";
+import {SearchService} from "../../../../../../shared/src/lib/services/search.service";
 
 @Component({
   selector: 'users',
@@ -68,12 +64,13 @@ export class UsersComponent implements OnInit, AfterViewInit {
   parentUser: ParentUser = { ID: '',ROLE_NAME: '', CURRENCY_SYMBOL: '', BALANCE: 0, WALLET_ID: 0 }
   canAddNewUser = true;
   isSearchResult = false;
-  searchParam = new FormControl('');
+  // searchParam = new FormControl('');
   isActiveUsers = true;
   downLineData = {TOTAL_BALANCE: 0, TOTAL_EXPOSURE: 0, TOTAL_BETTING_PNL: 0 , TOTAL_WITHDRAWAL: 0};
   funds: Fund = {FUNDS_TO_CHILDREN: 0, FUNDS_FROM_CHILDREN: 0, FUNDS_FROM_PARENT: 0, FUNDS_TO_PARENT: 0};
   title ='';
   titleOne ='';
+  isDialogOpen = false;
 
   transferFG = new FormGroup({
     amount: new FormControl('',[Validators.required]),
@@ -96,19 +93,22 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
-
+  dialogRef: MatDialogRef<ConfirmationDialogComponent> | null;
+  searchParam: string | null = null;
   // tslint:disable-next-line - Disables all
-  constructor(private apiService: ApiService, private dialog: MatDialog, private router: Router, private activatedRoute: ActivatedRoute) {
+  constructor(private apiService: ApiService, private dialog: MatDialog, private router: Router, private searchService: SearchService) {
 
-      this.searchParam.valueChanges.subscribe(value => {
-        if(value?.length == 0) {
-         this.sort.sortChange.emit();
-         this.refreshData();
-         this.isSearchResult = false;
-       } else {
-         this.search();
-       }
-      })
+    searchService.searchEvent.subscribe(value => {
+      this.searchParam = value;
+      if(this.searchParam) {
+        this.search();
+      } else {
+        this.sort.sortChange.emit();
+        this.refreshData();
+        this.isSearchResult = false;
+      }
+    })
+
   }
 
 
@@ -221,8 +221,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
         this.accountType = this.checkAccountType(user.ROLE_NAME);
         this.selectedTab.setValue('active');
 
-        let updatedParent = this.parents.slice(0, (this.parents.findIndex(item => item.ID == id)) + 1);
-        this.parents = updatedParent;
+        this.parents = this.parents.slice(0, (this.parents.findIndex(item => item.ID == id)) + 1);
 
         if(this.uData.ID == id) {
           this.canAddNewUser = true;
@@ -354,7 +353,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
   }
   async search() {
     let resp = this.apiService.send2ServerRelative(
-      `${this.requestEP}/search/${this.userId}/${this.searchParam.value}`
+      `${this.requestEP}/search/${this.userId}/${this.searchParam}`
     );
     resp.subscribe((data) => {
       if (data.status == 'ok') {
@@ -391,7 +390,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
     enterAnimationDuration: string,
     exitAnimationDuration: string
   ): void {
-    // this.setSelectedRow(row.ID);
+    this.isDialogOpen = true;
     const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
       width: '450px',
       enterAnimationDuration,
@@ -400,35 +399,19 @@ export class UsersComponent implements OnInit, AfterViewInit {
         confirmation: confirmation,
         title: title,
         description: '',
-        onAction: (amount: number, description: string, password: any) => this.transfer(row.WALLET_ID, title.toLowerCase(), amount, description,password),
+        isDialogOpen: this.isDialogOpen,
+        onAction: (amount: number, description: string, password: any) =>
+          this.transfer(row.WALLET_ID, title.toLowerCase(), amount, description,password),
       },
     });
+    this.dialogRef = dialogRef;
+
 
     dialogRef.afterClosed().subscribe((result) => {
-
+      this.isDialogOpen = false;
+      this.dialogRef = null;
     });
   }
-
-  // openDialog(
-  //   username: string,
-  //   confirmation: boolean,
-  //   enterAnimationDuration: string,
-  //   exitAnimationDuration: string
-  // ): void {
-  //   const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
-  //     width: '450px',
-  //     enterAnimationDuration,
-  //     exitAnimationDuration,
-  //     data: {
-  //       confirmation: confirmation,
-  //       onAction: () => this.deleteAccount(username),
-  //     },
-  //   });
-  //
-  //   dialogRef.afterClosed().subscribe((result) => {
-  //
-  //   });
-  // }
 
   onCheckBoxClick(userId: string, active: boolean) {
     let body = {
@@ -499,18 +482,25 @@ export class UsersComponent implements OnInit, AfterViewInit {
         let resp = this.apiService.send2ServerRelative(
             `${this.walletEP}/transfer`, true, body
           );
-          resp.subscribe((data) => {
-            if (data.status == 'ok') {
-                this.cancel();
-                this.refreshData();
-                this.updateParentAfterTransfer();
-            } else {
-              this.error = true;
-              this.errorMsg = data.result[0];
-              //Display error message
-            }
 
-          });
+        resp.subscribe({
+          next: data => {
+            if (data.status == 'ok'){
+              this.dialog.closeAll();
+              this.refreshData();
+              this.updateParentAfterTransfer();
+            } else {
+              if (this.dialogRef) {
+                this.dialogRef.componentInstance.errorMessage = data.result[0]; // Send message to dialog
+              }
+            }
+          },
+          error: err => {
+            if (this.dialogRef) {
+              this.dialogRef.componentInstance.errorMessage = err;
+            }
+          }
+        });
     }
   }
 

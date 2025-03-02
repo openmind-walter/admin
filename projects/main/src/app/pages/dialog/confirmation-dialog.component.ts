@@ -10,7 +10,7 @@ import {MatFormField} from "@angular/material/form-field";
 import {MatIcon} from "@angular/material/icon";
 import {MatInput} from "@angular/material/input";
 import { MatFormFieldModule } from '@angular/material/form-field';
-import {FormControl, ReactiveFormsModule, Validators} from '@angular/forms';
+import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
 import {MatButtonToggleModule} from '@angular/material/button-toggle';
@@ -38,6 +38,7 @@ import {MatButtonToggleModule} from '@angular/material/button-toggle';
   hideSingleSelectionIndicator = signal(true);
   selectedValue = 'cash';
   isCredit= false;
+  errorMessage: string;
     constructor(@Inject(MAT_DIALOG_DATA) public data: any, public dialogRef: MatDialogRef<ConfirmationDialogComponent>) {
     }
 
@@ -51,8 +52,22 @@ import {MatButtonToggleModule} from '@angular/material/button-toggle';
       }
   }
 
-    amount = new FormControl(Validators.required);
-    description = new FormControl(this.data?.description ? this.data?.description : '');
-    password = new FormControl(Validators.required);
+  transferFG = new FormGroup({
+    amount: new FormControl('', Validators.required),
+    description : new FormControl(this.data?.description ? this.data?.description : ''),
+    password : new FormControl('', Validators.required)
+  })
+
+
+  performAction() {
+      if (this.transferFG.valid) {
+        let data = this.transferFG.value;
+        this.data.onAction(data.amount, data.description, data.password)
+      }
+  }
+
+  clear() {
+      this.errorMessage = '';
+  }
   }
 

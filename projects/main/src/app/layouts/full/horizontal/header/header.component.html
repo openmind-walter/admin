@@ -1,5 +1,5 @@
 <mat-toolbar class="topbar horizontal-topbar">
-  <div class="container horizontal-header">
+  <div class="container horizontal-header ">
     <div class="d-none d-sm-flex">
       <app-branding></app-branding>
     </div>
@@ -17,18 +17,20 @@
 <!--      <i-tabler name="search" class="icon-20 d-flex"></i-tabler>-->
 <!--    </button>-->
 
-    <span class="flex-1-auto "></span>
 
-      <div class="custom-form-field">
-        <input type="text" autocomplete="off" placeholder="Search Users" #u1 style="width: 260px; padding-left: 5px">
+      <span class="flex-1-auto "></span>
+      <div *ngIf="isSearchPage" class="custom-form-field">
+        <input type="text" autocomplete="off" placeholder="Search Users" [formControl]="searchParam" style="width: 260px; padding-left: 5px">
         <mat-icon color="primary" matSuffix>search</mat-icon>
       </div>
 
 
-    <span class="flex-1-auto "></span>
 
-    <div class="d-flex cursor-pointer">
-      <h1 class="f-s-14 f-w-600 m-r-8 p-r-8 b-r-1">Available Balance: 0.00</h1>
+
+    <span class="flex-1-auto"></span>
+
+    <div class="d-flex cursor-pointer flex-wrap">
+      <h1 class="f-s-14 f-w-600 m-r-8 p-r-8 b-r-1">Available Balance: {{ userData.BALANCE | number: "1.2-2"}}</h1>
       <h1 class="f-s-14 f-w-600 m-0">Welcome,{{userData.NAME}}</h1>
     </div>
 

@@ -218,7 +218,7 @@
 <!--                    <mat-button-toggle  value="Withdraw" [disabled]="!row.IS_ACTIVE">W</mat-button-toggle>-->
 <!--                    </mat-button-toggle-group>-->
 
-                  <div class="d-flex flex-wrap gap-8">
+                  <div class="d-flex flex-wrap gap-5">
                     <button  class="btn-mini b-b-gr text-b" (click)="openDialog(row, 'Deposit', false, '0', '0')">Deposit</button>
                     <button  class="btn-mini b-b-gr text-b" (click)="openDialog(row, 'Withdraw', false, '0', '0')">Withdraw</button>
                   </div>
@@ -264,7 +264,7 @@
                 Action
               </th>
               <td mat-cell *matCellDef="let row" class="custom-cell-width">
-                <div class="f-s-12 d-flex flex-wrap gap-8">
+                <div class="f-s-12 d-flex  gap-5">
                   @if (!row.IS_HIDDEN) {
 
                     <button class="f-s-14 btn-mini b-p" (click)="blockUnblock(row.ID, row.IS_BLOCKED)" matTooltip="{{row.IS_BLOCKED ? 'Unblock' : 'Block'}}">
