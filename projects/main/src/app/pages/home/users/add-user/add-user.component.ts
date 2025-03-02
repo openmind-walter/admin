@@ -179,7 +179,16 @@ export class AddUserComponent implements OnInit{
               ROLE: formValues.role,
               CURRENCY: formValues.currency,
               ENABLE_LOSS_LIMIT: formValues.enableLossLimit,
-              LOSS_LIMIT: formValues.lossLimit
+              LOSS_LIMIT: formValues.lossLimit,
+              FIRST_NAME: formValues.firstName,
+              LAST_NAME: formValues.lastName,
+              PHONE: formValues.phone,
+              COUNTRY_CODE: formValues.selectedCountry,
+              CITY: formValues.city,
+              ADDRESS_LINE1: formValues.addressLine1,
+              ADDRESS_LINE2: formValues.addressLine2,
+              POSTAL_CODE: formValues.postalCode,
+
             }
 
             let resp = this.apiService.send2ServerRelative(

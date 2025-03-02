@@ -67,7 +67,7 @@ export class AppHorizontalHeaderComponent implements OnInit{
   @Output() toggleCollapsed = new EventEmitter<void>();
 
   showFiller = false;
-  userData: any;
+  userData = {NAME: '', BALANCE: 0, ROLE_NAME: ''};
   searchParam = new FormControl('');
 
   public selectedLanguage: any = {
