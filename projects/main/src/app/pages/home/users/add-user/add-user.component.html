@@ -16,7 +16,7 @@
               </mat-form-field>
 
               <!-- input -->
-              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">User Name</mat-label>
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">User Name <span class="text-r">*</span></mat-label>
               <mat-form-field appearance="outline" class="w-100" color="primary">
                 <input matInput type="text" formControlName="name" required />
                 @if(userFG.get('name')?.hasError('forbiddenValue')) {
@@ -24,7 +24,7 @@
                 }
               </mat-form-field>
 
-              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Role</mat-label>
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Role<span class="text-r">*</span></mat-label>
               <mat-form-field appearance="outline" class="w-100">
                 <mat-select formControlName="role" required >
                   @for(option of roles; track option) {
@@ -36,7 +36,7 @@
               </mat-form-field>
 
               @if (userFG.value.role == 'admin') {
-                <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Currency</mat-label>
+                <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Currency<span class="text-r">*</span></mat-label>
                 <mat-form-field appearance="outline" class="w-100">
                   <mat-select formControlName="currency" required>
                     @for(option of currencies; track option) {
@@ -48,12 +48,12 @@
                 </mat-form-field>
               }
 
-              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Password</mat-label>
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Password<span class="text-r">*</span></mat-label>
               <mat-form-field appearance="outline" class="w-100" color="primary">
                 <input matInput type="password" formControlName="password" required />
               </mat-form-field>
 
-              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Confirm Password</mat-label>
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Confirm Password<span class="text-r">*</span></mat-label>
               <mat-form-field appearance="outline" class="w-100" color="primary">
                 <input matInput type="password" formControlName="confirmPassword" required />
               </mat-form-field>

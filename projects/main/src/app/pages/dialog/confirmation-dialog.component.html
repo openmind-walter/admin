@@ -12,16 +12,16 @@
     </div>
   </div>
 } @else {
-  <div role="dialog" aria-modal="true"  [attr.inert]="data.isDialogOpen ? null : true" class="text-center p-15">
+  <div role="dialog"  [attr.inert]="data.isDialogOpen ? null : true" class="text-center p-15">
     <h5 mat-dialog-title>{{ data.title }} Funds</h5>
 
-    <div class="d-flex flex-wrap justify-content-center m-b-30">
-      <button mat-raised-button (click)="switchTab('credit')" color="{{isCredit? 'primary': ''}}" class="b-r-l p-15 custom-btn-width">
+    <div class="d-flex flex-wrap justify-content-center m-b-30 ">
+      <button (click)="switchTab('credit')" class="custom-btn btn-border-radius-left {{isCredit? 'custom-btn-active ': ''}}">
             <span class="d-block f-w-500">
               Credit
             </span>
       </button>
-      <button mat-raised-button (click)="switchTab('cash')" color="{{!isCredit? 'primary': ''}}" class="b-r-r p-15 custom-btn-width">
+      <button (click)="switchTab('cash')" class="custom-btn btn-border-radius-right {{!isCredit? 'custom-btn-active': ''}}">
             <span class="d-block f-w-500">
               Cash
             </span>
@@ -35,30 +35,29 @@
 
       <form [formGroup]="transferFG">
 
-<!--        <div class="custom-form-field-solid m-b-12 m-t-20">-->
-<!--          <span class="custom-form-label">Amount</span>-->
-<!--          <input type="number" formControlName="amount" (mouseenter)="clear()" required>-->
-<!--        </div>-->
+        <div class="custom-form-field-solid m-t-20">
+          <span class="custom-form-label">Amount</span>
+          <input type="number" formControlName="amount" (mouseenter)="clear()" required>
+        </div>
+        @if (transferFG.get('amount')?.hasError('required') && (transferFG.get('amount')?.touched || transferFG.get('amount')?.dirty) ) {
+          <div><mat-error>Amount is required</mat-error></div>
+        }
 
-      <mat-form-field appearance="outline" class="w-100">
-<!--        <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block ">Amount</mat-label>-->
-        <input type="number" matInput placeholder="Amount" formControlName="amount" (mouseenter)="clear()" required>
-      </mat-form-field>
+        <div class="custom-form-field-solid m-t-20">
+          <span class="custom-form-label">Description</span>
+          <input type="text" formControlName="description">
+        </div>
 
-<!--      <mat-label>Description</mat-label>-->
-      <mat-form-field appearance="outline" class="w-100">
-        <input type="text" matInput placeholder="Description" formControlName="description" >
-      </mat-form-field>
-
-<!--      <mat-label>Password</mat-label>-->
-      <mat-form-field appearance="outline" class="w-100">
-        <input type="password" matInput placeholder="Password" formControlName="password" (mouseenter)="clear()" required>
-      </mat-form-field>
-
-
-      <span class="d-flex gap-10 justify-content-center">
-      <button type="submit" mat-flat-button color="primary" cdkFocusInitial (click)="performAction()">Confirm</button>
-        <button mat-flat-button  color="warn" mat-dialog-close>Close</button>
+        <div class="custom-form-field-solid m-t-20">
+          <span class="custom-form-label">Password</span>
+          <input type="password" formControlName="password" (mouseenter)="clear()" required>
+        </div>
+        @if (transferFG.get('password')?.hasError('required') && (transferFG.touched || transferFG.dirty) ) {
+          <div><mat-error>Password is required</mat-error></div>
+        }
+      <span class="d-flex gap-10 justify-content-center m-t-30">
+        <button class="custom-btn-width" type="submit" mat-flat-button color="primary" cdkFocusInitial (click)="performAction()">Confirm</button>
+        <button class="custom-btn-width"  mat-flat-button  color="warn" mat-dialog-close>Close</button>
       </span>
     </form>
     </div>

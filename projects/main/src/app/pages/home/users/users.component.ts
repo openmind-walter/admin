@@ -489,6 +489,8 @@ export class UsersComponent implements OnInit, AfterViewInit {
               this.dialog.closeAll();
               this.refreshData();
               this.updateParentAfterTransfer();
+              this.getFunds();
+              this.getDownlineBalance();
             } else {
               if (this.dialogRef) {
                 this.dialogRef.componentInstance.errorMessage = data.result[0]; // Send message to dialog
