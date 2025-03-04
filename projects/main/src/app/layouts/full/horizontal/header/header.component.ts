@@ -12,7 +12,7 @@ import {MaterialModule} from '../../../../material.module';
 import {ApiService} from '../../../../../../../shared/src/lib/services/api.service';
 import {NgScrollbarModule} from "ngx-scrollbar";
 import {DecimalPipe, NgIf} from "@angular/common";
-import {SearchService} from "../../../../../../../shared/src/lib/services/search.service";
+import {EventService} from "../../../../../../../shared/src/lib/services/event.service";
 
 interface notifications {
   id: number;
@@ -69,6 +69,7 @@ export class AppHorizontalHeaderComponent implements OnInit{
   showFiller = false;
   userData = {NAME: '', BALANCE: 0, ROLE_NAME: ''};
   searchParam = new FormControl('');
+  uData: any;
 
   public selectedLanguage: any = {
     language: 'English',
@@ -107,18 +108,24 @@ export class AppHorizontalHeaderComponent implements OnInit{
     private translate: TranslateService,
     private apiService: ApiService,
     private router: Router,
-    private searchService: SearchService,
+    private eventService: EventService,
   ) {
     translate.setDefaultLang('en');
 
     this.searchParam.valueChanges.subscribe(value => {
-      this.searchService.searchEvent.emit(value);
+      this.eventService.searchEvent.emit(value);
     })
 
+    this.eventService.updateEvent.subscribe(value => {
+      if (value) {
+        this.getUserDetails(this.uData.ID);
+      }
+    })
   }
 
   ngOnInit(): void {
     let uData = this.apiService.getUserData();
+    this.uData = uData;
     this.getUserDetails(uData.ID);
   }
 

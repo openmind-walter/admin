@@ -21,7 +21,7 @@ import {ConfirmationDialogComponent} from '../../dialog/confirmation-dialog.comp
 import {DecimalPipe, NgIf} from "@angular/common";
 import {pageSizeOptions} from '../../../../../../shared/src/lib/utils/common';
 import {DetailsComponent} from "../dashboard/details/details.component";
-import {SearchService} from "../../../../../../shared/src/lib/services/search.service";
+import {EventService} from "../../../../../../shared/src/lib/services/event.service";
 import {SnackbarService} from "../../../../../../shared/src/lib/services/snackbar.service";
 
 @Component({
@@ -97,9 +97,9 @@ export class UsersComponent implements OnInit, AfterViewInit {
   dialogRef: MatDialogRef<ConfirmationDialogComponent> | null;
   searchParam: string | null = null;
   // tslint:disable-next-line - Disables all
-  constructor(private apiService: ApiService, private dialog: MatDialog, private router: Router, private searchService: SearchService) {
+  constructor(private apiService: ApiService, private dialog: MatDialog, private router: Router, private eventService: EventService) {
 
-    searchService.searchEvent.subscribe(value => {
+    eventService.searchEvent.subscribe(value => {
       this.searchParam = value;
       if(this.searchParam) {
         this.search();
@@ -515,6 +515,8 @@ export class UsersComponent implements OnInit, AfterViewInit {
               this.snackbar.openSnackbar({
                 message: "Successfully transferred!",
               })
+
+              this.eventService.updateEvent.emit('transfer');
             } else {
               if (this.dialogRef) {
                 this.dialogRef.componentInstance.errorMessage = data.result[0]; // Send error message to dialog
