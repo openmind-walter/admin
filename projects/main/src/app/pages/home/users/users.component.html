@@ -114,6 +114,7 @@
                 }
 
               </td>
+              <td mat-footer-cell *matFooterCellDef class="th-right">Totals</td>
             </ng-container>
 
             <ng-container matColumnDef="role_name">
@@ -123,34 +124,17 @@
               <td mat-cell *matCellDef="let row" >
                 <span> {{row.ROLE_NAME }}</span>
               </td>
-            </ng-container>
-
-            <ng-container matColumnDef="credit_deposit">
-              <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
-                Credit Deposit
-              </th>
-              <td mat-cell *matCellDef="let row" class="th-right text-g">
-                {{ 0 }}
-              </td>
+              <td mat-footer-cell *matFooterCellDef></td>
             </ng-container>
 
             <ng-container matColumnDef="cash_deposit">
               <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
                 Cash Deposit
               </th>
-              <td mat-cell *matCellDef="let row" class="th-right text-g">
+              <td mat-cell *matCellDef="let row" class="th-right {{row.IS_ACTIVE && row.CASH_DEPOSIT > 0 ? 'text-g' : ''}}">
                 {{ row.CASH_DEPOSIT | number: "1.2-2"}}
               </td>
-            </ng-container>
-
-            <ng-container matColumnDef="total_deposit">
-              <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
-                Total Deposit
-              </th>
-              <td mat-cell *matCellDef="let row" class="th-right text-g">
-<!--                Add Credit and Cash deposit when Credit deposit is available-->
-                {{ row.CASH_DEPOSIT | number: "1.2-2"}}
-              </td>
+              <td mat-footer-cell *matFooterCellDef class="th-right {{ totalCashDeposit == 0 ? '' : 'text-g'}}"> {{ totalCashDeposit | number: "1.2-2" }}</td>
             </ng-container>
 
           <ng-container matColumnDef="betting_pnl">
@@ -158,19 +142,23 @@
                 P/L
               </th>
               <td mat-cell *matCellDef="let row" class="th-right">
-                <span class="{{row.BETTING_PNL >= 0 ? 'text-g' : 'text-r'}}">
+                <span class="{{row.BETTING_PNL > 0 ? (row.IS_ACTIVE? 'text-g': ''): row.BETTING_PNL == 0? '' : (row.IS_ACTIVE? 'text-r': '')}}">
                   {{ row.BETTING_PNL  | number: "1.2-2" }}
                 </span>
 
               </td>
+            <td mat-footer-cell *matFooterCellDef class="th-right {{totalPnl > 0 ? 'text-g': totalPnl == 0? '' : 'text-r'}}">{{ totalPnl | number: "1.2-2" }}</td>
             </ng-container>
 
             <ng-container matColumnDef="withdrawal">
               <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
                 Withdrawal
               </th>
-              <td mat-cell *matCellDef="let row" class="th-right text-r">
-                {{-row.WITHDRAWAL | number: "1.2-2"}}
+              <td mat-cell *matCellDef="let row" class="th-right {{(row.IS_ACTIVE && row.WITHDRAWAL > 0) ? 'text-r' : ''}}">
+                {{row.WITHDRAWAL == 0 ? (row.WITHDRAWAL | number: "1.2-2") : -row.WITHDRAWAL | number: "1.2-2"}}
+              </td>
+              <td mat-footer-cell *matFooterCellDef class="th-right {{ totalWithdrawal == 0 ? '' : 'text-r'}}">
+                {{ totalWithdrawal == 0 ? (totalWithdrawal | number: "1.2-2") : -totalWithdrawal | number: "1.2-2" }}
               </td>
             </ng-container>
 
@@ -178,9 +166,10 @@
               <th mat-header-cell *matHeaderCellDef  mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
                 Balance
               </th>
-              <td mat-cell *matCellDef="let row" class="th-right text-g">
+              <td mat-cell *matCellDef="let row" class="th-right {{row.IS_ACTIVE && row.BALANCE > 0 ? 'text-g' : ''}}">
                 {{ row.BALANCE | number: "1.2-2" }}
               </td>
+              <td mat-footer-cell *matFooterCellDef class="th-right {{totalBalance > 0 ? 'text-g' : totalBalance == 0? '' : 'text-r'}}">{{ totalBalance | number: "1.2-2" }}</td>
             </ng-container>
 
             <ng-container matColumnDef="exposure">
@@ -188,19 +177,24 @@
                 Exposure
               </th>
               <td mat-cell *matCellDef="let row" class="th-right">
-                 <span class="{{row.EXPOSURE >= 0 ? 'text-g' : 'text-r'}}">
+                 <span class="{{row.EXPOSURE > 0 ? (row.IS_ACTIVE? 'text-g': ''): row.EXPOSURE == 0? '' : (row.IS_ACTIVE? 'text-r': '')}}">
                   {{ row.EXPOSURE | number: "1.2-2" }}
                  </span>
               </td>
+              <td mat-footer-cell *matFooterCellDef class="th-right {{totalExposure > 0 ? 'text-g' : totalExposure == 0 ? '' : 'text-r'}}"> {{ totalExposure | number: "1.2-2" }}</td>
             </ng-container>
 
             <ng-container matColumnDef="available_balance">
               <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
                 Available Balance
               </th>
-              <td mat-cell *matCellDef="let row" class="th-right text-g">
-                {{ getBalance(row.BALANCE, row.EXPOSURE) | number: "1.2-2" }}
+              <td mat-cell *matCellDef="let row" class="th-right">
+                <span class="{{(getBalance(row.BALANCE, row.EXPOSURE)) > 0 ? (row.IS_ACTIVE? 'text-g': ''): (getBalance(row.BALANCE, row.EXPOSURE)) == 0? '' : ( row.IS_ACTIVE? 'text-r': '')}}">
+                  {{ getBalance(row.BALANCE, row.EXPOSURE) | number: "1.2-2" }}
+                </span>
+
               </td>
+              <td mat-footer-cell *matFooterCellDef class="th-right {{ getBalance(totalBalance , totalExposure) > 0 ? 'text-g' : getBalance(totalBalance , totalExposure) == 0? '': 'text-r'}}">{{ getBalance(totalBalance , totalExposure) | number: "1.2-2" }}</td>
             </ng-container>
 
             <ng-container matColumnDef="deposit">
@@ -257,6 +251,7 @@
               }
 
               </td>
+              <td mat-footer-cell *matFooterCellDef></td>
             </ng-container>
 
             <ng-container matColumnDef="action" >
@@ -311,15 +306,19 @@
 
                 </div>
               </td>
+              <td mat-footer-cell *matFooterCellDef></td>
             </ng-container>
 
-            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
             <tr mat-row *matRowDef="let row; columns: displayedColumns" class="{{getRowColor(row)}}"></tr>
+
+            <tr class="f-w-600 f-s-16" mat-footer-row *matFooterRowDef="displayedColumns; sticky: true"></tr>
+
           </table>
         </div>
 
         <div>
-          <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage" [pageSizeOptions]="pageSizeOptions"></mat-paginator>
+          <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage" [pageSizeOptions]="pageSizeOptions" showFirstLastButtons></mat-paginator>
         </div>
       </div>
     </mat-card-content>

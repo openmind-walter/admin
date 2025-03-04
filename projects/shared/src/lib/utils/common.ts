@@ -25,4 +25,4 @@ export function downloadJSONAsExcel<T>(jsonData: T[], fileName: string): void {
   XLSX.writeFile(workbook, `${fileName}.xlsx`);
 }
 
-export const pageSizeOptions = [10,20,50,100];
+export const pageSizeOptions = [10,20,50,100,500];

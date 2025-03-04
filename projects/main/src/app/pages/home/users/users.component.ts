@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, inject, OnInit, ViewChild} from '@angular/core';
 import {MatPaginator} from '@angular/material/paginator';
 import {MatSort, MatSortModule} from '@angular/material/sort';
 import {merge, Observable, of as observableOf} from 'rxjs';
@@ -22,6 +22,7 @@ import {DecimalPipe, NgIf} from "@angular/common";
 import {pageSizeOptions} from '../../../../../../shared/src/lib/utils/common';
 import {DetailsComponent} from "../dashboard/details/details.component";
 import {SearchService} from "../../../../../../shared/src/lib/services/search.service";
+import {SnackbarService} from "../../../../../../shared/src/lib/services/snackbar.service";
 
 @Component({
   selector: 'users',
@@ -52,7 +53,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   requestEP = 'users';
   walletEP = 'wallet';
-  displayedColumns: string[] = ['name','role_name','credit_deposit','cash_deposit', 'total_deposit','withdrawal', 'betting_pnl', 'balance','exposure','available_balance','deposit', 'action'];
+  displayedColumns: string[] = ['name','role_name','cash_deposit','withdrawal', 'betting_pnl', 'balance','exposure','available_balance','deposit', 'action'];
   data: User[] = [];
   hiddenData: User[] = [];
   uData: any;
@@ -90,7 +91,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
   isLoadingResults = true;
   isRateLimitReached = false;
   protected readonly pageSizeOptions = pageSizeOptions;
-
+  snackbar = inject(SnackbarService);
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
   dialogRef: MatDialogRef<ConfirmationDialogComponent> | null;
@@ -121,7 +122,6 @@ export class UsersComponent implements OnInit, AfterViewInit {
     this.getFunds();
     localStorage.removeItem('userId');
     localStorage.removeItem('userName');
-
   }
   ngAfterViewInit(): void {
     console.log('INIT');
@@ -317,6 +317,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
         this.data = data.filter(d => !d.IS_HIDDEN);
         this.hiddenData = data.filter(d => d.IS_HIDDEN);
         this.isLoadingResults = false;
+
       });
   }
 
@@ -364,6 +365,25 @@ export class UsersComponent implements OnInit, AfterViewInit {
     });
   }
 
+  get totalCashDeposit(): number {
+     return this.data.map(item => Number(item.CASH_DEPOSIT)).reduce((a, b) => a + b, 0);
+  }
+
+  get totalBalance(): number {
+    return this.data.map(item => Number(item.BALANCE)).reduce((a, b) => a + b, 0);
+  }
+
+  get totalExposure(): number {
+    return this.data.map(item => Number(item.EXPOSURE)).reduce((a, b) => a + b, 0);
+  }
+
+  get totalWithdrawal(): number {
+    return this.data.map(item => Number(item.WITHDRAWAL)).reduce((a, b) => a + b, 0);
+  }
+
+  get totalPnl(): number {
+    return this.data.map(item => Number(item.BETTING_PNL)).reduce((a, b) => a + b, 0);
+  }
 
   deleteAccount(username: string) {
     let body = {
@@ -392,6 +412,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
   ): void {
     this.isDialogOpen = true;
     const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      autoFocus: true,
       width: '450px',
       enterAnimationDuration,
       exitAnimationDuration,
@@ -491,9 +512,12 @@ export class UsersComponent implements OnInit, AfterViewInit {
               this.updateParentAfterTransfer();
               this.getFunds();
               this.getDownlineBalance();
+              this.snackbar.openSnackbar({
+                message: "Successfully transferred!",
+              })
             } else {
               if (this.dialogRef) {
-                this.dialogRef.componentInstance.errorMessage = data.result[0]; // Send message to dialog
+                this.dialogRef.componentInstance.errorMessage = data.result[0]; // Send error message to dialog
               }
             }
           },
