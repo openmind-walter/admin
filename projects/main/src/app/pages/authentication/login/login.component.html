@@ -13,8 +13,8 @@
 
             <div class="custom-form-field m-b-20">
               <mat-icon color="primary">lock</mat-icon>
-              <input type="password" autocomplete="off" placeholder="Password" #p2 required>
-              <mat-icon matSuffix color="primary">visibility_off</mat-icon>
+              <input [type]="hidePassword? 'password' : 'text'" autocomplete="off" placeholder="Password" #p2 required>
+              <mat-icon class="cursor-pointer" matSuffix color="primary" (click)="togglePasswordVisibility()">{{hidePassword? 'visibility_off' : 'visibility'}}</mat-icon>
             </div>
 
             <div class="d-flex align-items-center m-b-20">

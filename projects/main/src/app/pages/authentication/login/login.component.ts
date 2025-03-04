@@ -32,6 +32,7 @@ import {
 export class AppLoginComponent implements OnInit{
   options = this.settings.getOptions();
   msg = '';
+  hidePassword = true;
 
   oApiService = inject(ApiService);
   constructor(
@@ -50,6 +51,10 @@ export class AppLoginComponent implements OnInit{
       localStorage.setItem('countryCode', data.country);
     }
     );
+  }
+
+  togglePasswordVisibility() {
+    this.hidePassword = !this.hidePassword;
   }
 
 
