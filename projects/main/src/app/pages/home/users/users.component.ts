@@ -547,9 +547,14 @@ export class UsersComponent implements OnInit, AfterViewInit {
   getRowColor(row: { IS_ACTIVE: any; }) {
     return row.IS_ACTIVE ? '' : 'bg-warn';
   }
-  getBalance(balance: number, exposure: number) {
-    return Number(balance) - Math.abs(exposure);
+  getBalance(balance: any, exposure: any) {
+    return Number(parseFloat(balance).toFixed(2)) - Math.abs(Number(parseFloat(exposure).toFixed(2)));
 
+  }
+
+  getNumber(value: any) {
+    let num = parseFloat(value);
+    return Number(num.toFixed(2));
   }
 
   protected readonly Math = Math;

@@ -166,7 +166,7 @@
               <th mat-header-cell *matHeaderCellDef  mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
                 Balance
               </th>
-              <td mat-cell *matCellDef="let row" class="th-right {{row.IS_ACTIVE && row.BALANCE > 0 ? 'text-g' : ''}}">
+              <td mat-cell *matCellDef="let row" class="th-right {{row.IS_ACTIVE && getNumber(row.BALANCE) > 0 ? 'text-g' : ''}}">
                 {{ row.BALANCE | number: "1.2-2" }}
               </td>
               <td mat-footer-cell *matFooterCellDef class="th-right {{totalBalance > 0 ? 'text-g' : totalBalance == 0? '' : 'text-r'}}">{{ totalBalance | number: "1.2-2" }}</td>
