@@ -13,6 +13,15 @@
   </div>
 } @else {
   <div role="dialog"  [attr.inert]="data.isDialogOpen ? null : true" class="text-center p-15">
+
+    @if(isLoadingResults && !errorMessage) {
+      <div class="betkit-loading-shade">
+        @if(isLoadingResults) {
+          <mat-spinner></mat-spinner>
+        }
+      </div>
+    }
+
     <h5 mat-dialog-title>{{ data.title }} Funds</h5>
 
     <div class="d-flex flex-wrap justify-content-center m-b-30 ">
@@ -56,8 +65,8 @@
           <div><mat-error>Password is required</mat-error></div>
         }
       <span class="d-flex gap-10 justify-content-center m-t-30">
-        <button class="custom-btn-width" type="submit" mat-flat-button color="primary" cdkFocusInitial (click)="performAction()">Confirm</button>
-        <button class="custom-btn-width"  mat-flat-button  color="warn" mat-dialog-close>Close</button>
+        <button class="custom-btn-width" type="submit" mat-flat-button color="primary" cdkFocusInitial (click)="performAction()" [disabled]="isLoadingResults">Confirm</button>
+        <button class="custom-btn-width"  mat-flat-button  color="warn" mat-dialog-close [disabled]="isLoadingResults">Close</button>
       </span>
     </form>
     </div>

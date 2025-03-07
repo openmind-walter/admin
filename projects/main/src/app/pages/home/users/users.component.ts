@@ -1,7 +1,6 @@
 import {AfterViewInit, Component, inject, OnInit, ViewChild} from '@angular/core';
 import {MatPaginator} from '@angular/material/paginator';
 import {MatSort, MatSortModule} from '@angular/material/sort';
-import {merge, Observable, of as observableOf} from 'rxjs';
 import {catchError, map, startWith, switchMap} from 'rxjs/operators';
 import {ApiResponse, ApiService} from '../../../../../../shared/src/lib/services/api.service';
 import {Router, RouterLink} from '@angular/router';
@@ -424,6 +423,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
         onAction: (amount: number, description: string, password: any) =>
           this.transfer(row.WALLET_ID, title.toLowerCase(), amount, description,password),
       },
+      disableClose: true,
     });
     this.dialogRef = dialogRef;
 
@@ -500,35 +500,38 @@ export class UsersComponent implements OnInit, AfterViewInit {
             PASSWORD: password
         }
 
-        let resp = this.apiService.send2ServerRelative(
+        setTimeout(() => {
+          let resp = this.apiService.send2ServerRelative(
             `${this.walletEP}/transfer`, true, body
           );
 
-        resp.subscribe({
-          next: data => {
-            if (data.status == 'ok'){
-              this.dialog.closeAll();
-              this.refreshData();
-              this.updateParentAfterTransfer();
-              this.getFunds();
-              this.getDownlineBalance();
-              this.snackbar.openSnackbar({
-                message: "Successfully transferred!",
-              })
+          resp.subscribe({
+            next: data => {
+              if (data.status == 'ok'){
+                this.dialog.closeAll();
+                this.refreshData();
+                this.updateParentAfterTransfer();
+                this.getFunds();
+                this.getDownlineBalance();
+                this.snackbar.openSnackbar({
+                  message: "Successfully transferred!",
+                })
 
-              this.eventService.updateEvent.emit('transfer');
-            } else {
+                this.eventService.updateEvent.emit('transfer');
+              } else {
+                if (this.dialogRef) {
+                  this.dialogRef.componentInstance.errorMessage = data.result[0]; // Send error message to dialog
+                }
+              }
+            },
+            error: err => {
               if (this.dialogRef) {
-                this.dialogRef.componentInstance.errorMessage = data.result[0]; // Send error message to dialog
+                this.dialogRef.componentInstance.errorMessage = err;
               }
             }
-          },
-          error: err => {
-            if (this.dialogRef) {
-              this.dialogRef.componentInstance.errorMessage = err;
-            }
-          }
-        });
+          });
+
+        }, 7000);
     }
   }
 

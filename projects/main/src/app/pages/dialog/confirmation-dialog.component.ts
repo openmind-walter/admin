@@ -14,23 +14,25 @@ import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/
 import { MatInputModule } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
 import {MatButtonToggleModule} from '@angular/material/button-toggle';
+import {MatProgressSpinner} from "@angular/material/progress-spinner";
 
 
 @Component({
     selector: 'exchange-rate',
     standalone: true,
-  imports: [
-    MatDialogModule,
-    MatButtonModule,
-    MatListModule,
-    MatFormField,
-    MatIcon,
-    MatInput,
-    ReactiveFormsModule,
-    MatInputModule,
-    MatButtonToggleModule,
-    MatButton
-  ],
+    imports: [
+        MatDialogModule,
+        MatButtonModule,
+        MatListModule,
+        MatFormField,
+        MatIcon,
+        MatInput,
+        ReactiveFormsModule,
+        MatInputModule,
+        MatButtonToggleModule,
+        MatButton,
+        MatProgressSpinner
+    ],
     templateUrl: './confirmation-dialog.component.html',
   })
 
@@ -39,6 +41,7 @@ import {MatButtonToggleModule} from '@angular/material/button-toggle';
   selectedValue = 'cash';
   isCredit= false;
   errorMessage: string;
+  isLoadingResults = false;
     constructor(@Inject(MAT_DIALOG_DATA) public data: any, public dialogRef: MatDialogRef<ConfirmationDialogComponent>) {
     }
 
@@ -61,13 +64,16 @@ import {MatButtonToggleModule} from '@angular/material/button-toggle';
 
   performAction() {
       if (this.transferFG.valid) {
+        this.isLoadingResults = true;
         let data = this.transferFG.value;
         this.data.onAction(data.amount, data.description, data.password)
       }
+
   }
 
   clear() {
       this.errorMessage = '';
+      this.isLoadingResults = false;
   }
   }
 
