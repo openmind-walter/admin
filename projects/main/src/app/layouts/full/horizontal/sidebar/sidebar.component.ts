@@ -101,22 +101,39 @@ export class AppHorizontalSidebarComponent implements OnInit {
       let item = navItems.filter(item => item.displayName == 'Notificaions')
       items = [...items, ...item];
     }
-    if (shouldDisplayLivePnLFirst) {
-      let livePnLItem = navItems.filter(item => item.displayName === 'Live PnL');
-      if (livePnLItem.length > 0) {
-        items = [...livePnLItem, ...items];
-      }
+    // if (shouldDisplayLivePnLFirst) {
+    //   let livePnLItem = navItems.filter(item => item.displayName === 'Live PnL');
+    //   if (livePnLItem.length > 0) {
+    //     items = [...livePnLItem, ...items];
+    //   }
+    // }
+
+    if (permissions.includes('canViewBettingPnL')) {
+      let item = navItems.filter(item => item.displayName === 'Betting P/L');
+      items = [...items, ...item];
     }
-    if (!shouldDisplayLivePnLFirst && permissions.includes('canViewPL') && !hasLivePnL('Live PnL')) {
+
+    if (permissions.includes('canViewPL')) {
       let item = navItems.filter(item => item.displayName === 'Live PnL');
       items = [...items, ...item];
     }
+
+    if (permissions.includes('canViewBetInfo')) {
+      let item = navItems.filter(item => item.displayName === 'Bet Info');
+      items = [...items, ...item];
+    }
+
+    if (permissions.includes('canViewAuditLogs')) {
+      let item = navItems.filter(item => item.displayName === 'Audit Log');
+      items = [...items, ...item];
+    }
+
     if (permissions.includes('canHandleFunds')) {
       let item = navItems.filter(item => item.navCap == 'Funds' || item.displayName == 'Deposit' || item.displayName == 'Withdraw' || item.displayName == 'Transfer' || item.displayName == 'Wallets')
       items = [...items, ...item];
     }
     if (role == 'super_admin') {
-      let item = navItems.filter(item => item.displayName == 'Roles' || item.displayName == 'Bet Status' || item.displayName == 'Bet Info' || item.displayName == 'Betting P/L' || item.displayName == 'Audit Log' || item.displayName=='Services Config' )
+      let item = navItems.filter(item => item.displayName == 'Roles' || item.displayName=='Services Config' )
       if (this.featureFlagService.getFeature('enableFeatureFlag')) {
         let item = navItems.filter(item => item.displayName == 'Feature Flags')
         items = [...items, ...item]
