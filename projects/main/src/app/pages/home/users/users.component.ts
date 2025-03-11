@@ -489,7 +489,6 @@ export class UsersComponent implements OnInit, AfterViewInit {
   }
 
   transfer(walletId: number, type: string, amount: number, description: string, password: any ) {
-    if(amount > 0 && password) {
       let from = type == 'deposit' ? this.parentUser.WALLET_ID : walletId;
       let to = type == 'deposit' ? walletId : this.parentUser.WALLET_ID;
         let body = {
@@ -501,39 +500,47 @@ export class UsersComponent implements OnInit, AfterViewInit {
             PASSWORD: password
         }
 
-        setTimeout(() => {
-          let resp = this.apiService.send2ServerRelative(
-            `${this.walletEP}/transfer`, true, body
-          );
+        if (type == 'deposit') {
+          this.depositWithdraw(body);
+        } else {
+          setTimeout(() => {
+            this.depositWithdraw(body);
+          }, 7000);
+        }
 
-          resp.subscribe({
-            next: data => {
-              if (data.status == 'ok'){
-                this.dialog.closeAll();
-                this.refreshData();
-                this.updateParentAfterTransfer();
-                this.getFunds();
-                this.getDownlineBalance();
-                this.snackbar.openSnackbar({
-                  message: "Successfully transferred!",
-                })
 
-                this.eventService.updateEvent.emit('transfer');
-              } else {
-                if (this.dialogRef) {
-                  this.dialogRef.componentInstance.errorMessage = data.result[0]; // Send error message to dialog
-                }
-              }
-            },
-            error: err => {
-              if (this.dialogRef) {
-                this.dialogRef.componentInstance.errorMessage = err;
-              }
-            }
-          });
+  }
 
-        }, 7000);
-    }
+  depositWithdraw(body: any) {
+    let resp = this.apiService.send2ServerRelative(
+      `${this.walletEP}/transfer`, true, body
+    );
+
+    resp.subscribe({
+      next: data => {
+        if (data.status == 'ok'){
+          this.dialog.closeAll();
+          this.refreshData();
+          this.updateParentAfterTransfer();
+          this.getFunds();
+          this.getDownlineBalance();
+          this.snackbar.openSnackbar({
+            message: "Successfully transferred!",
+          })
+
+          this.eventService.updateEvent.emit('transfer');
+        } else {
+          if (this.dialogRef) {
+            this.dialogRef.componentInstance.errorMessage = data.result[0]; // Send error message to dialog
+          }
+        }
+      },
+      error: err => {
+        if (this.dialogRef) {
+          this.dialogRef.componentInstance.errorMessage = err;
+        }
+      }
+    });
   }
 
   cancel() {
