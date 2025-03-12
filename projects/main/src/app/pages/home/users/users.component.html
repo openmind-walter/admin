@@ -202,54 +202,10 @@
                 Deposit/Withdraw
               </th>
               <td mat-cell *matCellDef="let row" [formGroup]="transferFG" class="">
-                @if (selectedTab.value == 'active') {
-
-<!--                    <mat-button-toggle-group class="m-r-8"-->
-<!--                    (change)="setSelectedRow(row.ID)"-->
-<!--                    formControlName="type"-->
-<!--                  >-->
-<!--                    <mat-button-toggle value="deposit" [disabled]="!row.IS_ACTIVE">D</mat-button-toggle>-->
-<!--                    <mat-button-toggle  value="Withdraw" [disabled]="!row.IS_ACTIVE">W</mat-button-toggle>-->
-<!--                    </mat-button-toggle-group>-->
-
                   <div class="d-flex flex-wrap gap-5">
                     <button  class="btn-mini b-b-gr text-b" (click)="openDialog(row, 'Deposit', false, '0', '0')">Deposit</button>
                     <button  class="btn-mini b-b-gr text-b" (click)="openDialog(row, 'Withdraw', false, '0', '0')">Withdraw</button>
                   </div>
-
-                  @if (selectedRow == row.ID) {
-                      <form class="justify-content-center m-t-8 ">
-                      <mat-form-field appearance="outline"  class="m-r-8" >
-                          <input matInput type="number" placeholder="amount" formControlName="amount" (mouseenter)="clear()" required />
-                      </mat-form-field>
-
-                      <mat-form-field appearance="outline" class="m-r-8">
-                          <input class="f-s-8 " matInput type="text" placeholder="Add Note" formControlName="description"  required/>
-                      </mat-form-field>
-
-                       <mat-form-field appearance="outline" class="" color="primary">
-                            <input matInput type="password" placeholder="password" formControlName="password" (mouseenter)="clear()" required=""/>
-                        </mat-form-field>
-                         <div class="f-s-14 d-flex">
-                            <button mat-icon-button class="d-flex align-items-center justify-content-center m-r-15 ">
-                              <i-tabler name="check" class="icon-18 d-flex align-items-center"></i-tabler>
-                            </button>
-                            <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="cancel()">
-                              <i-tabler name="x" class="icon-18 d-flex align-items-center"></i-tabler>
-                            </button>
-                        </div>
-
-                        @if (error) {
-                            <mat-error>{{errorMsg}}</mat-error>
-                          }
-                      </form>
-                    }
-
-                  @if (error && selectedRow == row) {
-                    <mat-error>{{errorMsg}}</mat-error>
-                }
-              }
-
               </td>
               <td mat-footer-cell *matFooterCellDef></td>
             </ng-container>
