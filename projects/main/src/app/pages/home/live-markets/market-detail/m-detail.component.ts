@@ -39,7 +39,7 @@ export class MDetailComponent implements OnInit{
     ) {}
 
 
-    displayedColumns: string[] = ['selection_name', 'child_pnl', 'pnl', 'risk'];
+    displayedColumns: string[] = ['selection_name', 'child_pnl', 'risk'];
 
     ngOnInit(): void {
       this.uData = this.apiService.getUserData();
@@ -48,14 +48,12 @@ export class MDetailComponent implements OnInit{
       let resp = this.apiService.send2ServerRelative(`${this.requestEP}/live_details/${marketId}/${userId}`);
       resp.subscribe((data) => {
         if (data.status == 'ok') {
-          let result = data.result as MarketDetail[];
-           this.data = result;
-           this.maxProfit= Math.max(...result.map(item => item?.CHILD_PNL));
-           this.maxRisk = Math.max(...result.map(item => item.RISK));
+          this.data = data.result as MarketDetail[];
         }
       });
 
     }
+
 
     getChildren(marketId:string, userId:string, username: string) {
       let resp = this.apiService.send2ServerRelative(`${this.requestEP}/child_users/${marketId}/${userId}`);
@@ -98,5 +96,7 @@ export class MDetailComponent implements OnInit{
 
 export interface ChildUser {
   ID:string,
-  USERNAME:string
+  USERNAME:string,
+  MAX_PROFIT: number,
+  MAX_RISK: number,
 }
