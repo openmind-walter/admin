@@ -113,7 +113,10 @@ export class AppHorizontalHeaderComponent implements OnInit{
     translate.setDefaultLang('en');
 
     this.searchParam.valueChanges.subscribe(value => {
-      this.eventService.searchEvent.emit(value);
+      if (!value) {
+        this.eventService.searchEvent.emit(value);
+      }
+
     })
 
     this.eventService.updateEvent.subscribe(value => {
@@ -127,6 +130,11 @@ export class AppHorizontalHeaderComponent implements OnInit{
     let uData = this.apiService.getUserData();
     this.uData = uData;
     this.getUserDetails(uData.ID);
+  }
+
+  activateSearch() {
+
+    this.eventService.searchEvent.emit(this.searchParam.value);
   }
 
   openDialog() {

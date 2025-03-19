@@ -128,7 +128,7 @@
             </ng-container>
 
             <ng-container matColumnDef="cash_deposit">
-              <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
                 Cash Deposit
               </th>
               <td mat-cell *matCellDef="let row" class="th-right {{row.IS_ACTIVE && row.CASH_DEPOSIT > 0 ? 'text-g' : ''}}">
@@ -151,7 +151,7 @@
             </ng-container>
 
             <ng-container matColumnDef="withdrawal">
-              <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
                 Withdrawal
               </th>
               <td mat-cell *matCellDef="let row" class="th-right {{ row.IS_ACTIVE && getNumber(row.WITHDRAWAL) < 0 ? 'text-r' : ''}}">

@@ -53,35 +53,35 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   requestEP = 'users';
   walletEP = 'wallet';
-  displayedColumns: string[] = ['name','role_name','cash_deposit','withdrawal', 'betting_pnl', 'balance','exposure','available_balance','deposit', 'action'];
+  displayedColumns: string[] = ['name', 'role_name', 'cash_deposit', 'withdrawal', 'betting_pnl', 'balance', 'exposure', 'available_balance', 'deposit', 'action'];
   data: User[] = [];
   hiddenData: User[] = [];
   uData: any;
   userId: any;
-  accountType:string;
-  selectedTab= new FormControl('active');
+  accountType: string;
+  selectedTab = new FormControl('active');
   selectedParent = new FormControl('');
   parents: User[] = [];
-  parentUser: ParentUser = { ID: '',ROLE_NAME: '', CURRENCY_SYMBOL: '', BALANCE: 0, WALLET_ID: 0 }
+  parentUser: ParentUser = {ID: '', ROLE_NAME: '', CURRENCY_SYMBOL: '', BALANCE: 0, WALLET_ID: 0}
   canAddNewUser = true;
   isSearchResult = false;
   // searchParam = new FormControl('');
   isActiveUsers = true;
-  downLineData = {TOTAL_BALANCE: 0, TOTAL_EXPOSURE: 0, TOTAL_BETTING_PNL: 0 , TOTAL_WITHDRAWAL: 0};
+  downLineData = {TOTAL_BALANCE: 0, TOTAL_EXPOSURE: 0, TOTAL_BETTING_PNL: 0, TOTAL_WITHDRAWAL: 0};
   funds: Fund = {FUNDS_TO_CHILDREN: 0, FUNDS_FROM_CHILDREN: 0, FUNDS_FROM_PARENT: 0, FUNDS_TO_PARENT: 0};
-  title ='';
-  titleOne ='';
+  title = '';
+  titleOne = '';
   isDialogOpen = false;
 
   transferFG = new FormGroup({
-    amount: new FormControl('',[Validators.required]),
+    amount: new FormControl('', [Validators.required]),
     description: new FormControl('', [Validators.required]),
     password: new FormControl('', [Validators.required]),
     type: new FormControl('', [Validators.required])
-})
+  })
 
-  error: boolean=false;
-  errorMsg:string;
+  error: boolean = false;
+  errorMsg: string;
   selectedRow: string;
 
   //Get this from client side
@@ -96,15 +96,14 @@ export class UsersComponent implements OnInit, AfterViewInit {
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
   dialogRef: MatDialogRef<ConfirmationDialogComponent> | null;
   searchParam: string | null = null;
+
   // tslint:disable-next-line - Disables all
   constructor(private apiService: ApiService, private dialog: MatDialog, private router: Router, private eventService: EventService) {
 
     eventService.searchEvent.subscribe(value => {
-      this.searchParam = value;
-      if(this.searchParam) {
-        this.search();
+      if (value) {
+        this.search(value);
       } else {
-        this.sort.sortChange.emit();
         this.refreshData();
         this.isSearchResult = false;
       }
@@ -123,6 +122,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
     localStorage.removeItem('userId');
     localStorage.removeItem('userName');
   }
+
   ngAfterViewInit(): void {
     console.log('INIT');
     // If the user changes the sort order, reset back to the first page.
@@ -136,8 +136,8 @@ export class UsersComponent implements OnInit, AfterViewInit {
     this.getDownlineBalance();
   }
 
-  reload(id:string, name: string, role:string) {
-    this.userId = id ;
+  reload(id: string, name: string, role: string) {
+    this.userId = id;
     this.canAddNewUser = false;
     this.accountType = this.checkAccountType(role);
     this.refreshData();
@@ -146,7 +146,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
     this.getFunds();
 
     //   set selected parent id globally
-    if(id !== this.uData.ID) {
+    if (id !== this.uData.ID) {
       localStorage.setItem('userId', id);
       localStorage.setItem('userName', name);
 
@@ -156,7 +156,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
     }
   }
 
-  checkAccountType(role:string) {
+  checkAccountType(role: string) {
     let type;
     switch (role) {
       case 'super_admin':
@@ -184,7 +184,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
   }
 
   switchTab(value: string) {
-    if(value=='hidden') {
+    if (value == 'hidden') {
       this.isActiveUsers = false;
       this.data = this.hiddenData;
       this.resultsLength = this.hiddenData.length;
@@ -194,7 +194,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
     }
   }
 
-  getParentUserDetail(id:string) {
+  getParentUserDetail(id: string) {
     let resp = this.apiService.send2ServerRelative(
       `${this.requestEP}/get/${id}`
     );
@@ -204,13 +204,11 @@ export class UsersComponent implements OnInit, AfterViewInit {
         this.parentUser = user;
         this.parents = [...this.parents, user];
         this.selectedParent.setValue(user.ID);
-
-
       }
     });
   }
 
-  updateParentDetails(id:string) {
+  updateParentDetails(id: string) {
     let resp = this.apiService.send2ServerRelative(
       `${this.requestEP}/get/${id}`
     );
@@ -223,12 +221,12 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
         this.parents = this.parents.slice(0, (this.parents.findIndex(item => item.ID == id)) + 1);
 
-        if(this.uData.ID == id) {
+        if (this.uData.ID == id) {
           this.canAddNewUser = true;
         }
 
         //   set selected parent id globally
-        if( id !== this.uData.ID) {
+        if (id !== this.uData.ID) {
           localStorage.setItem('userId', id);
           localStorage.setItem('userName', user.NAME);
         } else {
@@ -262,14 +260,15 @@ export class UsersComponent implements OnInit, AfterViewInit {
     this.isActiveUsers = true;
 
   }
+
   isLastIndex(index: number): boolean {
     return index === this.parents.length - 1;
   }
 
   setSelectedRow(userId: string) {
     this.selectedRow = userId;
-    this.error=false;
-    this.errorMsg='';
+    this.error = false;
+    this.errorMsg = '';
   }
 
   fetchAccount() {
@@ -284,6 +283,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
         }
       });
   }
+
   async refreshData() {
     this.fetchAccount();
     merge(this.sort.sortChange, this.paginator.page)
@@ -352,18 +352,33 @@ export class UsersComponent implements OnInit, AfterViewInit {
       }
     });
   }
-  async search() {
+
+  async search(param: any) {
+    this.isLoadingResults = true;
     let resp = this.apiService.send2ServerRelative(
-      `${this.requestEP}/search/${this.userId}/${this.searchParam}`
+      `${this.requestEP}/search/${this.userId}/${param}`
     );
-    resp.subscribe((data) => {
-      if (data.status == 'ok') {
-        this.data = data.result;
-        this.resultsLength = data.result.length;
-        this.isSearchResult = true;
+    resp.subscribe({
+      next: data => {
+        if (data.status == 'ok') {
+          this.data = data.result;
+          this.resultsLength = data.result.length;
+          this.isSearchResult = true;
+          this.isLoadingResults = false;
+        } else {
+          this.data = [];
+          this.isLoadingResults = false;
+        }
+      },
+      error: data => {
+        this.data = [];
+        this.isLoadingResults = false;
+
       }
     });
   }
+
+
 
   get totalCashDeposit(): number {
      return this.data.map(item => Number(item.CASH_DEPOSIT)).reduce((a, b) => a + b, 0);
