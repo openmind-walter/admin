@@ -61,9 +61,13 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
   isRateLimitReached = false;
   isSuperAdmin = false;
   marketId:string;
+  selectionId: any;
   uData:any;
   sports = [{SPORT:''}];
+  eventNames = [{EVENT_NAME:''}];
+
   selectedSport = new FormControl('');
+  selectedEvent = new FormControl('');
   filteredResult = false;
   selectedUserId: string;
   selectedUserName: string;
@@ -85,7 +89,10 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
     let user = this.apiService.getUserData();
     this.uData = user;
     this.isSuperAdmin = user.ROLE=='super_admin';
+    this.selectedUserId = localStorage.getItem('userId') ? localStorage.getItem('userId') : this.uData.ID;
+    this.selectedUserName = localStorage.getItem('userName') ? localStorage.getItem('userName') : this.uData.NAME;
     this.fetchSports();
+    this.fetchEventNames();
 
   }
 
@@ -113,8 +120,6 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
   }
 
   async fetchSports() {
-    this.selectedUserId = localStorage.getItem('userId') ? localStorage.getItem('userId') : this.uData.ID;
-    this.selectedUserName = localStorage.getItem('userName') ? localStorage.getItem('userName') : this.uData.NAME;
     let resp = this.apiService.send2ServerRelative(`${this.requestEP}/live_markets/sports/${this.selectedUserId}`);
     resp.subscribe((data) => {
       if (data.status == 'ok') {
@@ -123,8 +128,18 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
     });
   }
 
+  async fetchEventNames() {
+    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/live_markets/events/${this.selectedUserId}`);
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+        this.eventNames = data.result
+      }
+    });
+  }
+
   async refreshData() {
     this.selectedSport.setValue('');
+    this.selectedEvent.setValue('');
     this.fetchCount();
     merge(this.sort.sortChange,this.paginator.page)
       .pipe(
@@ -169,9 +184,15 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
     return this.apiService.send2ServerRelative(ep);
   }
 
-  getMarketDetails(marketId: string) {
+  getMarketDetails(marketId: string, selectionId: number) {
     this.marketId = marketId;
-    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/live_details/${marketId}/${this.uData.ID}`);
+    this.selectionId = selectionId;
+    let body = {
+      MARKET_ID: marketId,
+      SELECTION_ID: selectionId,
+      USER_ID: this.selectedUserId
+    }
+    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/live_details`, true, body);
     resp.subscribe((data) => {
       if (data.status == 'ok') {
          this.marketDetails = data.result;
@@ -192,16 +213,29 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
 
   }
 
+  filterDataByEvent() {
+    let event = this.selectedEvent.value;
+    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/filter_by_event/${event}/${this.selectedUserId}`);
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+        this.data = data.result;
+        this.filteredResult = true;
+      }
+    });
+  }
+
 }
 
 export interface Market {
     MARKET_ID: string,
+    SELECTION_ID: number,
     EVENT_NAME: string,
     COMPETITION_NAME: string,
     MARKET_TYPE: string,
     MARKET_START_TIME: string,
     SETTLED_ON: string,
-    SPORT: string
+    SPORT: string,
+    SELECTION_NAME: string,
   }
 
   export interface MarketDetail {

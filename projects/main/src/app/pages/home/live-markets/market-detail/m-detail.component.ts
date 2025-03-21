@@ -22,10 +22,13 @@ export class MDetailComponent implements OnInit{
 
     @Input() data: MarketDetail[];
     @Input() marketId:string;
+    @Input() selectionId:any;
     requestEP = 'reports';
     marketDetails: MarketDetail[] = [];
     selectedTab= new FormControl('selection');
     uData:any;
+    selectedUserId:string;
+    selectedUserName:string;
     children: ChildUser[];
     maxProfit: number;
     maxRisk: number;
@@ -43,9 +46,17 @@ export class MDetailComponent implements OnInit{
 
     ngOnInit(): void {
       this.uData = this.apiService.getUserData();
+      this.selectedUserId = localStorage.getItem('userId') ? localStorage.getItem('userId') : this.uData.ID;
+      this.selectedUserName = localStorage.getItem('userName') ? localStorage.getItem('userName') : this.uData.NAME;
     }
-    getMarketDetails(marketId: string, userId: string) {
-      let resp = this.apiService.send2ServerRelative(`${this.requestEP}/live_details/${marketId}/${userId}`);
+    getMarketDetails(userId: string) {
+      let body = {
+        MARKET_ID: this.marketId,
+        SELECTION_ID: this.selectionId,
+        USER_ID: userId
+      }
+
+      let resp = this.apiService.send2ServerRelative(`${this.requestEP}/live_details`, true, body);
       resp.subscribe((data) => {
         if (data.status == 'ok') {
           this.data = data.result as MarketDetail[];
@@ -55,8 +66,14 @@ export class MDetailComponent implements OnInit{
     }
 
 
-    getChildren(marketId:string, userId:string, username: string) {
-      let resp = this.apiService.send2ServerRelative(`${this.requestEP}/child_users/${marketId}/${userId}`);
+    getChildren(userId:string, username: string) {
+
+      let body = {
+        MARKET_ID: this.marketId,
+        SELECTION_ID: this.selectionId,
+        USER_ID: userId
+      }
+      let resp = this.apiService.send2ServerRelative(`${this.requestEP}/live_markets/child_users`, true, body);
       resp.subscribe((data) => {
         if (data.status == 'ok') {
            this.children = data.result;
@@ -69,8 +86,8 @@ export class MDetailComponent implements OnInit{
     }
 
     updateDetails(userId: string, userName:string) {
-      this.getMarketDetails(this.marketId, userId);
-      this.getChildren(this.marketId, userId, userName);
+      this.getMarketDetails(userId);
+      this.getChildren(userId, userName);
       this.showBackArrow = true;
     }
 
@@ -79,15 +96,15 @@ export class MDetailComponent implements OnInit{
       this.parents = updatedParent;
       let u = updatedParent.pop() as ChildUser;
 
-      this.getMarketDetails(this.marketId, u.ID);
-      this.getChildren(this.marketId, u.ID, u.USERNAME)
+      this.getMarketDetails(u.ID);
+      this.getChildren( u.ID, u.USERNAME)
     }
     switchTab() {
       if(this.selectedTab.value == 'account') {
-        this.getChildren(this.marketId, this.uData.ID, this.uData.NAME);
-        this.getMarketDetails(this.marketId, this.uData.ID);
+        this.getChildren(this.selectedUserId, this.selectedUserName);
+        this.getMarketDetails(this.selectedUserId);
       } else {
-        this.getMarketDetails(this.marketId, this.uData.ID);
+        this.getMarketDetails(this.selectedUserId);
       }
       this.showBackArrow = false;
 
