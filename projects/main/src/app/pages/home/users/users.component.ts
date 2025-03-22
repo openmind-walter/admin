@@ -53,7 +53,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   requestEP = 'users';
   walletEP = 'wallet';
-  displayedColumns: string[] = ['name', 'role_name', 'cash_deposit', 'withdrawal', 'betting_pnl', 'balance', 'exposure', 'available_balance', 'deposit', 'action'];
+  displayedColumns: string[] = ['name', 'role_name', 'credit_deposit', 'cash_deposit', 'total_deposit', 'withdrawal', 'betting_pnl', 'balance', 'exposure', 'available_balance', 'deposit', 'action'];
   data: User[] = [];
   hiddenData: User[] = [];
   uData: any;
@@ -68,7 +68,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
   // searchParam = new FormControl('');
   isActiveUsers = true;
   downLineData = {TOTAL_BALANCE: 0, TOTAL_EXPOSURE: 0, TOTAL_BETTING_PNL: 0, TOTAL_WITHDRAWAL: 0};
-  funds: Fund = {FUNDS_TO_CHILDREN: 0, FUNDS_FROM_CHILDREN: 0, FUNDS_FROM_PARENT: 0, FUNDS_TO_PARENT: 0};
+  funds: Fund = {FUNDS_TO_CHILDREN: 0, FUNDS_FROM_CHILDREN: 0, FUNDS_FROM_PARENT_CASH: 0, FUNDS_FROM_PARENT_CREDIT: 0, FUNDS_TO_PARENT: 0};
   title = '';
   titleOne = '';
   isDialogOpen = false;
@@ -384,6 +384,10 @@ export class UsersComponent implements OnInit, AfterViewInit {
      return this.data.map(item => Number(item.CASH_DEPOSIT)).reduce((a, b) => a + b, 0);
   }
 
+  get totalCreditDeposit(): number {
+    return this.data.map(item => Number(item.CREDIT_DEPOSIT)).reduce((a, b) => a + b, 0);
+  }
+
   get totalBalance(): number {
     return this.data.map(item => Number(item.BALANCE)).reduce((a, b) => a + b, 0);
   }
@@ -400,6 +404,9 @@ export class UsersComponent implements OnInit, AfterViewInit {
     return this.data.map(item => Number(item.BETTING_PNL)).reduce((a, b) => a + b, 0);
   }
 
+  get totalDeposit(): number {
+    return this.totalCreditDeposit + this.totalCashDeposit;
+  }
   deleteAccount(username: string) {
     let body = {
       NAME: username,
@@ -436,8 +443,8 @@ export class UsersComponent implements OnInit, AfterViewInit {
         title: title,
         description: '',
         isDialogOpen: this.isDialogOpen,
-        onAction: (amount: number, description: string, password: any) =>
-          this.transfer(row.WALLET_ID, title.toLowerCase(), amount, description,password),
+        onAction: (amount: number, description: string, password: any, deposit_type: string) =>
+          this.transfer(row.WALLET_ID, title.toLowerCase(), amount, description, password, deposit_type),
       },
       disableClose: true,
     });
@@ -503,7 +510,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   }
 
-  transfer(walletId: number, type: string, amount: number, description: string, password: any ) {
+  transfer(walletId: number, type: string, amount: number, description: string, password: any, depositType: string ) {
       let from = type == 'deposit' ? this.parentUser.WALLET_ID : walletId;
       let to = type == 'deposit' ? walletId : this.parentUser.WALLET_ID;
         let body = {
@@ -512,7 +519,8 @@ export class UsersComponent implements OnInit, AfterViewInit {
             AMOUNT: amount,
             IS_SELF_TRANSFER: false,
             DESCRIPTION: description,
-            PASSWORD: password
+            PASSWORD: password,
+            DEPOSIT_TYPE: depositType
         }
 
         if (type == 'deposit') {
@@ -574,7 +582,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
     return row.IS_ACTIVE ? '' : 'bg-warn';
   }
   getBalance(balance: any, exposure: any) {
-    return Number(parseFloat(balance).toFixed(2)) - Math.abs(Number(parseFloat(exposure).toFixed(2)));
+    return Number(parseFloat(balance).toFixed(2)) + Number(parseFloat(exposure).toFixed(2));
 
   }
 
@@ -623,14 +631,15 @@ export interface User {
   IS_HIDDEN: boolean,
   IS_BLOCKED: boolean,
   BETTING_PNL: number,
-  CREDIT_BALANCE: number,
+  CREDIT_DEPOSIT: number,
   CASH_DEPOSIT: number,
   WITHDRAWAL: number,
 
 }
 
 export interface Fund {
-  FUNDS_FROM_PARENT: number,
+  FUNDS_FROM_PARENT_CASH: number,
+  FUNDS_FROM_PARENT_CREDIT: number,
   FUNDS_FROM_CHILDREN: number,
   FUNDS_TO_PARENT: number,
   FUNDS_TO_CHILDREN: number,

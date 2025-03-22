@@ -24,18 +24,21 @@
 
     <h5 mat-dialog-title>{{ data.title }} Funds</h5>
 
-    <div class="d-flex flex-wrap justify-content-center m-b-30 ">
-      <button (click)="switchTab('credit')" class="custom-btn btn-border-radius-left {{isCredit? 'custom-btn-active ': ''}}" disabled>
+    @if (data.title == 'Deposit') {
+      <div class="d-flex flex-wrap justify-content-center m-b-30 ">
+        <button (click)="switchTab('credit')" class="custom-btn btn-border-radius-left {{isCredit? 'custom-btn-active ': ''}}">
             <span class="d-block f-w-500">
               Credit
             </span>
-      </button>
-      <button (click)="switchTab('cash')" class="custom-btn btn-border-radius-right {{!isCredit? 'custom-btn-active': ''}}">
+        </button>
+        <button (click)="switchTab('cash')" class="custom-btn btn-border-radius-right {{!isCredit? 'custom-btn-active': ''}}">
             <span class="d-block f-w-500">
               Cash
             </span>
-      </button>
-    </div>
+        </button>
+      </div>
+    }
+
 
     <div>
       @if (errorMessage) {

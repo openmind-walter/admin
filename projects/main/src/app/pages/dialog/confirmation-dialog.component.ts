@@ -66,7 +66,7 @@ import {MatProgressSpinner} from "@angular/material/progress-spinner";
       if (this.transferFG.valid) {
         this.isLoadingResults = true;
         let data = this.transferFG.value;
-        this.data.onAction(data.amount, data.description, data.password)
+        this.data.onAction(data.amount, data.description, data.password, this.selectedValue)
       }
 
   }
