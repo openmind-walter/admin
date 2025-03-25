@@ -4,8 +4,8 @@ import {MaterialModule} from '../../../material.module';
 import {CommonModule} from '@angular/common';
 import {MatPaginator} from '@angular/material/paginator';
 import {MatSort, MatSortModule} from '@angular/material/sort';
-import {merge, Observable, of as observableOf} from 'rxjs';
-import {catchError, map, startWith, switchMap} from 'rxjs/operators';
+import {BehaviorSubject, combineLatest, combineLatestWith, merge, Observable, of, of as observableOf, repeat, skip, takeWhile} from 'rxjs';
+import {catchError, map, startWith, switchMap, tap} from 'rxjs/operators';
 import {ApiResponse, ApiService,} from '../../../../../../shared/src/lib/services/api.service';
 import {Router} from '@angular/router';
 import {MatTableModule} from '@angular/material/table';
@@ -16,6 +16,8 @@ import {MatDatepickerModule} from '@angular/material/datepicker';
 import {provideNativeDateAdapter} from '@angular/material/core';
 import {MDetailComponent} from './market-detail/m-detail.component';
 import {pageSizeOptions} from '../../../../../../shared/src/lib/utils/common';
+
+const REPEAT_INTERVAL = 3000 // In milliseconds
 
 @Component({
   selector: 'live-markets',
@@ -51,7 +53,7 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
   data: Market[] = [];
   columnsToDisplay = ['event_name'];
   columnsToDisplayWithExpand = [...this.columnsToDisplay, 'expand'];
-  expandedElement: MarketDetail | null = null;
+  expandedElement = new BehaviorSubject<Market | null>(null)
   marketDetails: MarketDetail[] = [];
   maxLength = 100;
   resultsLength = 0;
@@ -105,6 +107,22 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
       this.itemsPerPage = this.paginator.pageSize;
     });
     this.refreshData();
+    this.subscribeToConditionalCall()
+  }
+
+  subscribeToConditionalCall() {
+    this.expandedElement
+      .pipe(
+        tap((expandedElement) => console.log({expandedElement})),
+        switchMap((element) => {
+          if (element) {
+            return this.getMarketDetails(element.MARKET_ID, element.SELECTION_ID)
+          } else {
+            return this.fetchInitialData();
+          }
+        }),
+      )
+      .subscribe()
   }
 
   fetchCount() {
@@ -135,6 +153,25 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
         this.eventNames = data.result
       }
     });
+  }
+
+  fetchInitialData() {
+    return of<any[]>([])
+      .pipe(
+        switchMap(() => this.fetch(
+          this.requestEP + '/',
+          this.sort.active,
+          this.sort.direction,
+          this.paginator.pageIndex,
+        )),
+        repeat({delay: REPEAT_INTERVAL}),
+        tap((response) => {
+          this.data = response.result
+          this.isLoadingResults = false;
+        }),
+        combineLatestWith(this.expandedElement),
+        takeWhile(([_, element]) => !Boolean(element)),
+      );
   }
 
   async refreshData() {
@@ -192,12 +229,17 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
       SELECTION_ID: selectionId,
       USER_ID: this.selectedUserId
     }
-    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/live_details`, true, body);
-    resp.subscribe((data) => {
-      if (data.status == 'ok') {
-         this.marketDetails = data.result;
-      }
-    });
+    return this.apiService.send2ServerRelative(`${this.requestEP}/live_details`, true, body)
+      .pipe(
+        repeat({delay: REPEAT_INTERVAL}),
+        tap((data) => {
+          if (data.status == 'ok') {
+            this.marketDetails = data.result;
+          }
+        }),
+        combineLatestWith(this.expandedElement),
+        takeWhile(([_, element]) => Boolean(element)),
+      )
 
   }
 
@@ -224,6 +266,13 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
     });
   }
 
+  toggleElementExpansion(event: Event, element: Market | null) {
+    event.preventDefault()
+    event.stopPropagation()
+
+    const currentExpandedElement = this.expandedElement.value
+    this.expandedElement.next(currentExpandedElement ? null : element);
+  }
 }
 
 export interface Market {
