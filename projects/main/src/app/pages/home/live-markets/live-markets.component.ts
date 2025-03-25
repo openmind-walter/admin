@@ -113,7 +113,6 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
   subscribeToConditionalCall() {
     this.expandedElement
       .pipe(
-        tap((expandedElement) => console.log({expandedElement})),
         switchMap((element) => {
           if (element) {
             return this.getMarketDetails(element.MARKET_ID, element.SELECTION_ID)
