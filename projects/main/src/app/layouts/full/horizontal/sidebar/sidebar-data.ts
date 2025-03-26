@@ -18,11 +18,11 @@ export const navItems: NavItem[] = [
     iconName: '',
     route: 'home/users',
   },
-  // {
-  //   displayName: 'Reports',
-  //   iconName: '',
-  //   route: 'home/report',
-  // },
+  {
+    displayName: 'Reports',
+    iconName: '',
+    route: 'home/report',
+  },
   {
     displayName: 'Account Statement',
     iconName: '',

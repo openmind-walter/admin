@@ -52,7 +52,12 @@
         <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-14 p-x-24 p-l-0">
           {{ column | titlecase }}
         </th>
-        <td mat-cell *matCellDef="let element" class="p-x-24 f-s-14 p-l-0">
+        <td mat-cell *matCellDef="let element" class="p-x-24 f-s-14 p-l-0"
+            (click)="
+              expandedElement = expandedElement === element ? null : element;
+              getPermissions(element.NAME);
+              $event.stopPropagation()
+            ">
           {{ element[column] }}
         </td>
       </ng-container>
