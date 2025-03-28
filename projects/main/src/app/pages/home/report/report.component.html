@@ -13,17 +13,13 @@
             <mat-hint>MM/DD/YYYY – MM/DD/YYYY</mat-hint>
             <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
             <mat-date-range-picker #picker></mat-date-range-picker>
-
-            @if (range.controls.dateFrom.hasError('matStartDateInvalid')) {
-              <mat-error>Invalid start date</mat-error>
-            }
-            @if (range.controls.dateTo.hasError('matEndDateInvalid')) {
-              <mat-error>Invalid end date</mat-error>
-            }
           </mat-form-field>
+          @if (range.hasError('maxDateRange') && (range.touched || range.dirty)) {
+            <mat-error>Max date range should be 30 days.</mat-error>
+          }
         </div>
         <div>
-          <button mat-raised-button color="primary" (click)="refreshData()" [disabled]="range.get('dateFrom')?.value == null || range.get('dateTo')?.value == null">
+          <button mat-raised-button color="primary" (click)="refreshData()" [disabled]="range.get('dateFrom')?.value == null || range.get('dateTo')?.value == null || range.hasError('maxDateRange')">
             Filter
           </button>
         </div>

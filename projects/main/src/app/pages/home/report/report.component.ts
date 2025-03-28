@@ -3,7 +3,14 @@ import {MaterialModule} from '../../../material.module';
 import {CommonModule, DatePipe, DecimalPipe, Location} from '@angular/common';
 import {ApiResponse, ApiService,} from '../../../../../../shared/src/lib/services/api.service';
 import {ActivatedRoute, Router} from '@angular/router';
-import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
+import {
+  AbstractControl,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidationErrors,
+  ValidatorFn, Validators
+} from '@angular/forms';
 import {MatInputModule} from '@angular/material/input';
 import {MatPaginator} from "@angular/material/paginator";
 import {MatSort} from "@angular/material/sort";
@@ -43,10 +50,25 @@ export class ReportComponent implements OnInit, AfterViewInit{
   userId: any;
   parentUser = {ID: '', NAME: '', BALANCE: 0, CURRENCY_SYMBOL: '', WALLET_ID: 0};
   parentRole: any;
-  readonly range = new FormGroup({
+
+  maxDateRangeValidator: ValidatorFn = (
+    control: AbstractControl
+  ): { [key: string]: any } | null => {
+    const from = control.get('dateFrom');
+    const to = control.get('dateTo');
+
+    const diff = Math.abs(to?.value?.getTime() - from?.value?.getTime());
+    const diffDays = Math.ceil(diff / (1000 * 3600 * 24));
+
+    console.log('ismaxdateranglimi', from && to && diffDays > 30 ? { maxDateRange: true} : null);
+    return from && to && diffDays > 30 ? { maxDateRange: true} : null;
+  };
+
+   range = new FormGroup({
     dateFrom: new FormControl<Date | null>(null),
     dateTo: new FormControl<Date | null>(null),
-  });
+  }, { validators: this.maxDateRangeValidator });
+
   protected readonly pageSizeOptions = pageSizeOptions;
 
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
@@ -156,19 +178,22 @@ export class ReportComponent implements OnInit, AfterViewInit{
         }),
       )
       .subscribe((data) => {
-        this.data = data.map(item => {
-          return {
-            ...item,
-            MASTER_RISK: this.risk(item, 'master'),
-            SUPER_MASTER_RISK: this.risk(item, 'super_master'),
-            ADMIN_RISK: this.risk(item, 'admin'),
-            SUPER_ADMIN_RISK: this.risk(item, 'super_admin'),
-            MASTER_COMMISSION: this.commission(item, 'master'),
-            SUPER_MASTER_COMMISSION: this.commission(item, 'super_master'),
-            ADMIN_COMMISSION: this.commission(item, 'admin'),
-            SUPER_ADMIN_COMMISSION: this.commission(item, 'super_admin'),
-          };
-        });
+        if (data.length > 0) {
+          this.data = data.map(item => {
+            return {
+              ...item,
+              MASTER_RISK: this.risk(item, 'master'),
+              SUPER_MASTER_RISK: this.risk(item, 'super_master'),
+              ADMIN_RISK: this.risk(item, 'admin'),
+              SUPER_ADMIN_RISK: this.risk(item, 'super_admin'),
+              MASTER_COMMISSION: this.commission(item, 'master'),
+              SUPER_MASTER_COMMISSION: this.commission(item, 'super_master'),
+              ADMIN_COMMISSION: this.commission(item, 'admin'),
+              SUPER_ADMIN_COMMISSION: this.commission(item, 'super_admin'),
+            };
+          });
+        }
+
         this.isLoadingResults = false;
         // this.filteredResult = false;
       });
