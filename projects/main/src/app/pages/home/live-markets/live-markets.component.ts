@@ -15,8 +15,7 @@ import {MatDatepickerModule} from '@angular/material/datepicker';
 import {provideNativeDateAdapter} from '@angular/material/core';
 import {MDetailComponent} from './market-detail/m-detail.component';
 import {pageSizeOptions} from '../../../../../../shared/src/lib/utils/common';
-
-const REPEAT_INTERVAL = 3000 // In milliseconds
+import {REPEAT_INTERVAL} from "../../../../../../shared/src/lib/constants/live-pnl.constant";
 
 @Component({
   selector: 'live-markets',

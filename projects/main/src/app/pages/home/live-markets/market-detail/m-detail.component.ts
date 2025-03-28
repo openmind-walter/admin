@@ -7,9 +7,8 @@ import {Router} from '@angular/router';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {MatInputModule} from '@angular/material/input';
 import {interval, Subscription} from "rxjs";
-import {switchMap, tap} from "rxjs/operators";
-
-const REPEAT_INTERVAL = 3000 // In milliseconds
+import {filter, startWith, switchMap, tap} from "rxjs/operators";
+import {REPEAT_INTERVAL} from "../../../../../../../shared/src/lib/constants/live-pnl.constant";
 
 @Component({
   selector: 'm-detail',
@@ -58,18 +57,16 @@ export class MDetailComponent implements OnInit, OnDestroy {
   }
 
   subscribeToTableData() {
-    this.subscriptions$.add(interval(REPEAT_INTERVAL)
-      .pipe(
-        switchMap(() => {
-            if (this.selectedTab.value === 'account') {
-              return this.getChildren(this.selectedUserId, this.selectedUserName)
-            }
-
-            return this.getMarketDetails(this.selectedUserId)
-          }
-        ),
-      )
-      .subscribe())
+    this.subscriptions$.add(
+      interval(REPEAT_INTERVAL)
+        .pipe(
+          startWith(0),
+          switchMap(() => this.getMarketDetails(this.selectedUserId)),
+          filter(() => this.selectedTab.value === 'account'),
+          switchMap(() => this.getChildren(this.selectedUserId, this.selectedUserName)),
+        )
+        .subscribe()
+    );
   }
 
 
@@ -89,20 +86,6 @@ export class MDetailComponent implements OnInit, OnDestroy {
       )
 
   }
-
-  // getMarketDetails(userId: string) {
-  //   let body = {
-  //     MARKET_ID: this.marketId,
-  //     SELECTION_ID: this.selectionId,
-  //     USER_ID: userId
-  //   }
-  //
-  //   let resp = this.apiService.send2ServerRelative(`${this.requestEP}/live_details`, true, body);
-  //   resp.subscribe((data) => {
-  //     if (data.status == 'ok') {
-  //       this.data = data.result as MarketDetail[];
-  //     }
-  //   });
 
   getChildren(userId: string, username: string) {
     let body = {
@@ -126,8 +109,10 @@ export class MDetailComponent implements OnInit, OnDestroy {
   }
 
   updateDetails(userId: string, userName: string) {
-    this.getMarketDetails(userId);
-    this.getChildren(userId, userName);
+    // this.getMarketDetails(userId);
+    // this.getChildren(userId, userName);
+    this.selectedUserId = userId
+    this.selectedUserName = userName
     this.showBackArrow = true;
   }
 
@@ -136,8 +121,10 @@ export class MDetailComponent implements OnInit, OnDestroy {
     this.parents = updatedParent;
     let u = updatedParent.pop() as ChildUser;
 
-    this.getMarketDetails(u.ID);
-    this.getChildren(u.ID, u.USERNAME)
+    if (u) {
+      this.selectedUserId = u.ID
+      this.selectedUserName = u.USERNAME
+    }
   }
 
   switchTab() {
