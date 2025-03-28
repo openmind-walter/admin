@@ -3,10 +3,9 @@ import {MaterialModule} from '../../../../material.module';
 import {CommonModule} from '@angular/common';
 import {Market, MarketDetail} from '../live-markets.component';
 import {ApiService,} from '../../../../../../../shared/src/lib/services/api.service';
-import {Router} from '@angular/router';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {MatInputModule} from '@angular/material/input';
-import {interval, Subscription} from "rxjs";
+import {BehaviorSubject, combineLatest, interval, Subscription} from "rxjs";
 import {filter, startWith, switchMap, tap} from "rxjs/operators";
 import {REPEAT_INTERVAL} from "../../../../../../../shared/src/lib/constants/live-pnl.constant";
 
@@ -25,14 +24,11 @@ export class MDetailComponent implements OnInit, OnDestroy {
   @Input({required: true}) selectedElement: Market
   data: MarketDetail[];
   requestEP = 'reports';
-  marketDetails: MarketDetail[] = [];
   selectedTab = new FormControl('selection');
   uData: any;
-  selectedUserId: string;
-  selectedUserName: string;
+  selectedUserId = new BehaviorSubject<string>('');
+  selectedUserName = new BehaviorSubject<string>('');
   children: ChildUser[];
-  maxProfit: number;
-  maxRisk: number;
   activeUserId: string;
   activeUserName: string;
   parents: ChildUser[] = [];
@@ -41,14 +37,13 @@ export class MDetailComponent implements OnInit, OnDestroy {
 
   constructor(
     private apiService: ApiService,
-    private router: Router,
   ) {
   }
 
   ngOnInit(): void {
     this.uData = this.apiService.getUserData();
-    this.selectedUserId = localStorage.getItem('userId') ? localStorage.getItem('userId') : this.uData.ID;
-    this.selectedUserName = localStorage.getItem('userName') ? localStorage.getItem('userName') : this.uData.NAME;
+    this.selectedUserId.next(localStorage.getItem('userId') ? localStorage.getItem('userId') : this.uData.ID);
+    this.selectedUserName.next(localStorage.getItem('userName') ? localStorage.getItem('userName') : this.uData.NAME);
     this.subscribeToTableData()
   }
 
@@ -57,18 +52,27 @@ export class MDetailComponent implements OnInit, OnDestroy {
   }
 
   subscribeToTableData() {
+    // For getting market detail
     this.subscriptions$.add(
-      interval(REPEAT_INTERVAL)
+      combineLatest([this.selectedUserId, interval(REPEAT_INTERVAL),])
         .pipe(
-          startWith(0),
-          switchMap(() => this.getMarketDetails(this.selectedUserId)),
-          filter(() => this.selectedTab.value === 'account'),
-          switchMap(() => this.getChildren(this.selectedUserId, this.selectedUserName)),
+          startWith([this.selectedUserId.getValue(), null]),
+          filter(([selectedUserId]) => Boolean(selectedUserId)),
+          switchMap(([selectedUserId]) => this.getMarketDetails(selectedUserId!)),
+        ).subscribe()
+    )
+
+    // For getting children
+    this.subscriptions$.add(
+      combineLatest([this.selectedTab.valueChanges, this.selectedUserId, this.selectedUserName, interval(REPEAT_INTERVAL)])
+        .pipe(
+          startWith([this.selectedTab.value, this.selectedUserId.getValue(), this.selectedUserName.getValue()]),
+          filter(([selectedTab, selectedUserId, selectedUsername]) => selectedTab === 'account' && Boolean(selectedUserId) && Boolean(selectedUsername)),
+          switchMap(([, selectedUserId, selectedUsername]) => this.getChildren(selectedUserId!, selectedUsername!)),
         )
         .subscribe()
     );
   }
-
 
   getMarketDetails(userId: string) {
     const body = {
@@ -111,8 +115,8 @@ export class MDetailComponent implements OnInit, OnDestroy {
   updateDetails(userId: string, userName: string) {
     // this.getMarketDetails(userId);
     // this.getChildren(userId, userName);
-    this.selectedUserId = userId
-    this.selectedUserName = userName
+    this.selectedUserId.next(userId)
+    this.selectedUserName.next(userName)
     this.showBackArrow = true;
   }
 
@@ -122,20 +126,9 @@ export class MDetailComponent implements OnInit, OnDestroy {
     let u = updatedParent.pop() as ChildUser;
 
     if (u) {
-      this.selectedUserId = u.ID
-      this.selectedUserName = u.USERNAME
+      this.selectedUserId.next(u.ID)
+      this.selectedUserName.next(u.USERNAME)
     }
-  }
-
-  switchTab() {
-    if (this.selectedTab.value == 'account') {
-      this.getChildren(this.selectedUserId, this.selectedUserName);
-      this.getMarketDetails(this.selectedUserId);
-    } else {
-      this.getMarketDetails(this.selectedUserId);
-    }
-    this.showBackArrow = false;
-
   }
 }
 
