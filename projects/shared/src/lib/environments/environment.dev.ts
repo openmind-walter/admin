@@ -1,9 +1,9 @@
 export const environment = {
-  sURL: 'https://dev-api.bookiekit.net/v1/api/',
-  bURL: 'https://dev-api.bookiekit.net',
-  mURL: 'https://dev-market.bookiekit.net',
+  sURL: 'https://dev-api.sadmincontrol.com/v1/api/',
+  bURL: 'https://dev-api.sadmincontrol.com',
+  mURL: 'https://dev-market.sadmincontrol.com',
   enableSetRCsubaccount: true,
   enableDashboard: true,
   firstIndexPnl: false,
-  riskCalculatorURL: 'https://dev-market.bookiekit.net/risk_calculator'
+  riskCalculatorURL: 'https://dev-market.sadmincontrol.com/risk_calculator'
 };
