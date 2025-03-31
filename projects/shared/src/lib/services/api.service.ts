@@ -123,6 +123,7 @@ export class ApiService {
 
   async performLogin(uname: string, pwd: string): Promise<boolean> {
     let code = localStorage.getItem('countryCode');
+    let hostName = window.location.hostname;
     if (uname === 'admin' && pwd === 'admin123') {
       let oUserData = {
         access_token: 'DEV_TOKEN',
@@ -132,10 +133,11 @@ export class ApiService {
       return true;
     }
     try {
-      const data: any = await this.send2ServerRelative('auth/admin_login', true, {
+      const data: any = await this.send2ServerRelative('auth/admin_login_v2', true, {
         USERNAME: uname,
         PASSWORD: pwd,
-        COUNTRY_CODE: code
+        COUNTRY_CODE: code,
+        DOMAIN_NAME: hostName
       }).toPromise();
       let oUserData = {
         access_token: data.access_token,
