@@ -3,8 +3,8 @@ export const environment = {
   enableSetRCsubaccount: false,
   enableDashboard: false,
   firstIndexPnl: true,
-  sURL: 'https://prod-api.bookiekit.net/v1/api/',
-  bURL: 'https://prod-api.bookiekit.net',
-  mURL: 'https://prod-market.bookiekit.net',
-  riskCalculatorURL: 'https://prod-feed-rust.bookiekit.net/risk_calculator'
+  sURL: 'https://prod-api.sadmincontrol.com/v1/api/',
+  bURL: 'https://prod-api.sadmincontrol.com',
+  mURL: 'https://prod-market.sadmincontrol.com',
+  riskCalculatorURL: 'https://prod-feed-rust.sadmincontrol.com/risk_calculator'
 };
