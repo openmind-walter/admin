@@ -10,8 +10,8 @@ pool:
 variables:
   main_domain_name: 'dev-admin.bookiekit.net'
   dev_domain_name: 'dev-admin.sadmincontrol.com'
-  uat_domain_name: 'uat-admin.bookiekit.net'
-  prod_domain_name: 'admin.bookiekit.net'
+  uat_domain_name: 'uat-admin.sadmincontrol.com'
+  prod_domain_name: 'admin.sadmincontrol.com'
 
 steps:
 - task: NodeTool@0

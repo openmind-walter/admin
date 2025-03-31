@@ -1,0 +1,16 @@
+//td {
+//  color: white;
+//  background-color: #5AC2BC;
+//}
+//
+//// Set border-radius on the top-left and bottom-left of the first table data on the table row
+//td:first-child,
+//th:first-child {
+//  border-radius: 4px 0 0 4px;
+//}
+//
+//// Set border-radius on the top-right and bottom-right of the last table data on the table row
+//td:last-child,
+//th:last-child {
+//  border-radius: 0 4px 4px 0;
+//}
