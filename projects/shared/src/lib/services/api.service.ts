@@ -121,9 +121,23 @@ export class ApiService {
     return {headers: oHeaders};
   }
 
+  getDomainName(): string | null {
+    let hostname = window.location.hostname;
+    if (!hostname) {
+      return null;
+    }
+
+    const parts = hostname.split('.');
+    if (parts.length >= 2) {
+      return parts.slice(-2).join('.');
+    }
+    return hostname;
+  }
+
   async performLogin(uname: string, pwd: string): Promise<boolean> {
     let code = localStorage.getItem('countryCode');
-    let hostName = window.location.hostname;
+    let domainName = this.getDomainName();
+
     if (uname === 'admin' && pwd === 'admin123') {
       let oUserData = {
         access_token: 'DEV_TOKEN',
@@ -137,7 +151,7 @@ export class ApiService {
         USERNAME: uname,
         PASSWORD: pwd,
         COUNTRY_CODE: code,
-        DOMAIN_NAME: hostName
+        DOMAIN_NAME: domainName
       }).toPromise();
       let oUserData = {
         access_token: data.access_token,
