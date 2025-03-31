@@ -9,7 +9,7 @@
   <mat-card-content>
     <div class="d-flex gap-8">
       <mat-form-field appearance="outline">
-        <mat-select [formControl]="selectedSport" placeholder="select sport">
+        <mat-select [formControl]="selectedSport" placeholder="select sport" (opened)="this.fetchSports()">
           @for (sport of sports; track $index) {
             <mat-option [value]="sport.SPORT">{{ sport.SPORT }}</mat-option>
           }
@@ -19,7 +19,7 @@
       </mat-form-field>
 
       <mat-form-field appearance="outline">
-        <mat-select [formControl]="selectedEvent" placeholder="select event">
+        <mat-select [formControl]="selectedEvent" placeholder="select event" (opened)="this.fetchEventNames()">
           @for (name of eventNames; track $index) {
             @if (name.VISIBLE) {
               <mat-option [value]="name.EVENT_NAME">{{ name.EVENT_NAME }}</mat-option>
