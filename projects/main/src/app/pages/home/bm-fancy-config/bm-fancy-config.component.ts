@@ -5,6 +5,7 @@ import { CommonModule } from '@angular/common';
 import { MatCard, MatCardHeader, MatCardContent, MatCardTitle } from '@angular/material/card';
 import { ReactiveFormsModule, FormGroup, FormControl } from '@angular/forms';
 import { config } from 'rxjs';
+import { MatTab } from '@angular/material/tabs';
 
 
 @Component({
@@ -12,7 +13,7 @@ import { config } from 'rxjs';
   templateUrl: './bm-fancy-config.component.html',
   standalone: true,
   imports: [
-    MatCard,
+    MatTab,
     MatCardHeader,
     MatCardContent,
     MatCardTitle,
@@ -24,7 +25,8 @@ import { config } from 'rxjs';
     .form-container {
       width: 50%; 
       max-width:37.5rem;
-      margin: 0 auto;
+      margin: 3rem auto;
+    
     }
 
 
@@ -52,13 +54,22 @@ import { config } from 'rxjs';
 
 export class BmFancyConfigComponent implements OnInit {
 
-  // Declare the form group
-  bmFancyConfigForm: FormGroup;
+
+  SBbmFancyConfigForm: FormGroup;
+  autoBmConfigForm: FormGroup;
+
   isLoadingResults: boolean = true;
   bmFancyconfig!: BMFancyConfig;
 
   constructor(private apiService: ApiService) {
-    this.bmFancyConfigForm = new FormGroup({
+    this.SBbmFancyConfigForm = new FormGroup({
+      id: new FormControl(''),
+      minBetSize: new FormControl(''),
+      maxBetSize: new FormControl('')
+    });
+
+    this.autoBmConfigForm = new FormGroup({
+      id: new FormControl(''),
       minBetSize: new FormControl(''),
       maxBetSize: new FormControl('')
     });
@@ -74,12 +85,13 @@ export class BmFancyConfigComponent implements OnInit {
       .subscribe({
         next: data => {
           if (data.status == 'ok' && data.result?.length > 0) {
-            const conig = data.result[0] as BMFancyConfig;
-            this.bmFancyConfigForm.patchValue({
-              minBetSize:  parseFloat(conig.MIN_BET_SIZE),
-              maxBetSize:  parseFloat(conig.MAX_BET_SIZE)
+            const config = data.result[0] as BMFancyConfig;
+            this.SBbmFancyConfigForm.patchValue({
+              id:config.ID,
+              minBetSize: parseFloat(config.MIN_BET_SIZE),
+              maxBetSize: parseFloat(config.MAX_BET_SIZE)
             });
-            this.bmFancyconfig = conig;
+            this.bmFancyconfig = config;
           }
           this.isLoadingResults = false;
         },
@@ -89,42 +101,73 @@ export class BmFancyConfigComponent implements OnInit {
 
       })
 
+
+
+      this.apiService.send2ServerRelative(`bookmaker_fancy_config/auto_bm`, false)
+      .subscribe({
+        next: data => {
+          if (data.status == 'ok' && data.result?.length > 0) {
+            const config = data.result[0] as BMFancyConfig;
+            this.autoBmConfigForm.patchValue({
+              id:config.ID,
+              minBetSize: parseFloat(config.MIN_BET_SIZE),
+              maxBetSize: parseFloat(config.MAX_BET_SIZE)
+            });
+        
+          }
+          this.isLoadingResults = false;
+        },
+        error: (error) => {
+          this.isLoadingResults = false;
+        }
+
+      })
+
+
   }
 
 
-  onSubmit() {
-    if (this.bmFancyConfigForm.valid) {
-      const updatedConfig = this.bmFancyConfigForm.value;
+  onSubmit(type: string) {
+    if (this.SBbmFancyConfigForm.valid) {
+      const updatedConfig = type==ConfigType.SB? this.SBbmFancyConfigForm.value:this.autoBmConfigForm.value;
 
       const body = {
-        ID: this.bmFancyconfig.ID,
+        ID: updatedConfig .id,
         MAX_BET_SIZE: Number(updatedConfig.maxBetSize),
         MIN_BET_SIZE: Number(updatedConfig.minBetSize)
       };
 
+  
+        this.apiService.send2ServerRelative(`bookmaker_fancy_config/update`, true, body)
+          .subscribe((data) => {
+            if (data.status == 'ok') {
+              console.log('Config updated successfully:', data);
+                 if(type == ConfigType.SB)
+              this.SBbmFancyConfigForm.reset();
+            else    this.autoBmConfigForm.reset();
+              this.fetchInitialData();
+            }
+          });
 
-      this.apiService.send2ServerRelative(`bookmaker_fancy_config/update`, true, body)
-        .subscribe((data) => {
-          if (data.status == 'ok') {
-            console.log('Config updated successfully:', data);
 
-            this.bmFancyConfigForm.reset();
-            this.fetchInitialData();
-          }
-        });
 
     }
   }
   isFormChanged(): boolean {
-    return this.bmFancyConfigForm.dirty && this.bmFancyConfigForm.valid;
+    return this.SBbmFancyConfigForm.dirty && this.SBbmFancyConfigForm.valid;
   }
 
   isSaveButtonDisabled(): boolean {
-    const minBetSize = this.bmFancyConfigForm.get('minBetSize')?.value;
-    const maxBetSize = this.bmFancyConfigForm.get('maxBetSize')?.value;
+    const minBetSize = this.SBbmFancyConfigForm.get('minBetSize')?.value;
+    const maxBetSize = this.SBbmFancyConfigForm.get('maxBetSize')?.value;
 
     return !this.isFormChanged() || this.isLoadingResults ||
       !minBetSize || !maxBetSize || minBetSize > maxBetSize;
+  }
+
+
+  isSaveAutoBmBtnDisabled(): boolean {
+    return !(this.autoBmConfigForm.dirty && this.autoBmConfigForm.valid) ||this.isLoadingResults;
   }
 
   get formattedMaxBetSize(): string {
@@ -138,4 +181,8 @@ interface BMFancyConfig {
   ID: number;
   MAX_BET_SIZE: string;
   MIN_BET_SIZE: string;
+}
+enum ConfigType {
+  AUTO_BM = 'AUTO_BM',
+  SB = 'SB'
 }
