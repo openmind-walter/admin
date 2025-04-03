@@ -340,7 +340,7 @@ export class NavigationConfigComponent  {
     if (parentNode) {
 
       const user = this.apiService.getUserData();
-
+ 
       const body = {
         NAV_ID: node.id,
         NAV_NAME: this.getNavName(parentNode)?.replace("'s", ' '),
@@ -380,16 +380,7 @@ export class NavigationConfigComponent  {
       case 'EVENT':
       case 'RACE':
         apiUrl = `/navigation/event/${node.id}?locale=en`;
-        this.apiService.send2Server(environment.mURL + `/navigation/event-market/${node.id}?locale=en`, false).subscribe({
-          next: data => {
-            if (data?.message == 'Success') {
-              const eventMarketNodes = data.data?.lenghth && data?.data?.filter((p: Nav) => !this.isHiddenNav(p.id));
-              if (parentNode?.children) {
-                parentNode.children.push(...eventMarketNodes);
-              }
-            }
-          }
-        });
+  
         break;
       case 'GROUP':
 
@@ -409,7 +400,7 @@ export class NavigationConfigComponent  {
                   ? { ...node, name: `${format(parseISO(node.startTime), 'HH:mm')} ${node?.name}` }
                   : node;
               });
-            }
+            }       
             parentNode!.children = nodes;
             this.dataSource.data = [...this.dataSource.data];
             this.restoreExpandedState(expandedNodes);
