@@ -1,13 +1,13 @@
-import {Component, Input, OnDestroy, OnInit} from '@angular/core';
-import {MaterialModule} from '../../../../material.module';
-import {CommonModule} from '@angular/common';
-import {Market, MarketDetail} from '../live-markets.component';
-import {ApiService,} from '../../../../../../../shared/src/lib/services/api.service';
-import {FormControl, ReactiveFormsModule} from '@angular/forms';
-import {MatInputModule} from '@angular/material/input';
-import {BehaviorSubject, combineLatest, interval, Subscription} from "rxjs";
-import {filter, startWith, switchMap, tap} from "rxjs/operators";
-import {REPEAT_INTERVAL} from "../../../../../../../shared/src/lib/constants/live-pnl.constant";
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { MaterialModule } from '../../../../material.module';
+import { CommonModule } from '@angular/common';
+import { Market, MarketDetail } from '../live-markets.component';
+import { ApiService, } from '../../../../../../../shared/src/lib/services/api.service';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { MatInputModule } from '@angular/material/input';
+import { BehaviorSubject, combineLatest, interval, Subscription } from "rxjs";
+import { filter, startWith, switchMap, tap } from "rxjs/operators";
+import { REPEAT_INTERVAL } from "../../../../../../../shared/src/lib/constants/live-pnl.constant";
 
 @Component({
   selector: 'm-detail',
@@ -21,8 +21,9 @@ import {REPEAT_INTERVAL} from "../../../../../../../shared/src/lib/constants/liv
 })
 export class MDetailComponent implements OnInit, OnDestroy {
   subscriptions$ = new Subscription()
-  @Input({required: true}) selectedElement: Market
+  @Input({ required: true }) selectedElement: Market
   data: MarketDetail[];
+  dynamicData: any[];
   requestEP = 'reports';
   selectedTab = new FormControl('selection');
   uData: any;
@@ -85,6 +86,7 @@ export class MDetailComponent implements OnInit, OnDestroy {
         tap((data) => {
           if (data.status == 'ok') {
             this.data = data.result as MarketDetail[];
+            this.updateDynamicColumnsAndData();
           }
         }),
       )
@@ -105,7 +107,7 @@ export class MDetailComponent implements OnInit, OnDestroy {
             this.children = data.result;
             this.activeUserId = userId;
             this.activeUserName = username;
-            let parent = {ID: userId, USERNAME: username} as ChildUser;
+            let parent = { ID: userId, USERNAME: username } as ChildUser;
             this.parents = [...this.parents, parent];
           }
         })
@@ -130,6 +132,29 @@ export class MDetailComponent implements OnInit, OnDestroy {
       this.selectedUserName.next(u.USERNAME)
     }
   }
+
+  updateDynamicColumnsAndData() {
+    if (this.data && this.data.length > 0) {
+      const keys = Object.keys(this.data[0]).map(key =>
+        key === 'CHILD_PNL' ? 'Sub Account Profit / Loss' : key // Rename CHILD_PNL
+      );
+      this.displayedColumns = ['Type', ...this.data.map(item => item.SELECTION_NAME)];
+      this.dynamicData = keys
+        .filter(key => key !== 'SELECTION_NAME') // Exclude 'SELECTION_NAME' from rows
+        .map(key => {
+          const row: { [key: string]: any } = { Type: key };
+          this.data.forEach(item => {
+            const originalKey = key === 'Sub Account Profit / Loss' ? 'CHILD_PNL' : key; // Map back to original key
+            row[item.SELECTION_NAME] = (item as { [key: string]: any })[originalKey];
+          });
+          return row;
+        });
+    }
+  }
+  isNumber(value: any): boolean {
+    return !isNaN(value) && value !== null;
+  }
+  
 }
 
 export interface ChildUser {

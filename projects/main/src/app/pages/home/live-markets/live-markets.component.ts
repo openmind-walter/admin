@@ -16,6 +16,7 @@ import {provideNativeDateAdapter} from '@angular/material/core';
 import {MDetailComponent} from './market-detail/m-detail.component';
 import {pageSizeOptions} from '../../../../../../shared/src/lib/utils/common';
 import {REPEAT_INTERVAL} from "../../../../../../shared/src/lib/constants/live-pnl.constant";
+import { ParentUser, User } from '../users/users.component';
 
 @Component({
   selector: 'live-markets',
@@ -45,6 +46,32 @@ import {REPEAT_INTERVAL} from "../../../../../../shared/src/lib/constants/live-p
       ),
     ]),
   ],
+
+   styles: [`
+.sport-select {
+    display: flex;
+    justify-content: flex-end;
+    width: 12rem;
+}
+.sport-container {
+    display: flex;
+    justify-content: flex-end; /* Aligns content to the right */
+    width: 100%; /* Ensures it takes full row space */
+}
+.row-style {
+  background-color: #5AC2BC !important; /* Change color as needed */
+  color: white !important;
+  padding-bottom: 2rem;
+
+}
+
+
+
+
+
+
+
+    `]
 })
 export class LiveMarketsComponent implements AfterViewInit, OnInit, OnDestroy {
   subscriptions$ = new Subscription()
@@ -70,6 +97,8 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit, OnDestroy {
   filteredResult = false;
   selectedUserId: string;
   selectedUserName: string;
+  parentUser: ParentUser = {ID: '', ROLE_NAME: '', CURRENCY_SYMBOL: '', BALANCE: 0, WALLET_ID: 0}
+  parents: User[] = [];
   readonly range = new FormGroup({
     start: new FormControl<Date | null>(null),
     end: new FormControl<Date | null>(null),
@@ -93,7 +122,7 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit, OnDestroy {
     this.selectedUserName = localStorage.getItem('userName') ? localStorage.getItem('userName') : this.uData.NAME;
     this.fetchSports();
     this.fetchEventNames();
-
+    this.getParentUserDetail( this.selectedUserId)
   }
 
   ngAfterViewInit(): void {
@@ -164,7 +193,7 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit, OnDestroy {
     let resp = this.apiService.send2ServerRelative(`${this.requestEP}/live_markets/sports/${this.selectedUserId}`);
     resp.subscribe((data) => {
       if (data.status == 'ok') {
-        this.sports = data.result
+        this.sports =data.result
       }
     });
   }
@@ -290,6 +319,25 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit, OnDestroy {
       this.eventNames = this.eventNames.map((event) => ({...event, VISIBLE: event.SPORT_ID === sport?.SPORT_ID}))
     }
   }
+
+  getParentUserDetail(id: string) {
+    let resp = this.apiService.send2ServerRelative(
+      `${'users'}/get/${id}`
+    );
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+        let user = data.result[0];
+        this.parentUser = user;
+        this.parents = [...this.parents, user];
+        console.log(   this.parents,"=====")
+      }
+    });
+  }
+
+  isLastIndex(index: number): boolean {
+    return index === this.parents.length - 1;
+  }
+
 }
 
 export interface Market {
