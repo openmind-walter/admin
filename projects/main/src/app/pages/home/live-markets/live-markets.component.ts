@@ -46,39 +46,13 @@ import { ParentUser, User } from '../users/users.component';
       ),
     ]),
   ],
-
-   styles: [`
-.sport-select {
-    display: flex;
-    justify-content: flex-end;
-    width: 12rem;
-}
-.sport-container {
-    display: flex;
-    justify-content: flex-end; /* Aligns content to the right */
-    width: 100%; /* Ensures it takes full row space */
-}
-.row-style {
-  background-color: #5AC2BC !important; /* Change color as needed */
-  color: white !important;
-  padding-bottom: 2rem;
-
-}
-
-
-
-
-
-
-
-    `]
 })
 export class LiveMarketsComponent implements AfterViewInit, OnInit, OnDestroy {
   subscriptions$ = new Subscription()
   requestEP = 'reports';
   data: MatTableDataSource<Market>;
   columnsToDisplay = ['event_name'];
-  columnsToDisplayWithExpand = [...this.columnsToDisplay, 'expand'];
+  columnsToDisplayWithExpand = [...this.columnsToDisplay];
   expandedElement$ = new BehaviorSubject<Market | null>(null)
   marketDetails: MarketDetail[] = [];
   maxLength = 100;

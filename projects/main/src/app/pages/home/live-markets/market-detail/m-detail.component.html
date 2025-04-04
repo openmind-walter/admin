@@ -1,43 +1,35 @@
-<div class="betkit-table-container responsive-table">
-  <mat-button-toggle-group [formControl]="selectedTab">
-    <mat-button-toggle value="selection">By Selection</mat-button-toggle>
-    <mat-button-toggle value="account">By Account</mat-button-toggle>
+<div class="betkit-table-container responsive-table  p-y-16   p-x-16 ">
+<mat-button-toggle-group [formControl]="selectedTab">
+    <mat-button-toggle value="selection" [ngClass]="{'select-toggle': selectedTab.value == 'selection'}">
+      By Selection
+    </mat-button-toggle>
+    <mat-button-toggle value="account" [ngClass]="{'select-toggle': selectedTab.value == 'account'}">
+      By Account
+    </mat-button-toggle>
   </mat-button-toggle-group>
 
-  <div class="p-b-20 b-g-primary">
-    <mat-card-title class="text-center align-items-center" style="color: white;">
-      @if (selectedTab.value == 'account') {
-      <span class="f-w-500">
-        @if(showBackArrow) {
-        <a class="m-r-8" (click)="back()"><mat-icon style="color: white">arrow_upward</mat-icon></a>
-        }
-        {{activeUserName}}
-      </span>
-      <!--          <span class="col f-w-500">Max Profit:<span>{{ maxProfit | number: "1.2-2" }}</span></span>-->
-      <!--          <span class="col f-w-500">Max Risk:<span>{{ maxRisk | number: "1.2-2" }}</span></span>-->
-      } @else {
-      Totals
-      }
-    </mat-card-title>
-  </div>
   <div class="position-relative">
     <mat-divider></mat-divider>
   </div>
 
-  <table mat-table [dataSource]="dynamicData">
+  <table mat-table class="table-responsive-sm  " [dataSource]="dynamicData">
     <ng-container *ngFor="let column of displayedColumns" [matColumnDef]="column">
-      <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right">
+      <th style="color: white;" mat-header-cell *matHeaderCellDef
+        class="f-w-600 mat-subtitle-1 f-s-16 th-right   bg-primary ">
         {{ column }}
       </th>
-      <td mat-cell *matCellDef="let row" class="th-right">
-            
+      <td mat-cell *matCellDef="let row" class="th-right row-data">
+
         @if(isNumber(row[column]))
         {
-          {{ row[column] | number: "1.2-2" }}
+        <span [ngClass]="row[column] > 0 ? 'text-g' : row[column] < 0 ? 'text-r' : ''">
+          {{ row[column] | number: '1.2-2' }}
+        </span>
+
         }
         @else
         {
-          {{ row[column] }}
+        {{ row[column] }}
         }
       </td>
     </ng-container>
@@ -52,9 +44,13 @@
     <mat-expansion-panel>
       <mat-expansion-panel-header style="background-color: lightgray;">
         <div class="row align-items-center">
-          <span class="col f-w-500"><a  (click)="updateDetails(user.ID, user.USERNAME)">{{user.USERNAME}}</a></span>
-          <span class="col f-w-500">Max Profit:<span class="{{user.MAX_PROFIT > 0? 'text-g' : user.MAX_PROFIT == 0? '' : 'text-r'}}">{{ user.MAX_PROFIT | number: "1.2-2" }}</span></span>
-          <span class="col f-w-500">Max Risk:<span class="{{user.MAX_RISK > 0? 'text-g' : user.MAX_RISK == 0? '' : 'text-r'}}">{{ user.MAX_RISK | number: "1.2-2" }}</span></span>
+          <span class="col f-w-500"><a (click)="updateDetails(user.ID, user.USERNAME)">{{user.USERNAME}}</a></span>
+          <span class="col f-w-500">Max Profit:<span
+              class="{{user.MAX_PROFIT > 0? 'text-g' : user.MAX_PROFIT == 0? '' : 'text-r'}}">{{ user.MAX_PROFIT |
+              number: "1.2-2" }}</span></span>
+          <span class="col f-w-500">Max Risk:<span
+              class="{{user.MAX_RISK > 0? 'text-g' : user.MAX_RISK == 0? '' : 'text-r'}}">{{ user.MAX_RISK | number:
+              "1.2-2" }}</span></span>
         </div>
         <!-- <mat-panel-description>
             </mat-panel-description> -->

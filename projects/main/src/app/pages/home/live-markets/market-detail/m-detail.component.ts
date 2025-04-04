@@ -18,6 +18,20 @@ import { REPEAT_INTERVAL } from "../../../../../../../shared/src/lib/constants/l
     ReactiveFormsModule,
     MatInputModule],
   templateUrl: './m-detail.component.html',
+  styles: [`
+
+  .row-data{
+    font-weight: bold;
+    border-bottom:.1rem solid #5ac2bc !important;
+  }
+
+  .select-toggle{
+    background-color: #5ac2bc !important;
+    color: white;
+  }
+
+
+    `]
 })
 export class MDetailComponent implements OnInit, OnDestroy {
   subscriptions$ = new Subscription()
@@ -154,7 +168,7 @@ export class MDetailComponent implements OnInit, OnDestroy {
   isNumber(value: any): boolean {
     return !isNaN(value) && value !== null;
   }
-  
+
 }
 
 export interface ChildUser {
