@@ -1,19 +1,19 @@
-import {HttpClient, HttpHeaders} from '@angular/common/http';
-import {Injectable} from '@angular/core';
-import {Observable, Subject} from 'rxjs';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Observable, Subject } from 'rxjs';
 // import { sEndPoint } from '.env.properties';
 //set up environment variable
 // export const sURL = 'https://scratch-api.aggregator.club/' + 'v1/api/';
 // export const sURL = 'http://localhost:8080/' + 'v1/api/';
-import {environment} from '../environments/environment';
-import {Router} from '@angular/router';
+import { environment } from '../environments/environment';
+import { Router } from '@angular/router';
 
 export interface ApiResponse {
   result: any[];
   status: any;
 }
 
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class ApiService {
   $tokenRefreshed = new Subject<boolean>();
   $refreshToken = new Subject<boolean>();
@@ -64,7 +64,7 @@ export class ApiService {
     let permissions = oUserFields.PERMISSIONS;
     let parentId = oUserFields.PARENT_ID
 
-    return {ID: id, NAME: name, EMAIL: email, PARERNT_ID: parentId, ROLE: roles, PERMISSIONS: permissions}
+    return { ID: id, NAME: name, EMAIL: email, PARERNT_ID: parentId, ROLE: roles, PERMISSIONS: permissions }
   }
 
   performTokenRefresh() {
@@ -72,7 +72,7 @@ export class ApiService {
     const refreshToken = JSON.parse(localStorage.getItem("app") ?? "{}")?.refresh_token
 
     if (refreshToken) {
-      this.send2Server(url, true, null, {"refresh-token": refreshToken}).subscribe({
+      this.send2Server(url, true, null, { "refresh-token": refreshToken }).subscribe({
         next: (response: any) => {
           console.log(response);
           if (response) {
@@ -118,10 +118,12 @@ export class ApiService {
       'Content-Type': 'application/json',
       ...extraHeaders
     });
-    return {headers: oHeaders};
+    return { headers: oHeaders };
   }
 
   getDomainName(): string | null {
+    return "sadmincontrol.com"
+    return 'freedemokit.com';
     let hostname = window.location.hostname;
     if (!hostname) {
       return null;

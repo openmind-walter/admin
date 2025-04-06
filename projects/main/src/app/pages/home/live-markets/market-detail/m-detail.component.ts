@@ -8,6 +8,7 @@ import { MatInputModule } from '@angular/material/input';
 import { BehaviorSubject, combineLatest, interval, Subscription } from "rxjs";
 import { filter, startWith, switchMap, tap } from "rxjs/operators";
 import { REPEAT_INTERVAL } from "../../../../../../../shared/src/lib/constants/live-pnl.constant";
+import { RoleList } from '../../../settings/roles/roles.component';
 
 @Component({
   selector: 'm-detail',
@@ -29,7 +30,9 @@ import { REPEAT_INTERVAL } from "../../../../../../../shared/src/lib/constants/l
     background-color: #5ac2bc !important;
     color: white;
   }
-
+.active-user{
+  font-weight: bold; padding: 0.5rem; border-radius: 0.5rem;   
+}
 
     `]
 })
@@ -131,6 +134,9 @@ export class MDetailComponent implements OnInit, OnDestroy {
   updateDetails(userId: string, userName: string) {
     // this.getMarketDetails(userId);
     // this.getChildren(userId, userName);
+
+
+    // if(role== 'sub_account' ) t
     this.selectedUserId.next(userId)
     this.selectedUserName.next(userName)
     this.showBackArrow = true;
@@ -176,4 +182,5 @@ export interface ChildUser {
   USERNAME: string,
   MAX_PROFIT: number,
   MAX_RISK: number,
+  ROLE: string,
 }

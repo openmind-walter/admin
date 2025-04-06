@@ -1,13 +1,22 @@
 <div class="">
   <div class="row justify-content-between p-x-15">
-    <div class="align-items-center ">
+    <!-- <div class="align-items-center ">
       <div class="d-flex flex-wrap">
         @for (parent of parents; track $index) {
         <a class="text-underline nav" [accessKey]="parent.ID">
-          <span>{{ parent.NAME }}</span>
+           <span>{{ parent.NAME }}</span>
         </a>
         <mat-icon *ngIf="!isLastIndex($index)">keyboard_double_arrow_right</mat-icon>
         }
+      </div>
+    </div> -->
+
+
+    <div class="">
+      <div class="row justify-content-between p-x-15">
+        <div class="align-items-center">
+          <mat-card-title>{{ selectedUserName }}</mat-card-title>
+        </div>
       </div>
     </div>
 
