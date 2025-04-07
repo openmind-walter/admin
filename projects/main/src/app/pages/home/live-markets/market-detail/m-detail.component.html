@@ -16,6 +16,7 @@
     <mat-divider></mat-divider>
   </div>
 
+  <div style="overflow-x: auto; width: 93vw; ">
   <table mat-table class="table-responsive-sm  " [dataSource]="dynamicData">
     <ng-container *ngFor="let column of displayedColumns" [matColumnDef]="column">
       <th style="color: white;" mat-header-cell *matHeaderCellDef
@@ -41,61 +42,78 @@
     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
     <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
   </table>
-
+</div>
   @if (selectedTab.value == 'account' &&activeUserName ) {
-  <div class="m-t-12 active-user" >
-    <div class="d-flex align-items-center px-12 bg-primary  m-b-4" style="border-radius: 0.5rem; ">
-      <button [disabled]="!showBackArrow" class="mr-2" (click)="back()" mat-icon-button [ngClass]="{ 
-          'enabled-icon': showBackArrow, 
-          'disabled-icon': !showBackArrow 
+  <div class="m-t-12 ">
+    <div
+    class="d-inline-flex align-items-center p-x-4 p-y-2 bg-primary m-b-4"
+    style="border-radius: 0.5rem; width: auto; max-width: 100%; white-space: nowrap;"
+  >
+    <button
+      [disabled]="!showBackArrow"
+      class="mr-2 bg-primary"
+      (click)="back()"
+      mat-icon-button
+      [ngClass]="{
+        'enabled-icon': showBackArrow,
+        'disabled-icon': !showBackArrow
+      }"
+    >
+      <mat-icon>arrow_upward</mat-icon>
+    </button>
+    <span class="text-white" style="padding: 0 0.5rem;">
+      {{ activeUserName }}
+    </span>
+  </div>
+  
+<table *ngIf="children.length > 0" mat-table [dataSource]="children" class="table-responsive-sm p-x-4" style="width: 75%; margin: auto;">
+
+  <!-- Active User Column -->
+  <ng-container matColumnDef="user">
+    <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 text-white">User</th>
+    <td mat-cell *matCellDef="let user" class="row-data">
+    
+        <a (click)="updateDetails(user.ID, user.USERNAME)" style="cursor: pointer;">{{ user.USERNAME }}</a>
+  
+    </td>
+  </ng-container>
+
+  <!-- Max Profit Column -->
+  <ng-container matColumnDef="max_profit">
+    <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 text-white">Max Profit</th>
+    <td mat-cell *matCellDef="let user" class="row-data">
+      <span [ngClass]="{
+          'text-g': user.MAX_PROFIT > 0,
+          'text-r': user.MAX_PROFIT < 0
         }">
-        <mat-icon>arrow_upward</mat-icon>
-      </button>
-      <span class="text-white">{{ activeUserName }}</span>
-    </div>
+        {{ user.MAX_PROFIT | number: '1.2-2' }}
+      </span>
+    </td>
+  </ng-container>
 
-    <!-- <hr class="bg-primary" style="height: 1px; border: none;"> -->
+  <!-- Max Risk Column -->
+  <ng-container matColumnDef="max_risk">
+    <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 text-white ">Max Risk</th>
+    <td mat-cell *matCellDef="let user"  class="row-data">
+      <span [ngClass]="{
+          'text-g': user.MAX_RISK > 0,
+          'text-r': user.MAX_RISK < 0
+        }">
+        {{ user.MAX_RISK | number: '1.2-2' }}
+      </span>
+    </td>
+  </ng-container>
+
+  <!-- Header and Row Declarations -->
+  <tr class="bg-primary "  mat-header-row *matHeaderRowDef="['user', 'max_profit', 'max_risk']"></tr>
+  <tr class="row-data" mat-row *matRowDef="let row; columns: ['user', 'max_profit', 'max_risk']"></tr>
+
+</table>
+
+<!-- Optional: Horizontal line below table -->
 
 
-    @for(user of children; track user ) {
-    <div class="d-flex justify-content-end" style="padding: 0.5rem;">
-      <div class="d-flex  p-y-4" style="width: 75%; gap: 15vw;">
-        @if(user.ROLE!='sub_account')
-        {
-        <span>
-          <a (click)="updateDetails(user.ID, user.USERNAME)" style="cursor: pointer;">{{ user.USERNAME }}</a>
-        </span>
-        }
-        @else {
-        <span> {{ user.USERNAME }} </span>
-
-        }
-
-
-        <span>
-          Max Profit:
-          <span [ngClass]="{
-              'text-g': user.MAX_PROFIT > 0,
-              'text-r': user.MAX_PROFIT < 0
-            }">
-            {{ user.MAX_PROFIT | number: '1.2-2' }}
-          </span>
-        </span>
-
-        <span>
-          Max Risk:
-          <span [ngClass]="{
-              'text-g': user.MAX_RISK > 0,
-              'text-r': user.MAX_RISK < 0
-            }">
-            {{ user.MAX_RISK | number: '1.2-2' }}
-          </span>
-        </span>
-
-      </div>
-
-    </div>
-    <hr style="width: 75%;" class="bg-primary" style="height: 1px; border: none;">
+  </div>
 
     <!--          <div>-->
     <!--            <table mat-table [dataSource]="data" id="market-detail">-->
@@ -148,6 +166,6 @@
 
 
     }
-  </div>
-  }
+  <!-- </div> -->
+  <!-- } -->
 </div>

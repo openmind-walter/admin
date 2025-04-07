@@ -30,9 +30,7 @@ import { RoleList } from '../../../settings/roles/roles.component';
     background-color: #5ac2bc !important;
     color: white;
   }
-.active-user{
-  font-weight: bold; padding: 0.5rem; border-radius: 0.5rem;   
-}
+
 
     `]
 })
