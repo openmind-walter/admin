@@ -50,7 +50,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
     let items: NavItem[] = [];
     const shouldDisplayLivePnLFirst = environment.firstIndexPnl;
     const hasLivePnL = (name: string) => items.some(item => item.displayName === name);
-    let item = navItems.filter(item => item.displayName == 'Home' || item.displayName == 'Dynamic Data' || item.displayName=='Navigation Config' || item.displayName == 'Commission Management' || item.displayName == 'Risk Management');
+    let item = navItems.filter(item => item.displayName == 'Home' || item.displayName == 'Dynamic Data' || item.displayName == 'Navigation Config' || item.displayName == 'Commission Management' || item.displayName == 'Risk Management');
     items = [...items, ...item];
 
     // if (this.featureFlagService.getFeature('enableDashboard')) {
@@ -133,7 +133,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
       items = [...items, ...item];
     }
     if (role == 'super_admin') {
-      let item = navItems.filter(item => item.displayName == 'Roles' || item.displayName=='Services Config' )
+      let item = navItems.filter(item => item.displayName == 'Roles' || item.displayName == 'Services Config')
       if (this.featureFlagService.getFeature('enableFeatureFlag')) {
         let item = navItems.filter(item => item.displayName == 'Feature Flags')
         items = [...items, ...item]
@@ -146,7 +146,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
       items = [...items, ...item];
     }
 
-    if (role == 'super_admin' || role == 'admin') {
+    if (role == 'super_admin') {
       let item = navItems.filter(item => item.displayName == 'BM Fancy Config')
       items = [...items, ...item];
     }
