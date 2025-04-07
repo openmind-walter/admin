@@ -122,8 +122,6 @@ export class ApiService {
   }
 
   getDomainName(): string | null {
-    return "sadmincontrol.com"
-    return 'freedemokit.com';
     let hostname = window.location.hostname;
     if (!hostname) {
       return null;
