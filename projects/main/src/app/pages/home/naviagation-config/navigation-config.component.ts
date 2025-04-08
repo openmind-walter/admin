@@ -9,7 +9,7 @@ import { MaterialModule } from '../../../material.module';
 import { CommonModule } from '@angular/common';
 import { parseISO, format } from 'date-fns';
 import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
-import {  Subscription } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 
 
@@ -164,7 +164,7 @@ import { filter } from 'rxjs/operators';
   `],
 })
 
-export class NavigationConfigComponent  {
+export class NavigationConfigComponent {
   flatNodeMap = new Map<TodoItemFlatNode, Nav>();
   nestedNodeMap = new Map<Nav, TodoItemFlatNode>();
   treeControl: FlatTreeControl<TodoItemFlatNode>;
@@ -190,24 +190,24 @@ export class NavigationConfigComponent  {
       this.cUrl = params.get('cUrl');
     });
 
-      this.treeControl = new FlatTreeControl(this.getLevel, this.isExpandable);
-      this.dataSource = new MatTreeFlatDataSource(this.treeControl, this.treeFlattener);
-    if(this.sebUserId)
-    {  this.routerSubscription = this.router.events
-      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
-    .subscribe((event) => {
-      const currentUrlTree = this.router.parseUrl(event.url);
-      const hasUserIdParam = !!currentUrlTree.queryParams['userId'];
-  
-      if (!hasUserIdParam) {
-         this.isLoadingResults = true;
-        this.sebUserId = null;
-        this.subName = null;
-        this.cUrl = null;
-      }
-      this.fetchInitialData();
-    });
-  }
+    this.treeControl = new FlatTreeControl(this.getLevel, this.isExpandable);
+    this.dataSource = new MatTreeFlatDataSource(this.treeControl, this.treeFlattener);
+    if (this.sebUserId) {
+      this.routerSubscription = this.router.events
+        .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+        .subscribe((event) => {
+          const currentUrlTree = this.router.parseUrl(event.url);
+          const hasUserIdParam = !!currentUrlTree.queryParams['userId'];
+
+          if (!hasUserIdParam) {
+            this.isLoadingResults = true;
+            this.sebUserId = null;
+            this.subName = null;
+            this.cUrl = null;
+          }
+          this.fetchInitialData();
+        });
+    }
 
     this.fetchInitialData();
   }
@@ -241,7 +241,7 @@ export class NavigationConfigComponent  {
   }
 
   fetchInitialData() {
-    if(!this.isLoadingResults)  return;
+    if (!this.isLoadingResults) return;
     const user = this.apiService.getUserData();
     if (!this.sebUserId && !this.subName) {
       this.getHiddenNav(user.PARERNT_ID);
@@ -365,7 +365,6 @@ export class NavigationConfigComponent  {
       this.treeControl.toggle(node);
     const parentNode = this.flatNodeMap.get(node);
     if (!node.expandable || parentNode?.children?.length) return;
-    const expandedNodes = this.treeControl.expansionModel.selected.map(n => n.id);
     let apiUrl = '';
     switch (node.type) {
       case 'EVENT_TYPE':
@@ -380,16 +379,7 @@ export class NavigationConfigComponent  {
       case 'EVENT':
       case 'RACE':
         apiUrl = `/navigation/event/${node.id}?locale=en`;
-        this.apiService.send2Server(environment.mURL + `/navigation/event-market/${node.id}?locale=en`, false).subscribe({
-          next: data => {
-            if (data?.message == 'Success') {
-              const eventMarketNodes = data.data?.lenghth && data?.data?.filter((p: Nav) => !this.isHiddenNav(p.id));
-              if (parentNode?.children) {
-                parentNode.children.push(...eventMarketNodes);
-              }
-            }
-          }
-        });
+
         break;
       case 'GROUP':
 
@@ -398,6 +388,10 @@ export class NavigationConfigComponent  {
     }
 
     if (apiUrl) {
+      const expandedNodes = this.treeControl.dataNodes
+        .filter(node => this.treeControl.isExpanded(node))
+        .map(node => node.id);
+
       this.apiService.send2Server(environment.mURL + apiUrl, false).subscribe({
         next: data => {
           if (data?.message == 'Success') {
@@ -412,8 +406,8 @@ export class NavigationConfigComponent  {
             }
             parentNode!.children = nodes;
             this.dataSource.data = [...this.dataSource.data];
-            this.restoreExpandedState(expandedNodes);
             this.treeControl.expand(node);
+            this.restoreExpandedState(expandedNodes);
           }
         }
       });
@@ -455,7 +449,7 @@ export class NavigationConfigComponent  {
     this.apiService.send2ServerRelative(`navigation_list/delete`, true, body)
       .subscribe((data) => {
         if (data.status == 'ok') {
-          this.getUserHiddenNav(this.sebUserId?? user.ID);
+          this.getUserHiddenNav(this.sebUserId ?? user.ID);
         }
       });
   }
