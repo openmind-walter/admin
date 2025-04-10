@@ -257,103 +257,108 @@
       <!--        <tr mat-row *matRowDef="let row; columns: columnsToDisplay"></tr>-->
       <!--      </table>-->
 
-      <table matSort matSortActive="name" matSortDisableClear matSortDirection="desc">
-        <thead>
-        <tr class="group-headers">
-          @for (column of primaryColumns; track column.id) {
-            @if (column.roles.includes(uData.ROLE)) {
-              <th [ngClass]="getPrimaryColumnClasses(column, primaryColumns[$index-1])" [colSpan]="column.colSpan">{{ column.name }}</th>
+      <div class="table-container">
+        <div class="preview-text-container">
+          <p>Preview for date from {{ previewDateRangeFrom() | date:'dd-MM-yyyy' }} to {{ previewDateRangeTo() | date:'dd-MM-yyyy' }}</p>
+        </div>
+        <table matSort matSortActive="name" matSortDisableClear matSortDirection="desc">
+          <thead>
+          <tr class="group-headers">
+            @for (column of primaryColumns; track column.id) {
+              @if (column.roles.includes(uData.ROLE)) {
+                <th [ngClass]="getPrimaryColumnClasses(column, primaryColumns[$index-1])" [colSpan]="column.colSpan">{{ column.name }}</th>
+              }
             }
-          }
-        </tr>
-        <tr>
-          @for (column of secondaryColumns; track column.id; ) {
-            @if (column.roles.includes(uData.ROLE)) {
-              <th [ngClass]="getSecondaryColumnClasses(column, secondaryColumns[$index-1])" mat-sort-header [matColumnDef]="column.id" [disabled]="!column.sortable">{{ column.name }}</th>
+          </tr>
+          <tr>
+            @for (column of secondaryColumns; track column.id; ) {
+              @if (column.roles.includes(uData.ROLE)) {
+                <th [ngClass]="getSecondaryColumnClasses(column, secondaryColumns[$index-1])" mat-sort-header [matColumnDef]="column.id" [disabled]="!column.sortable">{{ column.name }}</th>
+              }
             }
-          }
-        </tr>
-        </thead>
-        <tbody>
-          @for (row of data; track $index) {
-            <tr>
-              <td class="sub-account">{{ row.NAME }}</td>
-              <td class="sub-account"> -</td>
-              <td class="sub-account">{{ row.NO_BETS }}</td>
-              <td class="sub-account">{{ row.STAKE | number: "1.2-2" }}</td>
-              <td class="sub-account">{{ row.NET_WINNING_OF | number: "1.2-2" }}</td>
-              <td class="sub-account">{{ row.GROSS_PNL | number: "1.2-2" }}</td>
-              <td class="sub-account">{{ row.COMMISSION | number: "1.2-2" }}</td>
-              <td class="sub-account">{{ getTotal(row.GROSS_PNL, row.COMMISSION) | number: "1.2-2" }}</td>
-              <td class="master first-cell">{{ row.MASTER_RISK | number: "1.2-2" }}</td>
-              <td class="master">{{ row.MASTER_COMMISSION | number: "1.2-2" }}</td>
-              <td class="master">{{ getTotal(row.MASTER_RISK, row.MASTER_COMMISSION) | number: "1.2-2" }}</td>
-              @if (uData.ROLE == 'super_master' || uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
-                <td class="super-master first-cell">{{ row.SUPER_MASTER_RISK | number: "1.2-2" }}</td>
-                <td class="super-master">{{ row.SUPER_MASTER_COMMISSION | number: "1.2-2" }}</td>
-                <td class="super-master">{{ getTotal(row.SUPER_MASTER_RISK, row.SUPER_MASTER_COMMISSION) | number: "1.2-2" }}</td>
-              }
-              @if (uData.ROLE == 'master' || uData.ROLE == 'super_master') {
-                <td class="upline first-cell">
-                  @if (uData.ROLE === 'master') {
-                    {{ getMasterUpline(row) | number:'1.2-2' }}
-                  } @else {
-                    {{ getSuperMasterUpline(row) | number:'1.2-2' }}
-                  }
-                </td>
-              }
-              @if (uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
-                <td class="admin first-cell">{{ row.ADMIN_RISK | number: "1.2-2" }}</td>
-                <td class="admin">{{ row.ADMIN_COMMISSION | number: "1.2-2" }}</td>
-                <td class="admin">{{ getTotal(row.ADMIN_RISK, row.ADMIN_COMMISSION) | number: "1.2-2" }}</td>
-              }
-              @if (uData.ROLE == 'super_admin') {
-                <td class="super-admin first-cell">{{ row.SUPER_ADMIN_RISK | number: "1.2-2" }}</td>
-                <td class="super-admin">{{ row.SUPER_ADMIN_COMMISSION | number: "1.2-2" }}</td>
-                <td class="super-admin">{{ getTotal(row.SUPER_ADMIN_RISK, row.SUPER_ADMIN_COMMISSION) | number: "1.2-2" }}</td>
-              }
-            </tr>
-          }
-        </tbody>
-        <tfoot>
-        <tr>
-          <td colspan="2">TOTAL</td>
-          <td>{{ getTotalSum('NO_BETS') | number: "1.2-2" }}</td>
-          <td>{{ getTotalSum('STAKE') | number: "1.2-2" }}</td>
-          <td>{{ getTotalSum('NET_WINNING_OF') | number: "1.2-2" }}</td>
-          <td>{{ getTotalSum('GROSS_PNL') | number: "1.2-2" }}</td>
-          <td>{{ getTotalSum('COMMISSION') | number: "1.2-2" }}</td>
-          <td>{{ getTotalSumWithGetTotalFunction('GROSS_PNL', 'COMMISSION') | number: "1.2-2" }}</td>
-          <td>{{ getTotalSum('MASTER_RISK') | number: "1.2-2" }}</td>
-          <td>{{ getTotalSum('MASTER_COMMISSION') | number: "1.2-2" }}</td>
-          <td>{{ getTotalSumWithGetTotalFunction('MASTER_RISK', 'MASTER_COMMISSION') | number: "1.2-2" }}</td>
-          @if (uData.ROLE == 'super_master' || uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
-            <td>{{ getTotalSum('SUPER_MASTER_RISK') | number: "1.2-2" }}</td>
-            <td>{{ getTotalSum('SUPER_MASTER_COMMISSION') | number: "1.2-2" }}</td>
-            <td>{{ getTotalSumWithGetTotalFunction('SUPER_MASTER_RISK', 'SUPER_MASTER_COMMISSION') | number: "1.2-2" }}</td>
-          }
-          @if (uData.ROLE == 'master' || uData.ROLE == 'super_master') {
-            <td>
-              @if (uData.ROLE === 'master') {
-                {{ getMasterUplineTotal() | number:'1.2-2' }}
-              } @else {
-                {{ getSuperMasterUplineTotal() | number:'1.2-2' }}
-              }
-            </td>
-          }
-          @if (uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
-            <td>{{ getTotalSum('ADMIN_RISK') | number: "1.2-2" }}</td>
-            <td>{{ getTotalSum('ADMIN_COMMISSION') | number: "1.2-2" }}</td>
-            <td>{{ getTotalSumWithGetTotalFunction('ADMIN_RISK', 'ADMIN_COMMISSION') | number: "1.2-2" }}</td>
-          }
-          @if (uData.ROLE == 'super_admin') {
-            <td>{{ getTotalSum('SUPER_ADMIN_RISK') | number: "1.2-2" }}</td>
-            <td>{{ getTotalSum('SUPER_ADMIN_COMMISSION') | number: "1.2-2" }}</td>
-            <td>{{ getTotalSumWithGetTotalFunction('SUPER_ADMIN_RISK', 'SUPER_ADMIN_COMMISSION') | number: "1.2-2" }}</td>
-          }
-        </tr>
-        </tfoot>
-      </table>
+          </tr>
+          </thead>
+          <tbody>
+            @for (row of data; track $index) {
+              <tr>
+                <td class="sub-account">{{ row.NAME }}</td>
+                <td class="sub-account"> -</td>
+                <td class="sub-account">{{ row.NO_BETS }}</td>
+                <td class="sub-account">{{ row.STAKE | number: "1.2-2" }}</td>
+                <td class="sub-account">{{ row.NET_WINNING_OF | number: "1.2-2" }}</td>
+                <td class="sub-account">{{ row.GROSS_PNL | number: "1.2-2" }}</td>
+                <td class="sub-account">{{ row.COMMISSION | number: "1.2-2" }}</td>
+                <td class="sub-account">{{ getTotal(row.GROSS_PNL, row.COMMISSION) | number: "1.2-2" }}</td>
+                <td class="master first-cell">{{ row.MASTER_RISK | number: "1.2-2" }}</td>
+                <td class="master">{{ row.MASTER_COMMISSION | number: "1.2-2" }}</td>
+                <td class="master">{{ getTotal(row.MASTER_RISK, row.MASTER_COMMISSION) | number: "1.2-2" }}</td>
+                @if (uData.ROLE == 'super_master' || uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
+                  <td class="super-master first-cell">{{ row.SUPER_MASTER_RISK | number: "1.2-2" }}</td>
+                  <td class="super-master">{{ row.SUPER_MASTER_COMMISSION | number: "1.2-2" }}</td>
+                  <td class="super-master">{{ getTotal(row.SUPER_MASTER_RISK, row.SUPER_MASTER_COMMISSION) | number: "1.2-2" }}</td>
+                }
+                @if (uData.ROLE == 'master' || uData.ROLE == 'super_master') {
+                  <td class="upline first-cell">
+                    @if (uData.ROLE === 'master') {
+                      {{ getMasterUpline(row) | number:'1.2-2' }}
+                    } @else {
+                      {{ getSuperMasterUpline(row) | number:'1.2-2' }}
+                    }
+                  </td>
+                }
+                @if (uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
+                  <td class="admin first-cell">{{ row.ADMIN_RISK | number: "1.2-2" }}</td>
+                  <td class="admin">{{ row.ADMIN_COMMISSION | number: "1.2-2" }}</td>
+                  <td class="admin">{{ getTotal(row.ADMIN_RISK, row.ADMIN_COMMISSION) | number: "1.2-2" }}</td>
+                }
+                @if (uData.ROLE == 'super_admin') {
+                  <td class="super-admin first-cell">{{ row.SUPER_ADMIN_RISK | number: "1.2-2" }}</td>
+                  <td class="super-admin">{{ row.SUPER_ADMIN_COMMISSION | number: "1.2-2" }}</td>
+                  <td class="super-admin">{{ getTotal(row.SUPER_ADMIN_RISK, row.SUPER_ADMIN_COMMISSION) | number: "1.2-2" }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+          <tr>
+            <td colspan="2">TOTAL</td>
+            <td>{{ getTotalSum('NO_BETS') | number: "1.2-2" }}</td>
+            <td>{{ getTotalSum('STAKE') | number: "1.2-2" }}</td>
+            <td>{{ getTotalSum('NET_WINNING_OF') | number: "1.2-2" }}</td>
+            <td>{{ getTotalSum('GROSS_PNL') | number: "1.2-2" }}</td>
+            <td>{{ getTotalSum('COMMISSION') | number: "1.2-2" }}</td>
+            <td>{{ getTotalSumWithGetTotalFunction('GROSS_PNL', 'COMMISSION') | number: "1.2-2" }}</td>
+            <td>{{ getTotalSum('MASTER_RISK') | number: "1.2-2" }}</td>
+            <td>{{ getTotalSum('MASTER_COMMISSION') | number: "1.2-2" }}</td>
+            <td>{{ getTotalSumWithGetTotalFunction('MASTER_RISK', 'MASTER_COMMISSION') | number: "1.2-2" }}</td>
+            @if (uData.ROLE == 'super_master' || uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
+              <td>{{ getTotalSum('SUPER_MASTER_RISK') | number: "1.2-2" }}</td>
+              <td>{{ getTotalSum('SUPER_MASTER_COMMISSION') | number: "1.2-2" }}</td>
+              <td>{{ getTotalSumWithGetTotalFunction('SUPER_MASTER_RISK', 'SUPER_MASTER_COMMISSION') | number: "1.2-2" }}</td>
+            }
+            @if (uData.ROLE == 'master' || uData.ROLE == 'super_master') {
+              <td>
+                @if (uData.ROLE === 'master') {
+                  {{ getMasterUplineTotal() | number:'1.2-2' }}
+                } @else {
+                  {{ getSuperMasterUplineTotal() | number:'1.2-2' }}
+                }
+              </td>
+            }
+            @if (uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
+              <td>{{ getTotalSum('ADMIN_RISK') | number: "1.2-2" }}</td>
+              <td>{{ getTotalSum('ADMIN_COMMISSION') | number: "1.2-2" }}</td>
+              <td>{{ getTotalSumWithGetTotalFunction('ADMIN_RISK', 'ADMIN_COMMISSION') | number: "1.2-2" }}</td>
+            }
+            @if (uData.ROLE == 'super_admin') {
+              <td>{{ getTotalSum('SUPER_ADMIN_RISK') | number: "1.2-2" }}</td>
+              <td>{{ getTotalSum('SUPER_ADMIN_COMMISSION') | number: "1.2-2" }}</td>
+              <td>{{ getTotalSumWithGetTotalFunction('SUPER_ADMIN_RISK', 'SUPER_ADMIN_COMMISSION') | number: "1.2-2" }}</td>
+            }
+          </tr>
+          </tfoot>
+        </table>
+      </div>
 
     </div>
     <div>

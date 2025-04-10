@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, OnInit, ViewChild, ViewEncapsulation} from '@angular/core';
+import {AfterViewInit, Component, OnInit, signal, ViewChild, ViewEncapsulation} from '@angular/core';
 import {MaterialModule} from '../../../material.module';
 import {CommonModule, DatePipe, DecimalPipe, Location} from '@angular/common';
 import {ApiResponse, ApiService,} from '../../../../../../shared/src/lib/services/api.service';
@@ -85,6 +85,10 @@ export class ReportComponent implements OnInit, AfterViewInit {
     {id: 'super_admin_net_pnl', parentId: 'SUPER-ADMIN', name: 'Net P/L', roles: ['super_admin'], sortable: false},
   ]
 
+  previewDateRangeFrom = signal<Date | null>(null)
+
+  previewDateRangeTo = signal<Date | null>(null)
+
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
   protected readonly pageSizeOptions = pageSizeOptions;
@@ -130,6 +134,8 @@ export class ReportComponent implements OnInit, AfterViewInit {
     this.setDateInterval();
     let user = this.apiService.getUserData();
     this.uData = user;
+    this.previewDateRangeFrom.set(this.range.controls.dateFrom.value)
+    this.previewDateRangeTo.set(this.range.controls.dateTo.value)
 
     if (user.ROLE == 'super_master' || user.ROLE == 'admin' || user.ROLE == 'super_admin') {
       this.columnsToDisplay.push('super_master_risk');
@@ -188,6 +194,8 @@ export class ReportComponent implements OnInit, AfterViewInit {
 
   async refreshData() {
     this.fetchCount();
+    this.previewDateRangeFrom.set(this.range.controls.dateFrom.value)
+    this.previewDateRangeTo.set(this.range.controls.dateTo.value)
     merge(this.sort.sortChange, this.paginator.page)
       .pipe(
         startWith({}),
