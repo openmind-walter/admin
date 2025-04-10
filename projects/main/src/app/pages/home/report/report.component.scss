@@ -1,0 +1,67 @@
+table {
+  width: 100%;
+  border-collapse: collapse;
+    text-align: center;
+  font-size: 14px;
+
+
+}
+
+thead {
+  font-weight: bold;
+  border-top: 1px black solid;
+  border-right: 1px black solid;
+  border-left: 1px black solid;
+}
+
+tbody {
+  border-right: 1px black solid;
+  border-left: 1px black solid;
+}
+
+tfoot {
+  border: 1px black solid;
+  background-color: #5AC2BC;
+  font-weight: bold;
+  color: white;
+}
+
+thead, tbody, tfoot {
+  & .sub-account {
+    background-color: #C7FCEC;
+  }
+
+  & .master {
+    background-color: #F5C6C0;
+  }
+
+  & .super-master {
+    background-color: #B0E0E6;
+  }
+
+  & .upline {
+    background-color: #D6C6E1;
+  }
+
+  & .admin {
+    background-color: #D6C6E1;
+  }
+
+  & .super-admin {
+    background-color: #cfa3ed;
+  }
+}
+
+th, td {
+  border: none;
+  padding: 8px;
+}
+
+.first-cell {
+  border-left: 1px black solid;
+}
+
+.mat-sort-header-container {
+  display:flex;
+  justify-content:center;
+}
