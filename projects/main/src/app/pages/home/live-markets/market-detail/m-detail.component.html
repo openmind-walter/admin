@@ -1,5 +1,5 @@
-<div class="betkit-table-container responsive-table  p-y-16   p-x-16 ">
-  <mat-button-toggle-group [formControl]="selectedTab">
+<div class="betkit-table-container responsive-table  p-y-16   p-x-16">
+  <mat-button-toggle-group [formControl]="selectedTab" class="m-r-8">
     <mat-button-toggle value="selection" [ngClass]="{'select-toggle': selectedTab.value == 'selection'}">
       By Selection
     </mat-button-toggle>
@@ -8,8 +8,11 @@
     </mat-button-toggle>
   </mat-button-toggle-group>
 
-
-
+  @if (selectedElement.BETTING_TYPE == 'LINE') {
+      <mat-button-toggle (click)="showLinePnl(selectedElement)">
+          P&L
+      </mat-button-toggle>
+  }
 
 
   <div class="position-relative">
@@ -30,7 +33,6 @@
         <span [ngClass]="row[column] > 0 ? 'text-g' : row[column] < 0 ? 'text-r' : ''">
           {{ row[column] | number: '1.2-2' }}
         </span>
-
         }
         @else
         {
@@ -65,16 +67,14 @@
       {{ activeUserName }}
     </span>
   </div>
-  
+
 <table *ngIf="children.length > 0" mat-table [dataSource]="children" class="table-responsive-sm p-x-4" style="width: 75%; margin: auto;">
 
   <!-- Active User Column -->
   <ng-container matColumnDef="user">
     <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 text-white">User</th>
     <td mat-cell *matCellDef="let user" class="row-data">
-    
         <a (click)="updateDetails(user.ID, user.USERNAME)" style="cursor: pointer;">{{ user.USERNAME }}</a>
-  
     </td>
   </ng-container>
 
@@ -114,55 +114,6 @@
 
 
   </div>
-
-    <!--          <div>-->
-    <!--            <table mat-table [dataSource]="data" id="market-detail">-->
-    <!--              <ng-container matColumnDef="selection_name">-->
-    <!--                <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
-    <!--                  Selection Name-->
-    <!--                </th>-->
-    <!--                <td mat-cell *matCellDef="let row">-->
-    <!--                  {{ row.SELECTION_NAME }}-->
-    <!--                </td>-->
-    <!--              </ng-container>-->
-
-    <!--              <ng-container matColumnDef="child_pnl">-->
-    <!--                <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
-    <!--                  Child Profit & Loss-->
-    <!--                </th>-->
-    <!--                <td mat-cell *matCellDef="let row">-->
-    <!--                  <span>-->
-    <!--                    {{ row.CHILD_PNL | number: "1.2-2" }}-->
-    <!--                  </span>-->
-    <!--                </td>-->
-    <!--              </ng-container>-->
-
-    <!--              <ng-container matColumnDef="pnl">-->
-    <!--                <th mat-header-cell *matHeaderCellDef  class="f-w-600 mat-subtitle-1 f-s-16">-->
-    <!--                  Profit & Loss-->
-    <!--                </th>-->
-    <!--                <td mat-cell *matCellDef="let row">-->
-    <!--                  <span>-->
-    <!--                    {{ (row.CHILD_PNL - row.RISK) | number: "1.2-2" }}-->
-    <!--                  </span>-->
-    <!--                </td>-->
-    <!--              </ng-container>-->
-
-    <!--              <ng-container matColumnDef="risk">-->
-    <!--                <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
-    <!--                  Risk-->
-    <!--                </th>-->
-    <!--                <td mat-cell *matCellDef="let row">-->
-    <!--                  <span>-->
-    <!--                    {{ row.RISK | number: "1.2-2" }}-->
-    <!--                  </span>-->
-    <!--                </td>-->
-    <!--              </ng-container>-->
-
-    <!--              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>-->
-    <!--              <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>-->
-    <!--            </table>-->
-    <!--          </div>-->
 
 
     }

@@ -1,14 +1,16 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import {Component, inject, Input, OnDestroy, OnInit} from '@angular/core';
 import { MaterialModule } from '../../../../material.module';
 import { CommonModule } from '@angular/common';
 import { Market, MarketDetail } from '../live-markets.component';
 import { ApiService, } from '../../../../../../../shared/src/lib/services/api.service';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
-import { BehaviorSubject, combineLatest, interval, Subscription } from "rxjs";
+import {BehaviorSubject, combineLatest, forkJoin, interval, Subscription} from "rxjs";
 import { filter, startWith, switchMap, tap } from "rxjs/operators";
 import { REPEAT_INTERVAL } from "../../../../../../../shared/src/lib/constants/live-pnl.constant";
 import { RoleList } from '../../../settings/roles/roles.component';
+import {LineMarketPnlComponent} from "../line-market-pnl/line-market-pnl.component";
+import {MatDialog} from "@angular/material/dialog";
 
 @Component({
   selector: 'm-detail',
@@ -38,6 +40,7 @@ export class MDetailComponent implements OnInit, OnDestroy {
   subscriptions$ = new Subscription()
   @Input({ required: true }) selectedElement: Market
   data: MarketDetail[];
+  bets: Bet[];
   dynamicData: any[];
   requestEP = 'reports';
   selectedTab = new FormControl('selection');
@@ -50,6 +53,7 @@ export class MDetailComponent implements OnInit, OnDestroy {
   parents: ChildUser[] = [];
   showBackArrow = false;
   displayedColumns: string[] = ['selection_name', 'child_pnl', 'risk'];
+  readonly dialog = inject(MatDialog);
 
   constructor(
     private apiService: ApiService,
@@ -74,7 +78,12 @@ export class MDetailComponent implements OnInit, OnDestroy {
         .pipe(
           startWith([this.selectedUserId.getValue(), null]),
           filter(([selectedUserId]) => Boolean(selectedUserId)),
-          switchMap(([selectedUserId]) => this.getMarketDetails(selectedUserId!)),
+          switchMap(([selectedUserId]) => {
+            return forkJoin([
+              this.getMarketDetails(selectedUserId!),
+              this.getBetDetails(selectedUserId!)
+            ]);
+          })
         ).subscribe()
     )
 
@@ -102,6 +111,23 @@ export class MDetailComponent implements OnInit, OnDestroy {
           if (data.status == 'ok') {
             this.data = data.result as MarketDetail[];
             this.updateDynamicColumnsAndData();
+          }
+        }),
+      )
+
+  }
+
+  getBetDetails(userId: string) {
+    const body = {
+      MARKET_ID: this.selectedElement.MARKET_ID,
+      SELECTION_ID: this.selectedElement.SELECTION_ID,
+      USER_ID: userId
+    }
+    return this.apiService.send2ServerRelative(`${this.requestEP}/live_bet_details`, true, body)
+      .pipe(
+        tap((data) => {
+          if (data.status == 'ok') {
+            this.bets = data.result as Bet[];
           }
         }),
       )
@@ -173,6 +199,18 @@ export class MDetailComponent implements OnInit, OnDestroy {
     return !isNaN(value) && value !== null;
   }
 
+  showLinePnl(selectedMarket: Market) {
+    this.dialog.open(LineMarketPnlComponent, {
+      data: {
+        marketId: selectedMarket.MARKET_ID,
+        selectionId: selectedMarket.SELECTION_ID,
+        userId: this.selectedUserId.getValue(),
+        bets: this.bets
+      },
+      width: "25%",
+    });
+  }
+
 }
 
 export interface ChildUser {
@@ -181,4 +219,13 @@ export interface ChildUser {
   MAX_PROFIT: number,
   MAX_RISK: number,
   ROLE: string,
+}
+
+export interface Bet {
+  SIDE: 'BACK' | 'LAY';
+  SELECTION_ID: string;
+  MARKET_ID?: string;
+  PRICE_MATCHED: number;
+  SIZE: number | string;
+  F_ODDS?: number | string;
 }
