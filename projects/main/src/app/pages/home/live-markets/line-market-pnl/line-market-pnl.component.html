@@ -7,7 +7,7 @@
     <thead>
       <tr>
         <th>Run</th>
-        <th>Amount</th>
+        <th class="th-right-header">Amount</th>
       </tr>
     </thead>
     <tbody>
@@ -15,7 +15,7 @@
         @if (each.runs >= 0) {
           <tr>
             <td>{{ each.runs }}</td>
-            <td>
+            <td class="th-right-header">
               <b
                 [ngClass]="{
                   'text-g': each.pnl > 0,

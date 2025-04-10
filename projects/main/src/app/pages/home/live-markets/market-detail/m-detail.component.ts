@@ -202,9 +202,7 @@ export class MDetailComponent implements OnInit, OnDestroy {
   showLinePnl(selectedMarket: Market) {
     this.dialog.open(LineMarketPnlComponent, {
       data: {
-        marketId: selectedMarket.MARKET_ID,
         selectionId: selectedMarket.SELECTION_ID,
-        userId: this.selectedUserId.getValue(),
         bets: this.bets
       },
       width: "25%",

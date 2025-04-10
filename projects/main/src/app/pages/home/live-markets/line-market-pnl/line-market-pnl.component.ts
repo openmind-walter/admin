@@ -54,7 +54,7 @@ export class LineMarketPnlComponent implements OnDestroy, OnInit {
 
   constructor(
     @Inject(MAT_DIALOG_DATA)
-    public data: { marketId: string, selectionId: number, userId: string, bets: Bet[] },
+    public data: { selectionId: number, bets: Bet[] },
   ) {}
 
   ngOnInit() {
@@ -62,7 +62,7 @@ export class LineMarketPnlComponent implements OnDestroy, OnInit {
   }
 
   getLinePnl() {
-    let runs = this.pnlCalculator.getLadderTable(this.data.marketId, this.data.selectionId, this.data.userId,  this.data.bets);
+    let runs = this.pnlCalculator.getLadderTable(this.data.selectionId, this.data.bets);
     this.runPnLs = runs? runs : [];
   }
 
