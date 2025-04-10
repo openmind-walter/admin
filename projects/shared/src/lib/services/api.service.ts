@@ -131,6 +131,7 @@ export class ApiService {
     if (parts.length >= 2) {
       return parts.slice(-2).join('.');
     }
+
     return hostname;
   }
 

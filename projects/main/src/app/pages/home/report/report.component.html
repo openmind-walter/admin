@@ -54,12 +54,12 @@
     </div>
   </div>
   <mat-card-content>
-    @if(isLoadingResults || isRateLimitReached) {
+    @if (isLoadingResults || isRateLimitReached) {
       <div class="betkit-loading-shade">
-        @if(isLoadingResults) {
+        @if (isLoadingResults) {
           <mat-spinner></mat-spinner>
         }
-        @if(isRateLimitReached) {
+        @if (isRateLimitReached) {
           <div class="betkit-rate-limit-reached">
             Unable to load data.
           </div>
@@ -67,195 +67,299 @@
       </div>
     }
     <div class="m-t-30 betkit-table-container responsive-table">
-      <table mat-table [dataSource]="data" matSort matSortActive="name" matSortDisableClear matSortDirection="desc">
-        <ng-container matColumnDef="name">
-          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-            Username
-          </th>
-          <td mat-cell *matCellDef="let row">
-            {{ row.NAME }}
-          </td>
-        </ng-container>
+      <!--      <table mat-table [dataSource]="data" matSort matSortActive="name" matSortDisableClear matSortDirection="desc">-->
+      <!--        <ng-container matColumnDef="name">-->
+      <!--          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
+      <!--            Username-->
+      <!--          </th>-->
+      <!--          <td mat-cell *matCellDef="let row">-->
+      <!--            {{ row.NAME }}-->
+      <!--          </td>-->
+      <!--        </ng-container>-->
 
-        <ng-container matColumnDef="type">
-          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
-            Type
-          </th>
-          <td mat-cell *matCellDef="let row" class="th-right">
-            {{ row.TYPE }}
-          </td>
-        </ng-container>
-        <ng-container matColumnDef="no_bets">
-          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-           Number of Bets
-          </th>
-          <td mat-cell *matCellDef="let row">
-            {{ row.NO_BETS }}
-          </td>
-        </ng-container>
+      <!--        <ng-container matColumnDef="type">-->
+      <!--          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">-->
+      <!--            Type-->
+      <!--          </th>-->
+      <!--          <td mat-cell *matCellDef="let row" class="th-right">-->
+      <!--            {{ row.TYPE }}-->
+      <!--          </td>-->
+      <!--        </ng-container>-->
+      <!--        <ng-container matColumnDef="no_bets">-->
+      <!--          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
+      <!--           Number of Bets-->
+      <!--          </th>-->
+      <!--          <td mat-cell *matCellDef="let row">-->
+      <!--            {{ row.NO_BETS }}-->
+      <!--          </td>-->
+      <!--        </ng-container>-->
 
-        <ng-container matColumnDef="stake">
-          <th mat-header-cell *matHeaderCellDef  class="f-w-600 mat-subtitle-1 f-s-16">
-            Stake
-          </th>
-          <td mat-cell *matCellDef="let row">
-           {{ row.STAKE | number: "1.2-2" }}
-          </td>
-        </ng-container>
+      <!--        <ng-container matColumnDef="stake">-->
+      <!--          <th mat-header-cell *matHeaderCellDef  class="f-w-600 mat-subtitle-1 f-s-16">-->
+      <!--            Stake-->
+      <!--          </th>-->
+      <!--          <td mat-cell *matCellDef="let row">-->
+      <!--           {{ row.STAKE | number: "1.2-2" }}-->
+      <!--          </td>-->
+      <!--        </ng-container>-->
 
-        <ng-container matColumnDef="net_winning">
-          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
-            Net Winning Amount
-          </th>
-          <td mat-cell *matCellDef="let row" class="th-right">
-            {{ row.NET_WINNING_OF | number: "1.2-2"}}
-          </td>
-        </ng-container>
+      <!--        <ng-container matColumnDef="net_winning">-->
+      <!--          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">-->
+      <!--            Net Winning Amount-->
+      <!--          </th>-->
+      <!--          <td mat-cell *matCellDef="let row" class="th-right">-->
+      <!--            {{ row.NET_WINNING_OF | number: "1.2-2"}}-->
+      <!--          </td>-->
+      <!--        </ng-container>-->
 
-        <ng-container matColumnDef="gross_pnl">
-          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
-            Gross PNL
-          </th>
-          <td mat-cell *matCellDef="let row" class="th-right">
-            {{ row.GROSS_PNL | number: "1.2-2" }}
-          </td>
-        </ng-container>
+      <!--        <ng-container matColumnDef="gross_pnl">-->
+      <!--          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">-->
+      <!--            Gross PNL-->
+      <!--          </th>-->
+      <!--          <td mat-cell *matCellDef="let row" class="th-right">-->
+      <!--            {{ row.GROSS_PNL | number: "1.2-2" }}-->
+      <!--          </td>-->
+      <!--        </ng-container>-->
 
-        <ng-container matColumnDef="commission">
-          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
-           Commission
-          </th>
-          <td mat-cell *matCellDef="let row" class="th-right">
-            {{ row.COMMISSION | number: "1.2-2" }}
-          </td>
-        </ng-container>
+      <!--        <ng-container matColumnDef="commission">-->
+      <!--          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">-->
+      <!--           Commission-->
+      <!--          </th>-->
+      <!--          <td mat-cell *matCellDef="let row" class="th-right">-->
+      <!--            {{ row.COMMISSION | number: "1.2-2" }}-->
+      <!--          </td>-->
+      <!--        </ng-container>-->
 
-        <ng-container matColumnDef="net_pnl">
-          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-            Net PNL
-          </th>
-          <td mat-cell *matCellDef="let row">
-            {{ getTotal(row.GROSS_PNL, row.COMMISSION) | number: "1.2-2" }}
-          </td>
-        </ng-container>
+      <!--        <ng-container matColumnDef="net_pnl">-->
+      <!--          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
+      <!--            Net PNL-->
+      <!--          </th>-->
+      <!--          <td mat-cell *matCellDef="let row">-->
+      <!--            {{ getTotal(row.GROSS_PNL, row.COMMISSION) | number: "1.2-2" }}-->
+      <!--          </td>-->
+      <!--        </ng-container>-->
 
-        <ng-container matColumnDef="master_risk">
-          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-            Master Risk Share
-          </th>
-          <td mat-cell *matCellDef="let row">
-            {{ row.MASTER_RISK | number: "1.2-2"}}
-          </td>
-        </ng-container>
+      <!--        <ng-container matColumnDef="master_risk">-->
+      <!--          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
+      <!--            Master Risk Share-->
+      <!--          </th>-->
+      <!--          <td mat-cell *matCellDef="let row">-->
+      <!--            {{ row.MASTER_RISK | number: "1.2-2"}}-->
+      <!--          </td>-->
+      <!--        </ng-container>-->
 
-        <ng-container matColumnDef="master_commission">
-          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-            Master Commission Share
-          </th>
-          <td mat-cell *matCellDef="let row">
-            {{ row.MASTER_COMMISSION | number: "1.2-2"}}
-          </td>
-        </ng-container>
+      <!--        <ng-container matColumnDef="master_commission">-->
+      <!--          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
+      <!--            Master Commission Share-->
+      <!--          </th>-->
+      <!--          <td mat-cell *matCellDef="let row">-->
+      <!--            {{ row.MASTER_COMMISSION | number: "1.2-2"}}-->
+      <!--          </td>-->
+      <!--        </ng-container>-->
 
-        <ng-container matColumnDef="master_net_pnl">
-          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-            Master Net PNL
-          </th>
-          <td mat-cell *matCellDef="let row">
-            {{ getTotal(row.MASTER_RISK,row.MASTER_COMMISSION) | number: "1.2-2"}}
-          </td>
-        </ng-container>
+      <!--        <ng-container matColumnDef="master_net_pnl">-->
+      <!--          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
+      <!--            Master Net PNL-->
+      <!--          </th>-->
+      <!--          <td mat-cell *matCellDef="let row">-->
+      <!--            {{ getTotal(row.MASTER_RISK,row.MASTER_COMMISSION) | number: "1.2-2"}}-->
+      <!--          </td>-->
+      <!--        </ng-container>-->
 
-        @if (uData.ROLE == 'super_master' || uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
-          <ng-container matColumnDef="super_master_risk">
-            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-              Super Master Risk
-            </th>
-            <td mat-cell *matCellDef="let row">
-              {{ row.SUPER_MASTER_RISK | number: "1.2-2"}}
-            </td>
-          </ng-container>
+      <!--        @if (uData.ROLE == 'super_master' || uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {-->
+      <!--          <ng-container matColumnDef="super_master_risk">-->
+      <!--            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
+      <!--              Super Master Risk-->
+      <!--            </th>-->
+      <!--            <td mat-cell *matCellDef="let row">-->
+      <!--              {{ row.SUPER_MASTER_RISK | number: "1.2-2"}}-->
+      <!--            </td>-->
+      <!--          </ng-container>-->
 
-          <ng-container matColumnDef="super_master_commission">
-            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-              Super Master Commission
-            </th>
-            <td mat-cell *matCellDef="let row">
-              {{ row.SUPER_MASTER_COMMISSION | number: "1.2-2"}}
-            </td>
-          </ng-container>
+      <!--          <ng-container matColumnDef="super_master_commission">-->
+      <!--            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
+      <!--              Super Master Commission-->
+      <!--            </th>-->
+      <!--            <td mat-cell *matCellDef="let row">-->
+      <!--              {{ row.SUPER_MASTER_COMMISSION | number: "1.2-2"}}-->
+      <!--            </td>-->
+      <!--          </ng-container>-->
 
-          <ng-container matColumnDef="super_master_net_pnl">
-            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-              Super Master Net PNL
-            </th>
-            <td mat-cell *matCellDef="let row">
-              {{ getTotal(row.SUPER_MASTER_RISK,row.SUPER_MASTER_COMMISSION) | number: "1.2-2"}}
-            </td>
-          </ng-container>
-        }
+      <!--          <ng-container matColumnDef="super_master_net_pnl">-->
+      <!--            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
+      <!--              Super Master Net PNL-->
+      <!--            </th>-->
+      <!--            <td mat-cell *matCellDef="let row">-->
+      <!--              {{ getTotal(row.SUPER_MASTER_RISK,row.SUPER_MASTER_COMMISSION) | number: "1.2-2"}}-->
+      <!--            </td>-->
+      <!--          </ng-container>-->
+      <!--        }-->
 
-        @if (uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
-          <ng-container matColumnDef="admin_risk">
-            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-              Admin Risk
-            </th>
-            <td mat-cell *matCellDef="let row">
-              {{ row.ADMIN_RISK | number: "1.2-2"}}
-            </td>
-          </ng-container>
+      <!--        @if (uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {-->
+      <!--          <ng-container matColumnDef="admin_risk">-->
+      <!--            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
+      <!--              Admin Risk-->
+      <!--            </th>-->
+      <!--            <td mat-cell *matCellDef="let row">-->
+      <!--              {{ row.ADMIN_RISK | number: "1.2-2"}}-->
+      <!--            </td>-->
+      <!--          </ng-container>-->
 
-          <ng-container matColumnDef="admin_commission">
-            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-              Admin Commission
-            </th>
-            <td mat-cell *matCellDef="let row">
-              {{ row.ADMIN_COMMISSION | number: "1.2-2"}}
-            </td>
-          </ng-container>
+      <!--          <ng-container matColumnDef="admin_commission">-->
+      <!--            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
+      <!--              Admin Commission-->
+      <!--            </th>-->
+      <!--            <td mat-cell *matCellDef="let row">-->
+      <!--              {{ row.ADMIN_COMMISSION | number: "1.2-2"}}-->
+      <!--            </td>-->
+      <!--          </ng-container>-->
 
-          <ng-container matColumnDef="admin_net_pnl">
-            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-              Admin Net PNL
-            </th>
-            <td mat-cell *matCellDef="let row">
-              {{ getTotal(row.ADMIN_RISK,row.ADMIN_COMMISSION) | number: "1.2-2"}}
-            </td>
-          </ng-container>
-        }
+      <!--          <ng-container matColumnDef="admin_net_pnl">-->
+      <!--            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
+      <!--              Admin Net PNL-->
+      <!--            </th>-->
+      <!--            <td mat-cell *matCellDef="let row">-->
+      <!--              {{ getTotal(row.ADMIN_RISK,row.ADMIN_COMMISSION) | number: "1.2-2"}}-->
+      <!--            </td>-->
+      <!--          </ng-container>-->
+      <!--        }-->
 
-        @if (uData.ROLE == 'super_admin') {
-          <ng-container matColumnDef="super_admin_risk">
-            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-              Super Admin Risk
-            </th>
-            <td mat-cell *matCellDef="let row">
-              {{ row.SUPER_ADMIN_RISK | number: "1.2-2"}}
-            </td>
-          </ng-container>
+      <!--        @if (uData.ROLE == 'super_admin') {-->
+      <!--          <ng-container matColumnDef="super_admin_risk">-->
+      <!--            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
+      <!--              Super Admin Risk-->
+      <!--            </th>-->
+      <!--            <td mat-cell *matCellDef="let row">-->
+      <!--              {{ row.SUPER_ADMIN_RISK | number: "1.2-2"}}-->
+      <!--            </td>-->
+      <!--          </ng-container>-->
 
-          <ng-container matColumnDef="super_admin_commission">
-            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-              Super Admin Commission
-            </th>
-            <td mat-cell *matCellDef="let row">
-              {{ row.SUPER_ADMIN_COMMISSION | number: "1.2-2"}}
-            </td>
-          </ng-container>
+      <!--          <ng-container matColumnDef="super_admin_commission">-->
+      <!--            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
+      <!--              Super Admin Commission-->
+      <!--            </th>-->
+      <!--            <td mat-cell *matCellDef="let row">-->
+      <!--              {{ row.SUPER_ADMIN_COMMISSION | number: "1.2-2"}}-->
+      <!--            </td>-->
+      <!--          </ng-container>-->
 
-          <ng-container matColumnDef="super_admin_net_pnl">
-            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-              Super Admin Net PNL
-            </th>
-            <td mat-cell *matCellDef="let row">
-              {{ getTotal(row.SUPER_ADMIN_RISK,row.SUPER_ADMIN_COMMISSION) | number: "1.2-2"}}
-            </td>
-          </ng-container>
-        }
+      <!--          <ng-container matColumnDef="super_admin_net_pnl">-->
+      <!--            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
+      <!--              Super Admin Net PNL-->
+      <!--            </th>-->
+      <!--            <td mat-cell *matCellDef="let row">-->
+      <!--              {{ getTotal(row.SUPER_ADMIN_RISK,row.SUPER_ADMIN_COMMISSION) | number: "1.2-2"}}-->
+      <!--            </td>-->
+      <!--          </ng-container>-->
+      <!--        }-->
 
-        <tr mat-header-row *matHeaderRowDef="columnsToDisplay"></tr>
-        <tr mat-row *matRowDef="let row; columns: columnsToDisplay"></tr>
-      </table>
+      <!--        <tr mat-header-row *matHeaderRowDef="columnsToDisplay"></tr>-->
+      <!--        <tr mat-row *matRowDef="let row; columns: columnsToDisplay"></tr>-->
+      <!--      </table>-->
+
+      <div class="table-container">
+        <div class="preview-text-container">
+          <p>Preview for date from {{ previewDateRangeFrom() | date:'dd-MM-yyyy' }} to {{ previewDateRangeTo() | date:'dd-MM-yyyy' }}</p>
+        </div>
+        <table matSort matSortActive="name" matSortDisableClear matSortDirection="desc">
+          <thead>
+          <tr class="group-headers">
+            @for (column of primaryColumns; track column.id) {
+              @if (column.roles.includes(uData.ROLE)) {
+                <th [ngClass]="getPrimaryColumnClasses(column, primaryColumns[$index-1])" [colSpan]="column.colSpan">{{ column.name }}</th>
+              }
+            }
+          </tr>
+          <tr>
+            @for (column of secondaryColumns; track column.id; ) {
+              @if (column.roles.includes(uData.ROLE)) {
+                <th [ngClass]="getSecondaryColumnClasses(column, secondaryColumns[$index-1])" mat-sort-header [matColumnDef]="column.id" [disabled]="!column.sortable">{{ column.name }}</th>
+              }
+            }
+          </tr>
+          </thead>
+          <tbody>
+            @for (row of data; track $index) {
+              <tr>
+                <td class="sub-account">{{ row.NAME }}</td>
+                <td class="sub-account"> -</td>
+                <td class="sub-account">{{ row.NO_BETS }}</td>
+                <td class="sub-account">{{ row.STAKE | number: "1.2-2" }}</td>
+                <td class="sub-account">{{ row.NET_WINNING_OF | number: "1.2-2" }}</td>
+                <td class="sub-account">{{ row.GROSS_PNL | number: "1.2-2" }}</td>
+                <td class="sub-account">{{ row.COMMISSION | number: "1.2-2" }}</td>
+                <td class="sub-account">{{ getTotal(row.GROSS_PNL, row.COMMISSION) | number: "1.2-2" }}</td>
+                <td class="master first-cell">{{ row.MASTER_RISK | number: "1.2-2" }}</td>
+                <td class="master">{{ row.MASTER_COMMISSION | number: "1.2-2" }}</td>
+                <td class="master">{{ getTotal(row.MASTER_RISK, row.MASTER_COMMISSION) | number: "1.2-2" }}</td>
+                @if (uData.ROLE == 'super_master' || uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
+                  <td class="super-master first-cell">{{ row.SUPER_MASTER_RISK | number: "1.2-2" }}</td>
+                  <td class="super-master">{{ row.SUPER_MASTER_COMMISSION | number: "1.2-2" }}</td>
+                  <td class="super-master">{{ getTotal(row.SUPER_MASTER_RISK, row.SUPER_MASTER_COMMISSION) | number: "1.2-2" }}</td>
+                }
+                @if (uData.ROLE == 'master' || uData.ROLE == 'super_master') {
+                  <td class="upline first-cell">
+                    @if (uData.ROLE === 'master') {
+                      {{ getMasterUpline(row) | number:'1.2-2' }}
+                    } @else {
+                      {{ getSuperMasterUpline(row) | number:'1.2-2' }}
+                    }
+                  </td>
+                }
+                @if (uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
+                  <td class="admin first-cell">{{ row.ADMIN_RISK | number: "1.2-2" }}</td>
+                  <td class="admin">{{ row.ADMIN_COMMISSION | number: "1.2-2" }}</td>
+                  <td class="admin">{{ getTotal(row.ADMIN_RISK, row.ADMIN_COMMISSION) | number: "1.2-2" }}</td>
+                }
+                @if (uData.ROLE == 'super_admin') {
+                  <td class="super-admin first-cell">{{ row.SUPER_ADMIN_RISK | number: "1.2-2" }}</td>
+                  <td class="super-admin">{{ row.SUPER_ADMIN_COMMISSION | number: "1.2-2" }}</td>
+                  <td class="super-admin">{{ getTotal(row.SUPER_ADMIN_RISK, row.SUPER_ADMIN_COMMISSION) | number: "1.2-2" }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+          <tr>
+            <td colspan="2">TOTAL</td>
+            <td>{{ getTotalSum('NO_BETS') | number: "1.2-2" }}</td>
+            <td>{{ getTotalSum('STAKE') | number: "1.2-2" }}</td>
+            <td>{{ getTotalSum('NET_WINNING_OF') | number: "1.2-2" }}</td>
+            <td>{{ getTotalSum('GROSS_PNL') | number: "1.2-2" }}</td>
+            <td>{{ getTotalSum('COMMISSION') | number: "1.2-2" }}</td>
+            <td>{{ getTotalSumWithGetTotalFunction('GROSS_PNL', 'COMMISSION') | number: "1.2-2" }}</td>
+            <td>{{ getTotalSum('MASTER_RISK') | number: "1.2-2" }}</td>
+            <td>{{ getTotalSum('MASTER_COMMISSION') | number: "1.2-2" }}</td>
+            <td>{{ getTotalSumWithGetTotalFunction('MASTER_RISK', 'MASTER_COMMISSION') | number: "1.2-2" }}</td>
+            @if (uData.ROLE == 'super_master' || uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
+              <td>{{ getTotalSum('SUPER_MASTER_RISK') | number: "1.2-2" }}</td>
+              <td>{{ getTotalSum('SUPER_MASTER_COMMISSION') | number: "1.2-2" }}</td>
+              <td>{{ getTotalSumWithGetTotalFunction('SUPER_MASTER_RISK', 'SUPER_MASTER_COMMISSION') | number: "1.2-2" }}</td>
+            }
+            @if (uData.ROLE == 'master' || uData.ROLE == 'super_master') {
+              <td>
+                @if (uData.ROLE === 'master') {
+                  {{ getMasterUplineTotal() | number:'1.2-2' }}
+                } @else {
+                  {{ getSuperMasterUplineTotal() | number:'1.2-2' }}
+                }
+              </td>
+            }
+            @if (uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
+              <td>{{ getTotalSum('ADMIN_RISK') | number: "1.2-2" }}</td>
+              <td>{{ getTotalSum('ADMIN_COMMISSION') | number: "1.2-2" }}</td>
+              <td>{{ getTotalSumWithGetTotalFunction('ADMIN_RISK', 'ADMIN_COMMISSION') | number: "1.2-2" }}</td>
+            }
+            @if (uData.ROLE == 'super_admin') {
+              <td>{{ getTotalSum('SUPER_ADMIN_RISK') | number: "1.2-2" }}</td>
+              <td>{{ getTotalSum('SUPER_ADMIN_COMMISSION') | number: "1.2-2" }}</td>
+              <td>{{ getTotalSumWithGetTotalFunction('SUPER_ADMIN_RISK', 'SUPER_ADMIN_COMMISSION') | number: "1.2-2" }}</td>
+            }
+          </tr>
+          </tfoot>
+        </table>
+      </div>
+
     </div>
     <div>
       <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage" [pageSizeOptions]="pageSizeOptions"></mat-paginator>
