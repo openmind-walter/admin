@@ -1,0 +1,36 @@
+.dialog-header {
+  background-color: #5ac2bc;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #fff !important;
+  padding: 15px;
+  h2 {
+    margin: 0;
+  }
+  mat-icon {
+    cursor: pointer;
+  }
+}
+
+table {
+  border-collapse: collapse;
+  border: 1px solid #ccc;
+  width: 100%;
+  font-size: 18px;
+  thead {
+    tr {
+      background-color: #e0e5e5;
+    }
+  }
+  th {
+    font-weight: bold;
+    color: #111;
+  }
+  th,
+  td {
+    text-align: start;
+    border-bottom: 1px solid #ccc;
+    padding: 5px;
+  }
+}

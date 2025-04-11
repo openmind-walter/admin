@@ -1,19 +1,12 @@
-import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, OnInit, signal, ViewChild, ViewEncapsulation} from '@angular/core';
 import {MaterialModule} from '../../../material.module';
 import {CommonModule, DatePipe, DecimalPipe, Location} from '@angular/common';
 import {ApiResponse, ApiService,} from '../../../../../../shared/src/lib/services/api.service';
 import {ActivatedRoute, Router} from '@angular/router';
-import {
-  AbstractControl,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  ValidationErrors,
-  ValidatorFn, Validators
-} from '@angular/forms';
+import {AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidatorFn} from '@angular/forms';
 import {MatInputModule} from '@angular/material/input';
 import {MatPaginator} from "@angular/material/paginator";
-import {MatSort} from "@angular/material/sort";
+import {MatSort, MatSortable} from "@angular/material/sort";
 import {merge, Observable, of as observableOf} from "rxjs";
 import {catchError, map, startWith, switchMap} from "rxjs/operators";
 import {provideNativeDateAdapter} from "@angular/material/core";
@@ -21,6 +14,7 @@ import {CapitalizeFirstPipe} from "../../../../../../shared/src/lib/pipe/capital
 import {downloadJSONAsExcel, pageSizeOptions} from "../../../../../../shared/src/lib/utils/common";
 import {TranslateModule} from "@ngx-translate/core";
 import {FeatureFlagService} from "../../../../../../shared/src/lib/services/feature-flag.service";
+import {PrimaryColumn, SecondaryColumn} from "./types/report-table-column.type";
 
 
 @Component({
@@ -35,11 +29,13 @@ import {FeatureFlagService} from "../../../../../../shared/src/lib/services/feat
   ],
   providers: [provideNativeDateAdapter(), DatePipe, DecimalPipe, CapitalizeFirstPipe],
   templateUrl: './report.component.html',
+  styleUrl: './report.component.scss',
+  encapsulation: ViewEncapsulation.None
 })
-export class ReportComponent implements OnInit, AfterViewInit{
-  requestEP='reports/summary_report'
+export class ReportComponent implements OnInit, AfterViewInit {
+  requestEP = 'reports/summary_report'
   data: Report[] = [];
-  columnsToDisplay = ['name', 'type', 'no_bets','stake', 'net_winning', 'gross_pnl', 'commission','net_pnl', 'master_risk', 'master_commission', 'master_net_pnl'];
+  columnsToDisplay = ['name', 'type', 'no_bets', 'stake', 'net_winning', 'gross_pnl', 'commission', 'net_pnl', 'master_risk', 'master_commission', 'master_net_pnl'];
   uData: any;
   maxLength = 100;
   resultsLength = 0;
@@ -51,28 +47,53 @@ export class ReportComponent implements OnInit, AfterViewInit{
   parentUser = {ID: '', NAME: '', BALANCE: 0, CURRENCY_SYMBOL: '', WALLET_ID: 0};
   parentRole: any;
 
-  maxDateRangeValidator: ValidatorFn = (
-    control: AbstractControl
-  ): { [key: string]: any } | null => {
-    const from = control.get('dateFrom');
-    const to = control.get('dateTo');
+  primaryColumns: PrimaryColumn[] = [
+    {id: 'SUB-ACCOUNT', colSpan: 8, name: 'SUB ACCOUNT', roles: ['master', 'super_master', 'admin', 'super_admin']},
+    {id: 'MASTER', colSpan: 3, name: 'MASTER', roles: ['master', 'super_master', 'admin', 'super_admin']},
+    {id: 'SUPER-MASTER', colSpan: 3, name: 'SUPER MASTER', roles: ['super_master', 'admin', 'super_admin']},
+    {id: 'UPLINE', colSpan: 1, name: 'UPLINE', roles: ['master', 'super_master']},
+    {id: 'ADMIN', colSpan: 3, name: 'ADMIN', roles: ['admin', 'super_admin']},
+    {id: 'SUPER-ADMIN', colSpan: 3, name: 'SUPER ADMIN', roles: ['super_admin']},
+  ]
+  secondaryColumns: SecondaryColumn[] = [
+    {id: 'name', parentId: 'SUB-ACCOUNT', name: 'Username', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: true},
+    // TODO Dear Fre, when you add this attribute in the API response, please set the sortable attribute to true
+    {id: 'parent', parentId: 'SUB-ACCOUNT', name: 'Parent', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: false},
+    {id: 'no_bets', parentId: 'SUB-ACCOUNT', name: 'No. of Bets', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: true},
+    {id: 'stake', parentId: 'SUB-ACCOUNT', name: 'Stake', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: true},
+    {id: 'net_winning', parentId: 'SUB-ACCOUNT', name: 'Net Winning Amount', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: false},
+    {id: 'gross_pnl', parentId: 'SUB-ACCOUNT', name: 'Gross P/L', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: true},
+    {id: 'commission', parentId: 'SUB-ACCOUNT', name: 'Comm.', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: true},
+    {id: 'net_pnl', parentId: 'SUB-ACCOUNT', name: 'Net P/L', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: false},
 
-    const diff = Math.abs(to?.value?.getTime() - from?.value?.getTime());
-    const diffDays = Math.ceil(diff / (1000 * 3600 * 24));
+    {id: 'master_risk', parentId: 'MASTER', name: 'Risk Share', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: false},
+    {id: 'master_commission', parentId: 'MASTER', name: 'Comm. Share', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: false},
+    {id: 'master_net_pnl', parentId: 'MASTER', name: 'Net P/L', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: false},
 
-    console.log('ismaxdateranglimi', from && to && diffDays > 30 ? { maxDateRange: true} : null);
-    return from && to && diffDays > 30 ? { maxDateRange: true} : null;
-  };
+    {id: 'super_master_risk', parentId: 'SUPER-MASTER', name: 'Risk Share', roles: ['super_master', 'admin', 'super_admin'], sortable: false},
+    {id: 'super_master_commission', parentId: 'SUPER-MASTER', name: 'Comm. Share', roles: ['super_master', 'admin', 'super_admin'], sortable: false},
+    {id: 'super_master_net_pnl', parentId: 'SUPER-MASTER', name: 'Net P/L', roles: ['super_master', 'admin', 'super_admin'], sortable: false},
 
-   range = new FormGroup({
-    dateFrom: new FormControl<Date | null>(null),
-    dateTo: new FormControl<Date | null>(null),
-  }, { validators: this.maxDateRangeValidator });
+    {id: 'upline_net_pnl', parentId: 'UPLINE', name: 'Net P/L', roles: ['master', 'super_master'], sortable: false},
 
-  protected readonly pageSizeOptions = pageSizeOptions;
+    {id: 'admin_risk', parentId: 'ADMIN', name: 'Risk Share', roles: ['admin', 'super_admin'], sortable: false},
+    {id: 'admin_commission', parentId: 'ADMIN', name: 'Comm. Share', roles: ['admin', 'super_admin'], sortable: false},
+    {id: 'admin_net_pnl', parentId: 'ADMIN', name: 'Net P/L', roles: ['admin', 'super_admin'], sortable: false},
+
+    {id: 'super_admin_risk', parentId: 'SUPER-ADMIN', name: 'Risk Share', roles: ['super_admin'], sortable: false},
+    {id: 'super_admin_commission', parentId: 'SUPER-ADMIN', name: 'Comm. Share', roles: ['super_admin'], sortable: false},
+    {id: 'super_admin_net_pnl', parentId: 'SUPER-ADMIN', name: 'Net P/L', roles: ['super_admin'], sortable: false},
+  ]
+
+  previewDateRangeFrom = signal<Date | null>(null)
+
+  previewDateRangeTo = signal<Date | null>(null)
 
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
+  protected readonly pageSizeOptions = pageSizeOptions;
+  protected readonly Math = Math;
+
   constructor(
     private apiService: ApiService,
     private location: Location,
@@ -91,10 +112,30 @@ export class ReportComponent implements OnInit, AfterViewInit{
 
   }
 
+  maxDateRangeValidator: ValidatorFn = (
+    control: AbstractControl
+  ): { [key: string]: any } | null => {
+    const from = control.get('dateFrom');
+    const to = control.get('dateTo');
+
+    const diff = Math.abs(to?.value?.getTime() - from?.value?.getTime());
+    const diffDays = Math.ceil(diff / (1000 * 3600 * 24));
+
+    console.log('ismaxdateranglimi', from && to && diffDays > 30 ? {maxDateRange: true} : null);
+    return from && to && diffDays > 30 ? {maxDateRange: true} : null;
+  };
+
+  range = new FormGroup({
+    dateFrom: new FormControl<Date | null>(null),
+    dateTo: new FormControl<Date | null>(null),
+  }, {validators: this.maxDateRangeValidator});
+
   ngOnInit() {
     this.setDateInterval();
     let user = this.apiService.getUserData();
     this.uData = user;
+    this.previewDateRangeFrom.set(this.range.controls.dateFrom.value)
+    this.previewDateRangeTo.set(this.range.controls.dateTo.value)
 
     if (user.ROLE == 'super_master' || user.ROLE == 'admin' || user.ROLE == 'super_admin') {
       this.columnsToDisplay.push('super_master_risk');
@@ -115,8 +156,6 @@ export class ReportComponent implements OnInit, AfterViewInit{
 
     }
   }
-
-
 
   setDateInterval() {
     const currentDate = new Date();
@@ -155,7 +194,9 @@ export class ReportComponent implements OnInit, AfterViewInit{
 
   async refreshData() {
     this.fetchCount();
-    merge(this.sort.sortChange,this.paginator.page)
+    this.previewDateRangeFrom.set(this.range.controls.dateFrom.value)
+    this.previewDateRangeTo.set(this.range.controls.dateTo.value)
+    merge(this.sort.sortChange, this.paginator.page)
       .pipe(
         startWith({}),
         switchMap(() => {
@@ -217,11 +258,10 @@ export class ReportComponent implements OnInit, AfterViewInit{
     return item.AGGREGATE_RISK_ROLES && item.AGGREGATE_RISK_ROLES[role] ? Number(item.AGGREGATE_RISK_ROLES[role]) : 0.00
   };
 
-  commission  (item: Report, role: string):number {
+  commission(item: Report, role: string): number {
     return item.AGGREGATE_COMMISSION_ROLES && item.AGGREGATE_COMMISSION_ROLES[role] ? Number(item.AGGREGATE_COMMISSION_ROLES[role]) : 0.00
   };
 
-  protected readonly Math = Math;
   prepareDataForExcel(data: Report[]) {
     const cap = (text: string) => this.capFirst.transform(text || "");
     const num = (num: any) => this.decimalPipe.transform(num, "1.2-2");
@@ -240,18 +280,21 @@ export class ReportComponent implements OnInit, AfterViewInit{
       Master_Risk_share: this.risk(item, 'master'),
       Master_Commission_share: this.commission(item, 'master'),
       Master_Net_PNL_share: this.getTotal(this.risk(item, 'master'), this.commission(item, 'master')),
-      ...((this.uData.ROLE == 'super_master' || this.uData.ROLE  == 'admin' || this.uData.ROLE  == 'super_admin') ?
-        { Super_Master_Risk_Share: this.risk(item, 'super_master'),
+      ...((this.uData.ROLE == 'super_master' || this.uData.ROLE == 'admin' || this.uData.ROLE == 'super_admin') ?
+        {
+          Super_Master_Risk_Share: this.risk(item, 'super_master'),
           Super_Master_Commission_Share: this.commission(item, 'super_master'),
           Super_Master_Net_PNL_share: this.getTotal(this.risk(item, 'super_master'), this.commission(item, 'super_master'))
         } : {}),
-      ...((this.uData.ROLE  == 'admin' || this.uData.ROLE  == 'super_admin') ?
-        { Admin_Risk_Share: this.risk(item, 'admin'),
+      ...((this.uData.ROLE == 'admin' || this.uData.ROLE == 'super_admin') ?
+        {
+          Admin_Risk_Share: this.risk(item, 'admin'),
           Admin_Commission_Share: this.commission(item, 'admin'),
           Admin_Net_PNL_share: this.getTotal(this.risk(item, 'admin'), this.commission(item, 'admin'))
         } : {}),
-      ...((this.uData.ROLE  == 'super_admin') ?
-        { Super_Admin_Risk_Share: this.risk(item, 'super_admin'),
+      ...((this.uData.ROLE == 'super_admin') ?
+        {
+          Super_Admin_Risk_Share: this.risk(item, 'super_admin'),
           Super_Admin_Commission_Share: this.commission(item, 'super_admin'),
           Super_Admin_Net_PNL_share: this.getTotal(this.risk(item, 'super_admin'), this.commission(item, 'super_admin'))
         } : {})
@@ -263,6 +306,7 @@ export class ReportComponent implements OnInit, AfterViewInit{
     return Number(parseFloat(value1).toFixed(2)) + Number(parseFloat(value2).toFixed(2));
 
   }
+
   handleDownload() {
     let body = {
       FROM_DATE: this.range.value.dateFrom,
@@ -283,6 +327,47 @@ export class ReportComponent implements OnInit, AfterViewInit{
 
   }
 
+  getTotalSum(field: keyof Report) {
+    return this.data.reduce((previousValue, currentValue) => previousValue + Number(currentValue[field]), 0)
+  }
+
+  getTotalSumWithGetTotalFunction(fieldOne: keyof Report, fieldTwo: keyof Report) {
+    return this.data.reduce((previousValue, currentValue) => previousValue + this.getTotal(currentValue[fieldOne], currentValue[fieldTwo]), 0)
+  }
+
+  getMasterUpline(row: Report) {
+    return this.getTotal(row.GROSS_PNL, row.COMMISSION) + this.getTotal(row.MASTER_RISK, row.MASTER_COMMISSION)
+  }
+
+  getSuperMasterUpline(row: Report) {
+    return this.getMasterUpline(row) + this.getTotal(row.SUPER_MASTER_RISK, row.SUPER_MASTER_COMMISSION)
+  }
+
+  getMasterUplineTotal() {
+    return this.data.reduce((previousValue, currentValue) => previousValue + this.getTotal(currentValue.GROSS_PNL, currentValue.COMMISSION) + this.getTotal(currentValue.MASTER_RISK, currentValue.MASTER_COMMISSION), 0)
+  }
+
+  getSuperMasterUplineTotal() {
+    return this.data.reduce((previousValue, currentValue) => previousValue + this.getMasterUpline(currentValue) + this.getTotal(currentValue.SUPER_MASTER_RISK, currentValue.SUPER_MASTER_COMMISSION), 0)
+  }
+
+  getPrimaryColumnClasses(currentColumn: PrimaryColumn, previousColumn?: PrimaryColumn) {
+    const classes =  {[currentColumn.id.toLowerCase()]: true}
+    if(previousColumn && previousColumn.id !== currentColumn.id) {
+      classes['first-cell'] = true
+    }
+
+    return classes;
+  }
+
+  getSecondaryColumnClasses(currentColumn: SecondaryColumn, previousColumn?: SecondaryColumn) {
+    const classes =  {[currentColumn.parentId.toLowerCase()]: true}
+    if(previousColumn && previousColumn.parentId !== currentColumn.parentId) {
+      classes['first-cell'] = true
+    }
+
+    return classes;
+  }
 }
 
 export interface Report {
@@ -293,8 +378,8 @@ export interface Report {
   NET_WINNING_OF: number,
   GROSS_PNL: number,
   COMMISSION: number,
-  AGGREGATE_RISK_ROLES: { [key: string] :number | null },
-  AGGREGATE_COMMISSION_ROLES: { [key: string] :number | null },
+  AGGREGATE_RISK_ROLES: { [key: string]: number | null },
+  AGGREGATE_COMMISSION_ROLES: { [key: string]: number | null },
   MASTER_RISK: number,
   SUPER_MASTER_RISK: number,
   ADMIN_RISK: number,
