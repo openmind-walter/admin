@@ -60,6 +60,7 @@ export class BmFancyConfigComponent implements OnInit {
 
   isLoadingResults: boolean = true;
   bmFancyconfig!: BMFancyConfig;
+  whiteLabelId!: string
 
   constructor(private apiService: ApiService) {
     this.SBbmFancyConfigForm = new FormGroup({
@@ -78,50 +79,71 @@ export class BmFancyConfigComponent implements OnInit {
   ngOnInit() {
     this.fetchInitialData();
   }
-
+  // ./v1/api/white_label_user/
 
   fetchInitialData() {
-    this.apiService.send2ServerRelative(`bm_fancy_config`, false)
+    let user = this.apiService.getUserData();
+
+
+
+    this.apiService.send2ServerRelative(`white_label_user/${user.ID}`, false)
       .subscribe({
         next: data => {
-          if (data.status == 'ok' && data.result?.length > 0) {
-            const config = data.result[0] as BMFancyConfig;
-            this.SBbmFancyConfigForm.patchValue({
-              id:config.ID,
-              minBetSize: parseFloat(config.MIN_BET_SIZE),
-              maxBetSize: parseFloat(config.MAX_BET_SIZE)
-            });
-            this.bmFancyconfig = config;
+          if (data.status == 'ok' ) {
+            if( data.result?.length > 0)
+            this.whiteLabelId = data.result[0]?.ID;
+
+            // Proceed with dependent API calls after the first API call is successful
+            this.apiService.send2ServerRelative(`bm_fancy_config`, false)
+              .subscribe({
+                next: data => {
+                  if (data.status == 'ok' && data.result?.length > 0) {
+                    const configs = data.result as BMFancyConfig[];
+
+                    let config = this.whiteLabelId ? configs.find(con => con.WHITE_LABEL_ID == this.whiteLabelId) || configs[0] : configs[0];
+                    this.SBbmFancyConfigForm.patchValue({
+                      id: config.ID,
+                      minBetSize: parseFloat(config.MIN_BET_SIZE),
+                      maxBetSize: parseFloat(config.MAX_BET_SIZE)
+                    });
+
+
+                    this.bmFancyconfig = { ...config };
+                  }
+                  this.isLoadingResults = false;
+                },
+                error: (error) => {
+                  this.isLoadingResults = false;
+                }
+              });
+
+            this.apiService.send2ServerRelative(`bookmaker_fancy_config/auto_bm`, false)
+              .subscribe({
+                next: data => {
+                  if (data.status == 'ok' && data.result?.length > 0) {
+                    const configs = data.result as BMFancyConfig[];
+
+                    let config = this.whiteLabelId ? configs.find(con => con.WHITE_LABEL_ID == this.whiteLabelId) || configs[0] : configs[0];
+                    this.autoBmConfigForm.patchValue({
+                      id: config.ID,
+                      minBetSize: parseFloat(config.MIN_BET_SIZE),
+                      maxBetSize: parseFloat(config.MAX_BET_SIZE)
+                    });
+                  }
+                  this.isLoadingResults = false;
+                },
+                error: (error) => {
+                  this.isLoadingResults = false;
+                }
+              });
+          } else {
+            this.isLoadingResults = false;
           }
-          this.isLoadingResults = false;
         },
         error: (error) => {
           this.isLoadingResults = false;
         }
-
-      })
-
-
-
-      this.apiService.send2ServerRelative(`bookmaker_fancy_config/auto_bm`, false)
-      .subscribe({
-        next: data => {
-          if (data.status == 'ok' && data.result?.length > 0) {
-            const config = data.result[0] as BMFancyConfig;
-            this.autoBmConfigForm.patchValue({
-              id:config.ID,
-              minBetSize: parseFloat(config.MIN_BET_SIZE),
-              maxBetSize: parseFloat(config.MAX_BET_SIZE)
-            });
-        
-          }
-          this.isLoadingResults = false;
-        },
-        error: (error) => {
-          this.isLoadingResults = false;
-        }
-
-      })
+      });
 
 
   }
@@ -129,25 +151,33 @@ export class BmFancyConfigComponent implements OnInit {
 
   onSubmit(type: string) {
     if (this.SBbmFancyConfigForm.valid) {
-      const updatedConfig = type==ConfigType.SB? this.SBbmFancyConfigForm.value:this.autoBmConfigForm.value;
+      const updatedConfig = type == ConfigType.SB ? this.SBbmFancyConfigForm.value : this.autoBmConfigForm.value;
 
-      const body = {
-        ID: updatedConfig .id,
+      const body = !this.whiteLabelId ? {
+        ID: updatedConfig.id,
         MAX_BET_SIZE: Number(updatedConfig.maxBetSize),
         MIN_BET_SIZE: Number(updatedConfig.minBetSize)
-      };
+      } :
+        {
+          WHITE_LABEL_ID: this.whiteLabelId,
+          MAX_BET_SIZE: Number(updatedConfig.maxBetSize),
+          MIN_BET_SIZE: Number(updatedConfig.minBetSize),
+          TYPE: type
+        }
 
-  
-        this.apiService.send2ServerRelative(`bookmaker_fancy_config/update`, true, body)
-          .subscribe((data) => {
-            if (data.status == 'ok') {
-              console.log('Config updated successfully:', data);
-                 if(type == ConfigType.SB)
+
+      const url = !this.whiteLabelId ? 'bookmaker_fancy_config/update' : 'upsert_wl_bm_fancy_config';
+
+      this.apiService.send2ServerRelative(url, true, body)
+        .subscribe((data) => {
+          if (data.status == 'ok') {
+            console.log('Config updated successfully:', data);
+            if (type == ConfigType.SB)
               this.SBbmFancyConfigForm.reset();
-            else    this.autoBmConfigForm.reset();
-              this.fetchInitialData();
-            }
-          });
+            else this.autoBmConfigForm.reset();
+            this.fetchInitialData();
+          }
+        });
 
 
 
@@ -167,7 +197,7 @@ export class BmFancyConfigComponent implements OnInit {
 
 
   isSaveAutoBmBtnDisabled(): boolean {
-    return !(this.autoBmConfigForm.dirty && this.autoBmConfigForm.valid) ||this.isLoadingResults;
+    return !(this.autoBmConfigForm.dirty && this.autoBmConfigForm.valid) || this.isLoadingResults;
   }
 
   get formattedMaxBetSize(): string {
@@ -181,6 +211,7 @@ interface BMFancyConfig {
   ID: number;
   MAX_BET_SIZE: string;
   MIN_BET_SIZE: string;
+  WHITE_LABEL_ID: string;
 }
 enum ConfigType {
   AUTO_BM = 'AUTO_BM',

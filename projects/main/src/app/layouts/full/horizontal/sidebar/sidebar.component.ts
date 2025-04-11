@@ -146,7 +146,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
       items = [...items, ...item];
     }
 
-    if (role == 'super_admin') {
+     if (role == 'super_admin'|| role == 'admin') {
       let item = navItems.filter(item => item.displayName == 'BM Fancy Config')
       items = [...items, ...item];
     }
