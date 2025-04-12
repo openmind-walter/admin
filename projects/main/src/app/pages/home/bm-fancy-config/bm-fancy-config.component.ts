@@ -4,7 +4,6 @@ import { MaterialModule } from '../../../material.module';
 import { CommonModule } from '@angular/common';
 import { MatCard, MatCardHeader, MatCardContent, MatCardTitle } from '@angular/material/card';
 import { ReactiveFormsModule, FormGroup, FormControl } from '@angular/forms';
-import { config } from 'rxjs';
 import { MatTab } from '@angular/material/tabs';
 
 
@@ -89,9 +88,9 @@ export class BmFancyConfigComponent implements OnInit {
     this.apiService.send2ServerRelative(`white_label_user/${user.ID}`, false)
       .subscribe({
         next: data => {
-          if (data.status == 'ok' ) {
-            if( data.result?.length > 0)
-            this.whiteLabelId = data.result[0]?.ID;
+          if (data.status == 'ok') {
+            if (data.result?.length > 0)
+              this.whiteLabelId = data.result[0]?.ID;
 
             // Proceed with dependent API calls after the first API call is successful
             this.apiService.send2ServerRelative(`bm_fancy_config`, false)
@@ -100,7 +99,13 @@ export class BmFancyConfigComponent implements OnInit {
                   if (data.status == 'ok' && data.result?.length > 0) {
                     const configs = data.result as BMFancyConfig[];
 
-                    let config = this.whiteLabelId ? configs.find(con => con.WHITE_LABEL_ID == this.whiteLabelId) || configs[0] : configs[0];
+                    let config = (this.whiteLabelId ? configs.find(con => con.WHITE_LABEL_ID == this.whiteLabelId) :
+                      configs.find(con => !con.WHITE_LABEL_ID
+                        || con?.WHITE_LABEL_ID == "0"
+                      )
+
+                    ) || configs[0];
+
                     this.SBbmFancyConfigForm.patchValue({
                       id: config.ID,
                       minBetSize: parseFloat(config.MIN_BET_SIZE),
