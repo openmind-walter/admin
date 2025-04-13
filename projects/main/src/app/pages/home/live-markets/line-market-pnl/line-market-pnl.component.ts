@@ -62,9 +62,24 @@ export class LineMarketPnlComponent implements OnDestroy, OnInit {
   }
 
   getLinePnl() {
-    let runs = this.pnlCalculator.getLadderTable(this.data.selectionId, this.data.bets);
-    this.runPnLs = runs? runs : [];
-  }
+    const groupedByWalletId = new Map<number, Bet[]>();
+    this.data.bets.forEach(currentItem => {
+      const walletId = currentItem.WALLET_ID;
+      const existingGroup = groupedByWalletId.get(walletId);
+      if (existingGroup) {
+        existingGroup.push(currentItem);
+      } else {
+        groupedByWalletId.set(walletId, [currentItem]);
+      }
+    });
+
+// Iterate through the mapped values:
+    groupedByWalletId.forEach((bets, walletId) => {
+      let runs = this.pnlCalculator.getLadderTable(this.data.selectionId, bets);
+      let values = runs? runs: [];
+      this.runPnLs.push(...values);
+  })
+}
 
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();

@@ -226,4 +226,6 @@ export interface Bet {
   PRICE_MATCHED: number;
   SIZE: number | string;
   F_ODDS?: number | string;
+  USERNAME: string;
+  WALLET_ID: number;
 }
