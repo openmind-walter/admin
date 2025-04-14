@@ -203,7 +203,6 @@ export class ReportComponent implements OnInit, AfterViewInit {
 
   async refreshData() {
     this.fetchCount();
-    debugger
     this.previewDateRangeFrom.set(this.range.controls.dateFrom.value)
     this.previewDateRangeTo.set(this.range.controls.dateTo.value)
     merge(this.sort.sortChange, this.paginator.page)
