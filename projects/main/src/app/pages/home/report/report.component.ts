@@ -165,6 +165,15 @@ export class ReportComponent implements OnInit, AfterViewInit {
     this.range.setValue({dateFrom: dateCopy, dateTo: currentDate});
   }
 
+  onSelectionChange() {
+    this.setDateInterval();
+    this.refreshData();
+  }
+
+  setDateHours() {
+    this.range.controls.dateFrom.value?.setHours(0, 0, 0, 0);
+    this.range.controls.dateTo.value?.setHours(23, 59, 59, 999);
+  }
   ngAfterViewInit() {
     this.sort.sortChange.subscribe(() => {
       this.paginator.pageIndex = 0;
