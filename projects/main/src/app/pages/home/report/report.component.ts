@@ -9,12 +9,13 @@ import {MatPaginator} from "@angular/material/paginator";
 import {MatSort, MatSortable} from "@angular/material/sort";
 import {merge, Observable, of as observableOf} from "rxjs";
 import {catchError, map, startWith, switchMap} from "rxjs/operators";
-import {provideNativeDateAdapter} from "@angular/material/core";
+import {DateAdapter, MAT_DATE_FORMATS, provideNativeDateAdapter} from "@angular/material/core";
 import {CapitalizeFirstPipe} from "../../../../../../shared/src/lib/pipe/capitalize-first.pipe";
 import {downloadJSONAsExcel, pageSizeOptions} from "../../../../../../shared/src/lib/utils/common";
 import {TranslateModule} from "@ngx-translate/core";
 import {FeatureFlagService} from "../../../../../../shared/src/lib/services/feature-flag.service";
 import {PrimaryColumn, SecondaryColumn} from "./types/report-table-column.type";
+import {APP_DATE_FORMATS, AppDateAdapter} from "../../../../../../shared/src/lib/providers/format-datepicker";
 
 
 @Component({
@@ -27,7 +28,9 @@ import {PrimaryColumn, SecondaryColumn} from "./types/report-table-column.type";
     MatInputModule,
     TranslateModule
   ],
-  providers: [provideNativeDateAdapter(), DatePipe, DecimalPipe, CapitalizeFirstPipe],
+  providers: [provideNativeDateAdapter(), DatePipe, DecimalPipe, CapitalizeFirstPipe,
+    {provide: DateAdapter, useClass: AppDateAdapter},
+    {provide: MAT_DATE_FORMATS, useValue: APP_DATE_FORMATS}],
   templateUrl: './report.component.html',
   styleUrl: './report.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -173,15 +176,9 @@ export class ReportComponent implements OnInit, AfterViewInit {
   setDateHours() {
     this.range.controls.dateFrom.value?.setHours(0, 0, 0, 0);
     this.range.controls.dateTo.value?.setHours(23, 59, 59, 999);
+
   }
   ngAfterViewInit() {
-    this.sort.sortChange.subscribe(() => {
-      this.paginator.pageIndex = 0;
-    });
-
-    this.paginator.page.subscribe(() => {
-      this.itemsPerPage = this.paginator.pageSize;
-    });
     this.refreshData();
   }
 
@@ -205,17 +202,14 @@ export class ReportComponent implements OnInit, AfterViewInit {
     this.fetchCount();
     this.previewDateRangeFrom.set(this.range.controls.dateFrom.value)
     this.previewDateRangeTo.set(this.range.controls.dateTo.value)
-    merge(this.sort.sortChange, this.paginator.page)
+    merge()
       .pipe(
         startWith({}),
         switchMap(() => {
           this.isLoadingResults = true;
           // tslint:disable-next-line - Disables all
           return this.fetch(
-            this.requestEP + '/',
-            this.sort.active,
-            this.sort.direction,
-            this.paginator.pageIndex,
+            this.requestEP
           );
         }),
         map((data) => {
@@ -251,11 +245,8 @@ export class ReportComponent implements OnInit, AfterViewInit {
 
   fetch(
     url: string,
-    sort: string,
-    order: string,
-    page: number,
   ): Observable<ApiResponse> {
-    let ep = `${url}${page}/${this.itemsPerPage}/${sort}/${order}`;
+    let ep = `${url}`;
     let body = {
       FROM_DATE: this.range.value.dateFrom,
       TO_DATE: this.range.value.dateTo
@@ -381,6 +372,7 @@ export class ReportComponent implements OnInit, AfterViewInit {
 
 export interface Report {
   NAME: string,
+  PARENT: string,
   TYPE: string,
   NO_BETS: number,
   STAKE: number,

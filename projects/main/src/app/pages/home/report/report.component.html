@@ -10,7 +10,7 @@
               <input matStartDate formControlName="dateFrom" placeholder="Start date">
               <input matEndDate formControlName="dateTo" placeholder="End date">
             </mat-date-range-input>
-            <mat-hint>MM/DD/YYYY – MM/DD/YYYY</mat-hint>
+            <mat-hint>DD-MM-YYYY – DD-MM-YYYY</mat-hint>
             <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
             <mat-date-range-picker #picker></mat-date-range-picker>
           </mat-form-field>
@@ -50,6 +50,9 @@
         <!--          <mat-icon>refresh</mat-icon>-->
         <!--        </div>-->
       </div>
+      <button mat-raised-button color="primary" (click)="refreshData()">
+        <mat-icon>refresh</mat-icon>
+      </button>
 
     </div>
   </div>
@@ -282,39 +285,39 @@
             @for (row of data; track $index) {
               <tr>
                 <td class="sub-account">{{ row.NAME }}</td>
-                <td class="sub-account"> -</td>
-                <td class="sub-account">{{ row.NO_BETS }}</td>
-                <td class="sub-account">{{ row.STAKE | number: "1.2-2" }}</td>
-                <td class="sub-account">{{ row.NET_WINNING_OF | number: "1.2-2" }}</td>
-                <td class="sub-account">{{ row.GROSS_PNL | number: "1.2-2" }}</td>
-                <td class="sub-account">{{ row.COMMISSION | number: "1.2-2" }}</td>
-                <td class="sub-account">{{ getTotal(row.GROSS_PNL, row.COMMISSION) | number: "1.2-2" }}</td>
-                <td class="master first-cell">{{ row.MASTER_RISK | number: "1.2-2" }}</td>
-                <td class="master">{{ row.MASTER_COMMISSION | number: "1.2-2" }}</td>
-                <td class="master">{{ getTotal(row.MASTER_RISK, row.MASTER_COMMISSION) | number: "1.2-2" }}</td>
+                <td class="sub-account">{{ row.PARENT }}</td>
+                <td class="sub-account text-dg">{{ row.NO_BETS }}</td>
+                <td class="sub-account text-dg">{{ row.STAKE | number: "1.2-2" }}</td>
+                <td class="{{ row.NET_WINNING_OF >= 0 ? 'text-dg' : 'text-r'}} sub-account">{{ row.NET_WINNING_OF | number: "1.2-2" }}</td>
+                <td class="{{ row.GROSS_PNL >= 0 ? 'text-dg' : 'text-r'}} sub-account">{{ row.GROSS_PNL | number: "1.2-2" }}</td>
+                <td class="{{ row.COMMISSION >= 0 ? 'text-dg' : 'text-r'}} sub-account">{{ row.COMMISSION | number: "1.2-2" }}</td>
+                <td *ngIf="getTotal(row.GROSS_PNL, row.COMMISSION) as netPnl" class="{{ netPnl > 0 ? 'text-dg' : 'text-r'}} sub-account">{{ netPnl | number: "1.2-2" }}</td>
+                <td class="{{ row.MASTER_RISK >= 0 ? 'text-dg' : 'text-r' }} master first-cell">{{ row.MASTER_RISK | number: "1.2-2" }}</td>
+                <td class="master text-dg">{{ row.MASTER_COMMISSION | number: "1.2-2" }}</td>
+                <td *ngIf="getTotal(row.MASTER_RISK, row.MASTER_COMMISSION) as mNetPnl " class=" {{ mNetPnl > 0 ? 'text-dg' : 'text-r' }} master">{{ mNetPnl | number: "1.2-2" }}</td>
                 @if (uData.ROLE == 'super_master' || uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
-                  <td class="super-master first-cell">{{ row.SUPER_MASTER_RISK | number: "1.2-2" }}</td>
-                  <td class="super-master">{{ row.SUPER_MASTER_COMMISSION | number: "1.2-2" }}</td>
-                  <td class="super-master">{{ getTotal(row.SUPER_MASTER_RISK, row.SUPER_MASTER_COMMISSION) | number: "1.2-2" }}</td>
+                  <td class="super-master first-cell {{ row.SUPER_MASTER_RISK >= 0 ? 'text-dg': 'text-r'}}">{{ row.SUPER_MASTER_RISK | number: "1.2-2" }}</td>
+                  <td class="super-master text-dg">{{ row.SUPER_MASTER_COMMISSION | number: "1.2-2" }}</td>
+                  <td class="super-master {{ getTotal(row.SUPER_MASTER_RISK, row.SUPER_MASTER_COMMISSION) >= 0? 'text-dg': 'text-r'}}">{{  getTotal(row.SUPER_MASTER_RISK, row.SUPER_MASTER_COMMISSION) | number: "1.2-2" }}</td>
                 }
                 @if (uData.ROLE == 'master' || uData.ROLE == 'super_master') {
                   <td class="upline first-cell">
                     @if (uData.ROLE === 'master') {
-                      {{ getMasterUpline(row) | number:'1.2-2' }}
+                      <span class="{{ getMasterUpline(row) >= 0 ? 'text-dg': 'text-r'}}">{{ getMasterUpline(row) | number:'1.2-2' }}</span>
                     } @else {
-                      {{ getSuperMasterUpline(row) | number:'1.2-2' }}
+                      <span class="{{ getSuperMasterUpline(row) >= 0 ? 'text-dg': 'text-r'}}">{{ getSuperMasterUpline(row) | number:'1.2-2' }}</span>
                     }
                   </td>
                 }
                 @if (uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
-                  <td class="admin first-cell">{{ row.ADMIN_RISK | number: "1.2-2" }}</td>
-                  <td class="admin">{{ row.ADMIN_COMMISSION | number: "1.2-2" }}</td>
-                  <td class="admin">{{ getTotal(row.ADMIN_RISK, row.ADMIN_COMMISSION) | number: "1.2-2" }}</td>
+                  <td class="admin first-cell {{ row.ADMIN_RISK >= 0 ? 'text-dg': 'text-r'}}">{{ row.ADMIN_RISK | number: "1.2-2" }}</td>
+                  <td class="admin text-dg">{{ row.ADMIN_COMMISSION | number: "1.2-2" }}</td>
+                  <td class="admin {{ getTotal(row.ADMIN_RISK, row.ADMIN_COMMISSION) >= 0 ? 'text-dg': 'text-r'}}">{{ getTotal(row.ADMIN_RISK, row.ADMIN_COMMISSION) | number: "1.2-2" }}</td>
                 }
                 @if (uData.ROLE == 'super_admin') {
-                  <td class="super-admin first-cell">{{ row.SUPER_ADMIN_RISK | number: "1.2-2" }}</td>
-                  <td class="super-admin">{{ row.SUPER_ADMIN_COMMISSION | number: "1.2-2" }}</td>
-                  <td class="super-admin">{{ getTotal(row.SUPER_ADMIN_RISK, row.SUPER_ADMIN_COMMISSION) | number: "1.2-2" }}</td>
+                  <td class="super-admin first-cell {{ row.SUPER_ADMIN_RISK >= 0 ? 'text-dg': 'text-r'}}">{{ row.SUPER_ADMIN_RISK | number: "1.2-2" }}</td>
+                  <td class="super-admin text-dg">{{ row.SUPER_ADMIN_COMMISSION | number: "1.2-2" }}</td>
+                  <td class="super-admin {{ getTotal(row.SUPER_ADMIN_RISK, row.SUPER_ADMIN_COMMISSION) >= 0 ? 'text-dg': 'text-r'}}">{{ getTotal(row.SUPER_ADMIN_RISK, row.SUPER_ADMIN_COMMISSION) | number: "1.2-2" }}</td>
                 }
               </tr>
             }
@@ -322,38 +325,38 @@
           <tfoot>
           <tr>
             <td colspan="2">TOTAL</td>
-            <td>{{ getTotalSum('NO_BETS') | number: "1.2-2" }}</td>
-            <td>{{ getTotalSum('STAKE') | number: "1.2-2" }}</td>
-            <td>{{ getTotalSum('NET_WINNING_OF') | number: "1.2-2" }}</td>
-            <td>{{ getTotalSum('GROSS_PNL') | number: "1.2-2" }}</td>
-            <td>{{ getTotalSum('COMMISSION') | number: "1.2-2" }}</td>
-            <td>{{ getTotalSumWithGetTotalFunction('GROSS_PNL', 'COMMISSION') | number: "1.2-2" }}</td>
-            <td>{{ getTotalSum('MASTER_RISK') | number: "1.2-2" }}</td>
-            <td>{{ getTotalSum('MASTER_COMMISSION') | number: "1.2-2" }}</td>
-            <td>{{ getTotalSumWithGetTotalFunction('MASTER_RISK', 'MASTER_COMMISSION') | number: "1.2-2" }}</td>
+            <td class="text-dg">{{ getTotalSum('NO_BETS')}}</td>
+            <td class="text-dg">{{ getTotalSum('STAKE') | number: "1.2-2" }}</td>
+            <td class="{{ getTotalSum('NET_WINNING_OF') > 0 ? 'text-dg' : 'text-r'}}">{{ getTotalSum('NET_WINNING_OF') | number: "1.2-2" }}</td>
+            <td *ngIf="getTotalSum('GROSS_PNL') as grossPnl" class="{{ grossPnl > 0 ? 'text-dg' : 'text-r'}}">{{ grossPnl | number: "1.2-2" }}</td>
+            <td class="text-r">{{ getTotalSum('COMMISSION') | number: "1.2-2" }}</td>
+            <td *ngIf="getTotalSumWithGetTotalFunction('GROSS_PNL', 'COMMISSION') as netPnl" class="{{ netPnl > 0 ? 'text-dg' : 'text-r'}}">{{ netPnl | number: "1.2-2" }}</td>
+            <td *ngIf="getTotalSum('MASTER_RISK') as mRiskTotal" class="{{ mRiskTotal > 0 ? 'text-dg' : 'text-r'}}">{{ mRiskTotal | number: "1.2-2" }}</td>
+            <td class="text-dg">{{ getTotalSum('MASTER_COMMISSION') | number: "1.2-2" }}</td>
+            <td *ngIf="getTotalSumWithGetTotalFunction('MASTER_RISK', 'MASTER_COMMISSION') as mNetPnl" class="{{ mNetPnl > 0 ? 'text-dg' : 'text-r'}}">{{ mNetPnl | number: "1.2-2" }}</td>
             @if (uData.ROLE == 'super_master' || uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
-              <td>{{ getTotalSum('SUPER_MASTER_RISK') | number: "1.2-2" }}</td>
-              <td>{{ getTotalSum('SUPER_MASTER_COMMISSION') | number: "1.2-2" }}</td>
-              <td>{{ getTotalSumWithGetTotalFunction('SUPER_MASTER_RISK', 'SUPER_MASTER_COMMISSION') | number: "1.2-2" }}</td>
+              <td *ngIf="getTotalSum('SUPER_MASTER_RISK') as smRiskTotal" class="{{ smRiskTotal > 0 ? 'text-dg' : 'text-r'}}">{{ smRiskTotal | number: "1.2-2" }}</td>
+              <td class="text-dg">{{ getTotalSum('SUPER_MASTER_COMMISSION') | number: "1.2-2" }}</td>
+              <td *ngIf="getTotalSumWithGetTotalFunction('SUPER_MASTER_RISK', 'SUPER_MASTER_COMMISSION') as smNetPnl" class="{{ smNetPnl > 0 ? 'text-dg' : 'text-r'}}">{{ smNetPnl | number: "1.2-2" }}</td>
             }
             @if (uData.ROLE == 'master' || uData.ROLE == 'super_master') {
               <td>
                 @if (uData.ROLE === 'master') {
-                  {{ getMasterUplineTotal() | number:'1.2-2' }}
+                  <span class="{{ getMasterUplineTotal() > 0 ? 'text-dg' : 'text-r'}}">{{ getMasterUplineTotal() | number:'1.2-2' }}</span>
                 } @else {
-                  {{ getSuperMasterUplineTotal() | number:'1.2-2' }}
+                  <span class="{{ getSuperMasterUplineTotal() > 0 ? 'text-dg' : 'text-r' }}">{{ getSuperMasterUplineTotal() | number:'1.2-2' }}</span>
                 }
               </td>
             }
             @if (uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
-              <td>{{ getTotalSum('ADMIN_RISK') | number: "1.2-2" }}</td>
-              <td>{{ getTotalSum('ADMIN_COMMISSION') | number: "1.2-2" }}</td>
-              <td>{{ getTotalSumWithGetTotalFunction('ADMIN_RISK', 'ADMIN_COMMISSION') | number: "1.2-2" }}</td>
+              <td *ngIf="getTotalSum('ADMIN_RISK') as adminRiskTotal" class="{{ adminRiskTotal > 0 ? 'text-dg' : 'text-r'}}" >{{ adminRiskTotal | number: "1.2-2" }}</td>
+              <td class="text-dg">{{ getTotalSum('ADMIN_COMMISSION') | number: "1.2-2" }}</td>
+              <td *ngIf="getTotalSumWithGetTotalFunction('ADMIN_RISK', 'ADMIN_COMMISSION') as adminNetPnl" class="{{ adminNetPnl > 0 ? 'text-dg' : 'text-r'}}">{{ adminNetPnl | number: "1.2-2" }}</td>
             }
             @if (uData.ROLE == 'super_admin') {
-              <td>{{ getTotalSum('SUPER_ADMIN_RISK') | number: "1.2-2" }}</td>
-              <td>{{ getTotalSum('SUPER_ADMIN_COMMISSION') | number: "1.2-2" }}</td>
-              <td>{{ getTotalSumWithGetTotalFunction('SUPER_ADMIN_RISK', 'SUPER_ADMIN_COMMISSION') | number: "1.2-2" }}</td>
+              <td *ngIf="getTotalSum('SUPER_ADMIN_RISK') as sAdminRiskTotal" class="{{ sAdminRiskTotal > 0 ? 'text-dg' : 'text-r'}}">{{ sAdminRiskTotal | number: "1.2-2" }}</td>
+              <td class="text-dg">{{ getTotalSum('SUPER_ADMIN_COMMISSION') | number: "1.2-2" }}</td>
+              <td *ngIf="getTotalSumWithGetTotalFunction('SUPER_ADMIN_RISK', 'SUPER_ADMIN_COMMISSION') as sAdminNetPnl" class="{{ sAdminNetPnl > 0 ? 'text-dg' : 'text-r'}}">{{ sAdminNetPnl | number: "1.2-2" }}</td>
             }
           </tr>
           </tfoot>
@@ -362,7 +365,7 @@
 
     </div>
     <div>
-      <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage" [pageSizeOptions]="pageSizeOptions"></mat-paginator>
+<!--      <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage" [pageSizeOptions]="pageSizeOptions"></mat-paginator>-->
     </div>
   </mat-card-content>
 </div>
