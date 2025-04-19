@@ -100,7 +100,7 @@
           <table mat-table [dataSource]="data" matSort matSortActive="is_active" matSortDisableClear
             matSortDirection="desc">
 
-            <ng-container matColumnDef="name">
+            <ng-container matColumnDef="name" sticky>
               <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
                 Username
               </th>

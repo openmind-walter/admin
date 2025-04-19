@@ -442,6 +442,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
         confirmation: confirmation,
         title: title,
         description: '',
+        balance: this.getBalance(row.BALANCE, row.EXPOSURE),
         isDialogOpen: this.isDialogOpen,
         onAction: (amount: number, description: string, password: any, deposit_type: string) =>
           this.transfer(row.WALLET_ID, title.toLowerCase(), amount, description, password, deposit_type),
