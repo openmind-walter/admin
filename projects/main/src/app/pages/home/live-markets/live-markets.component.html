@@ -66,6 +66,7 @@
               {{ element.SPORT }} / {{ element.COMPETITION_NAME }} /
               <b>{{ element.EVENT_NAME }}</b> / {{ element.MARKET_TYPE }}
               {{ element.SELECTION_ID > 0 ? " / " + element.SELECTION_NAME : "" }}
+              {{ element.PROVIDER == 'SB' && element.PROVIDER_ID == '0' && element.BETTING_TYPE == 'ODDS' ? " / 0% Commission" : "" }}
             </div>
 
             <div class="exanded-icon">

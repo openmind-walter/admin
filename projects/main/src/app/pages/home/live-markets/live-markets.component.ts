@@ -326,6 +326,7 @@ export interface Market {
   SELECTION_NAME: string,
   BETTING_TYPE: string,
   PROVIDER: string,
+  PROVIDER_ID: string
 }
 
 export interface MarketDetail {

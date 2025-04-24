@@ -1,5 +1,18 @@
 <div class="">
   <div class="">
+    <div class="row p-x-30 p-b-8">
+      @if (uData.ID == userId) {
+
+      } @else {
+        @for (parent of parents; track $index) {
+          <a class="text-underline nav" [accessKey]="parent.USER_ID" (click)="onSelectParent(parent.USER_ID, parent.ROLE)">
+            <span>{{ parent.NAME }}</span>
+          </a>
+          <mat-icon *ngIf="!isLastIndex($index)">keyboard_double_arrow_right</mat-icon>
+        }
+      }
+
+    </div>
     <div class="row justify-content-between p-x-15">
       <div class="col-7 d-flex flex-wrap gap-8">
         <div>
@@ -284,7 +297,13 @@
           <tbody>
             @for (row of data; track $index) {
               <tr>
-                <td class="sub-account">{{ row.NAME }}</td>
+                <td class="sub-account">
+                  @if (row.TYPE == 'sub_account') {
+                    {{ row.NAME }}
+                  } @else {
+                    <a class="cursor-pointer" (click)="fetchChildren(row.ID, row.TYPE)">{{ row.NAME }}</a>
+                  }
+                  </td>
                 <td class="sub-account">{{ row.PARENT }}</td>
                 <td class="sub-account text-dg">{{ row.NO_BETS }}</td>
                 <td class="sub-account text-dg">{{ row.STAKE | number: "1.2-2" }}</td>

@@ -122,6 +122,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
     this.getFunds();
     localStorage.removeItem('userId');
     localStorage.removeItem('userName');
+    localStorage.removeItem('userRole');
   }
 
   ngAfterViewInit(): void {
@@ -150,11 +151,13 @@ export class UsersComponent implements OnInit, AfterViewInit {
     if (id !== this.uData.ID) {
       localStorage.setItem('userId', id);
       localStorage.setItem('userName', name);
+      localStorage.setItem('userRole', role);
       this.disableDW = true;
 
     } else {
       localStorage.removeItem('userId');
       localStorage.removeItem('userName');
+      localStorage.removeItem('userRole');
       this.disableDW = false;
 
     }
@@ -613,7 +616,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
     this.router.navigate(['/home/commission-management'], { queryParams: { userId, name, cUrl } });
   }
-  
+
 }
 
 export interface User {
