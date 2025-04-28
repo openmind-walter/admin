@@ -1,0 +1,89 @@
+<div class="theme-card fullscreen-content">
+    <mat-card-content class="p-x-30 w-7/24  ">
+      <div class="table-responsive-sm p-x-20">
+        <table mat-table [dataSource]="dataSource" multiTemplateDataRows>
+  
+          <!-- Name Column -->
+          <ng-container matColumnDef="name">
+            <td mat-cell *matCellDef="let element" class="custom-row" (click)="toggleRow(element, $event)">
+              <div class="p-x-12" style="display: flex; justify-content: space-between; align-items: center;">
+                <div>{{ element.name }}</div>
+           
+               
+                    <mat-icon class="big-icon">
+                      {{ expandedElement == element ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }}
+                    </mat-icon>
+            
+           
+              </div>
+            </td>
+          </ng-container>
+  >
+          <ng-container matColumnDef="expandedDetail">
+            <td mat-cell *matCellDef="let element" [attr.colspan]="columnsToDisplayWithExpand.length">
+              <div [@detailExpand]="element == expandedElement ? 'expanded' : 'collapsed'">
+                <mat-button-toggle-group [formControl]="selectedToggle" class="m-b-8">
+                  <mat-button-toggle value="Bookmaker" [ngClass]="{'select-toggle': selectedToggle.value == 'Bookmaker'}">Bookmaker</mat-button-toggle>
+                  <mat-button-toggle value="Fancy" [ngClass]="{'select-toggle': selectedToggle.value == 'Fancy'}">Fancy</mat-button-toggle>
+                </mat-button-toggle-group>
+  
+                <div *ngIf="element.children?.length > 0; else noMarket" style="width:60vw" class="p-x-30 p-y-12">
+                  <table class="mat-elevation-z1 w-100" mat-table [dataSource]="element.children">
+  
+                    <!-- Market Name Column -->
+                    <ng-container matColumnDef="name">
+                      <th mat-header-cell *matHeaderCellDef>Market Name</th>
+                      <td mat-cell *matCellDef="let child">{{ child.name }}</td>
+                    </ng-container>
+  
+                    <!-- Market Type Column -->
+                    <ng-container matColumnDef="type">
+                      <th mat-header-cell *matHeaderCellDef>Type</th>
+                      <td mat-cell *matCellDef="let child">{{ child.marketType | titlecase }}</td>
+                    </ng-container>
+  
+                    <!-- Action Column -->
+                    <ng-container matColumnDef="action">
+                      <th mat-header-cell *matHeaderCellDef>Action</th>
+                      <td mat-cell *matCellDef="let child">
+                        @if (isHiddenNav(child.id) ) {
+                            <button mat-flat-button class="styled-btn" color="primary" (click)="openNav(child.id); $event.stopPropagation()">
+                                Open
+                              </button>
+                        } 
+                        @else{
+                            <button mat-stroked-button class="styled-btn" color="primary" (click)="hideMarket(child); $event.stopPropagation()">
+                                Hide
+                              </button>
+
+                        }
+
+                      </td>
+                    </ng-container>
+  
+                    <tr mat-header-row *matHeaderRowDef="['name', 'type', 'action']"></tr>
+                    <tr  mat-row *matRowDef="let row; columns: ['name', 'type', 'action']"></tr>
+                  </table>
+                </div>
+  
+                <ng-template #noMarket>
+                  <div class="no-market-message p-y-8">No active market</div>
+                </ng-template>
+              </div>
+            </td>
+          </ng-container>
+  
+          <!-- Main Table Rows Only (Header Removed) -->
+          <tr mat-row class="custom-row custom-row-border bg-primary"
+              *matRowDef="let element; columns: columnsToDisplayWithExpand"></tr>
+          <tr mat-row *matRowDef="let element; columns: ['expandedDetail']"
+              [hidden]="element !== expandedElement"></tr>
+        </table>
+      </div>
+  
+      <div *ngIf="isLoadingResults" class="betkit-loading-shade">
+        <mat-spinner></mat-spinner>
+      </div>
+    </mat-card-content>
+  </div>
+  
