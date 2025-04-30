@@ -109,7 +109,7 @@
                 <mat-form-field>
                   <input type="number" matInput placeholder="Commission" formControlName="commission">
                 </mat-form-field>
-                @if (sportFormGroup.get('commission')?.errors && (sportFormGroup.touched || sportFormGroup.dirty)) {
+                @if (sportFormGroup.get('commission')?.errors?.['maxCommissionLimit'] && (sportFormGroup.get('commission')?.touched || sportFormGroup.get('commission')?.dirty)) {
                   <mat-error>Max allowed commission percentage is 20.00.</mat-error>
                 }
 

@@ -13,7 +13,7 @@ import {
   ApiService,
 } from '../../../../../../shared/src/lib/services/api.service';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import {AbstractControl, FormControl, FormGroup, ValidatorFn, Validators} from '@angular/forms';
+import {AbstractControl, FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators} from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
 import { pageSizeOptions } from '../../../../../../shared/src/lib/utils/common';
 @Component({
@@ -52,17 +52,10 @@ export class SupportedSportsComponent implements AfterViewInit {
     return internalRisk && externalRisk && (internalRisk.value + externalRisk.value) > this.maxRiskLimit ? {maxValueLimit: true} : null;
   };
 
-  maxCommissionValidator: ValidatorFn = (
-    control: AbstractControl
-  ): { [key: string]: any } | null => {
-    const comm = control.get('commission');
-    return comm && comm.value > this.commissionLimit ? { maxCommissionLimit: true } : null;
-  };
-
   sportFormGroup = new FormGroup({
     internalRisk: new FormControl(0, Validators.required),
     externalRisk: new FormControl(0, Validators.required),
-    commission: new FormControl(0, [Validators.required, this.maxCommissionValidator]),
+    commission: new FormControl(0, [Validators.required, this.maxCommissionValidator()]),
   }, { validators: this.maxRiskValidator });
 
 
@@ -81,6 +74,14 @@ export class SupportedSportsComponent implements AfterViewInit {
     })
   }
 
+  maxCommissionValidator(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      if (control.value > this.commissionLimit) {
+        return { maxCommissionLimit: true };
+      }
+      return null;
+    };
+  }
   ngAfterViewInit(): void {
     console.log('INIT');
     // If the user changes the sort order, reset back to the first page.
@@ -194,6 +195,8 @@ export class SupportedSportsComponent implements AfterViewInit {
         SPORT_ID: this.editingRowIndex.SPORT_ID,
         MAX_INTERNAL_RISK: this.sportFormGroup.value.internalRisk,
         MAX_EXTERNAL_RISK: this.sportFormGroup.value.externalRisk,
+        MAX_ALLOWED_COMMISSION: this.sportFormGroup.value.commission,
+
       };
 
       let resp = this.apiService.send2ServerRelative(
