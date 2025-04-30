@@ -29,7 +29,7 @@ import { pageSizeOptions } from '../../../../../../shared/src/lib/utils/common';
   })
 export class SupportedSportsComponent implements AfterViewInit {
   requestEP = 'sports';
-  displayedColumns: string[] = ['sport_id','name', 'is_active', 'internal_risk', 'external_risk', 'action'];
+  displayedColumns: string[] = ['sport_id','name', 'is_active', 'internal_risk', 'external_risk', 'max_allowed_commission', 'action'];
   data: Sport[] = [];
   searchParam = new FormControl('');
 
@@ -41,18 +41,28 @@ export class SupportedSportsComponent implements AfterViewInit {
   isRateLimitReached = false;
   editingRowIndex: Sport;
   protected readonly pageSizeOptions = pageSizeOptions;
+  maxRiskLimit = 99.99;
+  commissionLimit = 20.00;
 
   maxRiskValidator: ValidatorFn = (
     control: AbstractControl
   ): { [key: string]: any } | null => {
     const internalRisk = control.get('internalRisk');
     const externalRisk = control.get('externalRisk');
-    return internalRisk && externalRisk && (internalRisk.value + externalRisk.value) > 99.99 ? {maxValueLimit: true} : null;
+    return internalRisk && externalRisk && (internalRisk.value + externalRisk.value) > this.maxRiskLimit ? {maxValueLimit: true} : null;
+  };
+
+  maxCommissionValidator: ValidatorFn = (
+    control: AbstractControl
+  ): { [key: string]: any } | null => {
+    const comm = control.get('commission');
+    return comm && comm.value > this.commissionLimit ? { maxCommissionLimit: true } : null;
   };
 
   sportFormGroup = new FormGroup({
     internalRisk: new FormControl(0, Validators.required),
-    externalRisk: new FormControl(0, Validators.required)
+    externalRisk: new FormControl(0, Validators.required),
+    commission: new FormControl(0, [Validators.required, this.maxCommissionValidator]),
   }, { validators: this.maxRiskValidator });
 
 
@@ -173,7 +183,8 @@ export class SupportedSportsComponent implements AfterViewInit {
     this.editingRowIndex = row;
     this.sportFormGroup.setValue({
       internalRisk: Number(row.MAX_INTERNAL_RISK),
-      externalRisk: Number(row.MAX_EXTERNAL_RISK)
+      externalRisk: Number(row.MAX_EXTERNAL_RISK),
+      commission: Number(row.MAX_ALLOWED_COMMISSION),
     });
   }
 
@@ -193,18 +204,18 @@ export class SupportedSportsComponent implements AfterViewInit {
       resp.subscribe((data) => {
         if (data.status == 'ok') {
           this.refreshData();
-          this.editingRowIndex = {SPORT_ID: '', NAME: '', IS_ACTIVE: true,  MAX_INTERNAL_RISK: 0, MAX_EXTERNAL_RISK: 0};
+          this.editingRowIndex = {SPORT_ID: '', NAME: '', IS_ACTIVE: true,  MAX_INTERNAL_RISK: 0, MAX_EXTERNAL_RISK: 0, MAX_ALLOWED_COMMISSION: 0};
         }
       });
     }
   }
 
   cancelUpdate() {
-    this.editingRowIndex = {SPORT_ID: '', NAME: '', IS_ACTIVE: true,  MAX_INTERNAL_RISK: 0, MAX_EXTERNAL_RISK: 0}
+    this.editingRowIndex = {SPORT_ID: '', NAME: '', IS_ACTIVE: true,  MAX_INTERNAL_RISK: 0, MAX_EXTERNAL_RISK: 0, MAX_ALLOWED_COMMISSION: 0}
   }
 
   onPageChange() {
-    this.editingRowIndex = {SPORT_ID: '', NAME: '', IS_ACTIVE: true,  MAX_INTERNAL_RISK: 0, MAX_EXTERNAL_RISK: 0}
+    this.editingRowIndex = {SPORT_ID: '', NAME: '', IS_ACTIVE: true,  MAX_INTERNAL_RISK: 0, MAX_EXTERNAL_RISK: 0, MAX_ALLOWED_COMMISSION: 0}
   }
 }
 
@@ -214,5 +225,6 @@ export interface Sport {
   IS_ACTIVE: boolean;
   MAX_INTERNAL_RISK: number;
   MAX_EXTERNAL_RISK: number;
+  MAX_ALLOWED_COMMISSION: number;
 
 }
