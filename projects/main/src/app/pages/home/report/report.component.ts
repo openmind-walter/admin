@@ -9,12 +9,13 @@ import {MatPaginator} from "@angular/material/paginator";
 import {MatSort, MatSortable} from "@angular/material/sort";
 import {merge, Observable, of as observableOf} from "rxjs";
 import {catchError, map, startWith, switchMap} from "rxjs/operators";
-import {provideNativeDateAdapter} from "@angular/material/core";
+import {DateAdapter, MAT_DATE_FORMATS, provideNativeDateAdapter} from "@angular/material/core";
 import {CapitalizeFirstPipe} from "../../../../../../shared/src/lib/pipe/capitalize-first.pipe";
 import {downloadJSONAsExcel, pageSizeOptions} from "../../../../../../shared/src/lib/utils/common";
 import {TranslateModule} from "@ngx-translate/core";
 import {FeatureFlagService} from "../../../../../../shared/src/lib/services/feature-flag.service";
 import {PrimaryColumn, SecondaryColumn} from "./types/report-table-column.type";
+import {APP_DATE_FORMATS, AppDateAdapter} from "../../../../../../shared/src/lib/providers/format-datepicker";
 
 
 @Component({
@@ -27,7 +28,9 @@ import {PrimaryColumn, SecondaryColumn} from "./types/report-table-column.type";
     MatInputModule,
     TranslateModule
   ],
-  providers: [provideNativeDateAdapter(), DatePipe, DecimalPipe, CapitalizeFirstPipe],
+  providers: [provideNativeDateAdapter(), DatePipe, DecimalPipe, CapitalizeFirstPipe,
+    {provide: DateAdapter, useClass: AppDateAdapter},
+    {provide: MAT_DATE_FORMATS, useValue: APP_DATE_FORMATS}],
   templateUrl: './report.component.html',
   styleUrl: './report.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -46,6 +49,7 @@ export class ReportComponent implements OnInit, AfterViewInit {
   userId: any;
   parentUser = {ID: '', NAME: '', BALANCE: 0, CURRENCY_SYMBOL: '', WALLET_ID: 0};
   parentRole: any;
+  parents: Parent[];
 
   primaryColumns: PrimaryColumn[] = [
     {id: 'SUB-ACCOUNT', colSpan: 8, name: 'SUB ACCOUNT', roles: ['master', 'super_master', 'admin', 'super_admin']},
@@ -105,10 +109,9 @@ export class ReportComponent implements OnInit, AfterViewInit {
     private readonly featureFlagService: FeatureFlagService
   ) {
     this.uData = this.apiService.getUserData();
-    this.activatedRoute.queryParamMap.subscribe(p => {
-      this.userId = p.get('id');
-      this.parentRole = p.get('parent_role');
-    });
+
+    this.userId = localStorage.getItem('userId') ? localStorage.getItem('userId') : this.uData.ID;
+    this.parentRole = localStorage.getItem('userRole') ? localStorage.getItem('userRole') : this.uData.ROLE;
 
   }
 
@@ -132,6 +135,7 @@ export class ReportComponent implements OnInit, AfterViewInit {
 
   ngOnInit() {
     this.setDateInterval();
+    this.fetchParent();
     let user = this.apiService.getUserData();
     this.uData = user;
     this.previewDateRangeFrom.set(this.range.controls.dateFrom.value)
@@ -165,48 +169,60 @@ export class ReportComponent implements OnInit, AfterViewInit {
     this.range.setValue({dateFrom: dateCopy, dateTo: currentDate});
   }
 
-  ngAfterViewInit() {
-    this.sort.sortChange.subscribe(() => {
-      this.paginator.pageIndex = 0;
-    });
-
-    this.paginator.page.subscribe(() => {
-      this.itemsPerPage = this.paginator.pageSize;
-    });
+  onSelectionChange() {
+    this.setDateInterval();
     this.refreshData();
   }
 
-  fetchCount() {
-    this.maxLength = 100;
-    let body = {
-      FROM_DATE: this.range.value.dateFrom,
-      TO_DATE: this.range.value.dateTo,
-    }
-    this.apiService
-      .send2ServerRelative(`${this.requestEP}/count`, true, body)
-      .subscribe((data) => {
-        if (data.status == 'ok') {
-          this.maxLength = data.result[0]['COUNT'];
-          this.resultsLength = this.maxLength;
-        }
-      });
+  setDateHours() {
+    this.range.controls.dateFrom.value?.setHours(0, 0, 0, 0);
+    this.range.controls.dateTo.value?.setHours(23, 59, 59, 999);
+
+  }
+  ngAfterViewInit() {
+    this.refreshData();
+  }
+
+  fetchChildren(id: string, role: string) {
+    this.userId = id;
+    this.parentRole = role;
+    this.fetchParent(id);
+    this.refreshData();
+  }
+
+  async fetchParent(userId: string | null = null) {
+    let id = userId ? userId : this.userId;
+    let resp = this.apiService.send2ServerRelative(`get_parents/${id}`);
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+        let result = data.result.reverse() as Parent[];
+        let index = result.findIndex((item) => item.USER_ID == this.uData.ID);
+        this.parents = result.slice(index);
+      }
+    });
+  }
+
+  async onSelectParent(id: string, role: string) {
+    this.userId = id;
+    this.parentRole = role;
+    await this.fetchParent(id);
+    await this.refreshData();
+  }
+  isLastIndex(index: number): boolean {
+    return index === this.parents.length - 1;
   }
 
   async refreshData() {
-    this.fetchCount();
     this.previewDateRangeFrom.set(this.range.controls.dateFrom.value)
     this.previewDateRangeTo.set(this.range.controls.dateTo.value)
-    merge(this.sort.sortChange, this.paginator.page)
+    merge()
       .pipe(
         startWith({}),
         switchMap(() => {
           this.isLoadingResults = true;
           // tslint:disable-next-line - Disables all
           return this.fetch(
-            this.requestEP + '/',
-            this.sort.active,
-            this.sort.direction,
-            this.paginator.pageIndex,
+            this.requestEP
           );
         }),
         map((data) => {
@@ -242,14 +258,12 @@ export class ReportComponent implements OnInit, AfterViewInit {
 
   fetch(
     url: string,
-    sort: string,
-    order: string,
-    page: number,
   ): Observable<ApiResponse> {
-    let ep = `${url}${page}/${this.itemsPerPage}/${sort}/${order}`;
+    let ep = this.parentRole == 'master' ? `${url}` : `${url}/child`;
     let body = {
       FROM_DATE: this.range.value.dateFrom,
-      TO_DATE: this.range.value.dateTo
+      TO_DATE: this.range.value.dateTo,
+      USER_ID: this.userId,
     }
     return this.apiService.send2ServerRelative(ep, true, body);
   }
@@ -311,9 +325,11 @@ export class ReportComponent implements OnInit, AfterViewInit {
     let body = {
       FROM_DATE: this.range.value.dateFrom,
       TO_DATE: this.range.value.dateTo,
+      USER_ID: this.userId
     }
 
-    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/csv`, true, body);
+    let ep = this.parentRole == 'master' ? `${this.requestEP}/csv` : `${this.requestEP}/csv/child`;
+    let resp = this.apiService.send2ServerRelative(ep, true, body);
     resp.subscribe((data) => {
       if (data.status == 'ok') {
         const excelData = this.prepareDataForExcel(data.result);
@@ -371,7 +387,9 @@ export class ReportComponent implements OnInit, AfterViewInit {
 }
 
 export interface Report {
+  ID: string;
   NAME: string,
+  PARENT: string,
   TYPE: string,
   NO_BETS: number,
   STAKE: number,
@@ -388,6 +406,12 @@ export interface Report {
   SUPER_MASTER_COMMISSION: number,
   ADMIN_COMMISSION: number,
   SUPER_ADMIN_COMMISSION: number,
+}
+
+export interface Parent {
+  USER_ID: string,
+  NAME: string,
+  ROLE: string,
 }
 
 

@@ -332,6 +332,8 @@ export class NavigationConfigComponent {
 
 
   hideNav(node: TodoItemFlatNode, event: MouseEvent) {
+
+    this.isLoadingResults = true;
     event.stopPropagation();
 
     if (this.isUserHiddenNav(node.id)) return
@@ -349,9 +351,15 @@ export class NavigationConfigComponent {
       };
 
       this.apiService.send2ServerRelative(`navigation_list`, true, body)
-        .subscribe((data) => {
-          if (data.status == 'ok') {
-            this.getUserHiddenNav(this.sebUserId ?? user.ID)
+        .subscribe({
+          next: (data) => {
+            if (data.status == 'ok') {
+              this.getUserHiddenNav(this.sebUserId ?? user.ID);
+            }
+            this.isLoadingResults = false;
+          },
+          error: (err) => {
+            this.isLoadingResults = false;
           }
         });
     }
@@ -436,7 +444,7 @@ export class NavigationConfigComponent {
 
 
   openItem(navId: string, event: MouseEvent, id?: number) {
-
+    this.isLoadingResults = true;
     event.stopPropagation();
     const ID = id ? id : this.hiddenUserNavs.find(n => n.NAV_ID == navId)?.ID;
 
@@ -447,10 +455,16 @@ export class NavigationConfigComponent {
     };
 
     this.apiService.send2ServerRelative(`navigation_list/delete`, true, body)
-      .subscribe((data) => {
+      .subscribe({
+      next: (data) => {
         if (data.status == 'ok') {
-          this.getUserHiddenNav(this.sebUserId ?? user.ID);
+        this.getUserHiddenNav(this.sebUserId ?? user.ID);
         }
+        this.isLoadingResults = false;
+      },
+      error: (err) => {
+        this.isLoadingResults = false;
+      }
       });
   }
 

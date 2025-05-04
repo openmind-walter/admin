@@ -45,6 +45,9 @@
         <mat-error class="m-b-12">{{errorMessage}}</mat-error>
       }
 
+      @if (data.title == 'Withdraw') {
+        Balance: <span class="f-w-500">{{ data.balance | number: "1.2-2"}}</span>
+      }
       <form [formGroup]="transferFG">
 
         <div class="custom-form-field-solid m-t-20">
@@ -53,6 +56,10 @@
         </div>
         @if (transferFG.get('amount')?.hasError('required') && (transferFG.get('amount')?.touched || transferFG.get('amount')?.dirty) ) {
           <div><mat-error>Amount is required</mat-error></div>
+        }
+
+        @if (transferFG.get('amount')?.hasError('insufficientBalance') && (transferFG.get('insufficientBalance')?.touched || transferFG.get('amount')?.dirty) ) {
+          <div><mat-error>Insufficient balance</mat-error></div>
         }
 
         <div class="custom-form-field-solid m-t-20">

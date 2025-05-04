@@ -2,10 +2,10 @@ import { Component, OnInit } from '@angular/core';
 import { ApiService } from '../../../../../../shared/src/lib/services/api.service';
 import { MaterialModule } from '../../../material.module';
 import { CommonModule } from '@angular/common';
-import { MatCard, MatCardHeader, MatCardContent, MatCardTitle } from '@angular/material/card';
+import {  MatCardHeader, MatCardContent, MatCardTitle } from '@angular/material/card';
 import { ReactiveFormsModule, FormGroup, FormControl } from '@angular/forms';
-import { config } from 'rxjs';
 import { MatTab } from '@angular/material/tabs';
+import { BmFancyNavigationComponent } from './bm-fancy-navagation/bm-fancy-navagation.component';
 
 
 @Component({
@@ -19,7 +19,8 @@ import { MatTab } from '@angular/material/tabs';
     MatCardTitle,
     MaterialModule,
     CommonModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    BmFancyNavigationComponent
   ],
   styles: [`
     .form-container {
@@ -79,7 +80,7 @@ export class BmFancyConfigComponent implements OnInit {
   ngOnInit() {
     this.fetchInitialData();
   }
-  // ./v1/api/white_label_user/
+
 
   fetchInitialData() {
     let user = this.apiService.getUserData();
@@ -89,18 +90,22 @@ export class BmFancyConfigComponent implements OnInit {
     this.apiService.send2ServerRelative(`white_label_user/${user.ID}`, false)
       .subscribe({
         next: data => {
-          if (data.status == 'ok' ) {
-            if( data.result?.length > 0)
-            this.whiteLabelId = data.result[0]?.ID;
-
-            // Proceed with dependent API calls after the first API call is successful
+          if (data.status == 'ok') {
+            if (data.result?.length > 0)
+              this.whiteLabelId = data.result[0]?.ID;
             this.apiService.send2ServerRelative(`bm_fancy_config`, false)
               .subscribe({
                 next: data => {
                   if (data.status == 'ok' && data.result?.length > 0) {
                     const configs = data.result as BMFancyConfig[];
 
-                    let config = this.whiteLabelId ? configs.find(con => con.WHITE_LABEL_ID == this.whiteLabelId) || configs[0] : configs[0];
+                    let config = (this.whiteLabelId ? configs.find(con => con.WHITE_LABEL_ID == this.whiteLabelId) :
+                      configs.find(con => !con.WHITE_LABEL_ID
+                        || con?.WHITE_LABEL_ID == "0"
+                      )
+
+                    ) || configs[0];
+
                     this.SBbmFancyConfigForm.patchValue({
                       id: config.ID,
                       minBetSize: parseFloat(config.MIN_BET_SIZE),

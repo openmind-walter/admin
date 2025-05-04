@@ -64,7 +64,7 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
   isLoadingResults = true;
   isRateLimitReached = false;
   selectedSport = new FormControl('test');
-  selectedInterval = new FormControl('12');
+  selectedInterval = new FormControl('24');
   sports:Sport[] = [];
   filteredResult = false;
 
@@ -110,13 +110,25 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
     const currentDate = new Date();
     let dateCopy = new Date(currentDate);
     const intervalHours = Number(this.selectedInterval.value);
-    dateCopy.setHours(dateCopy.getHours() - intervalHours);
+
+    if (intervalHours == 24) {
+      dateCopy.setHours(0);
+    } else {
+      dateCopy.setHours(dateCopy.getHours() - intervalHours);
+    }
 
     this.range.setValue({dateFrom: dateCopy, dateTo: currentDate});
 
      this.refreshData();
 
   }
+
+  setDateHours() {
+    this.range.controls.dateFrom.value?.setHours(0, 0, 0, 0);
+    this.range.controls.dateTo.value?.setHours(23, 59, 59, 999);
+
+  }
+
   ngAfterViewInit(): void {
     this.sort.sortChange.subscribe(() => {
       this.paginator.pageIndex = 0;
@@ -217,7 +229,7 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
     const groupedData = data.reduce((mt:Market[], current) => {
       let found = mt.find(item => item.MARKET_ID === current.MARKET_ID);
       if (found) {
-          found.PNL = (Number(found.PNL) || 0) + (Number(current.PNL) || 0);
+          found.PNL = (Number(found.PNL) || 0) + (Number(current.PNL) - Number(current.COMMISSION) || 0);
       } else {
         mt.push({
               MARKET_ID: current.MARKET_ID,
@@ -226,7 +238,7 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
               MARKET_START_TIME: current.MARKET_START_TIME,
               SETTLED_ON: current.SETTLED_ON,
               SPORT: current.SPORT,
-              PNL: current.PNL
+              PNL: (current.PNL - current.COMMISSION),
           });
       }
 
@@ -260,11 +272,13 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
 }
 
 get totalPnl() {
-    return this.sports?.map(item =>  Number(item.TOTAL_PNL)).reduce((a, b) => a + b, 0).toFixed(2)
+    return Number(this.sports?.map(item =>  Number(item.TOTAL_PNL) - Number(item.TOTAL_COMMISSION)).reduce((a, b) => a + b, 0))
 }
 
-get totalCommission() {
-    return this.sports?.map(item =>  Number(item.TOTAL_COMMISSION)).reduce((a, b) => a + b, 0).toFixed(2)
+
+  getTotal(value1: any, value2: any) {
+    return Number(parseFloat(value1).toFixed(2)) - Number(parseFloat(value2).toFixed(2));
+
   }
 
   filterData() {

@@ -100,7 +100,7 @@
           <table mat-table [dataSource]="data" matSort matSortActive="is_active" matSortDisableClear
             matSortDirection="desc">
 
-            <ng-container matColumnDef="name">
+            <ng-container matColumnDef="name" sticky>
               <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
                 Username
               </th>
@@ -223,8 +223,8 @@
               </th>
               <td mat-cell *matCellDef="let row" [formGroup]="transferFG" class="">
                   <div class="d-flex flex-wrap gap-5">
-                    <button  class="btn-mini b-b-gr text-b" (click)="openDialog(row, 'Deposit', false, '0', '0')">Deposit</button>
-                    <button  class="btn-mini b-b-gr text-b" (click)="openDialog(row, 'Withdraw', false, '0', '0')">Withdraw</button>
+                    <button  class="btn-mini b-b-gr text-b" (click)="openDialog(row, 'Deposit', false, '0', '0')" [disabled]="disableDW" >Deposit</button>
+                    <button  class="btn-mini b-b-gr text-b" (click)="openDialog(row, 'Withdraw', false, '0', '0')" [disabled]="disableDW">Withdraw</button>
                   </div>
               </td>
               <td mat-footer-cell *matFooterCellDef></td>

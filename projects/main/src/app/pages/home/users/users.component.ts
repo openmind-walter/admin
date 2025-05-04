@@ -96,6 +96,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
   dialogRef: MatDialogRef<ConfirmationDialogComponent> | null;
   searchParam: string | null = null;
+  disableDW = false;
 
   // tslint:disable-next-line - Disables all
   constructor(private apiService: ApiService, private dialog: MatDialog, private router: Router, private eventService: EventService) {
@@ -121,6 +122,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
     this.getFunds();
     localStorage.removeItem('userId');
     localStorage.removeItem('userName');
+    localStorage.removeItem('userRole');
   }
 
   ngAfterViewInit(): void {
@@ -149,10 +151,15 @@ export class UsersComponent implements OnInit, AfterViewInit {
     if (id !== this.uData.ID) {
       localStorage.setItem('userId', id);
       localStorage.setItem('userName', name);
+      localStorage.setItem('userRole', role);
+      this.disableDW = true;
 
     } else {
       localStorage.removeItem('userId');
       localStorage.removeItem('userName');
+      localStorage.removeItem('userRole');
+      this.disableDW = false;
+
     }
   }
 
@@ -258,6 +265,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
     this.updateParentDetails(this.userId);
     this.refreshData();
     this.isActiveUsers = true;
+    this.disableDW = this.uData.ID != this.userId;
 
   }
 
@@ -442,6 +450,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
         confirmation: confirmation,
         title: title,
         description: '',
+        balance: row.WALLET_BALANCE,
         isDialogOpen: this.isDialogOpen,
         onAction: (amount: number, description: string, password: any, deposit_type: string) =>
           this.transfer(row.WALLET_ID, title.toLowerCase(), amount, description, password, deposit_type),
@@ -608,7 +617,6 @@ export class UsersComponent implements OnInit, AfterViewInit {
     this.router.navigate(['/home/commission-management'], { queryParams: { userId, name, cUrl } });
   }
 
-
 }
 
 export interface User {
@@ -634,6 +642,7 @@ export interface User {
   CREDIT_DEPOSIT: number,
   CASH_DEPOSIT: number,
   WITHDRAWAL: number,
+  WALLET_BALANCE: number,
 
 }
 
