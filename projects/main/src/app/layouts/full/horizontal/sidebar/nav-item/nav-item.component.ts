@@ -43,16 +43,22 @@ export class AppHorizontalNavItemComponent implements OnInit {
   }
 
   onBetTickerSelected(item:any){
-
+    let url = '';
     let oUserData = this.apiService.getUserToken();
     if (oUserData == null) {
       return;
     }
     const accessToken = oUserData.access_token;
-    const url = environment.betTickerURL+`/bet-ticker?token=${accessToken}`; 
+    if(this.apiService.getDomainName()==="admin.sadmincontrol.com"){
+       url = environment.sadminBetTickerURL+`?token=${accessToken}`; 
+    }else{
+       url = environment.freedemokitBetTickerURL+`?token=${accessToken}`; 
+    }
+    
     if (!this.betTickerWindow || this.betTickerWindow.closed) {
       this.betTickerWindow = window.open(url, 'betTickerTab');
     } else {
+      this.betTickerWindow.location.href = url; 
       this.betTickerWindow.focus();
     }
     this.cdr.detectChanges();
@@ -60,10 +66,7 @@ export class AppHorizontalNavItemComponent implements OnInit {
   }
   
   openInNewTab(event: MouseEvent, item: any) {
-    // Prevent the default context menu from appearing
     event.preventDefault();
-
-    // Open the URL in a new tab
     const url = this.router.serializeUrl(this.router.createUrlTree([item.route]));
     window.open(url, '_blank');
   }
