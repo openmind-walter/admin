@@ -50,7 +50,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
     let items: NavItem[] = [];
     const shouldDisplayLivePnLFirst = environment.firstIndexPnl;
     const hasLivePnL = (name: string) => items.some(item => item.displayName === name);
-    let item = navItems.filter(item => item.displayName == 'Home' || item.displayName == 'Dynamic Data' || item.displayName == 'Navigation Config' || item.displayName == 'Commission Management' || item.displayName == 'Risk Management');
+    let item = navItems.filter(item => item.displayName == 'Home'|| item.displayName == 'Dynamic Data' || item.displayName == 'Navigation Config' || item.displayName == 'Commission Management' || item.displayName == 'Risk Management');
     items = [...items, ...item];
 
     // if (this.featureFlagService.getFeature('enableDashboard')) {
@@ -151,7 +151,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
       items = [...items, ...item];
     }
 
-    item = navItems.filter(item => item.displayName == 'Change Password');
+    item = navItems.filter(item => item.displayName == 'Change Password' || item.displayName == 'Bet Ticker' );
     items = [...items, ...item];
 
     //set sidnav lists based on permissions

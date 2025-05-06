@@ -192,7 +192,8 @@ export const HomeRoutes: Routes = [
       {
         path: 'bm-fancy-config',
         component: BmFancyConfigComponent
-      }
+      },
+      
     ]
   }
 
