@@ -49,9 +49,9 @@ export class AppHorizontalNavItemComponent implements OnInit {
       return;
     }
     const accessToken = oUserData.access_token;
-    if(this.apiService.getDomainName()==="admin.sadmincontrol.com"){
+    if(this.apiService.getDomainName()==="sadmincontrol.com"){
        url = environment.sadminBetTickerURL+`?token=${accessToken}`; 
-    }else{
+    }else if(this.apiService.getDomainName()==="freedemokit.com"){
        url = environment.freedemokitBetTickerURL+`?token=${accessToken}`; 
     }
     
