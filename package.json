@@ -10,7 +10,15 @@
     "run-scratch": "ng serve --project main --configuration scratch",
     "build-dev": "ng build --project main --configuration=dev",
     "build-uat": "ng build --project main --configuration=uat",
-    "build-prod": "ng build --project main --configuration=prod"
+    "build-prod": "ng build --project main --configuration=prod",
+    "build-wincash100-com": "ng build --project main --configuration=wincash100-com-${ENV}",
+    "build-auexch-co": "ng build --project main --configuration=auexch-co-${ENV}",
+    "build-skrillbet-com": "ng build --project main --configuration=skrillbet-com-${ENV}",
+    "build-betspiper-com": "ng build --project main --configuration=betspiper-com-${ENV}",
+    "serve-wincash100-com": "ng serve --watch --project main --configuration=wincash100-com-dev",
+    "serve-auexch-co": "ng serve --watch --project main --configuration=auexch-co-dev",
+    "serve-skrillbet-com": "ng serve --watch --project main --configuration=skrillbet-com-dev",
+    "serve-betspiper-com": "ng serve --watch --project main --configuration=betspiper-com-dev"
   },
   "private": true,
   "dependencies": {
