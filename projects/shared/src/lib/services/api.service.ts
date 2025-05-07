@@ -137,8 +137,8 @@ export class ApiService {
 
   async performLogin(uname: string, pwd: string): Promise<boolean> {
     let code = localStorage.getItem('countryCode');
-    let domainName = this.getDomainName();
-    // let domainName = 'freedemokit.com';
+    //let domainName = this.getDomainName();
+     let domainName = 'freedemokit.com';
 
     if (uname === 'admin' && pwd === 'admin123') {
       let oUserData = {

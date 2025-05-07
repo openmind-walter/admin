@@ -8,6 +8,5 @@ export const environment = {
   firstIndexPnl: false,
   apiUrl: 'http://localhost:4200',
   riskCalculatorURL: 'https://dev-market.bookiekit.net/risk_calculator',
-  sadminBetTickerURL:'https://dev-betticker.sadmincontrol.com',
-  freedemokitBetTickerURL:'https://dev-betticker.freedemokit.com'
+  betTickerURL:'https://dev-betticker'
 };

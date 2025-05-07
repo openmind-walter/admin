@@ -49,12 +49,7 @@ export class AppHorizontalNavItemComponent implements OnInit {
       return;
     }
     const accessToken = oUserData.access_token;
-    if(this.apiService.getDomainName()==="sadmincontrol.com"){
-       url = environment.sadminBetTickerURL+`?token=${accessToken}`; 
-    }else if(this.apiService.getDomainName()==="freedemokit.com"){
-       url = environment.freedemokitBetTickerURL+`?token=${accessToken}`; 
-    }
-    
+    url = environment.betTickerURL+"."+this.apiService.getDomainName()+`?token=${accessToken}`; 
     if (!this.betTickerWindow || this.betTickerWindow.closed) {
       this.betTickerWindow = window.open(url, 'betTickerTab');
     } else {
