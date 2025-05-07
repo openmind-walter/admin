@@ -8,6 +8,5 @@ export const environment = {
   bURL: 'https://dev-api.sadmincontrol.com',
   mURL: 'https://dev-market.sadmincontrol.com',
   riskCalculatorURL: 'https://dev-market.sadmincontrol.com/risk_calculator',
-  sadminBetTickerURL:'https://dev-betticker.sadmincontrol.com',
-  freedemokitBetTickerURL:'https://dev-betticker.freedemokit.com'
+  betTickerURL:'https://dev-betticker'
 };
