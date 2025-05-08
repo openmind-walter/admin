@@ -1,6 +1,6 @@
 <div class="betkit-table-container responsive-table  p-y-16   p-x-16">
   <mat-button-toggle-group [formControl]="selectedTab" class="m-r-8">
-    <mat-button-toggle value="selection" [ngClass]="{'select-toggle': selectedTab.value == 'selection'}">
+    <mat-button-toggle value="selection" (click)="resetSelectedUser()" [ngClass]="{'select-toggle': selectedTab.value == 'selection'}">
       By Selection
     </mat-button-toggle>
     <mat-button-toggle value="account" [ngClass]="{'select-toggle': selectedTab.value == 'account'}">

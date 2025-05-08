@@ -71,6 +71,10 @@ export class MDetailComponent implements OnInit, OnDestroy {
     this.subscriptions$.unsubscribe()
   }
 
+  resetSelectedUser(): void {
+    this.selectedUserId.next(this.uData.ID);
+
+  }
   subscribeToTableData() {
     // For getting market detail
     this.subscriptions$.add(
