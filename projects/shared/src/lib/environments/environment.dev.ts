@@ -5,5 +5,6 @@ export const environment = {
   enableSetRCsubaccount: true,
   enableDashboard: true,
   firstIndexPnl: false,
-  riskCalculatorURL: 'https://dev-market.sadmincontrol.com/risk_calculator'
+  riskCalculatorURL: 'https://dev-market.sadmincontrol.com/risk_calculator',
+  betTickerURL:'https://dev-betticker'
 };
