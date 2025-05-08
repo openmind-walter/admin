@@ -103,6 +103,9 @@ export class MDetailComponent implements OnInit, OnDestroy {
     const body = {
       MARKET_ID: this.selectedElement.MARKET_ID,
       SELECTION_ID: this.selectedElement.SELECTION_ID,
+      BETTING_TYPE: this.selectedElement.BETTING_TYPE,
+      PROVIDER: this.selectedElement.PROVIDER,
+      PROVIDER_ID: this.selectedElement.PROVIDER_ID,
       USER_ID: userId
     }
     return this.apiService.send2ServerRelative(`${this.requestEP}/live_details`, true, body)
@@ -138,6 +141,9 @@ export class MDetailComponent implements OnInit, OnDestroy {
     let body = {
       MARKET_ID: this.selectedElement.MARKET_ID,
       SELECTION_ID: this.selectedElement.SELECTION_ID,
+      BETTING_TYPE: this.selectedElement.BETTING_TYPE,
+      PROVIDER: this.selectedElement.PROVIDER,
+      PROVIDER_ID: this.selectedElement.PROVIDER_ID,
       USER_ID: userId
     }
 
