@@ -274,7 +274,7 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit, OnDestroy {
   }
 
   compareValues(first?: Market, second?: Market | null) {
-    return `${first?.SPORT}-${first?.COMPETITION_NAME}-${first?.EVENT_NAME}-${first?.MARKET_TYPE}-${first?.SELECTION_NAME}-${first?.MARKET_ID}` === `${second?.SPORT}-${second?.COMPETITION_NAME}-${second?.EVENT_NAME}-${second?.MARKET_TYPE}-${second?.SELECTION_NAME}-${second?.MARKET_ID}`
+    return `${first?.MARKET_ID}-${first?.SELECTION_ID}-${first?.BETTING_TYPE}-${first?.PROVIDER}-${first?.PROVIDER_ID}` === `${second?.MARKET_ID}-${second?.SELECTION_ID}-${second?.BETTING_TYPE}-${second?.PROVIDER}-${second?.PROVIDER_ID}`
   }
 
   trackBy(index: number, item: Market) {
