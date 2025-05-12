@@ -77,7 +77,7 @@ export class BmFancyNavigationComponent implements OnInit {
   selectedToggle = new FormControl('bookmaker');
   columnsToDisplay = ['name'];
   columnsToDisplayWithExpand = [...this.columnsToDisplay];
-  whiteLabelId!: number;
+  whiteLabelIds!: number[];
   navWlConfigs: NavWlConfig[] = [];
   userHiddenMarketIds: string[] = [];
 
@@ -108,15 +108,15 @@ export class BmFancyNavigationComponent implements OnInit {
         next: data => {
           if (data.status == 'ok') {
             if (data.result?.length > 0)
-              this.whiteLabelId = data.result[0]?.ID;
+              this.whiteLabelIds = data.result?.map((wl: { ID: number }) => wl?.ID);
             else
-            this.whiteLabelId =0
+              this.whiteLabelIds = [0]
             this.fetchActiveFancyEvents();
-            
-        
-          } 
+
+
+          }
         },
-        error: (error) => {}
+        error: (error) => { }
       });
 
 
@@ -132,10 +132,10 @@ export class BmFancyNavigationComponent implements OnInit {
             fancyChildren: [],
             bookmakerChildren: []
           }));
-          this.getWhiteLabelNav(this.whiteLabelId);
+          this.getWhiteLabelNav(this.whiteLabelIds);
           this.isLoadingResults = false;
         }
-       
+
       },
       error: () => {
 
@@ -191,16 +191,15 @@ export class BmFancyNavigationComponent implements OnInit {
           })) || [];
 
 
-          if(this.userHiddenMarketIds.length > 0)
-          {
-            element.bookmakerChildren=    element.bookmakerChildren.filter((n:any) =>
+          if (this.userHiddenMarketIds.length > 0) {
+            element.bookmakerChildren = element.bookmakerChildren.filter((n: any) =>
               !this.userHiddenMarketIds.includes(n.id)
             );
-            element.fancyChildren =   element.fancyChildren .filter((n:any) =>
+            element.fancyChildren = element.fancyChildren.filter((n: any) =>
               !this.userHiddenMarketIds.includes(n.id)
             );
           }
-      
+
           element.children =
             this.selectedToggle.value == 'Bookmaker'
               ? element.bookmakerChildren
@@ -210,8 +209,8 @@ export class BmFancyNavigationComponent implements OnInit {
           element.bookmakerChildren = [];
           element.children = [];
         }
-   
-     
+
+
       },
       error: () => {
         element.fancyChildren = [];
@@ -223,99 +222,137 @@ export class BmFancyNavigationComponent implements OnInit {
 
   openChildEvent(id: string, event: MouseEvent) {
     event.stopPropagation();
-    console.log('Open child event:', id);
+
   }
 
-  getWhiteLabelNav(wl_id: number) {
-    const url = wl_id > 0 ? `nav_wl_config/wl/${wl_id}` : 'nav_wl_config/x_wl';
-    let resp = this.apiService.send2ServerRelative(url, false);
+  async getWhiteLabelNav(wl_id: number[]) {
+    this.isLoadingResults = true; // Start loading
+  let  configs:NavWlConfig[]=[]  
+    try {
+      const requests = wl_id.map(async (wl: number) => {
+        const url = wl > 0 ? `nav_wl_config/wl/${wl}` : 'nav_wl_config/x_wl';
+        const data = await this.apiService.send2ServerRelative(url, false).toPromise();
 
-    return resp.subscribe({
-      next: (data: any) => {
-        if (data.status == 'ok') {
-          console.log(data.result);
+        if (data.status === 'ok') {
           const navConfigs = data.result as NavWlConfig[];
-          if (wl_id > 0 && navConfigs.length > 0) {
-            this.userHiddenMarketIds = navConfigs
-              .filter(n =>
-                n.WHITE_LABEL_ID == this.whiteLabelId ||
+
+          if (wl > 0 && navConfigs.length > 0) {
+            this.userHiddenMarketIds = Array.from(new Set([
+              ...this.userHiddenMarketIds,
+              ...navConfigs
+              .filter((n) =>
                 n.WHITE_LABEL_ID == null ||
                 n.WHITE_LABEL_ID == 0
               )
-              .map((m: NavWlConfig) => m.NAV_ID);
+              .map((m: NavWlConfig) => m.NAV_ID),
+            ]));
           }
-          this.isLoadingResults = false;
-          this.navWlConfigs = navConfigs
-          // .filter(n =>
-          //   !this.userHiddenMarketIds.includes(n.NAV_ID)
-          // );
+
+          // Set navWlConfigs and stop loading once all operations are done
+           configs = [
+            ...configs,
+            ...navConfigs.filter(
+              (config) => !    configs .some((existing) => existing.ID === config.ID)
+            ),
+            ];
         }
-      },
-      error: (err) => {
+      });
 
- }
-    });
+      // Wait for all requests to finish before proceeding
+      await Promise.all(requests).then(() => {this.navWlConfigs = configs;});
 
+    } catch (error) {
+      console.error('Error fetching white label config:', error);
+      this.isLoadingResults = false; // Ensure loading is turned off after all tasks are complete
+
+    } finally {
+      this.isLoadingResults = false; // Ensure loading is turned off after all tasks are complete
+    }
   }
 
 
 
-  hideMarket(market: Market) {
+
+  async hideMarket(market: Market) {
     this.isLoadingResults = true;
-    let body = {
-      NAME: `${market.eventName}/${market.name}`,
-      NAV_ID: market.id,
-      MARKET_TYPE: market.marketType,
-      WHITE_LABEL_ID: this.whiteLabelId,
-      TYPE: market.type,
-    };
-    this.apiService.send2ServerRelative(`nav_wl_config`, true, body)
-      .subscribe(
-        {
-          next: (data: any) => {
-            if (data.status == 'ok')
-              this.getWhiteLabelNav(this.whiteLabelId);
-            this.isLoadingResults = false;
-          },
-          error: () => {
-            this.isLoadingResults = false;
-          }
-        }
 
-      );
+    try {
 
+      const requests = this.whiteLabelIds.map(async (wl: number) => {
+        const body = {
+          NAME: `${market.eventName}/${market.name}`,
+          NAV_ID: market.id,
+          MARKET_TYPE: market.marketType,
+          WHITE_LABEL_ID: wl,
+          TYPE: market.type,
+        };
+
+        const data = await this.apiService.send2ServerRelative('nav_wl_config', true, body).toPromise();
+        if (data.status === 'ok')
+          await this.getWhiteLabelNav(this.whiteLabelIds);
+
+      });
+      Promise.all(requests).then(async () => { 
+        
+        await this.getWhiteLabelNav(this.whiteLabelIds); 
+      
+      this.isLoadingResults = false;
+      
+      });
+    } catch (error) {
+      console.error('Error hiding market:', error);
+      this.isLoadingResults = false;
+    } finally {
+    }
   }
 
 
   isHiddenNav(id: string): boolean {
+    //  return  true; 
+
     return this.navWlConfigs.some(
-      n => n.NAV_ID == id && (n.WHITE_LABEL_ID == this.whiteLabelId )
-    );
+      n => n.NAV_ID == id && (n.WHITE_LABEL_ID != null && this.whiteLabelIds.includes(n.WHITE_LABEL_ID)));
   }
 
   isUserHiddenNav(id: string): boolean {
+
+
     return this.userHiddenMarketIds.includes(id);
   }
 
 
-
   openNav(id: string) {
-
     this.isLoadingResults = true;
-    const ID = this.navWlConfigs.find(n => n.NAV_ID == id && n.WHITE_LABEL_ID === this.whiteLabelId)?.ID;
-    if (!ID) return;
-    let body = { ID }
-    this.apiService.send2ServerRelative(`nav_wl_config/delete`, true, body)
-      .subscribe({
-        next: (data: any) => {
-          if (data.status == 'ok')
-            this.getWhiteLabelNav(this.whiteLabelId);
-          this.isLoadingResults = false;
-        },
-        error: () => {
-          this.isLoadingResults = false;
-        }
-      });
+
+    let update = false;
+
+    // Loop through each whiteLabelId
+    for (const wl of this.whiteLabelIds) {
+      const config = this.navWlConfigs.find(
+        (n) => n.NAV_ID == id && n.WHITE_LABEL_ID == wl
+      );
+
+      if (!config) continue;
+
+      const body = { ID: config.ID };
+      this.apiService.send2ServerRelative(`nav_wl_config/delete`, true, body)
+        .subscribe({
+          next: (data: any) => {
+            if (data.status === 'ok') {
+              update = true;
+            }
+          },
+          error: () => {
+            // Handle error if needed
+            this.isLoadingResults = false;
+          },
+          complete: () => {
+            if (update)
+              this.getWhiteLabelNav(this.whiteLabelIds);
+            this.isLoadingResults = false;
+          }
+        });
+    }
 
   }
 
