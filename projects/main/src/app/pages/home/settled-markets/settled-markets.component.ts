@@ -256,12 +256,12 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
 }
 
 get totalPnl() {
-    return Number(this.sports?.map(item =>  Number(item.TOTAL_PNL)).reduce((a, b) => a + b, 0))
+    return Number(this.sports?.map(item =>  Number(item.TOTAL_PNL) + Number(item.TOTAL_COMMISSION)).reduce((a, b) => a + b, 0))
 }
 
 
   getTotal(value1: any, value2: any) {
-    return Number(parseFloat(value1).toFixed(2)) - Number(parseFloat(value2).toFixed(2));
+    return Number(parseFloat(value1).toFixed(2)) + Number(parseFloat(value2).toFixed(2));
 
   }
 

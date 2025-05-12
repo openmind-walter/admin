@@ -68,8 +68,8 @@
               <span class=" f-s-16 f-w-500">
                 {{ sport.SPORT }}
               </span>
-            <span class="{{ sport.TOTAL_PNL >= 0 ? 'text-g' : 'text-r'}}">
-                {{ sport.TOTAL_PNL | number: "1.2-2"}}
+            <span class="{{getTotal(sport.TOTAL_PNL, sport.TOTAL_COMMISSION) >= 0 ? 'text-g' : 'text-r'}}">
+                {{ getTotal(sport.TOTAL_PNL, sport.TOTAL_COMMISSION) | number: "1.2-2"}}
               </span>
 
           </mat-button-toggle>
