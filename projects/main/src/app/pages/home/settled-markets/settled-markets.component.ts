@@ -93,15 +93,15 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
       DATE_TO: this.range.value.dateTo,
     }
     let resp = this.apiService.send2ServerRelative(`${this.requestEP}/settled_market_details/sports`, true, body);
-    resp.subscribe((data) => {
+    resp.subscribe(async (data) => {
       if (data.status == 'ok') {
          this.sports = data.result
          if (data.result && data.result.length > 0 && data.result[0].hasOwnProperty('SPORT')) {
-          this.selectedSport.setValue(data.result[0]['SPORT']);
+           this.selectedSport.setValue(data.result[0]['SPORT']);
         } else {
           console.error("Error: SPORT property not found or result is empty.");
         }
-         this.refreshData();
+         await this.refreshData();
       }
     });
   }
