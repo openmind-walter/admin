@@ -34,7 +34,7 @@
 
         <div>
           <mat-form-field appearance="outline">
-            <mat-select [formControl]="selectedInterval" placeholder="select interval" (selectionChange)="setDateInterval()">
+            <mat-select [formControl]="selectedInterval" placeholder="select interval" (selectionChange)="filterDataByInterval()">
               <mat-option value="24">For Today</mat-option>
               <mat-option value="48">From Yesterday</mat-option>
               <mat-option value="168">Last 7 days</mat-option>

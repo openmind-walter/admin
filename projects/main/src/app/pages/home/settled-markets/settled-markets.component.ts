@@ -100,8 +100,6 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
       dateCopy.setHours(dateCopy.getHours() - intervalHours);
     }
     this.range.setValue({dateFrom: dateCopy, dateTo: currentDate});
-
-    await this.fetchSports();
   }
 
   setDateHours() {
@@ -117,6 +115,7 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
     this.paginator.page.subscribe(() => {
       this.itemsPerPage = this.paginator.pageSize;
     });
+    this.fetchSports();
   }
 
   fetchCount() {
@@ -268,7 +267,16 @@ get totalPnl() {
 
   filterData() {
     this.selectedInterval.setValue('');
-    this.refreshData();
+    this.paginator.pageIndex = 0;
+    this.fetchSports();
+  }
+
+  filterDataByInterval() {
+    this.paginator.pageIndex = 0;
+    this.setDateInterval().then(async r =>
+      await this.fetchSports()
+    );
+
   }
 
   prepareDataForExcel(data: any[]) {
