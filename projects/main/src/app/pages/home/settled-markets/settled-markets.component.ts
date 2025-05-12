@@ -256,7 +256,7 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
 }
 
 get totalPnl() {
-    return Number(this.sports?.map(item =>  Number(item.TOTAL_PNL) - Number(item.TOTAL_COMMISSION)).reduce((a, b) => a + b, 0))
+    return Number(this.sports?.map(item =>  Number(item.TOTAL_PNL)).reduce((a, b) => a + b, 0))
 }
 
 
