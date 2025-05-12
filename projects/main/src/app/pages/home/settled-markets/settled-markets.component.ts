@@ -87,26 +87,9 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
   ngOnInit(): void {
     this.uData = this.apiService.getUserData();
     this.setDateInterval();
-
-    let body = {
-      DATE_FROM: this.range.value.dateFrom,
-      DATE_TO: this.range.value.dateTo,
-    }
-    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/settled_market_details/sports`, true, body);
-    resp.subscribe(async (data) => {
-      if (data.status == 'ok') {
-         this.sports = data.result
-         if (data.result && data.result.length > 0 && data.result[0].hasOwnProperty('SPORT')) {
-           this.selectedSport.setValue(data.result[0]['SPORT']);
-        } else {
-          console.error("Error: SPORT property not found or result is empty.");
-        }
-         await this.refreshData();
-      }
-    });
   }
 
-  setDateInterval() {
+  async setDateInterval() {
     const currentDate = new Date();
     let dateCopy = new Date(currentDate);
     const intervalHours = Number(this.selectedInterval.value);
@@ -116,11 +99,9 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
     } else {
       dateCopy.setHours(dateCopy.getHours() - intervalHours);
     }
-
     this.range.setValue({dateFrom: dateCopy, dateTo: currentDate});
 
-     this.refreshData();
-
+    await this.fetchSports();
   }
 
   setDateHours() {
@@ -160,23 +141,27 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
       DATE_FROM: this.range.value.dateFrom,
       DATE_TO: this.range.value.dateTo,
     }
-    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/settled_market_details/sports`,  true, body);
-    resp.subscribe((data) => {
+    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/settled_market_details/sports`, true, body);
+    resp.subscribe(async (data) => {
       if (data.status == 'ok') {
-         this.sports = data.result
-         this.selectedSport.setValue(data.result[0]['SPORT'])
+        this.sports = data.result
+        if (data.result && data.result.length > 0 && data.result[0].hasOwnProperty('SPORT')) {
+          this.selectedSport.setValue(data.result[0]['SPORT']);
+        } else {
+          console.error("Error: SPORT property not found or result is empty.");
+        }
+        await this.refreshData();
       }
     });
   }
 
-  switchSport() {
+  async switchSport() {
     this.paginator.pageIndex = 0;
-    this.refreshData();
+    await this.refreshData();
   }
 
   async refreshData() {
     this.fetchCount();
-    await this.fetchSports();
     merge(this.sort.sortChange,this.paginator.page)
       .pipe(
         startWith({}),
