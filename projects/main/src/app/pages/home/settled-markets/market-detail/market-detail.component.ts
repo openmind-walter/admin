@@ -15,7 +15,6 @@ import {Router} from "@angular/router";
 export class MarketDetailComponent implements OnInit{
 
     @Input() data: MarketDetail[];
-
     displayedColumns: string[] = ['username', 'selection_name','bet_id', 'average_odds', 'stake', 'side', 'pnl', 'total_risk', 'total_pnl'];
     uData: any;
 
@@ -65,7 +64,7 @@ export class MarketDetailComponent implements OnInit{
   }
 
   get netMarketTotal() {
-    return this.marketSubtotal - this.totalCommission;
+    return this.marketSubtotal + this.totalCommission;
   }
 
   safeParseFloat(value: any) {

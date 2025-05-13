@@ -213,7 +213,7 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
     const groupedData = data.reduce((mt:Market[], current) => {
       let found = mt.find(item => item.MARKET_ID === current.MARKET_ID);
       if (found) {
-          found.PNL = (Number(found.PNL) || 0) + (Number(current.PNL) - Number(current.COMMISSION) || 0);
+          found.PNL = (Number(found.PNL) || 0) + (Number(current.PNL) + Number(current.COMMISSION) || 0);
       } else {
         mt.push({
               MARKET_ID: current.MARKET_ID,
@@ -222,7 +222,7 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
               MARKET_START_TIME: current.MARKET_START_TIME,
               SETTLED_ON: current.SETTLED_ON,
               SPORT: current.SPORT,
-              PNL: (current.PNL - current.COMMISSION),
+              PNL: Number(current.PNL) + Number(current.COMMISSION),
           });
       }
 
@@ -236,7 +236,7 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
 
   getMarketDetails(market_id: string) {
     let md : MarketDetail[] = [];
-    md = this.data.filter(item => item.MARKET_ID === market_id);
+    md = this.data.filter(item => item.MARKET_ID === market_id && (item.REMARKS === 'settled' || item.REMARKS === 'commission'));
 
    md.forEach(item => {
      item.MASTER_RISK = item?.RISK_ROLE?.master? item.RISK_ROLE.master : 0.00
@@ -250,7 +250,6 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
      item.TOTAL_RISK = totalRisk;
      item.NET_PNL = netPnl;
    });
-
 
     this.marketDetails = md;
 }
@@ -333,6 +332,7 @@ export interface MarketDetail {
   SUPER_ADMIN_RISK: number,
   TOTAL_RISK: number,
   NET_PNL: number,
+  REMARKS: string
 
 }
 
