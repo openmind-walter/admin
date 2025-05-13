@@ -278,7 +278,7 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit, OnDestroy {
   }
 
   trackBy(index: number, item: Market) {
-    return `${item.SPORT}-${item.COMPETITION_NAME}-${item.EVENT_NAME}-${item.MARKET_TYPE}-${item.SELECTION_NAME}-${item.MARKET_ID}`
+    return `${item?.MARKET_ID}-${item?.SELECTION_ID}-${item?.BETTING_TYPE}-${item?.PROVIDER}-${item?.PROVIDER_ID}`
   }
 
   private regulateFilters(change: { type: FILTER_TYPE, value: string | null }) {
