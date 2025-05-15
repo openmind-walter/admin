@@ -1,12 +1,12 @@
 @if (data.confirmation) {
   <div role="dialog" aria-modal="true"  [attr.inert]="data.isDialogOpen ? null : true" class="text-center p-15">
-    <h5 mat-dialog-title class="mat-subtitle-1">Delete Item</h5>
+    <h5 mat-dialog-title class="mat-subtitle-1">{{ data.title }}</h5>
     <div mat-dialog-content class="mat-subtitle-2 lh-16">
-      Are you sure you want to delete this item?
+      {{ data.description }}
     </div>
-    <div mat-dialog-actions class="p-24 p-t-0">
-      <button mat-stroked-button color="warn" mat-dialog-close>No</button>
-      <button mat-flat-button color="primary" mat-dialog-close cdkFocusInitial (click)="data.onAction()">
+    <div mat-dialog-actions class="justify-content-center p-24 p-t-0">
+      <button class="custom-btn-width" mat-flat-button color="warn" mat-dialog-close (click)="data.onCancel()">No</button>
+      <button class="custom-btn-width" mat-flat-button color="primary" mat-dialog-close cdkFocusInitial (click)="data.onAction()">
         Yes
       </button>
     </div>

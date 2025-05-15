@@ -25,6 +25,9 @@ import {
   MAT_DIALOG_DATA,
 } from '@angular/material/dialog';
 import { pageSizeOptions } from '../../../../../../shared/src/lib/utils/common';
+import {ConfirmationDialogComponent} from "../../dialog/confirmation-dialog.component";
+import {User} from "../../home/users/users.component";
+import {Bet} from "../../home/live-markets/market-detail/m-detail.component";
 
 @Component({
   selector: 'betfair-accounts',
@@ -72,6 +75,8 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
   isRateLimitReached = false;
   isSuperAdmin = false;
   canCreateAccount = false;
+  isDialogOpen = false;
+  dialogRef: MatDialogRef<ConfirmationDialogComponent> | null;
 
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
@@ -223,6 +228,38 @@ export class BetfairAccountsComponent implements AfterViewInit, OnInit {
       if (data.status == 'ok')
         this.refreshData();
         console.log('success')
+    });
+  }
+
+
+  openDialog(
+    row: BetfairAccount,
+    event: any,
+    enterAnimationDuration: string,
+    exitAnimationDuration: string
+  ): void {
+    this.isDialogOpen = true;
+    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      autoFocus: true,
+      width: '450px',
+      enterAnimationDuration,
+      exitAnimationDuration,
+      data: {
+        confirmation: true,
+        title: 'Deactivate Account',
+        description: 'All linked accounts will be unlinked when you deactivate. Are you sure you want to proceed?',
+        isDialogOpen: this.isDialogOpen,
+        onAction: () => this.onCheckBoxClick(row, event),
+        onCancel: () => this.refreshData(),
+      },
+      disableClose: true,
+    });
+    this.dialogRef = dialogRef;
+
+
+    dialogRef.afterClosed().subscribe((result) => {
+      this.isDialogOpen = false;
+      this.dialogRef = null;
     });
   }
 
