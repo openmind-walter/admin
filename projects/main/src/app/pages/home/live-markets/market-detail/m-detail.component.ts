@@ -190,7 +190,7 @@ export class MDetailComponent implements OnInit, OnDestroy {
   updateDynamicColumnsAndData() {
     if (this.data && this.data.length > 0) {
       const keys = Object.keys(this.data[0]).map(key =>
-        key === 'CHILD_PNL' ? 'Sub Account Profit / Loss' : key // Rename CHILD_PNL
+        key === 'CHILD_PNL' ? 'Profit / Loss' : key // Rename CHILD_PNL
       );
       this.displayedColumns = ['Type', ...this.data.map(item => item.SELECTION_NAME)];
       this.dynamicData = keys
@@ -198,7 +198,7 @@ export class MDetailComponent implements OnInit, OnDestroy {
         .map(key => {
           const row: { [key: string]: any } = { Type: key };
           this.data.forEach(item => {
-            const originalKey = key === 'Sub Account Profit / Loss' ? 'CHILD_PNL' : key; // Map back to original key
+            const originalKey = key === 'Profit / Loss' ? 'CHILD_PNL' : key; // Map back to original key
             row[item.SELECTION_NAME] = (item as { [key: string]: any })[originalKey];
           });
           return row;

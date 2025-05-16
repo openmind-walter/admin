@@ -14,6 +14,7 @@ import {LoaderService} from "../../../../../../shared/src/lib/services/loader.se
 import { CountryList } from "../../settings/supported-countries/supported-countries.component";
 import {MatCard} from "@angular/material/card";
 import {ActivatedRoute} from "@angular/router";
+import {MatCheckbox} from "@angular/material/checkbox";
 
 @Component({
   selector: "my-account",
@@ -29,6 +30,7 @@ import {ActivatedRoute} from "@angular/router";
     MatIconModule,
     MatCard,
     DatePipe,
+    MatCheckbox,
   ],
   templateUrl: "./my-account.component.html",
   styleUrl: "./my-account.component.scss",
@@ -111,5 +113,30 @@ export class MyAccountComponent implements OnInit {
   getCountry(code: string) {
     const country = this.countries?.find((c) => c.COUNTRY_CODE === code);
     return country?.NAME;
+  }
+
+  onEnable2FA(event: any) {
+    let body = {
+      ENABLE_2FA: event.checked,
+      ID: this.myAccount.ID,
+    };
+    let resp = this.apiService.send2ServerRelative(
+      this.requestEP + '/enable_2fa',
+      true,
+      body
+    );
+    resp.subscribe((data) => {
+      if (data.status == 'ok'){
+        this.snackbar.openSnackbar({
+          message: "Account Information Updated Successfully!",
+        });
+        this.getUserAccount();
+      }else {
+        this.snackbar.openSnackbar({
+          message: JSON.stringify(data?.result),
+        });
+      }
+
+    });
   }
 }

@@ -32,7 +32,7 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
   data: WhiteLabel[] = [];
   users: User[] = [];
   user: any;
-  displayedColumns: string[] = ['domain_name', 'name', 'bf_account', 'balance', 'exposure', 'available_balance', 'is_active', 'is_disabled', 'sports', 'countries', 'bitslip', 'bm', 'accounts'];
+  displayedColumns: string[] = ['domain_name', 'name', 'bf_account', 'balance', 'exposure', 'available_balance', 'is_active', 'is_disabled', 'is_2fa_enabled', 'sports', 'countries', 'bitslip', 'bm', 'accounts'];
 
   isSearchResult = false;
   searchParam = new FormControl('');
@@ -241,6 +241,23 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
       }
     }
 
+  onEnable2FA(name: string, event: any) {
+    let body = {
+      ENABLE_2FA: event.checked,
+      DOMAIN_NAME: name,
+    };
+    let resp = this.apiService.send2ServerRelative(
+      this.requestEP + '/enable_2fa',
+      true,
+      body
+    );
+    resp.subscribe((data) => {
+      if (data.status == 'ok')
+        this.refreshData();
+    });
+  }
+
+
   openDialog(
     name: string,
     event: any,
@@ -291,5 +308,6 @@ export interface WhiteLabel {
   CURRENCY_CODE: string,
   COUNTRY_CODE: string,
   BF_ACCOUNT_NAME: string,
+  IS_2FA_ENABLED: boolean,
 
 }

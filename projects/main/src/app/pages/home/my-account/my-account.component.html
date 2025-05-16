@@ -56,6 +56,14 @@
               <b>{{ myAccount?.CREATED_ON | date: "MMM d, y, H:mm"  }}</b>
             </td>
           </tr>
+          <tr>
+            <td>
+              <h4>{{ "2FA Enabled" }}</h4>
+            </td>
+            <td>
+              <b><mat-checkbox [checked]="myAccount?.IS_2FA_ENABLED" (change)="onEnable2FA($event)"></mat-checkbox></b>
+            </td>
+          </tr>
         </tbody>
       </table>
       }
