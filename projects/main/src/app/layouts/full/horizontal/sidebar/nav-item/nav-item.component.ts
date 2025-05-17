@@ -6,7 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { NavService } from '../../../../../../../../shared/src/lib/services/nav.service';
 import { NavItem } from '../../../vertical/sidebar/nav-item/nav-item';
 import { ApiService } from '../../../../../../../../shared/src/lib/services/api.service';
-import { environment } from '../../../../../../../../shared/src/lib/environments/environment.local';
+import { environment } from '../../../../../../../../shared/src/lib/environments/environment';
 
 @Component({
   selector: 'app-horizontal-nav-item',
