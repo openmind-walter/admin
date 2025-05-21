@@ -1,0 +1,62 @@
+.no-market-message {
+  text-align: center;
+  color: gray;
+  font-style: italic;
+  margin-top: 10px;
+}
+
+.child-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.child-name {
+  margin-right: auto;
+  font-weight: 500;
+}
+
+.styled-btn {
+  min-width: 64px; /* default is usually 88px, so this is smaller */
+  padding: 0 8px;
+  font-size: 12px;
+  height: 28px;
+  line-height: 24px;
+}
+//     width: 50px;
+//     font-size:0.8rem;
+//     padding: 4px 8px;
+//   }
+
+table {
+  th,
+  td {
+    padding: 8px 16px;
+    text-align: left;
+  }
+
+  th {
+    background-color: #f5f5f5;
+    font-weight: 600;
+  }
+}
+
+.custom-row {
+  color: white;
+  padding: 0;
+}
+
+.custom-row :hover {
+  cursor: pointer;
+}
+
+.custom-row-border td {
+  border-bottom: 0.8rem solid white;
+  border-radius: 0.8rem;
+}
+
+.custom-row td {
+  border-radius: 0.8rem;
+}
+
+

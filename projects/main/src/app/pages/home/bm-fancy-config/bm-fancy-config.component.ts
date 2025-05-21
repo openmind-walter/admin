@@ -176,7 +176,6 @@ export class BmFancyConfigComponent implements OnInit {
       this.apiService.send2ServerRelative(url, true, body)
         .subscribe((data) => {
           if (data.status == 'ok') {
-            console.log('Config updated successfully:', data);
             if (type == ConfigType.SB)
               this.SBbmFancyConfigForm.reset();
             else this.autoBmConfigForm.reset();
