@@ -1,0 +1,40 @@
+<div>
+    <div class="row justify-content-between p-x-15">
+        <div>
+            <mat-card-title class="m-b-0">
+                0% COMMISSION MARKET
+            </mat-card-title>
+        </div>
+    </div>
+
+   <mat-card-content class="position-fixed top-0 start-0 w-25 h-100 px-3 d-flex justify-content-center align-items-start pt-4">
+    <div class="w-100" style="max-width: 42rem;">
+      <table class="table table-bordered table-sm mx-auto" mat-table [dataSource]="whiteLabelIds" matSort matSortActive="is_active" matSortDisableClear matSortDirection="desc">
+
+        <ng-container matColumnDef="domain_name">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+            White label
+          </th>
+          <td mat-cell *matCellDef="let row">
+            {{ row.DOMAIN_NAME }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="ENABLE_AUTO_BOOKMAKER">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+            Enable
+          </th>
+          <td mat-cell *matCellDef="let row">
+            <mat-checkbox (change)="enableDisbleWL(row.ID, $event)"  [checked]="row.ENABLE_AUTO_BOOKMAKER"></mat-checkbox>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </div>
+  </mat-card-content>
+
+
+
+</div>

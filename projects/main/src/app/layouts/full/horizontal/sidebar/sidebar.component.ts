@@ -150,6 +150,10 @@ export class AppHorizontalSidebarComponent implements OnInit {
       let item = navItems.filter(item => item.displayName == 'BM Fancy Config')
       items = [...items, ...item];
     }
+           if (role == 'super_master'|| role == 'master') {
+      let item = navItems.filter(item => item.displayName == '0% Commission Market')
+      items = [...items, ...item];
+    }
 
     item = navItems.filter(item => item.displayName == 'Change Password' || item.displayName == 'Bet Ticker' );
     items = [...items, ...item];

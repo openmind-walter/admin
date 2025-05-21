@@ -107,8 +107,10 @@ export class BmFancyNavigationComponent implements OnInit {
       .subscribe({
         next: data => {
           if (data.status == 'ok') {
-            if (data.result?.length > 0)
-              this.whiteLabelIds = data.result?.map((wl: { ID: number }) => wl?.ID);
+            if (data.result?.length > 0) {
+              const wls = data?.result as { ID: number, IS_ACTVE: boolean }[]
+              this.whiteLabelIds = wls.filter(wl => wl?.IS_ACTVE)?.map((wl: { ID: number, IS_ACTVE: boolean }) => wl?.ID);
+            }
             else
               this.whiteLabelIds = [0]
             this.fetchActiveFancyEvents();
@@ -227,7 +229,7 @@ export class BmFancyNavigationComponent implements OnInit {
 
   async getWhiteLabelNav(wl_id: number[]) {
     this.isLoadingResults = true; // Start loading
-  let  configs:NavWlConfig[]=[]  
+    let configs: NavWlConfig[] = []
     try {
       const requests = wl_id.map(async (wl: number) => {
         const url = wl > 0 ? `nav_wl_config/wl/${wl}` : 'nav_wl_config/x_wl';
@@ -240,26 +242,26 @@ export class BmFancyNavigationComponent implements OnInit {
             this.userHiddenMarketIds = Array.from(new Set([
               ...this.userHiddenMarketIds,
               ...navConfigs
-              .filter((n) =>
-                n.WHITE_LABEL_ID == null ||
-                n.WHITE_LABEL_ID == 0
-              )
-              .map((m: NavWlConfig) => m.NAV_ID),
+                .filter((n) =>
+                  n.WHITE_LABEL_ID == null ||
+                  n.WHITE_LABEL_ID == 0
+                )
+                .map((m: NavWlConfig) => m.NAV_ID),
             ]));
           }
 
           // Set navWlConfigs and stop loading once all operations are done
-           configs = [
+          configs = [
             ...configs,
             ...navConfigs.filter(
-              (config) => !    configs .some((existing) => existing.ID === config.ID)
+              (config) => !configs.some((existing) => existing.ID === config.ID)
             ),
-            ];
+          ];
         }
       });
 
       // Wait for all requests to finish before proceeding
-      await Promise.all(requests).then(() => {this.navWlConfigs = configs;});
+      await Promise.all(requests).then(() => { this.navWlConfigs = configs; });
 
     } catch (error) {
       console.error('Error fetching white label config:', error);
@@ -292,12 +294,12 @@ export class BmFancyNavigationComponent implements OnInit {
           await this.getWhiteLabelNav(this.whiteLabelIds);
 
       });
-      Promise.all(requests).then(async () => { 
-        
-        await this.getWhiteLabelNav(this.whiteLabelIds); 
-      
-      this.isLoadingResults = false;
-      
+      Promise.all(requests).then(async () => {
+
+        await this.getWhiteLabelNav(this.whiteLabelIds);
+
+        this.isLoadingResults = false;
+
       });
     } catch (error) {
       console.error('Error hiding market:', error);

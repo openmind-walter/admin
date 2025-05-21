@@ -48,7 +48,10 @@ import { CommissionComponent } from './commission/commission.componenet';
     ServicesConfigComponent,
     ServiceSettingsComponent,
     NavigationConfigComponent,
-    SbBetCheckComponent
+    SbBetCheckComponent,
+    MultiFactorAuthComponent,
+    MfaSetupComponent,
+    ZeroCommissionMarket
   ],
   declarations: [],
 })
@@ -83,6 +86,9 @@ import { ServiceSettingsComponent } from './service-config/service-settings/serv
 import { NavigationConfigComponent } from './naviagation-config/navigation-config.component';
 import { SbBetCheckComponent } from './sb-bet-check/sb-bet-check.component';
 
+import { MultiFactorAuthComponent } from './multi-factor-auth/multi-factor-auth.component';
+import { MfaSetupComponent } from './multi-factor-auth/mfa-setup/mfa-setup.component';
+import { ZeroCommissionMarket } from './zero-commission-market/zero-commission-market.component';
 
 
 
