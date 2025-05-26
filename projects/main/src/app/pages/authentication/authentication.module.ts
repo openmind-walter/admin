@@ -21,6 +21,8 @@ import { AppForgotPasswordComponent } from './forgot-password/forgot-password.co
 import { AppLoginComponent } from './login/login.component';
 import { AppRegisterComponent } from './register/register.component';
 import { AppLockscreenComponent } from './lockscreen/lockscreen.component';
+import { MultiFactorAuthComponent } from './multi-factor-auth/multi-factor-auth.component';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 
 @NgModule({
   imports: [
@@ -33,6 +35,7 @@ import { AppLockscreenComponent } from './lockscreen/lockscreen.component';
     MatButtonModule,
     FormsModule,
     ReactiveFormsModule,
+    MatDialogModule,
     TablerIconsModule.pick(TablerIcons),
 
     AppErrorComponent,
@@ -40,7 +43,10 @@ import { AppLockscreenComponent } from './lockscreen/lockscreen.component';
     AppForgotPasswordComponent,
     AppLoginComponent,
     AppRegisterComponent,
-    AppLockscreenComponent
+    AppLockscreenComponent,
+     MultiFactorAuthComponent 
+
   ],
+  providers:[]
 })
 export class AuthenticationModule { }

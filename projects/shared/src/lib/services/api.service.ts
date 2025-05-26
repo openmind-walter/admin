@@ -135,7 +135,7 @@ export class ApiService {
     return hostname;
   }
 
-  async performLogin(uname: string, pwd: string): Promise<boolean> {
+  async performLogin(uname: string, pwd: string): Promise<UserDataType | null> {
     let code = localStorage.getItem('countryCode');
     let domainName = this.getDomainName();
     //let domainName = 'freedemokit.com';
@@ -143,10 +143,17 @@ export class ApiService {
     if (uname === 'admin' && pwd === 'admin123') {
       let oUserData = {
         access_token: 'DEV_TOKEN',
+         refresh_token:'',
         name: uname,
+        domain_id: '',
+        domain_name: domainName ||'',
+        is_2fa_enabled: "false",
+        is_2fa_verified:"false",
+        id:''
+
       };
-      this.saveUserToken(oUserData);
-      return true;
+
+      return oUserData;
     }
     try {
       const data: any = await this.send2ServerRelative('auth/admin_login_v2', true, {
@@ -159,12 +166,17 @@ export class ApiService {
         access_token: data.access_token,
         refresh_token: data.refresh_token,
         name: data.user_fields.NAME,
+        domain_id: data.user_fields.DOMAIN_ID,
+        domain_name: data.user_fields.DOMAIN_NAME,
+        is_2fa_enabled: data.user_fields.IS_2FA_ENABLED,
+        is_2fa_verified: data.user_fields.IS_2FA_VERIFIED,
+        id:data.user_fields.ID,
       };
-      this.saveUserToken(oUserData);
-      return true;
+      // this.saveUserToken(oUserData);
+      return   oUserData;
     } catch (error) {
       console.error(error);
-      return false;
+      return null;
     }
   }
 
@@ -190,4 +202,15 @@ export class ApiService {
       this.getHeaders(),
     );
   }
+}
+
+export  interface UserDataType {
+  id: string;
+  access_token: string;
+  refresh_token: string;
+  name: string;
+  domain_id: string;
+  domain_name: string;
+  is_2fa_enabled: string;
+  is_2fa_verified: string;
 }
