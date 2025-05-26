@@ -1,130 +1,63 @@
 <div class=" theme-card">
   <div>
 
-      <mat-card-title class="header-row"
-        >
-        <button
-        mat-icon-button
-        *ngIf="subName"
-        (click)="navigateToUser()"
-        aria-label="Back to users"
-      >
+    <mat-card-title class="header-row">
+      <button mat-icon-button *ngIf="subName" (click)="navigateToUser()" aria-label="Back to users">
         <mat-icon>arrow_back</mat-icon>
       </button>
 
-      <div>   Navigation Configuration </div>
-        <div *ngIf="subName" class="custom-subtitle">User: {{ subName }}</div>
-      </mat-card-title>
+      <div> Navigation Configuration </div>
+      <div *ngIf="subName" class="custom-subtitle">User: {{ subName }}</div>
+    </mat-card-title>
 
   </div>
 
-  <mat-card-content class=" p-y-24">
+  <mat-card-content class=" p-y-18 ">
     <div class="navigation-container">
       <div class="menu-column">
         <mat-tree [dataSource]="dataSource" [treeControl]="treeControl">
           <!-- Leaf Nodes (Non-expandable) -->
-          <mat-tree-node
-            *matTreeNodeDef="let node"
-            matTreeNodePadding
-            class="checklist-leaf-node"
-          >
+          <mat-tree-node *matTreeNodeDef="let node" matTreeNodePadding class="checklist-leaf-node"
+            [class.level-0]="node.level === 0">
             <div class="node-content">
-              @if ( isUserHiddenNav(node.id) ) {
-              <button
-                color="primary"
-                class="m-x-10 btn-action styled-btn"
-                mat-flat-button
-                (click)="openItem(node.id, $event)"
-              >
-                Open
-              </button>
 
-              } @else {
-              <button
-                color="primary"
-                mat-stroked-button
-                class="m-x-10 btn-action styled-btn"
-                (click)="hideNav(node, $event); $event.stopPropagation()"
-              >
-                Hide
-              </button>
-              }
 
-              <span
-                [class]="
-                  !isUserHiddenNav(node.id) && node.type != 'MARKET'
-                    ? 'nav'
-                    : ''
-                "
-                >{{ node.name }}</span
-              >
+              <div class="custom-switch" [class.checked]="!isUserHiddenNav(node.id)"
+                (click)="onToggleNav(node); $event.stopPropagation()">
+                <div class="switch-thumb"></div>
+              </div>
+              <span [class]="!isUserHiddenNav(node.id) && node.type != 'MARKET' ? 'nav' : ''">{{ node.name }}</span>
+              <!-- ...existing code for buttons if you want to keep them... -->
             </div>
           </mat-tree-node>
 
           <!-- Expandable Nodes -->
-          <mat-tree-node
-            *matTreeNodeDef="let node; when: hasChild"
-            matTreeNodePadding
-            class="expandable-node"
-          >
+          <mat-tree-node *matTreeNodeDef="let node; when: hasChild" matTreeNodePadding class="expandable-node"
+            [class.level-0]="node.level === 0">
             <div class="d-flex align-items-center">
-              <!-- Click to fetch new data -->
-              <mat-icon
-                (click)="
-                  !isUserHiddenNav(node.id)
-                    ? onNodeClick(node, $event, false)
-                    : null
-                "
-                mat-icon-button
-                matTreeNodeToggle
-                class="btn-action"
-                [attr.aria-label]="'Toggle ' + node.name"
-              >
+              <mat-icon (click)="!isUserHiddenNav(node.id) ? onNodeClick(node, $event, false) : null" mat-icon-button
+                matTreeNodeToggle class="btn-action" [attr.aria-label]="'Toggle ' + node.name">
                 {{
-                  !isUserHiddenNav(node.id)
-                    ? treeControl.isExpanded(node)
-                      ? "expand_more"
-                      : "chevron_right"
-                    : ""
+                !isUserHiddenNav(node.id)
+                ? treeControl.isExpanded(node)
+                ? "expand_more"
+                : "chevron_right"
+                : ""
                 }}
               </mat-icon>
+              <div class="node-content" (click)="!isUserHiddenNav(node.id) ? onNodeClick(node, $event, true) : null">
 
-              <div
-                class="node-content"
-                (click)="
-                  !isUserHiddenNav(node.id)
-                    ? onNodeClick(node, $event, true)
-                    : null
-                "
-              >
-                @if (isUserHiddenNav(node.id) ) {
-                <button
-                  class="m-x-10 btn-action styled-btn"
-                  mat-flat-button
-                  (click)="openItem(node.id, $event)"
-                  color="primary"
-                >
-                  Open
-                </button>
 
-                } @else {
-                <button
-                  mat-stroked-button
-                  color="primary"
-                  (click)="hideNav(node, $event); $event.stopPropagation()"
-                  class="m-x-10 btn-action styled-btn"
-                >
-                  Hide
-                </button>
-                }
-                <span
-                  [class]="
-                    !isUserHiddenNav(node.id) && node.type != 'MARKET'
-                      ? 'nav'
-                      : ''
-                  "
-                  >{{ node.name }}</span
-                >
+                <div class="custom-switch" [class.checked]="!isUserHiddenNav(node.id)" (change)="onToggleNav(node)"
+                  (click)="onToggleNav(node);$event.stopPropagation()">
+                  <div class="switch-thumb"></div>
+                </div>
+                <span [class]="!isUserHiddenNav(node.id) && node.type != 'MARKET' ? 'nav' : ''">{{ node.name }}
+                  <ng-container *ngIf="loadingNodeId === node.id">
+                    <mat-spinner diameter="20"
+                      style="vertical-align: middle; display: inline-block; margin-left: 8px;"></mat-spinner>
+                  </ng-container>
+                </span>
               </div>
             </div>
           </mat-tree-node>
@@ -136,24 +69,14 @@
         <h3 class="hidden-items-title">Hidden Items</h3>
 
         <ng-container *ngIf="groupedHiddenNavs?.length; else noHiddenItems">
-          <div
-            class="hidden-items-column-items"
-            *ngFor="let entry of groupedHiddenNavs"
-          >
+          <div class="hidden-items-column-items" *ngFor="let entry of groupedHiddenNavs">
             <h4>{{ getTypeName(entry.type) }}</h4>
 
             <div class="hidden-items-column">
-              <div
-                *ngFor="let item of entry.hiddenNavs"
-                class="hidden-item card"
-              >
+              <div *ngFor="let item of entry.hiddenNavs" class="hidden-item card">
                 <div>
-                  <button
-                    class="m-x-10 btn-action styled-btn"
-                    mat-flat-button
-                    (click)="openItem(item.NAV_ID, $event, item.ID)"
-                    color="primary"
-                  >
+                  <button class="m-x-10 btn-action styled-btn" mat-flat-button
+                    (click)="openItem(item.NAV_ID, $event, item.ID)" color="primary">
                     Open
                   </button>
                   {{ item.NAV_NAME }}
@@ -171,10 +94,12 @@
       </div>
     </div>
 
-    @if(isLoadingResults ) {
+ 
+  </mat-card-content>
+
+     @if(isLoadingResults ) {
     <div class="betkit-loading-shade">
       <mat-spinner></mat-spinner>
     </div>
     }
-  </mat-card-content>
 </div>
