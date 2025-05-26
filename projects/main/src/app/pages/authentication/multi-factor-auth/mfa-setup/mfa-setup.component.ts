@@ -5,7 +5,7 @@ import { TranslateModule } from "@ngx-translate/core";
 import { MatInput } from "@angular/material/input";
 import { MatIcon } from "@angular/material/icon";
 import {MAT_DIALOG_DATA, MatDialogClose} from "@angular/material/dialog";
-import { QRCodeComponent } from "angularx-qrcode";
+import { QRCodeModule } from "angularx-qrcode";
 import { MultiFactorService } from "../../../../../../../shared/src/lib/services/multi-factor.service";
 import {ApiService, UserDataType} from "../../../../../../../shared/src/lib/services/api.service";
 import { SnackbarService } from "../../../../../../../shared/src/lib/services/snackbar.service";
@@ -18,7 +18,7 @@ import { getDeviceOS } from "../../../../../../../shared/src/lib/utils/common";
 
   selector: "app-mfa-setup",
   standalone: true,
-  imports: [MatFormFieldModule, ReactiveFormsModule, TranslateModule, MatInput, MatIcon, MatDialogClose, QRCodeComponent, MatProgressSpinnerModule],
+  imports: [MatFormFieldModule, ReactiveFormsModule, TranslateModule, MatInput, MatIcon, MatDialogClose, QRCodeModule, MatProgressSpinnerModule],
   templateUrl: "./mfa-setup.component.html",
   styleUrl: "./mfa-setup.component.scss",
 })
