@@ -85,13 +85,14 @@ ngOnInit() {
               this.snackbar.openSnackbar({
                 message: "Google Authenticator setup was successful.",
               });
-            } else {
+            } 
+            
               this.apiService.saveUserToken(this.data);
               this.dialogRef.close();
               this.dialogRef.close();
               this.form.reset();
               this.router.navigate(['home/users']);
-            }
+            
 
           } else {
             this.snackbar.openSnackbar({
