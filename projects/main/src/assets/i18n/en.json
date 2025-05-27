@@ -97,5 +97,25 @@
   "Menu Level": "Menu Level",
   "Menu 1": "Menu 1",
   "Menu 2": "Menu 2",
-  "Disabled": "Disabled"
+  "Disabled": "Disabled",
+  "validation": {
+    "required": "Field is required.",
+    "minLength": "Filed must be at least {{requiredLength}} characters long.",
+    "maxLength": "Filed must be at most {{requiredLength}} characters long.",
+    "email": "You must enter a valid email.",
+    "min": "Value must at least be {{min}}.",
+    "max": "Value must at most be {{max}}.",
+    "emailTaken": "Email taken. Please try another email.",
+    "pattern": "Value is not in the correct format",
+    "invalidDate": "Date is invalid",
+    "underAge": "Must be above 18 years old",
+    "invalidOdd": "Invalid odd",
+    "differentOdd": "Insert different odd",
+    "betAllow": "Bet placement is not allowed",
+    "missingUpperCase": "Must include at least {{amount}} uppercase letter",
+    "missingLowerCase": "Must include at least {{amount}} lowercase letter",
+    "missingNumbers": "Must include at least {{amount}} numbers",
+    "missingSpecialCharacter": "Must include at least {{amount}} special character",
+    "passwordMismatch": "Passwords don't match"
+  }
 }
