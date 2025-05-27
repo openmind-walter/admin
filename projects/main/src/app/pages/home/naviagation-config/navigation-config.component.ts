@@ -21,8 +21,6 @@ import { MatSliderModule } from "@angular/material/slider";
   imports: [
     MatTreeModule,
     MatIcon,
-    MatCard,
-    MatCardHeader,
     MatSliderModule,
     MatCardContent,
     MatCardTitle,
@@ -140,111 +138,45 @@ import { MatSliderModule } from "@angular/material/slider";
       display: none;
     }
 
-    /* Slide toggle custom style to match image */
-    .mat-slide-toggle {
-      margin-right: 0.5rem;
-      margin-left: 0.2rem;
-      height: 24px;
-      --slide-toggle-cyan: #2ad2c9;
-    }
-    .mat-slide-toggle .mat-slide-toggle-bar {
-      background-color: var(--slide-toggle-cyan) !important;
-      opacity: 1 !important;
-      height: 20px !important;
-      border-radius: 12px !important;
-      transition: background 0.2s;
-      box-shadow: none !important;
-      border: none !important;
-    }
-    .mat-slide-toggle.mat-checked .mat-slide-toggle-bar {
-      background-color: var(--slide-toggle-cyan) !important;
-    }
-    .mat-slide-toggle .mat-slide-toggle-thumb {
-      background-color: #fff !important;
-      border: none !important;
-      box-shadow: none !important;
-      width: 16px !important;
-      height: 16px !important;
-      margin-top: 2px;
-      margin-left: 2px;
-    }
-    .mat-slide-toggle.mat-checked .mat-slide-toggle-thumb {
-      background-color: #fff !important;
-    }
-    .mat-slide-toggle .mat-slide-toggle-label-content {
-      display: none;
-    }
-    .mat-slide-toggle .mat-ripple-element {
-      display: none !important;
-    }
-
-    .custom-switch {
-      width: 38px;
-      height: 22px;
-      background: #e0f7fa;
-      border-radius: 12px;
-      position: relative;
-      display: inline-block;
-      margin-right: 0.5rem;
-      vertical-align: middle;
-    }
-    .custom-switch .slider {
-      position: absolute
-    }
-    .custom-subtitle {
-      padding-left:1rem;
-      font-size: 1.1rem;
-      color: #666;
-    }
-    .header-row {
-      display: flex;
-      align-items: center;
-      padding:0;
-    }
-
-    .user-subtitle {
-      font-size: 0.875rem;
-      color: #555;
-    }
-    .back-btn{
-      width:1rem;
-      height:1rem;
-      font-size: 0.875rem;
-    }
+ 
 
 
 .custom-switch {
-  width: 36px;
-  height: 20px;
-  border-radius: 12px;
+  width: 2.4375rem; /* 39px */
+  height: 1.4375rem; /* 23px */
+  border-radius: 0.75rem; /* 12px */
   position: relative;
   cursor: pointer;
   transition: all 0.3s;
   background-color: transparent;
-  border: 2px solid #5AC2BC;
+  border: 0.125rem solid #5AC2BC;
+  box-sizing: border-box;
 
   .switch-thumb {
-    width: 16px;
-    height: 16px;
+    width: 1.25rem; /* 20px */
+    height: 1.25rem; /* 20px */
     background-color: white;
     border-radius: 50%;
     position: absolute;
-    top: 1px;
-    left: 1px;
+    top: 0;
+    left: 0;
     transition: transform 0.3s;
-    border: 2px solid #5AC2BC;
+    border: 0.125rem solid #5AC2BC;
+    box-sizing: border-box;
   }
 
   &.checked {
     background-color: #5AC2BC;
-    border: none;
 
     .switch-thumb {
-      transform: translateX(16px);
-      border: none;
+      transform: translateX(1rem); // 16px
+      border: 0.125rem solid white;
     }
   }
 }
+
+
+
 
 
   `],
