@@ -25,4 +25,34 @@ export function downloadJSONAsExcel<T>(jsonData: T[], fileName: string): void {
   XLSX.writeFile(workbook, `${fileName}.xlsx`);
 }
 
-export const pageSizeOptions = [10,20,50,100,500];
+export const pageSizeOptions = [10, 20, 50, 100, 500];
+
+
+export type DeviceOSType = 'Android' | 'iOS' | 'macOS' | 'Windows' | 'Other';
+
+export function getDeviceOS(): DeviceOSType {
+  const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera;
+
+  if (/android/i.test(userAgent)) {
+    return 'Android';
+  }
+
+  if (/iPad|iPhone|iPod/.test(userAgent) && !(window as any).MSStream) {
+    return 'iOS';
+  }
+
+  if (/Macintosh/.test(userAgent) && 'ontouchend' in document) {
+    return 'iOS'; // macOS with touch can indicate iPad via Mac
+  }
+
+  if (/Mac/.test(userAgent)) {
+    return 'macOS';
+  }
+
+  if (/Win/.test(userAgent)) {
+    return 'Windows';
+  }
+
+  return 'Other';
+}
+

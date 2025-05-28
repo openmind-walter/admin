@@ -133,6 +133,12 @@ export const navItems: NavItem[] = [
     iconName: '',
     route: 'home/bm-fancy-config',
   }
+    ,
+{
+  displayName: '0% Commission Market',
+  iconName: '',
+  route: 'home/zero-commission-market',
+}
 ];
 
 

@@ -1,0 +1,66 @@
+.dialog-title {
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.dialog-line{
+border: none; border-top: 2px solid black; margin: 0 0;
+}
+.container {
+  display: flex;
+  flex-direction: column;
+}
+
+.tab-items {
+  display: flex;
+  width: 100%;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.tab {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  cursor: pointer;
+  flex-wrap: nowrap;
+  flex: 1;
+}
+
+.tab-button {
+  // background-color: #f6bc41 !important;
+  color: #111;
+  font-size: 16px;
+  height: 40px;
+  width: 40px;
+  border: none;
+  outline: none;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.tab-label {
+  flex: 1;
+  color: #111;
+  height: 40px;
+  border-bottom: 3px solid #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-wrap: nowrap;
+}
+
+.active-tab {
+  border-bottom: 3px solid;
+  font-weight: bold;
+}
+
+.tab-content {
+  padding: 20px 0;
+}
+
+::ng-deep .mat-mdc-dialog-content {
+  max-height: 90vh;
+}
+

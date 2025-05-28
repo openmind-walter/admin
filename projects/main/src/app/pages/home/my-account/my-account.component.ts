@@ -15,6 +15,7 @@ import { CountryList } from "../../settings/supported-countries/supported-countr
 import {MatCard} from "@angular/material/card";
 import {ActivatedRoute} from "@angular/router";
 import {MatCheckbox} from "@angular/material/checkbox";
+import { MatSlideToggle } from "@angular/material/slide-toggle";
 
 @Component({
   selector: "my-account",
@@ -30,7 +31,7 @@ import {MatCheckbox} from "@angular/material/checkbox";
     MatIconModule,
     MatCard,
     DatePipe,
-    MatCheckbox,
+    MatSlideToggle
   ],
   templateUrl: "./my-account.component.html",
   styleUrl: "./my-account.component.scss",
