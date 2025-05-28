@@ -150,17 +150,17 @@
 
         <ng-container matColumnDef="price">
           <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Price</th>
-          <td mat-cell *matCellDef="let row">{{ row.PRICE }}</td>
+          <td mat-cell *matCellDef="let row">{{ row.PRICE | number:"1.2-2" }}</td>
         </ng-container>
 
         <ng-container matColumnDef="size">
           <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Stake</th>
-          <td mat-cell *matCellDef="let row">{{ row.SIZE }}</td>
+          <td mat-cell *matCellDef="let row">{{ row.SIZE | number:"1.2-2" }}</td>
         </ng-container>
 
         <ng-container matColumnDef="pl">
           <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Profit/Loss</th>
-          <td mat-cell *matCellDef="let row">{{ row.PL }}</td>
+          <td mat-cell *matCellDef="let row">{{ row.PL | number:"1.2-2"}}</td>
         </ng-container>
 
         <ng-container matColumnDef="result">
