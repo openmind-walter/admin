@@ -97,5 +97,25 @@
   "Menu Level": "Niveau menu",
   "Menu 1": "Menu 1",
   "Menu 2": "Menu 2",
-  "Disabled": "Désactivé"
+  "Disabled": "Désactivé",
+  "validation": {
+    "required": "El campo es obligatorio.",
+    "minLength": "Presentado debe ser al menos {{requiredLength}} caracteres de largo.",
+    "maxLength": "Presentado debe ser como máximo {{requiredLength}} caracteres de largo.",
+    "email": "Debes ingresar un correo electrónico válido.",
+    "min": "El valor debe ser al menos {{min}}.",
+    "max": "El valor debe ser como máximo {{max}}.",
+    "emailTaken": "Correo electrónico tomado. ",
+    "pattern": "El valor no está en el formato correcto.",
+    "invalidDate": "La fecha no es válida",
+    "underAge": "Debe ser mayor de 18 años.",
+    "invalidOdd": "Impar no válido",
+    "differentOdd": "Insertar diferentes impares",
+    "betAllow": "No se permite realizar apuestas",
+    "missingUpperCase": "Debe incluir al menos {{amount}} Carta de mayúsculas",
+    "missingLowerCase": "Debe incluir al menos {{amount}} letra minúscula",
+    "missingNumbers": "Debe incluir al menos {{amount}} números",
+    "missingSpecialCharacter": "Debe incluir al menos {{amount}} personaje especial",
+    "passwordMismatch": "Las contraseñas no coinciden"
+  }
 }
