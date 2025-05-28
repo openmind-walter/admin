@@ -30,6 +30,7 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
   requestFG = 'feature-flag';
   userEP = 'users';
   data: WhiteLabel[] = [];
+  disabledWl: WhiteLabel[] = [];
   users: User[] = [];
   user: any;
   displayedColumns: string[] = ['domain_name', 'name', 'bf_account', 'balance', 'exposure', 'available_balance', 'is_active', 'is_disabled', 'is_2fa_enabled', 'sports', 'countries', 'bitslip', 'bm', 'accounts'];
@@ -46,6 +47,7 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
   fetchFlagList: FeatureFlag[] = [];
   showBM = false;
   isDialogOpen = false;
+  isActive = true;
   dialogRef: MatDialogRef<ConfirmationDialogComponent> | null;
 
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
@@ -102,6 +104,17 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
     return flag?.IS_ENABLED;
   }
 
+  switchTab(value: string) {
+    if (value == 'disabled') {
+      this.isActive = false;
+      this.data = this.disabledWl;
+      this.resultsLength = this.disabledWl.length;
+    } else {
+      this.isActive = true;
+      this.refreshData();
+    }
+  }
+
   fetchAccount() {
     this.maxLength = 100;
     let URL = this.user.ROLE == 'admin' ? `${this.requestEP}/user/count` : `${this.requestEP}/count` //Admin should only see the white label assigned to it.
@@ -144,7 +157,8 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
         })
       )
       .subscribe((data) => {
-        this.data = data;
+        this.data = data.filter(d => !d.IS_DISABLED);
+        this.disabledWl = data.filter(d => d.IS_DISABLED);
         this.isLoadingResults = false;
         this.isSearchResult = false;
       });

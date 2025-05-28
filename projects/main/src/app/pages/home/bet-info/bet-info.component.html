@@ -1,232 +1,185 @@
 <!--<div class="col-4 align-items-center"></div>-->
 
-<div>
-  <h3>Recent Bets</h3>
+<form>
+  <div class="d-flex gap-5 flex-wrap">
+    <!--  <h3>Recent Bets</h3>-->
 
-
-  <div class="search-container flex-wrap">
-    <div class="d-flex text-right align-items-center flex-wrap">
-      <div class="m-r-8">
-        <mat-form-field appearance="outline" color="primary" class="hide-hint small">
-          <input matInput placeholder="User Name" [formControl]="searchParam" />
-        </mat-form-field>
-      </div>
-      <div class="m-r-32">
-        <button mat-raised-button color="primary" (click)="searchByUserName()" class="">Search</button>
-      </div>
-      <div class="m-r-8">
-        <mat-form-field appearance="outline" color="primary" class="hide-hint small">
-          <input matInput placeholder="Bet ID" [formControl]="searchParam" />
-        </mat-form-field>
-      </div>
-      <div>
-        <button mat-raised-button color="primary" (click)="onFetch()" class="">Search</button>
-      </div>
-      <button mat-flat-button color="warn" class="m-l-8 " (click)="clear()">clear</button>
-      <div class="exposure-container text-center">
-        <label class="exposure-label">Exposure: @if(isLoadingResults) {<mat-spinner diameter="20"></mat-spinner>} @else
-          {{{ exposureValue }}}</label>
-      </div>
-
-    </div>
-
-    <div class="flex-container">
-      <mat-form-field appearance="outline" class="small-form-field small">
-<!--        <mat-label>Select date</mat-label>-->
-        <input matInput [matDatepicker]="picker" placeholder="MM/DD/YYYY" [formControl]="dateControl" />
-        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-        <mat-datepicker #picker></mat-datepicker>
-        <mat-error *ngIf="dateControl.hasError('matDatepickerParse')">Invalid date</mat-error>
+    <div>
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-select [formControl]="betStatus" (selectionChange)="fetchBetsByStatus()">
+          <mat-option value="current">Current Bets</mat-option>
+          <mat-option value="past">Past Bets</mat-option>
+        </mat-select>
       </mat-form-field>
-      <button mat-raised-button color="primary" (click)="onDateChange()" class="">Search</button>
     </div>
 
+    <div>
+      <mat-form-field appearance="outline" class="w-100">
+        <mat-select [formControl]="betType" (selectionChange)="fetchBetsByType()">
+          @if (betStatus.value == 'current') {
+            <mat-option value="MATCHED" selected>Matched Bets</mat-option>
+            <mat-option value="UNMATCHED">Unmatched Bets</mat-option>
+          } @else {
+            <mat-option value="SETTLED">Settled</mat-option>
+            <mat-option value="CANCELLED">Cancelled</mat-option>
+            <mat-option value="LAPSED">Lapsed</mat-option>
+            <mat-option value="VOIDED">Voided</mat-option>
+          }
+
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div>
+      <mat-form-field appearance="outline" color="primary" class="hide-hint small">
+        <input matInput placeholder="User Name" [formControl]="searchParam" required/>
+      </mat-form-field>
+    </div>
+    <div class="m-r-32">
+      <mat-form-field appearance="outline">
+        <!--            <mat-label>Enter a date range</mat-label>-->
+        <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
+          <input matStartDate formControlName="dateFrom" placeholder="Start date">
+          <input matEndDate formControlName="dateTo" placeholder="End date">
+        </mat-date-range-input>
+        <mat-hint>MM/DD/YYYY – MM/DD/YYYY</mat-hint>
+        <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-date-range-picker #picker></mat-date-range-picker>
+
+        @if (range.controls.dateFrom.hasError('matStartDateInvalid')) {
+          <mat-error>Invalid start date</mat-error>
+        }
+        @if (range.controls.dateTo.hasError('matEndDateInvalid')) {
+          <mat-error>Invalid end date</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div>
+      <button type="submit" mat-raised-button color="primary" (click)="onSubmit($event)" class="m-r-8">Search</button>
+      <button mat-flat-button color="warn" class="" (click)="clear($event)">clear</button>
+    </div>
 
   </div>
-  <div class="betkit-container m-t-30">
+
+</form>
+
+<mat-card-content>
+  <div class="betkit-container">
     @if(isLoadingResults || isRateLimitReached) {
-    <div class="betkit-loading-shade">
-      @if(isLoadingResults) {
-      <mat-spinner></mat-spinner>
-      }
-      @if(isRateLimitReached) {
-      <div class="betkit-rate-limit-reached">
-        Unable to load data.
+      <div class="betkit-loading-shade">
+        @if(isLoadingResults) {
+          <mat-spinner></mat-spinner>
+        } @else {
+
+        }
+        @if(isRateLimitReached) {
+          <div class="betkit-rate-limit-reached">
+            Unable to load Users.
+          </div>
+        }
       </div>
-      }
-    </div>
     }
+
     <div class="betkit-table-container responsive-table">
-      <table mat-table [dataSource]="recentBets" matSort matSortActive="id">
-        <ng-container matColumnDef="select">
-          <th mat-header-cell *matHeaderCellDef class="select-column"></th>
-          <td mat-cell *matCellDef="let row">
-            <mat-checkbox (change)="onBetSelectionChange(row.ID, $event.checked)" [checked]="isSelected(row.ID)">
-            </mat-checkbox>
-          </td>
-        </ng-container>
-        <ng-container matColumnDef="id">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Internal Bet ID
-          </th>
-          <td mat-cell *matCellDef="let row">{{ row.ID }}</td>
-        </ng-container>
-        <ng-container matColumnDef="bf_bet_id">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Bet ID</th>
-          <td mat-cell *matCellDef="let row">
-            <ng-container *ngIf="row.PROVIDER === 'BF'; else plainText">
-              <a matTooltip="BF Bet Check" (click)="openBetCheckBfModal(row)" class="bet-id link"> {{
-                row.BF_BET_ID }} </a>
-            </ng-container>
-            <ng-template #plainText>
-
-              <a matTooltip="SB Bet Check" (click)="openBetCheckSbModal(row)" class="bet-id link"> {{ row.BF_BET_ID }}
-              </a>
-
-            </ng-template>
-          </td>
-        </ng-container>
-
-        <ng-container matColumnDef="market_id">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Market ID</th>
-          <td mat-cell *matCellDef="let row">{{ row.MARKET_ID }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="selection_id">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Selection ID</th>
-          <td mat-cell *matCellDef="let row">{{ row.SELECTION_ID }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="selection_name">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Selection Name
-          </th>
-          <td mat-cell *matCellDef="let row">{{ row.SELECTION_NAME}}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="betting_type">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Betting Type</th>
-          <td mat-cell *matCellDef="let row">{{ row.BETTING_TYPE }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="side">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Side</th>
-          <td mat-cell *matCellDef="let row">{{ row.SIDE }}</td>
-        </ng-container>
+      <table mat-table [dataSource]="data" matSort matSortActive="name" matSortDisableClear
+             matSortDirection="desc">
 
         <ng-container matColumnDef="name">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">User Name</th>
-          <td mat-cell *matCellDef="let row">{{ row.USERNAME || row.NAME || '' }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="bf_size">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Bf Size</th>
-          <td mat-cell *matCellDef="let row">{{ row.BF_SIZE }}</td>
-        </ng-container>
-        <ng-container matColumnDef="odds">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Odds</th>
-          <td mat-cell *matCellDef="let row">{{ row.PRICE }}</td>
-        </ng-container>
-        <ng-container matColumnDef="odds_matched">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Odds Matched</th>
-          <td mat-cell *matCellDef="let row">{{ row.PRICE_MATCHED }}</td>
-        </ng-container>
-        <ng-container matColumnDef="potential_profit">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Potential Profit
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+            Username
           </th>
-          <td mat-cell *matCellDef="let row">{{ row.POTENTIAL_PROFIT }}</td>
-        </ng-container>
-        <ng-container matColumnDef="potential_loss">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Potential Loss
-          </th>
-          <td mat-cell *matCellDef="let row">{{ row.POTENTIAL_LOSS }}</td>
-        </ng-container>
-        <ng-container matColumnDef="size">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Size</th>
-          <td mat-cell *matCellDef="let row">{{ row.SIZE }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="size_cancelled">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Size Cancelled
-          </th>
-          <td mat-cell *matCellDef="let row">{{ row.SIZE_CANCELLED }}</td>
-        </ng-container>
-        <ng-container matColumnDef="size_matched">
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Size Matched</th>
-          <td mat-cell *matCellDef="let row">{{ row.SIZE_MATCHED }}</td>
-        </ng-container>
-        <ng-container matColumnDef="status">
-          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-            Status
-          </th>
-          <td mat-cell *matCellDef="let row">
-            <span>
-              {{ row.STATUS }}
-            </span>
+          <td mat-cell *matCellDef="let row" >
+            {{ row.NAME }}
           </td>
         </ng-container>
-        <ng-container matColumnDef="result">
-          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-            Result
+
+        <ng-container matColumnDef="parent">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+            Parent Name
           </th>
-          <td mat-cell *matCellDef="let row">
-            <span>
-              {{ row.RESULT }}
-            </span>
+          <td mat-cell *matCellDef="let row" >
+            <span> {{ row.PARENT }}</span>
           </td>
         </ng-container>
+
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Internal Bet ID</th>
+          <td mat-cell *matCellDef="let row">
+            {{ row.ID }}
+          </td>
+        </ng-container>
+
 
         <ng-container matColumnDef="settled_on">
           <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-            Settled On
+            {{ betStatus.value == "current" ? 'Matched ON' : 'Settled ON' }}
           </th>
           <td mat-cell *matCellDef="let row">
             <span>
-              {{ row.STATUS != "PENDING" && row?.SETTLED_ON ? (row.SETTLED_ON | date:'dd:MM:yyyy HH:mm') : '' }}
+              {{ row?.SETTLED_ON ? (row.SETTLED_ON | date:'dd:MM:yyyy HH:mm') : '' }}
             </span>
           </td>
         </ng-container>
 
-        @if (showProvider) {
-        <ng-container matColumnDef="provider">
-          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-            Provider
-          </th>
-          <td mat-cell *matCellDef="let row">
-            <span>
-              {{ row.PROVIDER }}
-            </span>
-          </td>
+        <ng-container matColumnDef="event_name">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Event Name</th>
+          <td mat-cell *matCellDef="let row">{{ row.EVENT_NAME }}</td>
         </ng-container>
-        }
 
-
-        <ng-container matColumnDef="action">
-          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-
-          </th>
-          <td mat-cell *matCellDef="let row">
-            @if(row.STATUS == 'SETTLED' && resettleBets) {
-            <button mat-flat-button color="primary" (click)="resettle(row)" class="">Resettle</button>
-            }
-
-          </td>
+        <ng-container matColumnDef="market_name">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Market Name</th>
+          <td mat-cell *matCellDef="let row">{{ row.MARKET_NAME }}</td>
         </ng-container>
-        <tr mat-header-row *matHeaderRowDef="recentBetsColumns"></tr>
-        <!-- (click)="onRowClick(row, rowIndex,paginator.pageIndex)" -->
-        <tr mat-row *matRowDef="let row; let rowIndex = index; columns: recentBetsColumns;"
-          [ngClass]="[getRowClass(row), rowIndex === selectedRowIndex ? 'active-row' : '']">
-        </tr>
+
+        <ng-container matColumnDef="runner_name">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Runner Name
+          </th>
+          <td mat-cell *matCellDef="let row">{{ row.RUNNER_NAME}}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="betting_type">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Type</th>
+          <td mat-cell *matCellDef="let row">{{ row.BETTING_TYPE }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="odds">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Odds</th>
+          <td mat-cell *matCellDef="let row">{{ row.ODDS | number:"1.2-2" }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="price">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Price</th>
+          <td mat-cell *matCellDef="let row">{{ row.PRICE }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="size">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Stake</th>
+          <td mat-cell *matCellDef="let row">{{ row.SIZE }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="pl">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Profit/Loss</th>
+          <td mat-cell *matCellDef="let row">{{ row.PL }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="result">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Status</th>
+          <td mat-cell *matCellDef="let row">{{ row.RESULT }}</td>
+        </ng-container>
+
+
+        <tr mat-header-row *matHeaderRowDef="recentBetsColumns; sticky: true"></tr>
+        <tr mat-row *matRowDef="let row; columns: recentBetsColumns" class="{{getRowColor(row)}}"></tr>
+
+
       </table>
     </div>
 
-    <div [hidden]="isSearchResult">
-      <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage"
-        [pageSizeOptions]="pageSizeOptions"></mat-paginator>
+    <div>
+      <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage" [pageSizeOptions]="pageSizeOptions" showFirstLastButtons></mat-paginator>
     </div>
   </div>
-  <style>
-    td[mat-cell]:hover .bet-id {
-      cursor: pointer;
-      color: darkblue;
-      text-decoration: underline;
-    }
-  </style>
+</mat-card-content>
+
+
