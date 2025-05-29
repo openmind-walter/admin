@@ -63,14 +63,14 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
   protected readonly pageSizeOptions = pageSizeOptions;
   isLoadingResults = true;
   isRateLimitReached = false;
-  selectedSport = new FormControl('');
-  selectedInterval = new FormControl('');
-  sports:Sport[];
+  selectedSport = new FormControl('test');
+  selectedInterval = new FormControl('24');
+  sports:Sport[] = [];
   filteredResult = false;
 
   readonly range = new FormGroup({
-    start: new FormControl<Date | null>(null),
-    end: new FormControl<Date | null>(null),
+    dateFrom: new FormControl<Date | null>(null),
+    dateTo: new FormControl<Date | null>(null),
   });
   interval = new FormControl('');
 
@@ -86,18 +86,26 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
 
   ngOnInit(): void {
     this.uData = this.apiService.getUserData();
-    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/settled_market_details/sports`);
-    resp.subscribe((data) => {
-      if (data.status == 'ok') {
-         this.sports = data.result
-         if (data.result && data.result.length > 0 && data.result[0].hasOwnProperty('SPORT')) {
-          this.selectedSport.setValue(data.result[0]['SPORT']);
-        } else {
-          console.error("Error: SPORT property not found or result is empty.");
-        }
-         this.refreshData();
-      }
-    });
+    this.setDateInterval();
+  }
+
+  async setDateInterval() {
+    const currentDate = new Date();
+    let dateCopy = new Date(currentDate);
+    const intervalHours = Number(this.selectedInterval.value);
+
+    if (intervalHours == 24) {
+      dateCopy.setHours(0);
+    } else {
+      dateCopy.setHours(dateCopy.getHours() - intervalHours);
+    }
+    this.range.setValue({dateFrom: dateCopy, dateTo: currentDate});
+  }
+
+  setDateHours() {
+    this.range.controls.dateFrom.value?.setHours(0, 0, 0, 0);
+    this.range.controls.dateTo.value?.setHours(23, 59, 59, 999);
+
   }
 
   ngAfterViewInit(): void {
@@ -107,12 +115,17 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
     this.paginator.page.subscribe(() => {
       this.itemsPerPage = this.paginator.pageSize;
     });
+    this.fetchSports();
   }
 
   fetchCount() {
     this.maxLength = 100;
+    let body = {
+      DATE_FROM: this.range.value.dateFrom,
+      DATE_TO: this.range.value.dateTo,
+    }
     this.apiService
-      .send2ServerRelative(`${this.requestEP}/settled_market_details/count/${this.selectedSport.value}`)
+      .send2ServerRelative(`${this.requestEP}/settled_market_details/count/${this.selectedSport.value}`, true, body)
       .subscribe((data) => {
         if (data.status == 'ok') {
           this.maxLength = data.result[0]['COUNT'];
@@ -123,18 +136,27 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
 
 
   async fetchSports() {
-    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/settled_market_details/sports`);
-    resp.subscribe((data) => {
+    let body = {
+      DATE_FROM: this.range.value.dateFrom,
+      DATE_TO: this.range.value.dateTo,
+    }
+    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/settled_market_details/sports`, true, body);
+    resp.subscribe(async (data) => {
       if (data.status == 'ok') {
-         this.sports = data.result
-         this.selectedSport.setValue(data.result[0]['SPORT'])
+        this.sports = data.result
+        if (data.result && data.result.length > 0 && data.result[0].hasOwnProperty('SPORT')) {
+          this.selectedSport.setValue(data.result[0]['SPORT']);
+        } else {
+          console.error("Error: SPORT property not found or result is empty.");
+        }
+        await this.refreshData();
       }
     });
   }
 
-  switchSport() {
+  async switchSport() {
     this.paginator.pageIndex = 0;
-    this.refreshData();
+    await this.refreshData();
   }
 
   async refreshData() {
@@ -180,14 +202,18 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
     page: number,
   ): Observable<ApiResponse> {
     let ep = `${url}settled_market_details/${this.selectedSport.value}/${page}/${this.itemsPerPage}`;
-    return this.apiService.send2ServerRelative(ep);
+    let body = {
+      DATE_FROM: this.range.value.dateFrom,
+      DATE_TO: this.range.value.dateTo,
+    }
+    return this.apiService.send2ServerRelative(ep,true,body);
   }
 
   filterMarkets(data: MarketDetail[]) {
     const groupedData = data.reduce((mt:Market[], current) => {
       let found = mt.find(item => item.MARKET_ID === current.MARKET_ID);
       if (found) {
-          found.PNL = (Number(found.PNL) || 0) + (Number(current.PNL) || 0);
+          found.PNL = (Number(found.PNL) || 0) + (Number(current.PNL) + Number(current.COMMISSION) || 0);
       } else {
         mt.push({
               MARKET_ID: current.MARKET_ID,
@@ -196,7 +222,7 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
               MARKET_START_TIME: current.MARKET_START_TIME,
               SETTLED_ON: current.SETTLED_ON,
               SPORT: current.SPORT,
-              PNL: current.PNL
+              PNL: Number(current.PNL) + Number(current.COMMISSION),
           });
       }
 
@@ -210,7 +236,7 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
 
   getMarketDetails(market_id: string) {
     let md : MarketDetail[] = [];
-    md = this.data.filter(item => item.MARKET_ID === market_id);
+    md = this.data.filter(item => item.MARKET_ID === market_id && (item.REMARKS === 'settled' || item.REMARKS === 'commission'));
 
    md.forEach(item => {
      item.MASTER_RISK = item?.RISK_ROLE?.master? item.RISK_ROLE.master : 0.00
@@ -225,39 +251,30 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
      item.NET_PNL = netPnl;
    });
 
-
     this.marketDetails = md;
 }
 
+get totalPnl() {
+    return Number(this.sports?.map(item =>  Number(item.TOTAL_PNL) + Number(item.TOTAL_COMMISSION)).reduce((a, b) => a + b, 0))
+}
 
-  filterData(isInterval: boolean) {
-    let body = {};
-    if (isInterval) {
-      const currentDate = new Date();
-      let dateCopy = new Date(currentDate);
-      // Subtract the hours (convert hours to milliseconds)
-      dateCopy.setHours(dateCopy.getHours() - Number(this.selectedInterval.value));
-      body = {
-        DATE_FROM: dateCopy,
-        DATE_TO: currentDate
-      }
 
-    } else {
-      let formValues = this.range.value;
-       body = {
-        DATE_FROM: formValues.start,
-        DATE_TO: formValues.end
-      }
-    }
-    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/market_filter/${this.selectedSport.value}`, true, body);
-    resp.subscribe((data) => {
-      if (data.status == 'ok') {
-        this.data = data.result;
-        this.filterMarkets(data.result as MarketDetail[]);
-        this.filteredResult=true;
+  getTotal(value1: any, value2: any) {
+    return Number(parseFloat(value1).toFixed(2)) + Number(parseFloat(value2).toFixed(2));
 
-      }
-    });
+  }
+
+  filterData() {
+    this.selectedInterval.setValue('');
+    this.paginator.pageIndex = 0;
+    this.fetchSports();
+  }
+
+  filterDataByInterval() {
+    this.paginator.pageIndex = 0;
+    this.setDateInterval().then(async r =>
+      await this.fetchSports()
+    );
 
   }
 
@@ -315,10 +332,12 @@ export interface MarketDetail {
   SUPER_ADMIN_RISK: number,
   TOTAL_RISK: number,
   NET_PNL: number,
+  REMARKS: string
 
 }
 
 export interface Sport {
   SPORT: string,
-  TOTAL_PNL: number
+  TOTAL_PNL: number,
+  TOTAL_COMMISSION: number,
 }

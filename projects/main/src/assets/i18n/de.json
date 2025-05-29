@@ -97,5 +97,25 @@
   "Menu Level": "Menüebene",
   "Menu 1": "Menü 1",
   "Menu 2": "Menü 2",
-  "Disabled": "Behinderte"
+  "Disabled": "Behinderte",
+  "validation": {
+    "required": "Feld ist erforderlich.",
+    "minLength": "Abgelegt muss mindestens sein {{requiredLength}} Zeichen lang.",
+    "maxLength": "Abgelegt werden darf höchstens {{requiredLength}} Zeichen lang.",
+    "email": "Sie müssen eine gültige E-Mail-Adresse eingeben.",
+    "min": "Der Wert muss mindestens sein {{min}}.",
+    "max": "Wert muss höchstens sein {{max}}.",
+    "emailTaken": "E-Mail übernommen. ",
+    "pattern": "Der Wert hat nicht das richtige Format",
+    "invalidDate": "Datum ist ungültig",
+    "underAge": "Muss über 18 Jahre alt sein",
+    "invalidOdd": "Ungültige ungerade",
+    "differentOdd": "Andere ungerade einfügen",
+    "betAllow": "Das Platzieren von Wetten ist nicht gestattet",
+    "missingUpperCase": "Muss mindestens einschließen {{amount}} Großbuchstabe",
+    "missingLowerCase": "Muss mindestens einschließen {{amount}} Kleinbuchstaben",
+    "missingNumbers": "Muss mindestens einschließen {{amount}} Zahlen",
+    "missingSpecialCharacter": "Muss mindestens einschließen {{amount}} Sonderzeichen",
+    "passwordMismatch": "Passwörter stimmen nicht überein"
+  }
 }

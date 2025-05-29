@@ -37,6 +37,7 @@ import { DashboardComponent } from "./dashboard/dashboard.component";
 import { ServicesConfigComponent } from "./service-config/services-config.component";
 import { NavigationConfigComponent } from "./naviagation-config/navigation-config.component";
 import { BmFancyConfigComponent } from "./bm-fancy-config/bm-fancy-config.component";
+import { ZeroCommissionMarket } from "./zero-commission-market/zero-commission-market.component";
 
 
 
@@ -192,7 +193,11 @@ export const HomeRoutes: Routes = [
       {
         path: 'bm-fancy-config',
         component: BmFancyConfigComponent
-      }
+      },
+         {
+        path: 'zero-commission-market',
+        component: ZeroCommissionMarket
+      },
     ]
   }
 

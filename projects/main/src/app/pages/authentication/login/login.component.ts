@@ -1,20 +1,15 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CoreService } from '../../../../../../shared/src/lib/services/core.service';
 import {
-  FormGroup,
-  FormControl,
-  Validators,
   FormsModule,
   ReactiveFormsModule,
 } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { MaterialModule } from '../../../material.module';
 import { FeatherModule } from 'angular-feather';
-// import { LoginService } from 'src/app/login.service';
-import {
-  ApiResponse,
-  ApiService,
-} from '../../../../../../shared/src/lib/services/api.service';
+
+import {ApiResponse, ApiService, UserDataType} from '../../../../../../shared/src/lib/services/api.service';
+import { MultiFactorService } from '../../../../../../shared/src/lib/services/multi-factor.service';
 
 @Component({
   selector: 'app-login',
@@ -27,14 +22,16 @@ import {
     FeatherModule,
   ],
   templateUrl: './login.component.html',
-  providers: [ApiService],
+  providers: [ApiService, MultiFactorService],
 })
-export class AppLoginComponent implements OnInit{
+export class AppLoginComponent implements OnInit {
   options = this.settings.getOptions();
   msg = '';
   hidePassword = true;
 
   oApiService = inject(ApiService);
+  mfaService = inject(MultiFactorService);
+
   constructor(
     private settings: CoreService,
     private routes: Router,
@@ -59,10 +56,29 @@ export class AppLoginComponent implements OnInit{
 
 
   async check(uname: string, p: string) {
-    const isAuthenticated = await this.oApiService.performLogin(uname, p);
-    if (isAuthenticated){
-      this.routes.navigate(['home/users']);
+    const authenticatedUser = await this.oApiService.performLogin(uname, p);
+    if (authenticatedUser) {
+      await this.handleRedirection(authenticatedUser)
     }
     else this.msg = 'Invalid Username or Password';
   }
+
+
+
+  async handleRedirection(authenticatedUser:UserDataType) {
+          const isUser2FAVerified = authenticatedUser.is_2fa_verified === "true";
+          const isUser2FAEnabled =  authenticatedUser.is_2fa_enabled === "true";
+          if (isUser2FAEnabled) {
+            if (isUser2FAVerified) {
+            await  this.mfaService.showMfaModal(authenticatedUser);
+            } else {
+            await  this.mfaService.showMfaSetupModal(authenticatedUser);
+            }
+          } else {
+            this.oApiService.saveUserToken(authenticatedUser);
+            this.routes.navigate(['home/users']);
+            }
+  }
+
+
 }

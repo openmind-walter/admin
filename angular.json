@@ -45,6 +45,54 @@
             "scripts": []
           },
           "configurations": {
+            "prod": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true,
+              "fileReplacements": [
+                {
+                  "replace": "projects/shared/src/lib/environments/environment.ts",
+                  "with": "projects/shared/src/lib/environments/environment.prod.ts"
+                }
+              ],
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "12mb",
+                  "maximumError": "12mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "12mb",
+                  "maximumError": "12mb"
+                }
+              ]
+            },
+            "dev": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true,
+              "fileReplacements": [
+                {
+                  "replace": "projects/shared/src/lib/environments/environment.ts",
+                  "with": "projects/shared/src/lib/environments/environment.dev.ts"
+                }
+              ]
+            },
+            "uat": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true,
+              "fileReplacements": [
+                {
+                  "replace": "projects/shared/src/lib/environments/environment.ts",
+                  "with": "projects/shared/src/lib/environments/environment.uat.ts"
+                }
+              ]
+            },
             "scratch": {
               "budgets": [
                 {
@@ -78,31 +126,7 @@
                 }
               ]
             },
-            "dev": {
-              "optimization": false,
-              "extractLicenses": false,
-              "sourceMap": true,
-              "namedChunks": true,
-              "fileReplacements": [
-                {
-                  "replace": "projects/shared/src/lib/environments/environment.ts",
-                  "with": "projects/shared/src/lib/environments/environment.dev.ts"
-                }
-              ]
-            },
-            "uat": {
-              "optimization": false,
-              "extractLicenses": false,
-              "sourceMap": true,
-              "namedChunks": true,
-              "fileReplacements": [
-                {
-                  "replace": "projects/shared/src/lib/environments/environment.ts",
-                  "with": "projects/shared/src/lib/environments/environment.uat.ts"
-                }
-              ]
-            },
-            "prod": {
+            "wincash100-com-prod": {
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true,
@@ -111,6 +135,264 @@
                 {
                   "replace": "projects/shared/src/lib/environments/environment.ts",
                   "with": "projects/shared/src/lib/environments/environment.prod.ts"
+                }
+              ],
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "12mb",
+                  "maximumError": "12mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "12mb",
+                  "maximumError": "12mb"
+                }
+              ]
+            },
+            "wincash100-com-dev": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/shared/src/lib/environments/environment.ts",
+                  "with": "projects/shared/src/lib/environments/environment.dev.ts"
+                }
+              ],
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            },
+            "wincash100-com-uat": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/shared/src/lib/environments/environment.ts",
+                  "with": "projects/shared/src/lib/environments/environment.uat.ts"
+                }
+              ],
+              "optimization": true,
+              "extractLicenses": true,
+              "sourceMap": false
+            },
+            "wincash100-com-scratch": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/shared/src/lib/environments/environment.ts",
+                  "with": "projects/shared/src/lib/environments/environment.scratch.ts"
+                }
+              ],
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "12mb",
+                  "maximumError": "12mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "12mb",
+                  "maximumError": "12mb"
+                }
+              ]
+            },
+            "auexch-co-prod": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/shared/src/lib/environments/environment.ts",
+                  "with": "projects/shared/src/lib/environments/environment.prod.ts"
+                }
+              ],
+              "outputHashing": "all",
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "12mb",
+                  "maximumError": "12mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "12mb",
+                  "maximumError": "12mb"
+                }
+              ],
+              "sourceMap": false
+            },
+            "auexch-co-dev": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/shared/src/lib/environments/environment.ts",
+                  "with": "projects/shared/src/lib/environments/environment.dev.ts"
+                }
+              ],
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            },
+            "auexch-co-uat": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/shared/src/lib/environments/environment.ts",
+                  "with": "projects/shared/src/lib/environments/environment.uat.ts"
+                }
+              ],
+              "optimization": true,
+              "extractLicenses": true,
+              "sourceMap": false
+            },
+            "auexch-co-scratch": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/shared/src/lib/environments/environment.ts",
+                  "with": "projects/shared/src/lib/environments/environment.scratch.ts"
+                }
+              ],
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "12mb",
+                  "maximumError": "12mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "12mb",
+                  "maximumError": "12mb"
+                }
+              ]
+            },
+            "skrillbet-com-prod": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/shared/src/lib/environments/environment.ts",
+                  "with": "projects/shared/src/lib/environments/environment.prod.ts"
+                }
+              ],
+              "outputHashing": "all",
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "12mb",
+                  "maximumError": "12mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "12mb",
+                  "maximumError": "12mb"
+                }
+              ],
+              "sourceMap": false
+            },
+            "skrillbet-com-dev": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/shared/src/lib/environments/environment.ts",
+                  "with": "projects/shared/src/lib/environments/environment.dev.ts"
+                }
+              ],
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            },
+            "skrillbet-com-uat": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/shared/src/lib/environments/environment.ts",
+                  "with": "projects/shared/src/lib/environments/environment.uat.ts"
+                }
+              ],
+              "optimization": true,
+              "extractLicenses": true,
+              "sourceMap": false
+            },
+            "skrillbet-com-scratch": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/shared/src/lib/environments/environment.ts",
+                  "with": "projects/shared/src/lib/environments/environment.scratch.ts"
+                }
+              ],
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "12mb",
+                  "maximumError": "12mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "12mb",
+                  "maximumError": "12mb"
+                }
+              ]
+            },
+            "betspiper-com-prod": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/shared/src/lib/environments/environment.ts",
+                  "with": "projects/shared/src/lib/environments/environment.prod.ts"
+                }
+              ],
+              "outputHashing": "all",
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "12mb",
+                  "maximumError": "12mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "12mb",
+                  "maximumError": "12mb"
+                }
+              ],
+              "sourceMap": false
+            },
+            "betspiper-com-dev": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/shared/src/lib/environments/environment.ts",
+                  "with": "projects/shared/src/lib/environments/environment.dev.ts"
+                }
+              ],
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            },
+            "betspiper-com-uat": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/shared/src/lib/environments/environment.ts",
+                  "with": "projects/shared/src/lib/environments/environment.uat.ts"
+                }
+              ],
+              "optimization": true,
+              "extractLicenses": true,
+              "sourceMap": false
+            },
+            "betspiper-com-scratch": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/shared/src/lib/environments/environment.ts",
+                  "with": "projects/shared/src/lib/environments/environment.scratch.ts"
+                }
+              ],
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "12mb",
+                  "maximumError": "12mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "12mb",
+                  "maximumError": "12mb"
                 }
               ]
             }
@@ -128,6 +410,54 @@
             },
             "scratch": {
               "buildTarget": "main:build:scratch"
+            },
+            "wincash100-com": {
+              "buildTarget": "main:build:wincash100-com"
+            },
+            "wincash100-com-dev": {
+              "buildTarget": "main:build:wincash100-com-dev"
+            },
+            "wincash100-com-uat": {
+              "buildTarget": "main:build:betspiper-com-uat"
+            },
+            "wincash100-com-scratch": {
+              "buildTarget": "main:build:betspiper-com-scratch"
+            },
+            "auexch-co": {
+              "buildTarget": "main:build:auexch-co"
+            },
+            "auexch-co-dev": {
+              "buildTarget": "main:build:auexch-co-dev"
+            },
+            "auexch-co-uat": {
+              "buildTarget": "main:build:auexch-co-uat"
+            },
+            "auexch-co-scratch": {
+              "buildTarget": "main:build:auexch-co-scratch"
+            },
+            "skrillbet-com": {
+              "buildTarget": "main:build:skrillbet-com"
+            },
+            "skrillbet-com-dev": {
+              "buildTarget": "main:build:skrillbet-com-dev"
+            },
+            "skrillbet-com-uat": {
+              "buildTarget": "main:build:skrillbet-com-uat"
+            },
+            "skrillbet-com-scratch": {
+              "buildTarget": "main:build:skrillbet-com-scratch"
+            },
+            "betspiper-com": {
+              "buildTarget": "main:build:betspiper-com"
+            },
+            "betspiper-com-dev": {
+              "buildTarget": "main:build:betspiper-com-dev"
+            },
+            "betspiper-com-uat": {
+              "buildTarget": "main:build:betspiper-com-uat"
+            },
+            "betspiper-com-scratch": {
+              "buildTarget": "main:build:betspiper-com-scratch"
             }
           },
           "defaultConfiguration": "local"

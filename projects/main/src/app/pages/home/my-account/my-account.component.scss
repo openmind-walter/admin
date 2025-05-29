@@ -16,7 +16,7 @@
     gap: 2rem;
     .section {
       .title {
-        background-color: #ececec;
+         background-color: #ececec;
         padding: 0.7rem 1rem;
         margin: 0;
         width: auto;
@@ -60,4 +60,18 @@
   .detail-table {
     width: 100% !important;
   }
+}
+
+
+::ng-deep #mat-mdc-slide-toggle-1-button > .mdc-switch__track {
+   height: 1.4rem  !important;;
+  transform: scale(1.05)  !important;;
+  background-color: #5AC2BC !important;
+  border-radius: 1rem  !important;; 
+}
+
+
+
+::ng-deep  #mat-mdc-slide-toggle-1-button > div.mdc-switch__handle-track > div > div.mdc-switch__ripple{
+     height: 1.4rem  !important;;
 }

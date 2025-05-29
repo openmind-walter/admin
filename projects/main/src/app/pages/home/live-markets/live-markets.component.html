@@ -1,4 +1,17 @@
 <div class="">
+  <div class="row justify-content-between p-x-15">
+    <!-- <div class="align-items-center ">
+      <div class="d-flex flex-wrap">
+        @for (parent of parents; track $index) {
+        <a class="text-underline nav" [accessKey]="parent.ID">
+           <span>{{ parent.NAME }}</span>
+        </a>
+        <mat-icon *ngIf="!isLastIndex($index)">keyboard_double_arrow_right</mat-icon>
+        }
+      </div>
+    </div> -->
+
+
     <div class="">
       <div class="row justify-content-between p-x-15">
         <div class="align-items-center">
@@ -6,105 +19,117 @@
         </div>
       </div>
     </div>
-  <mat-card-content>
-    <div class="d-flex gap-8">
-        <mat-form-field appearance="outline">
-        <mat-select [formControl]="selectedSport" placeholder="select sport" (selectionChange)="filterData()">
-            @for (sport of sports; track $index) {
-                <mat-option [value]="sport.SPORT">{{sport.SPORT}}</mat-option>
-            }
 
-        </mat-select>
-        <mat-hint>Select Sport</mat-hint>
-        </mat-form-field>
-
-      <mat-form-field appearance="outline">
-        <mat-select [formControl]="selectedEvent" placeholder="select event" (selectionChange)="filterDataByEvent()">
-          @for (name of eventNames; track $index) {
-            <mat-option [value]="name.EVENT_NAME">{{name.EVENT_NAME}}</mat-option>
+    <div class="d-flex gap-12">
+      <mat-form-field class="select" placeholder="select sport" appearance="outline">
+        <mat-select [formControl]="selectedSport" placeholder="select sport" (opened)="this.fetchSports()">
+          @for (sport of sports; track $index) {
+          <mat-option [value]="sport.SPORT">{{ sport.SPORT }}</mat-option>
           }
-
         </mat-select>
-        <mat-hint>Select Event</mat-hint>
       </mat-form-field>
+
+      <div class="d-flex gap-8">
+        <mat-form-field appearance="outline" style="width: 20rem">
+          <mat-select [formControl]="selectedEvent" placeholder="select event" (opened)="this.fetchEventNames()">
+            @for (name of eventNames; track $index) { @if (name.VISIBLE) {
+            <mat-option [value]="name.EVENT_NAME">{{
+              name.EVENT_NAME
+              }}</mat-option>
+            } }
+          </mat-select>
+        </mat-form-field>
 
         <button mat-raised-button color="primary" (click)="refreshData()">
           <mat-icon>refresh</mat-icon>
         </button>
-    </div>
-
-    @if(isLoadingResults || isRateLimitReached) {
-      <div class="betkit-loading-shade">
-        @if(isLoadingResults) {
-          <mat-spinner></mat-spinner>
-        }
-        @if(isRateLimitReached) {
-          <div class="betkit-rate-limit-reached">
-            Unable to load data.
-          </div>
-        }
       </div>
+    </div>
+  </div>
+
+  @if (isLoadingResults || isRateLimitReached) {
+  <div class="betkit-loading-shade">
+    @if (isLoadingResults) {
+    <mat-spinner></mat-spinner>
+    } @if (isRateLimitReached) {
+    <div class="betkit-rate-limit-reached">Unable to load data.</div>
     }
-    <div class="table-responsive-sm">
-      <table mat-table [dataSource]="data" matSort multiTemplateDataRows matSortDirection="desc">
+  </div>
+  }
+  <div class="table-responsive-sm  table-wrapper">
+    <table mat-table [dataSource]="data" [trackBy]="trackBy" matSort multiTemplateDataRows matSortDirection="desc">
+      <ng-container matColumnDef="event_name">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let element">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              {{ element.SPORT }} / {{ element.COMPETITION_NAME }} /
+              <b>{{ element.EVENT_NAME }}</b> / {{ element.MARKET_TYPE }}
+              {{ element.SELECTION_ID > 0 ? " / " + element.SELECTION_NAME : "" }}
+              {{ element.PROVIDER == 'SB' && element.PROVIDER_ID == '0' && element.BETTING_TYPE == 'ODDS' ? " / 0% Commission" : "" }}
+            </div>
 
-        <ng-container matColumnDef="event_name" >
-          <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-14 p-x-24 p-l-0">
-            <!-- {{ column }} -->
-          </th>
-          <td mat-cell *matCellDef="let element" class="">
-            {{element.SPORT}}/{{element.COMPETITION_NAME}}/{{ element.EVENT_NAME }}/{{element.MARKET_TYPE}}{{element.SELECTION_ID > 0 ? '/' + element.SELECTION_NAME :''}}
-          </td>
-        </ng-container>
-
-
-        <ng-container matColumnDef="expand">
-          <th mat-header-cell *matHeaderCellDef aria-label="row actions">
-            &nbsp;
-          </th>
-          <td mat-cell *matCellDef="let element">
-            <button mat-icon-button aria-label="expand row" (click)="
-                expandedElement = expandedElement === element ? null : element;
-                getMarketDetails(element.MARKET_ID, element.SELECTION_ID);
-                $event.stopPropagation()
-              ">
-              @if(expandedElement !== element) {
-              <mat-icon>keyboard_arrow_down</mat-icon>
+            <div class="exanded-icon">
+              @if (compareValues(element, expandedElement$.getValue())) {
+              <mat-icon class="big-icon">keyboard_arrow_up</mat-icon>
+              } @else {
+              <mat-icon class="big-icon">keyboard_arrow_down</mat-icon>
               }
-              @if(expandedElement === element) {
-              <mat-icon>keyboard_arrow_up</mat-icon>
-              }
-
-            </button>
-          </td>
-        </ng-container>
-
-        <!-- Expanded Content Column - The detail row is made up of this one column that spans across all columns -->
-        <ng-container matColumnDef="expandedDetail">
-          <td mat-cell *matCellDef="let element" [attr.colspan]="columnsToDisplay.length">
-            <div [@detailExpand]="
-                element === expandedElement ? 'expanded' : 'collapsed'
-              ">
-
-                <m-detail [data]="marketDetails" [marketId]="marketId" [selectionId]="selectionId" />
 
             </div>
-          </td>
-        </ng-container>
 
-        <tr mat-header-row *matHeaderRowDef="columnsToDisplayWithExpand"></tr>
-        <tr mat-row *matRowDef="let element; columns: columnsToDisplayWithExpand" class="example-element-row"
-          [class.example-expanded-row]="expandedElement === element" (click)="
-            expandedElement = expandedElement === element ? null : element;
-            getMarketDetails(element.MARKET_ID, element.SELECTION_ID);
-            $event.stopPropagation();
-          "></tr>
-        <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="example-detail-row" [hidden]="row !== expandedElement"></tr>
-      </table>
-    </div>
 
-    <div [hidden]="filteredResult">
-        <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage" [pageSizeOptions]="pageSizeOptions"></mat-paginator>
-      </div>
-  </mat-card-content>
+
+          </div>
+        </td>
+      </ng-container>
+
+
+
+
+      <ng-container matColumnDef="expandedDetail">
+
+
+        <td mat-cell *matCellDef="let element" [attr.colspan]="columnsToDisplay.length">
+
+          @if (compareValues(element, expandedElement$.getValue())) {
+          <div class="m-details-container">
+
+
+            <div [@detailExpand]="
+                compareValues(element, expandedElement$.getValue())
+                  ? 'expanded'
+                  : 'collapsed'
+              " >
+              <m-detail [selectedElement]="element" />
+            </div>
+          </div>
+
+          }
+        </td>
+      </ng-container>
+
+
+
+      <tr mat-row *matRowDef="let element; columns: columnsToDisplayWithExpand"
+        [ngClass]="{'custom-row-border': !compareValues(element, expandedElement$.getValue())}"
+        class=" custom-row  bg-primary " [class.example-expanded-row]="expandedElement$ | async"
+        (click)="toggleElementExpansion($event, element)"></tr>
+      <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class=" custom-row-border expanded-row"
+        [hidden]="!compareValues(row, expandedElement$.getValue())"></tr>
+    </table>
+
+
+
+
+
   </div>
+
+  <div [hidden]="filteredResult">
+    <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage"
+      [pageSizeOptions]="pageSizeOptions"></mat-paginator>
+  </div>
+</div>
+
+
+<!-- class="row-style" -->

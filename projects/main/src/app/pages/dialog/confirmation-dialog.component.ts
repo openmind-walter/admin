@@ -10,29 +10,31 @@ import {MatFormField} from "@angular/material/form-field";
 import {MatIcon} from "@angular/material/icon";
 import {MatInput} from "@angular/material/input";
 import { MatFormFieldModule } from '@angular/material/form-field';
-import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
+import {AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidatorFn, Validators} from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
 import {MatButtonToggleModule} from '@angular/material/button-toggle';
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
+import {DecimalPipe} from "@angular/common";
 
 
 @Component({
     selector: 'exchange-rate',
     standalone: true,
-    imports: [
-        MatDialogModule,
-        MatButtonModule,
-        MatListModule,
-        MatFormField,
-        MatIcon,
-        MatInput,
-        ReactiveFormsModule,
-        MatInputModule,
-        MatButtonToggleModule,
-        MatButton,
-        MatProgressSpinner
-    ],
+  imports: [
+    MatDialogModule,
+    MatButtonModule,
+    MatListModule,
+    MatFormField,
+    MatIcon,
+    MatInput,
+    ReactiveFormsModule,
+    MatInputModule,
+    MatButtonToggleModule,
+    MatButton,
+    MatProgressSpinner,
+    DecimalPipe
+  ],
     templateUrl: './confirmation-dialog.component.html',
   })
 
@@ -55,8 +57,15 @@ import {MatProgressSpinner} from "@angular/material/progress-spinner";
       }
   }
 
+  customValidator(): ValidatorFn {
+    return (control: AbstractControl): { [key: string]: any } | null => {
+      const insufficient = this.data.title == 'Withdraw' ?  control.value > this.data.balance : false;
+      return insufficient ? { 'insufficientBalance': { value: control.value } } : null;
+    };
+  }
+
   transferFG = new FormGroup({
-    amount: new FormControl('', Validators.required),
+    amount: new FormControl('', [Validators.required, this.customValidator()]),
     description : new FormControl(this.data?.description ? this.data?.description : ''),
     password : new FormControl('', Validators.required)
   })
@@ -66,7 +75,7 @@ import {MatProgressSpinner} from "@angular/material/progress-spinner";
       if (this.transferFG.valid) {
         this.isLoadingResults = true;
         let data = this.transferFG.value;
-        this.data.onAction(data.amount, data.description, data.password)
+        this.data.onAction(data.amount, data.description, data.password, this.selectedValue)
       }
 
   }

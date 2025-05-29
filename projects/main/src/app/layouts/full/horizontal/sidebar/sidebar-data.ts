@@ -18,11 +18,11 @@ export const navItems: NavItem[] = [
     iconName: '',
     route: 'home/users',
   },
-  // {
-  //   displayName: 'Reports',
-  //   iconName: '',
-  //   route: 'home/report',
-  // },
+  {
+    displayName: 'Reports',
+    iconName: '',
+    route: 'home/report',
+  },
   {
     displayName: 'Account Statement',
     iconName: '',
@@ -97,6 +97,11 @@ export const navItems: NavItem[] = [
     route: 'home/reset-password',
   },
   {
+    displayName: 'Bet Ticker',
+    iconName: '',
+    route: 'home/bet-ticker',
+  },
+  {
     displayName: 'Feature Flags',
     iconName: '',
     route: 'configuration/feature-flags',
@@ -106,6 +111,7 @@ export const navItems: NavItem[] = [
     iconName: '',
     route: 'home/user-hierarchy',
   },
+
   {
     displayName: 'Audit Log',
     iconName: '',
@@ -127,6 +133,12 @@ export const navItems: NavItem[] = [
     iconName: '',
     route: 'home/bm-fancy-config',
   }
+    ,
+{
+  displayName: '0% Commission Market',
+  iconName: '',
+  route: 'home/zero-commission-market',
+}
 ];
 
 

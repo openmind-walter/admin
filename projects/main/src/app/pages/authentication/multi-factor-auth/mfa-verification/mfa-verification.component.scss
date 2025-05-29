@@ -1,0 +1,25 @@
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  align-items: center;
+}
+
+.btn-submit {
+  flex: 1;
+  font-weight: lighter;
+  border: 1px solid #111;
+  // background-color: #f6bc41 !important;
+  color: #111;
+  font-size: 16px;
+  height: 40px;
+  outline: none;
+  border-radius: 7px;
+  width: 100%;
+  padding: 10px;
+  cursor: pointer;
+}
+
+.login-styles {
+  padding: 20px;
+}

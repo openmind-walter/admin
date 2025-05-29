@@ -1,12 +1,12 @@
-import {HttpClient, HttpHeaders} from '@angular/common/http';
-import {Injectable} from '@angular/core';
-import {Observable, Subject} from 'rxjs';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Observable, Subject } from 'rxjs';
 // import { sEndPoint } from '.env.properties';
 //set up environment variable
 // export const sURL = 'https://scratch-api.aggregator.club/' + 'v1/api/';
 // export const sURL = 'http://localhost:8080/' + 'v1/api/';
-import {environment} from '../environments/environment';
-import {Router} from '@angular/router';
+import { environment } from '../environments/environment';
+import { Router } from '@angular/router';
 import {AuthService} from "./auth.service";
 
 export interface ApiResponse {
@@ -14,7 +14,7 @@ export interface ApiResponse {
   status: any;
 }
 
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class ApiService {
   $tokenRefreshed = new Subject<boolean>();
   $refreshToken = new Subject<boolean>();
@@ -66,7 +66,7 @@ export class ApiService {
     let permissions = oUserFields.PERMISSIONS;
     let parentId = oUserFields.PARENT_ID
 
-    return {ID: id, NAME: name, EMAIL: email, PARERNT_ID: parentId, ROLE: roles, PERMISSIONS: permissions}
+    return { ID: id, NAME: name, EMAIL: email, PARERNT_ID: parentId, ROLE: roles, PERMISSIONS: permissions }
   }
 
   performTokenRefresh() {
@@ -74,7 +74,7 @@ export class ApiService {
     const refreshToken = JSON.parse(localStorage.getItem("app") ?? "{}")?.refresh_token
 
     if (refreshToken) {
-      this.send2Server(url, true, null, {"refresh-token": refreshToken}).subscribe({
+      this.send2Server(url, true, null, { "refresh-token": refreshToken }).subscribe({
         next: (response: any) => {
           console.log(response);
           if (response) {
@@ -120,35 +120,65 @@ export class ApiService {
       'Content-Type': 'application/json',
       ...extraHeaders
     });
-    return {headers: oHeaders};
+    return { headers: oHeaders };
   }
 
-  async performLogin(uname: string, pwd: string): Promise<boolean> {
+  getDomainName(): string | null {
+    let hostname = window.location.hostname;
+    if (!hostname) {
+      return null;
+    }
+
+    const parts = hostname.split('.');
+    if (parts.length >= 2) {
+      return parts.slice(-2).join('.');
+    }
+
+    return hostname;
+  }
+
+  async performLogin(uname: string, pwd: string): Promise<UserDataType | null> {
     let code = localStorage.getItem('countryCode');
+    let domainName = this.getDomainName();
+    //let domainName = 'freedemokit.com';
+
     if (uname === 'admin' && pwd === 'admin123') {
       let oUserData = {
         access_token: 'DEV_TOKEN',
+         refresh_token:'',
         name: uname,
+        domain_id: '',
+        domain_name: domainName ||'',
+        is_2fa_enabled: "false",
+        is_2fa_verified:"false",
+        id:''
+
       };
-      this.saveUserToken(oUserData);
-      return true;
+
+      return oUserData;
     }
     try {
-      const data: any = await this.send2ServerRelative('auth/admin_login', true, {
+      const data: any = await this.send2ServerRelative('auth/admin_login_v2', true, {
         USERNAME: uname,
         PASSWORD: pwd,
-        COUNTRY_CODE: code
+        COUNTRY_CODE: code,
+        DOMAIN_NAME: domainName
       }).toPromise();
       let oUserData = {
         access_token: data.access_token,
         refresh_token: data.refresh_token,
         name: data.user_fields.NAME,
+        domain_id: data.user_fields.DOMAIN_ID,
+        domain_name: data.user_fields.DOMAIN_NAME,
+        is_2fa_enabled: data.user_fields.IS_2FA_ENABLED,
+        is_2fa_verified: data.user_fields.IS_2FA_VERIFIED,
+        id:data.user_fields.ID,
       };
-      this.saveUserToken(oUserData);
-      return true;
+      // this.saveUserToken(oUserData);
+      return   oUserData;
     } catch (error) {
       console.error(error);
-      return false;
+      return null;
     }
   }
 
@@ -174,4 +204,15 @@ export class ApiService {
       this.getHeaders(),
     );
   }
+}
+
+export  interface UserDataType {
+  id: string;
+  access_token: string;
+  refresh_token: string;
+  name: string;
+  domain_id: string;
+  domain_name: string;
+  is_2fa_enabled: string;
+  is_2fa_verified: string;
 }

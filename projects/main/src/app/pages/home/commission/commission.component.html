@@ -69,7 +69,9 @@
                           @if(editingRowIndex == row.SPORT_ID) {
                             <mat-form-field>
                               <input type="number" matInput placeholder="Rate" formControlName="rate">
-                              <mat-hint>Parent commission total:{{totalCommission}}</mat-hint>
+                              @if (commissionFG.get('rate')?.errors?.['maxValue']) {
+                                <mat-error>Max allowed value:{{ maxAllowedCommission }}</mat-error>
+                              }
                            </mat-form-field>
 
                           } @else{

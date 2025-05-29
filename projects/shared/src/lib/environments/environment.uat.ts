@@ -3,8 +3,9 @@ export const environment = {
   enableSetRCsubaccount: false,
   enableDashboard: false,
   firstIndexPnl: true,
-  sURL: 'https://uat-api.bookiekit.net/v1/api/',
-  bURL: 'https://uat-api.bookiekit.net',
-  mURL: 'https://uat-market.bookiekit.net',
-  riskCalculatorURL: 'https://uat-feed-rust.bookiekit.net/risk_calculator'
+  sURL: 'https://uat-api.sadmincontrol.com/v1/api/',
+  bURL: 'https://uat-api.sadmincontrol.com',
+  mURL: 'https://uat-market.sadmincontrol.com',
+  riskCalculatorURL: 'https://uat-feed-rust.sadmincontrol.com/risk_calculator',
+  betTickerURL:'https://uat-betticker'
 };

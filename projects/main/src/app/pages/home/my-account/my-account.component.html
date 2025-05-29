@@ -1,181 +1,179 @@
-
 <mat-card class="cardWithShadow">
   <div class="">
-<div class="account-wrapper">
-  <h1>{{ "My Account" | translate }}</h1>
-  <p>{{userName}}</p>
-  <div class="sections-wrapper">
-    <div class="section">
-      <h4 class="bg-active p-15">{{ "About You" | translate }}</h4>
-      @if (editFlag) {
-      <app-about-you-form
-        (onToggle)="toggleEdit($event)"
-        (onChange)="updateAccount($event)"
-        [initialValue]="myAccount"
-      />
-      } @else {
-      <table class="detail-table">
-        <tbody>
-          <tr>
-            <td>
-              <h4>{{ "First Name" | translate }}</h4>
-            </td>
-            <td>
-              <b>{{ myAccount?.FIRST_NAME }}</b>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <h4>{{ "Last Name" | translate }}</h4>
-            </td>
-            <td>
-              <b>{{ myAccount?.LAST_NAME }}</b>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <h4>{{ "Username" | translate }}</h4>
-            </td>
-            <td>
-              <b>{{ myAccount?.NAME }}</b>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <h4>{{ "Date of Birth" | translate }}</h4>
-            </td>
-            <td>
-              <b>{{ myAccount?.DATEOFBIRTH | date }}</b>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <h4>{{ "Created Date" }}</h4>
-            </td>
-            <td>
-              <b>{{ myAccount?.CREATED_ON | date: "MMM d, y, H:mm"  }}</b>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      }
-    </div>
-    <div class="section">
-      <h4 class="bg-active p-15">{{ "Contact Details" | translate }}</h4>
-      @if (editFlag) {
-      <app-contact-details-form
-        (onToggle)="toggleEdit($event)"
-        (onChange)="updateAccount($event)"
-        [initialValue]="myAccount"
-      />
-      } @else {
-      <table class="detail-table">
-        <tbody>
-          <tr>
-            <td>
-              <h4>{{ "Phone Number" | translate }}</h4>
-            </td>
-            <td>
-              <b>{{ myAccount?.PHONE }}</b>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <h4>{{ "E-mail" | translate }}</h4>
-            </td>
-            <td>
-              <b>{{ myAccount?.EMAIL }}</b>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      }
-    </div>
-    <div class="section">
-      <h4 class="bg-active p-15">{{ "Address" | translate }}</h4>
-      @if (editFlag) {
-      <app-address-form
-        (onToggle)="toggleEdit($event)"
-        (onChange)="updateAccount($event)"
-        [initialValue]="myAccount"
-        [countryList]="countries"
-      />
-      } @else {
-      <table class="detail-table">
-        <tbody>
-          <tr>
-            <td>
-              <h4>{{ "Country" | translate }}</h4>
-            </td>
-            <td>
-              <b>{{ getCountry(myAccount?.COUNTRY) }}</b>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <h4>{{ "Town" | translate }}/{{ "City" | translate }}</h4>
-            </td>
-            <td>
-              <b>{{ myAccount?.CITY }}</b>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <h4>{{ "State" | translate }}</h4>
-            </td>
-            <td>
-              <b>{{ myAccount?.STATE }}</b>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <h4>{{ "Postcode" | translate }}</h4>
-            </td>
-            <td>
-              <b>{{ myAccount?.POSTCODE }}</b>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <h4>{{ "Address Line 1" | translate }}</h4>
-            </td>
-            <td>
-              <b>{{ myAccount?.ADDRESSLINE1 }}</b>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              <h4>{{ "Address Line 2" | translate }}</h4>
-            </td>
-            <td>
-              <b>{{ myAccount?.ADDRESSLINE2 }}</b>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      }
-    </div>
-    <div class="actions">
-      <button
-        class="edit-btn"
-        [color]="editFlag ? 'warn' : 'primary'"
-        mat-raised-button
-        (click)="toggleEdit(!editFlag)"
-        [disabled]="loader.state.value['account']"
-      >
-        @if (editFlag) {
-        <span>Cancel</span>
-        } @else {
-        <span>Edit</span>
-        }
-      </button>
-      @if (editFlag) {
-      <button [disabled]="loader.state.value['account']" color="primary" mat-raised-button (click)="handleSubmit()">
-        Save
-      </button>
-      }
+    <div class="account-wrapper">
+      <h1>{{ "My Account" | translate }}</h1>
+      <p>{{userName}}</p>
+      <div class="sections-wrapper">
+        <div class="section">
+          <h4 class="bg-active p-15">{{ "About You" | translate }}</h4>
+          @if (editFlag) {
+          <app-about-you-form (onToggle)="toggleEdit($event)" (onChange)="updateAccount($event)"
+            [initialValue]="myAccount" />
+          } @else {
+          <table class="detail-table">
+            <tbody>
+              <tr>
+                <td>
+                  <h4>{{ "First Name" | translate }}</h4>
+                </td>
+                <td>
+                  <b>{{ myAccount?.FIRST_NAME }}</b>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <h4>{{ "Last Name" | translate }}</h4>
+                </td>
+                <td>
+                  <b>{{ myAccount?.LAST_NAME }}</b>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <h4>{{ "Username" | translate }}</h4>
+                </td>
+                <td>
+                  <b>{{ myAccount?.NAME }}</b>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <h4>{{ "Date of Birth" | translate }}</h4>
+                </td>
+                <td>
+                  <b>{{ myAccount?.DATEOFBIRTH | date }}</b>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <h4>{{ "Created Date" }}</h4>
+                </td>
+                <td>
+                  <b>{{ myAccount?.CREATED_ON | date: "MMM d, y, H:mm" }}</b>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <h4>{{ "2FA Enabled" }}</h4>
+                </td>
+                <td>
+                  
+                  <mat-slide-toggle color="primary" class="custom-slide-toggle" [checked]="myAccount?.IS_2FA_ENABLED"
+                                      (change)="onEnable2FA($event)" labelPosition="before">
+                  </mat-slide-toggle>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          }
+
+          
+        </div>
+        <div class="section">
+          <h4 class="bg-active p-15">{{ "Contact Details" | translate }}</h4>
+          @if (editFlag) {
+          <app-contact-details-form (onToggle)="toggleEdit($event)" (onChange)="updateAccount($event)"
+            [initialValue]="myAccount" />
+          } @else {
+          <table class="detail-table">
+            <tbody>
+              <tr>
+                <td>
+                  <h4>{{ "Phone Number" | translate }}</h4>
+                </td>
+                <td>
+                  <b>{{ myAccount?.PHONE }}</b>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <h4>{{ "E-mail" | translate }}</h4>
+                </td>
+                <td>
+                  <b>{{ myAccount?.EMAIL }}</b>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          }
+        </div>
+        <div class="section">
+          <h4 class="bg-active p-15">{{ "Address" | translate }}</h4>
+          @if (editFlag) {
+          <app-address-form (onToggle)="toggleEdit($event)" (onChange)="updateAccount($event)"
+            [initialValue]="myAccount" [countryList]="countries" />
+          } @else {
+          <table class="detail-table">
+            <tbody>
+              <tr>
+                <td>
+                  <h4>{{ "Country" | translate }}</h4>
+                </td>
+                <td>
+                  <b>{{ getCountry(myAccount?.COUNTRY) }}</b>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <h4>{{ "Town" | translate }}/{{ "City" | translate }}</h4>
+                </td>
+                <td>
+                  <b>{{ myAccount?.CITY }}</b>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <h4>{{ "State" | translate }}</h4>
+                </td>
+                <td>
+                  <b>{{ myAccount?.STATE }}</b>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <h4>{{ "Postcode" | translate }}</h4>
+                </td>
+                <td>
+                  <b>{{ myAccount?.POSTCODE }}</b>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <h4>{{ "Address Line 1" | translate }}</h4>
+                </td>
+                <td>
+                  <b>{{ myAccount?.ADDRESSLINE1 }}</b>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <h4>{{ "Address Line 2" | translate }}</h4>
+                </td>
+                <td>
+                  <b>{{ myAccount?.ADDRESSLINE2 }}</b>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          }
+        </div>
+        <div class="actions">
+          <button class="edit-btn" [color]="editFlag ? 'warn' : 'primary'" mat-raised-button
+            (click)="toggleEdit(!editFlag)" [disabled]="loader.state.value['account']">
+            @if (editFlag) {
+            <span>Cancel</span>
+            } @else {
+            <span>Edit</span>
+            }
+          </button>
+          @if (editFlag) {
+          <button [disabled]="loader.state.value['account']" color="primary" mat-raised-button (click)="handleSubmit()">
+            Save
+          </button>
+          }
+        </div>
+      </div>
     </div>
   </div>
-</div>
-  </div>
+
 </mat-card>

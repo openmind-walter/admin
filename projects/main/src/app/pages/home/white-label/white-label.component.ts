@@ -15,6 +15,9 @@ import { User } from '../users/users.component';
 import { ApiService, ApiResponse } from '../../../../../../shared/src/lib/services/api.service';
 import { pageSizeOptions } from "../../../../../../shared/src/lib/utils/common";
 import { FeatureFlag } from '../../../../../../shared/src/lib/types/feature-flag.type';
+import {ConfirmationDialogComponent} from "../../dialog/confirmation-dialog.component";
+import {BetfairAccount} from "../../configuration/betfair-accounts/betfair-accounts.component";
+import {MatDialog, MatDialogRef} from "@angular/material/dialog";
 
 @Component({
   selector: 'white-label',
@@ -27,9 +30,10 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
   requestFG = 'feature-flag';
   userEP = 'users';
   data: WhiteLabel[] = [];
+  disabledWl: WhiteLabel[] = [];
   users: User[] = [];
   user: any;
-  displayedColumns: string[] = ['domain_name', 'name', 'bf_account', 'balance', 'exposure', 'available_balance', 'is_active', 'sports', 'countries', 'bitslip', 'bm', 'accounts'];
+  displayedColumns: string[] = ['domain_name', 'name', 'bf_account', 'balance', 'exposure', 'available_balance', 'is_active', 'is_disabled', 'is_2fa_enabled', 'sports', 'countries', 'bitslip', 'bm', 'accounts'];
 
   isSearchResult = false;
   searchParam = new FormControl('');
@@ -42,12 +46,15 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
   isRateLimitReached = false;
   fetchFlagList: FeatureFlag[] = [];
   showBM = false;
+  isDialogOpen = false;
+  isActive = true;
+  dialogRef: MatDialogRef<ConfirmationDialogComponent> | null;
 
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
 
   // tslint:disable-next-line - Disables all
-  constructor(private apiService: ApiService, private router: Router, private fb: FormBuilder) {
+  constructor(private apiService: ApiService, private dialog: MatDialog) {
 
     this.searchParam.valueChanges.subscribe(value => {
       if (value?.length == 0) {
@@ -97,6 +104,17 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
     return flag?.IS_ENABLED;
   }
 
+  switchTab(value: string) {
+    if (value == 'disabled') {
+      this.isActive = false;
+      this.data = this.disabledWl;
+      this.resultsLength = this.disabledWl.length;
+    } else {
+      this.isActive = true;
+      this.refreshData();
+    }
+  }
+
   fetchAccount() {
     this.maxLength = 100;
     let URL = this.user.ROLE == 'admin' ? `${this.requestEP}/user/count` : `${this.requestEP}/count` //Admin should only see the white label assigned to it.
@@ -139,7 +157,8 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
         })
       )
       .subscribe((data) => {
-        this.data = data;
+        this.data = data.filter(d => !d.IS_DISABLED);
+        this.disabledWl = data.filter(d => d.IS_DISABLED);
         this.isLoadingResults = false;
         this.isSearchResult = false;
       });
@@ -214,7 +233,76 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
 
   }
 
-  geBalance(row: WhiteLabel) {
+  onDisableWl(name: string, event: any) {
+    let body = {
+      IS_DISABLED: event.checked,
+      DOMAIN_NAME: name,
+    };
+
+    if (event.checked) {
+        let resp = this.apiService.send2ServerRelative(
+          this.requestEP + '/disable',
+          true,
+          body
+        );
+        resp.subscribe((data) => {
+          if (data.status == 'ok')
+            this.refreshData();
+        });
+      } else {
+        console.log('You can not enable wl')
+        this.refreshData();
+      }
+    }
+
+  onEnable2FA(name: string, event: any) {
+    let body = {
+      ENABLE_2FA: event.checked,
+      DOMAIN_NAME: name,
+    };
+    let resp = this.apiService.send2ServerRelative(
+      this.requestEP + '/enable_2fa',
+      true,
+      body
+    );
+    resp.subscribe((data) => {
+      if (data.status == 'ok')
+        this.refreshData();
+    });
+  }
+
+
+  openDialog(
+    name: string,
+    event: any,
+    enterAnimationDuration: string,
+    exitAnimationDuration: string
+  ): void {
+    this.isDialogOpen = true;
+    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      autoFocus: true,
+      width: '450px',
+      enterAnimationDuration,
+      exitAnimationDuration,
+      data: {
+        confirmation: true,
+        title: 'Disable White Label',
+        description: 'You can not revert this action. Are you sure you want to proceed?',
+        isDialogOpen: this.isDialogOpen,
+        onAction: () => this.onDisableWl(name, event),
+        onCancel: () => this.refreshData(),
+      },
+      disableClose: true,
+    });
+    this.dialogRef = dialogRef;
+
+
+    dialogRef.afterClosed().subscribe((result) => {
+      this.isDialogOpen = false;
+      this.dialogRef = null;
+    });
+  }
+    geBalance(row: WhiteLabel) {
     let exposure = Number(row.EXPOSURE)
     return Number(row.AVAILABLE_TO_BET_BALANCE) + Math.abs(exposure);
   }
@@ -228,10 +316,12 @@ export interface WhiteLabel {
   USER_ID: string,
   CREATED_ON: string,
   IS_ACTIVE: boolean,
+  IS_DISABLED: boolean,
   AVAILABLE_TO_BET_BALANCE: number,
   EXPOSURE: number,
   CURRENCY_CODE: string,
   COUNTRY_CODE: string,
   BF_ACCOUNT_NAME: string,
+  IS_2FA_ENABLED: boolean,
 
 }

@@ -9,8 +9,9 @@ import { MaterialModule } from '../../../material.module';
 import { CommonModule } from '@angular/common';
 import { parseISO, format } from 'date-fns';
 import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
-import {  Subscription } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
+import { MatSliderModule } from "@angular/material/slider";
 
 
 @Component({
@@ -20,151 +21,168 @@ import { filter } from 'rxjs/operators';
   imports: [
     MatTreeModule,
     MatIcon,
-    MatCard,
-    MatCardHeader,
+    MatSliderModule,
     MatCardContent,
     MatCardTitle,
     MaterialModule,
     CommonModule
   ],
   styles: [`
-
     .text-muted {
-    
       color: rgba(0, 0, 0, 0.6);
       font-size: 14px;
     }
 
     .navigation-container {
-  display: flex;
-  gap: 16px;
-
-  .menu-column {
-    width: 50%;
-  }
-
-  .hidden-items-column {
-    width: 50%;
-    border-left: 1px solid #ddd;
-    padding-left: .9rem;
-
-    .hidden-items-title {
- color: #333;
- text-align: center;
+      display: flex;
+      gap: 16px;
     }
-
+    .menu-column {
+      width: 50%;
+    }
+    .hidden-items-column {
+      width: 50%;
+      border-left: 1px solid #ddd;
+      padding-left: .9rem;
+    }
+    .hidden-items-title {
+      color: #333;
+      text-align: center;
+    }
     .hidden-item {
       margin: 4px 0;
     }
-  }
-  .nav-content{
-  padding: 100vh;
-  }
+
+    /* Tree custom styles */
+    mat-tree {
+      padding-left: 2.5rem;
+      position: relative;
+    }
+    mat-tree::before {
+      content: '';
+      position: absolute;
+      left: 28px; /* vertical line passes through diamond center */
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #111;
+      z-index: 0;
+    }
+
+    .mat-tree-node,
+    .mat-nested-tree-node {
+      position: relative;
+      z-index: 1;
+      background: transparent !important;
+      box-shadow: none !important;
+      margin-bottom: 0.2rem;
+      min-height: 2.2rem;
+    }
+
+    .mat-tree-node .node-content,
+    .mat-nested-tree-node .node-content {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.2rem 0.5rem 0.2rem 0.2rem;
+      min-height:1.08rem;
+      background: transparent;
+      border-radius: 0.3rem;
+      font-size: 1.08rem;
+      font-weight: 400;
+      position: relative;
+    }
+
+    /* Diamond node marker - center on vertical line */
+    // .mat-tree-node::before,
+    // .mat-nested-tree-node::before {
+    //   content: '';
+    //   position: absolute;
+    //   left: 21px; /* 28px (vertical line) - 7px (half diamond width) */
+    //   top: 50%;
+    //   transform: translateY(-50%) rotate(45deg);
+    //   width: 14px;
+    //   height: 14px;
+    //   background: #111;
+    //   border: 2px solid #111;
+    //   z-index: 2;
+    //   box-sizing: border-box;
+    // }
+
+    .mat-nested-tree-node:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 28px;
+      top: 50%;
+      height: calc(100% - 1.1rem);
+      width: 2px;
+      background: #111;
+      z-index: 1;
+      transform: translateY(-50%);
+    }
+
+    .mat-nested-tree-node .node-content::before {
+      content: '';
+      display: block;
+      position: absolute;
+      left: 7px; /* aligns with diamond left edge */
+      top: 50%;
+      width: 1.5rem;
+      height: 2px;
+      background: #111;
+      z-index: 1;
+      transform: translateY(-50%);
+    }
+    .mat-tree-node.level-0 .node-content::before,
+    .mat-nested-tree-node.level-0 .node-content::before {
+      display: none;
+    }
+
+ 
 
 
-  .clickable-node {
-  display: flex;
-  align-items: center;
+.custom-switch {
+  width: 2.4375rem; /* 39px */
+  height: 1.4375rem; /* 23px */
+  border-radius: 0.75rem; /* 12px */
+  position: relative;
   cursor: pointer;
-  padding: 5px;
+  transition: all 0.3s;
+  background-color: transparent;
+  border: 0.125rem solid #5AC2BC;
+  box-sizing: border-box;
 
-  &:hover {
-    background-color: #f0f0f0;
-    border-radius: 4px;
+  .switch-thumb {
+    width: 1.25rem; /* 20px */
+    height: 1.25rem; /* 20px */
+    background-color: white;
+    border-radius: 50%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    transition: transform 0.3s;
+    border: 0.125rem solid #5AC2BC;
+    box-sizing: border-box;
   }
 
-  mat-icon {
-    margin-right: 8px;
-    cursor: pointer;
+  &.checked {
+    background-color: #5AC2BC;
+
+    .switch-thumb {
+      transform: translateX(1rem); // 16px
+      border: 0.125rem solid white;
+    }
   }
 }
-}
-
-
-.nav {
-  cursor: pointer;
-  color: #007bff;
-  text-decoration: none; 
-}
-
-.nav a:hover {
-  color: #0056b3; 
-  text-decoration: underline; 
-}
-.btn-action{
-  
-  cursor: pointer;
-  }
-
-.hidden-items-column-items {
-  display: flex;
-  flex-direction: column;
-  gap: 10px; /* Space between items */
-}
-
-.hidden-item.card {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size:1rem;
-  padding: 10px;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  transition: background-color 0.3s ease;
-  width:  40rem;
-  box-sizing: border-box; 
-}
-
-.no-hidden-item.card {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 1.5rem;
-  color: #808080; 
-  width: 100%;
-  text-align: center;
-}
-
-.hidden-item.card div {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.styled-btn{
-  font-size:0.8rem;
-  padding: 4px 8px;
-}
-.custom-subtitle {
-  padding-left:1rem;
-  font-size: 1.1rem;
-  color: #666;
-}
-.header-row {
-  display: flex;
-  align-items: center;
-  padding:0;
-
-  // gap: 8px; 
-}
 
 
 
 
-.user-subtitle {
-  font-size: 0.875rem;
-  color: #555;
-}
-.back-btn{
-  width:1rem;
-  height:1rem;
-  font-size: 0.875rem;
-}
 
   `],
 })
 
-export class NavigationConfigComponent  {
+export class NavigationConfigComponent {
   flatNodeMap = new Map<TodoItemFlatNode, Nav>();
   nestedNodeMap = new Map<Nav, TodoItemFlatNode>();
   treeControl: FlatTreeControl<TodoItemFlatNode>;
@@ -174,6 +192,7 @@ export class NavigationConfigComponent  {
   groupedHiddenNavs: GroupedHiddenNav[] | null = null;
   hiddenNavs: HiddenNav[] = [];
   isLoadingResults = true;
+  loadingNodeId: string | null = null;
 
   constructor(private apiService: ApiService, private route: ActivatedRoute, private router: Router) {
     this.treeFlattener = new MatTreeFlattener(
@@ -190,24 +209,24 @@ export class NavigationConfigComponent  {
       this.cUrl = params.get('cUrl');
     });
 
-      this.treeControl = new FlatTreeControl(this.getLevel, this.isExpandable);
-      this.dataSource = new MatTreeFlatDataSource(this.treeControl, this.treeFlattener);
-    if(this.sebUserId)
-    {  this.routerSubscription = this.router.events
-      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
-    .subscribe((event) => {
-      const currentUrlTree = this.router.parseUrl(event.url);
-      const hasUserIdParam = !!currentUrlTree.queryParams['userId'];
-  
-      if (!hasUserIdParam) {
-         this.isLoadingResults = true;
-        this.sebUserId = null;
-        this.subName = null;
-        this.cUrl = null;
-      }
-      this.fetchInitialData();
-    });
-  }
+    this.treeControl = new FlatTreeControl(this.getLevel, this.isExpandable);
+    this.dataSource = new MatTreeFlatDataSource(this.treeControl, this.treeFlattener);
+    if (this.sebUserId) {
+      this.routerSubscription = this.router.events
+        .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+        .subscribe((event) => {
+          const currentUrlTree = this.router.parseUrl(event.url);
+          const hasUserIdParam = !!currentUrlTree.queryParams['userId'];
+
+          if (!hasUserIdParam) {
+            this.isLoadingResults = true;
+            this.sebUserId = null;
+            this.subName = null;
+            this.cUrl = null;
+          }
+          this.fetchInitialData();
+        });
+    }
 
     this.fetchInitialData();
   }
@@ -241,7 +260,7 @@ export class NavigationConfigComponent  {
   }
 
   fetchInitialData() {
-    if(!this.isLoadingResults)  return;
+    if (!this.isLoadingResults) return;
     const user = this.apiService.getUserData();
     if (!this.sebUserId && !this.subName) {
       this.getHiddenNav(user.PARERNT_ID);
@@ -332,6 +351,8 @@ export class NavigationConfigComponent  {
 
 
   hideNav(node: TodoItemFlatNode, event: MouseEvent) {
+
+    this.isLoadingResults = true;
     event.stopPropagation();
 
     if (this.isUserHiddenNav(node.id)) return
@@ -349,9 +370,15 @@ export class NavigationConfigComponent  {
       };
 
       this.apiService.send2ServerRelative(`navigation_list`, true, body)
-        .subscribe((data) => {
-          if (data.status == 'ok') {
-            this.getUserHiddenNav(this.sebUserId ?? user.ID)
+        .subscribe({
+          next: (data) => {
+            if (data.status == 'ok') {
+              this.getUserHiddenNav(this.sebUserId ?? user.ID);
+            }
+            this.isLoadingResults = false;
+          },
+          error: (err) => {
+            this.isLoadingResults = false;
           }
         });
     }
@@ -363,9 +390,14 @@ export class NavigationConfigComponent  {
     event.stopPropagation();
     if (toggle)
       this.treeControl.toggle(node);
+    // this.isLoadingResults = true;
+    this.loadingNodeId = node.id;
     const parentNode = this.flatNodeMap.get(node);
-    if (!node.expandable || parentNode?.children?.length) return;
-    const expandedNodes = this.treeControl.expansionModel.selected.map(n => n.id);
+    if (!node.expandable || parentNode?.children?.length) {
+      // this.isLoadingResults = false;
+      this.loadingNodeId = null;
+      return;
+    }
     let apiUrl = '';
     switch (node.type) {
       case 'EVENT_TYPE':
@@ -380,16 +412,7 @@ export class NavigationConfigComponent  {
       case 'EVENT':
       case 'RACE':
         apiUrl = `/navigation/event/${node.id}?locale=en`;
-        this.apiService.send2Server(environment.mURL + `/navigation/event-market/${node.id}?locale=en`, false).subscribe({
-          next: data => {
-            if (data?.message == 'Success') {
-              const eventMarketNodes = data.data?.lenghth && data?.data?.filter((p: Nav) => !this.isHiddenNav(p.id));
-              if (parentNode?.children) {
-                parentNode.children.push(...eventMarketNodes);
-              }
-            }
-          }
-        });
+
         break;
       case 'GROUP':
 
@@ -398,6 +421,10 @@ export class NavigationConfigComponent  {
     }
 
     if (apiUrl) {
+      const expandedNodes = this.treeControl.dataNodes
+        .filter(node => this.treeControl.isExpanded(node))
+        .map(node => node.id);
+
       this.apiService.send2Server(environment.mURL + apiUrl, false).subscribe({
         next: data => {
           if (data?.message == 'Success') {
@@ -412,12 +439,21 @@ export class NavigationConfigComponent  {
             }
             parentNode!.children = nodes;
             this.dataSource.data = [...this.dataSource.data];
-            this.restoreExpandedState(expandedNodes);
             this.treeControl.expand(node);
+            this.restoreExpandedState(expandedNodes);
+
           }
+          // this.isLoadingResults = false;
+          this.loadingNodeId = null;
+        },
+        error: err => {
+          console.error('Error fetching node children:', err);
+          // this.isLoadingResults = false;
+          this.loadingNodeId = null;
         }
       });
     }
+
   }
 
   private restoreExpandedState(expandedNodeIds: string[]) {
@@ -442,7 +478,7 @@ export class NavigationConfigComponent  {
 
 
   openItem(navId: string, event: MouseEvent, id?: number) {
-
+    this.isLoadingResults = true;
     event.stopPropagation();
     const ID = id ? id : this.hiddenUserNavs.find(n => n.NAV_ID == navId)?.ID;
 
@@ -453,9 +489,15 @@ export class NavigationConfigComponent  {
     };
 
     this.apiService.send2ServerRelative(`navigation_list/delete`, true, body)
-      .subscribe((data) => {
-        if (data.status == 'ok') {
-          this.getUserHiddenNav(this.sebUserId?? user.ID);
+      .subscribe({
+        next: (data) => {
+          if (data.status == 'ok') {
+            this.getUserHiddenNav(this.sebUserId ?? user.ID);
+          }
+          this.isLoadingResults = false;
+        },
+        error: (err) => {
+          this.isLoadingResults = false;
         }
       });
   }
@@ -474,6 +516,15 @@ export class NavigationConfigComponent  {
     };
 
     return typeMapping[type];
+  }
+
+  onToggleNav(node: TodoItemFlatNode) {
+    if (this.isUserHiddenNav(node.id)) {
+      // Create a dummy MouseEvent for compatibility
+      this.openItem(node.id, new MouseEvent('click'));
+    } else {
+      this.hideNav(node, new MouseEvent('click'));
+    }
   }
 }
 

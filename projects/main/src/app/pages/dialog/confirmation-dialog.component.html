@@ -1,12 +1,12 @@
 @if (data.confirmation) {
   <div role="dialog" aria-modal="true"  [attr.inert]="data.isDialogOpen ? null : true" class="text-center p-15">
-    <h5 mat-dialog-title class="mat-subtitle-1">Delete Item</h5>
+    <h5 mat-dialog-title class="mat-subtitle-1">{{ data.title }}</h5>
     <div mat-dialog-content class="mat-subtitle-2 lh-16">
-      Are you sure you want to delete this item?
+      {{ data.description }}
     </div>
-    <div mat-dialog-actions class="p-24 p-t-0">
-      <button mat-stroked-button color="warn" mat-dialog-close>No</button>
-      <button mat-flat-button color="primary" mat-dialog-close cdkFocusInitial (click)="data.onAction()">
+    <div mat-dialog-actions class="justify-content-center p-24 p-t-0">
+      <button class="custom-btn-width" mat-flat-button color="warn" mat-dialog-close (click)="data.onCancel()">No</button>
+      <button class="custom-btn-width" mat-flat-button color="primary" mat-dialog-close cdkFocusInitial (click)="data.onAction()">
         Yes
       </button>
     </div>
@@ -24,24 +24,30 @@
 
     <h5 mat-dialog-title>{{ data.title }} Funds</h5>
 
-    <div class="d-flex flex-wrap justify-content-center m-b-30 ">
-      <button (click)="switchTab('credit')" class="custom-btn btn-border-radius-left {{isCredit? 'custom-btn-active ': ''}}" disabled>
+    @if (data.title == 'Deposit') {
+      <div class="d-flex flex-wrap justify-content-center m-b-30 ">
+        <button (click)="switchTab('credit')" class="custom-btn btn-border-radius-left {{isCredit? 'custom-btn-active ': ''}}">
             <span class="d-block f-w-500">
               Credit
             </span>
-      </button>
-      <button (click)="switchTab('cash')" class="custom-btn btn-border-radius-right {{!isCredit? 'custom-btn-active': ''}}">
+        </button>
+        <button (click)="switchTab('cash')" class="custom-btn btn-border-radius-right {{!isCredit? 'custom-btn-active': ''}}">
             <span class="d-block f-w-500">
               Cash
             </span>
-      </button>
-    </div>
+        </button>
+      </div>
+    }
+
 
     <div>
       @if (errorMessage) {
         <mat-error class="m-b-12">{{errorMessage}}</mat-error>
       }
 
+      @if (data.title == 'Withdraw') {
+        Balance: <span class="f-w-500">{{ data.balance | number: "1.2-2"}}</span>
+      }
       <form [formGroup]="transferFG">
 
         <div class="custom-form-field-solid m-t-20">
@@ -50,6 +56,10 @@
         </div>
         @if (transferFG.get('amount')?.hasError('required') && (transferFG.get('amount')?.touched || transferFG.get('amount')?.dirty) ) {
           <div><mat-error>Amount is required</mat-error></div>
+        }
+
+        @if (transferFG.get('amount')?.hasError('insufficientBalance') && (transferFG.get('insufficientBalance')?.touched || transferFG.get('amount')?.dirty) ) {
+          <div><mat-error>Insufficient balance</mat-error></div>
         }
 
         <div class="custom-form-field-solid m-t-20">

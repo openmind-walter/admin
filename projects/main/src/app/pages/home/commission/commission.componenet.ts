@@ -3,7 +3,15 @@ import {ApiService} from '../../../../../../shared/src/lib/services/api.service'
 import {Router, RouterLink} from '@angular/router';
 import {MatCardModule} from '@angular/material/card';
 import {MatFormFieldModule} from '@angular/material/form-field';
-import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
+import {
+  AbstractControl,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidationErrors,
+  ValidatorFn,
+  Validators
+} from '@angular/forms';
 import {MatInputModule} from '@angular/material/input';
 import {MatButton, MatButtonModule} from '@angular/material/button';
 import {TablerIconsModule} from 'angular-tabler-icons';
@@ -39,13 +47,23 @@ export class CommissionComponent implements OnInit {
     isLoadingResults = true;
     isRateLimitReached = false;
     commissionFG = new FormGroup({
-      rate: new FormControl('', Validators.required)
+      rate: new FormControl('', [Validators.required, this.maxValueValidator()])
     })
     commissionHierarchy: any;
     totalCommission: number;
     editingRowIndex = '';
+    maxAllowedCommission: number;
 
     constructor(private apiService: ApiService, private router: Router) {}
+
+  maxValueValidator(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      if (control.value > this.maxAllowedCommission) {
+        return { maxValue: true };
+      }
+      return null;
+    };
+  }
 
    ngOnInit(): void {
     this.fetchSports();
@@ -102,9 +120,8 @@ export class CommissionComponent implements OnInit {
       );
 
       resp.subscribe((data) => {
-        if (data.status == 'ok' && data.result.length > 0) {
-            this.commissionHierarchy = data.result;
-          this.totalCommission = data.result.reduce((sum: number, commission: any) => sum + Number(commission.RATE), 0);
+        if (data.status == 'ok') {
+          this.maxAllowedCommission = data.result[0]['GET_MAX_ALLOWED_COMMISSION'];
         } else {
           //Show error
         }

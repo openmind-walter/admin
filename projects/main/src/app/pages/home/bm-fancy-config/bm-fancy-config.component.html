@@ -1,39 +1,92 @@
 <div class="">
-  <mat-card-header>
-      <mat-card-title class="header-row">
-      <div> Bookmaker Fancy Configuration </div>
-
-      </mat-card-title>
-
-  </mat-card-header>
-
-  <mat-card-content class=" p-y-24">
-    <div class="form-container">
-    <form [formGroup]="bmFancyConfigForm" (ngSubmit)="onSubmit()" >
-      <div class="form-group">
-        <mat-form-field appearance="fill">
-          <mat-label>Minimum Bet Size</mat-label>
-          <input matInput formControlName="minBetSize" type="number" [disabled]="isLoadingResults">
-        </mat-form-field>
-      </div>
-
-      <div class="form-group">
-        <mat-form-field appearance="fill">
-          <mat-label>Maximum Bet Size</mat-label>
-          <input matInput formControlName="maxBetSize" type="number" [disabled]="isLoadingResults">
-        </mat-form-field>
-      </div>
-
-      <button mat-raised-button color="primary" type="submit" [disabled]="isSaveButtonDisabled()">Save</button>
-    </form>
-
-    </div>
 
 
-    @if(isLoadingResults ) {
-    <div class="betkit-loading-shade">
-      <mat-spinner></mat-spinner>
-    </div>
-    }
-  </mat-card-content>
+
+
+  <mat-tab-group>
+
+    <mat-tab label="SB Navigation">
+
+
+
+      <bm-fancy-navagation />
+
+
+
+    </mat-tab>
+
+    <mat-tab label="Minimum Maximum Bet Size">
+
+      <mat-tab-group>
+
+        <mat-tab label="SB Bookmaker Fancy">
+          <div class="form-container">
+            <form [formGroup]="SBbmFancyConfigForm" (ngSubmit)="onSubmit('SB')">
+              <div class="form-group">
+                <mat-form-field appearance="fill">
+                  <mat-label>Minimum Bet Size</mat-label>
+                  <input matInput formControlName="minBetSize" type="number" [disabled]="isLoadingResults">
+                </mat-form-field>
+              </div>
+
+              <div class="form-group">
+                <mat-form-field appearance="fill">
+                  <mat-label>Maximum Bet Size</mat-label>
+                  <input matInput formControlName="maxBetSize" type="number" [disabled]="isLoadingResults">
+                </mat-form-field>
+              </div>
+
+              <button mat-raised-button color="primary" type="submit" [disabled]="isSaveButtonDisabled()">Save</button>
+            </form>
+
+          </div>
+
+
+          @if(isLoadingResults ) {
+          <div class="betkit-loading-shade">
+            <mat-spinner></mat-spinner>
+          </div>
+          }
+
+        </mat-tab>
+
+        <mat-tab label="Auto Bookmaker">
+
+          <div class="form-container">
+            <form [formGroup]="autoBmConfigForm" (ngSubmit)="onSubmit('AUTO_BM')">
+              <div class="form-group">
+                <mat-form-field appearance="fill">
+                  <mat-label>Minimum Bet Size</mat-label>
+                  <input matInput formControlName="minBetSize" type="number" [disabled]="isLoadingResults">
+                </mat-form-field>
+              </div>
+
+              <div class="form-group">
+                <mat-form-field appearance="fill">
+                  <mat-label>Maximum Bet Size</mat-label>
+                  <input matInput formControlName="maxBetSize" type="number" [disabled]="isLoadingResults">
+                </mat-form-field>
+              </div>
+
+              <button mat-raised-button color="primary" type="submit"
+                [disabled]="  isSaveAutoBmBtnDisabled()">Save</button>
+            </form>
+
+          </div>
+
+
+          @if(isLoadingResults ) {
+          <div class="betkit-loading-shade">
+            <mat-spinner></mat-spinner>
+          </div>
+          }
+
+
+        </mat-tab>
+      </mat-tab-group>
+
+
+    </mat-tab>
+  </mat-tab-group>
+
 </div>

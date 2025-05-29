@@ -41,6 +41,20 @@
       </div>
       }
 
+      <div class="d-flex flex-wrap">
+        <button mat-raised-button (click)="switchTab('active')" color="{{isActive? 'primary': ''}}" class="b-r-l ">
+            <span class="d-block f-w-500">
+              Active
+            </span>
+        </button>
+        <button mat-raised-button (click)="switchTab('disabled')" color="{{!isActive? 'primary': ''}}" class="b-r-r">
+            <span class="d-block f-w-500">
+              Disabled
+            </span>
+        </button>
+      </div>
+
+
       <div class="betkit-table-container responsive-table">
         <table mat-table [dataSource]="data" matSort matSortActive="is_active" matSortDisableClear
           matSortDirection="desc">
@@ -108,10 +122,31 @@
               Is Active
             </th>
             <td mat-cell *matCellDef="let row">
-              <mat-checkbox [checked]="row.IS_ACTIVE" (change)="onCheckBoxClick(row.DOMAIN_NAME, row.NAME, $event)">
+              <mat-checkbox [checked]="row.IS_ACTIVE" (change)="onCheckBoxClick(row.DOMAIN_NAME, row.NAME, $event)" [disabled]="row.IS_DISABLED">
               </mat-checkbox>
             </td>
           </ng-container>
+
+          <ng-container matColumnDef="is_disabled">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+              Is Disabled
+            </th>
+            <td mat-cell *matCellDef="let row">
+              <mat-checkbox [checked]="row.IS_DISABLED" (change)="openDialog(row.DOMAIN_NAME, $event, '0', '0')" [disabled]="row.IS_DISABLED">
+              </mat-checkbox>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="is_2fa_enabled">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+              Is 2FA Enabled
+            </th>
+            <td mat-cell *matCellDef="let row">
+              <mat-checkbox [checked]="row.IS_2FA_ENABLED" (change)="onEnable2FA(row.DOMAIN_NAME, $event)" [disabled]="row.IS_DISABLED">
+              </mat-checkbox>
+            </td>
+          </ng-container>
+
           <ng-container matColumnDef="sports">
             <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
               Sports

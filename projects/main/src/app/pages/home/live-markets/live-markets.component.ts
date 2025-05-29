@@ -1,14 +1,13 @@
-import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, OnDestroy, OnInit, signal, ViewChild} from '@angular/core';
 import {animate, state, style, transition, trigger,} from '@angular/animations';
 import {MaterialModule} from '../../../material.module';
 import {CommonModule} from '@angular/common';
 import {MatPaginator} from '@angular/material/paginator';
 import {MatSort, MatSortModule} from '@angular/material/sort';
-import {merge, Observable, of as observableOf} from 'rxjs';
+import {BehaviorSubject, interval, merge, Observable, of as observableOf, Subscription} from 'rxjs';
 import {catchError, map, startWith, switchMap} from 'rxjs/operators';
 import {ApiResponse, ApiService,} from '../../../../../../shared/src/lib/services/api.service';
-import {Router} from '@angular/router';
-import {MatTableModule} from '@angular/material/table';
+import {MatTableDataSource, MatTableModule} from '@angular/material/table';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {MatInputModule} from '@angular/material/input';
@@ -16,6 +15,8 @@ import {MatDatepickerModule} from '@angular/material/datepicker';
 import {provideNativeDateAdapter} from '@angular/material/core';
 import {MDetailComponent} from './market-detail/m-detail.component';
 import {pageSizeOptions} from '../../../../../../shared/src/lib/utils/common';
+import {REPEAT_INTERVAL} from "../../../../../../shared/src/lib/constants/live-pnl.constant";
+import { ParentUser, User } from '../users/users.component';
 
 @Component({
   selector: 'live-markets',
@@ -34,10 +35,11 @@ import {pageSizeOptions} from '../../../../../../shared/src/lib/utils/common';
   ],
   providers: [provideNativeDateAdapter()],
   templateUrl: './live-markets.component.html',
+  styleUrl: './live-markets.component.scss',
   animations: [
     trigger('detailExpand', [
-      state('collapsed', style({ height: '0px', minHeight: '0' })),
-      state('expanded', style({ height: '*' })),
+      state('collapsed', style({height: '0px', minHeight: '0'})),
+      state('expanded', style({height: '*'})),
       transition(
         'expanded <=> collapsed',
         animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)'),
@@ -45,55 +47,56 @@ import {pageSizeOptions} from '../../../../../../shared/src/lib/utils/common';
     ]),
   ],
 })
-export class LiveMarketsComponent implements AfterViewInit, OnInit{
-
+export class LiveMarketsComponent implements AfterViewInit, OnInit, OnDestroy {
+  subscriptions$ = new Subscription()
   requestEP = 'reports';
-  data: Market[] = [];
+  data: MatTableDataSource<Market>;
   columnsToDisplay = ['event_name'];
-  columnsToDisplayWithExpand = [...this.columnsToDisplay, 'expand'];
-  expandedElement: MarketDetail | null = null;
+  columnsToDisplayWithExpand = [...this.columnsToDisplay];
+  expandedElement$ = new BehaviorSubject<Market | null>(null)
   marketDetails: MarketDetail[] = [];
   maxLength = 100;
   resultsLength = 0;
   itemsPerPage = 10;
-  protected readonly pageSizeOptions = pageSizeOptions;
   isLoadingResults = true;
   isRateLimitReached = false;
   isSuperAdmin = false;
-  marketId:string;
+  marketId: string;
   selectionId: any;
-  uData:any;
-  sports = [{SPORT:''}];
-  eventNames = [{EVENT_NAME:''}];
-
+  uData: any;
+  sports: SportFilter[] = [];
+  eventNames: EventFilter[] = [];
   selectedSport = new FormControl('');
   selectedEvent = new FormControl('');
   filteredResult = false;
   selectedUserId: string;
   selectedUserName: string;
-
+  parentUser: ParentUser = {ID: '', ROLE_NAME: '', CURRENCY_SYMBOL: '', BALANCE: 0, WALLET_ID: 0}
+  parents: User[] = [];
   readonly range = new FormGroup({
     start: new FormControl<Date | null>(null),
     end: new FormControl<Date | null>(null),
   });
   interval = new FormControl('');
-
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
+  filter = signal<{ type: FILTER_TYPE, value: string } | null>(null)
+  protected readonly pageSizeOptions = pageSizeOptions;
+
   constructor(
     private apiService: ApiService,
-    private router: Router,
-  ) {}
+  ) {
+  }
 
   ngOnInit(): void {
     let user = this.apiService.getUserData();
     this.uData = user;
-    this.isSuperAdmin = user.ROLE=='super_admin';
+    this.isSuperAdmin = user.ROLE == 'super_admin';
     this.selectedUserId = localStorage.getItem('userId') ? localStorage.getItem('userId') : this.uData.ID;
     this.selectedUserName = localStorage.getItem('userName') ? localStorage.getItem('userName') : this.uData.NAME;
     this.fetchSports();
     this.fetchEventNames();
-
+    this.getParentUserDetail( this.selectedUserId)
   }
 
   ngAfterViewInit(): void {
@@ -105,6 +108,47 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
       this.itemsPerPage = this.paginator.pageSize;
     });
     this.refreshData();
+    this.subscribeToInitialLogics()
+  }
+
+  ngOnDestroy() {
+    this.subscriptions$.unsubscribe()
+  }
+
+  subscribeToInitialLogics() {
+    this.subscribeToTableData()
+
+    const sportValueChange = this.selectedSport.valueChanges.pipe(map((value) => ({type: FILTER_TYPE.SPORT, value})))
+    const eventValueChange = this.selectedEvent.valueChanges.pipe(map((value) => ({type: FILTER_TYPE.EVENT, value})))
+    this.subscriptions$.add(
+      merge(sportValueChange, eventValueChange)
+        .subscribe({
+          next: (change) => {
+            if (change.value) {
+              this.filter.set({...change, value: change.value})
+              this.regulateFilters(change)
+            } else {
+              this.filter.set(null)
+            }
+          }
+        })
+    )
+  }
+
+  subscribeToTableData() {
+    this.subscriptions$.add(
+      interval(REPEAT_INTERVAL)
+        .subscribe({
+          next: () => {
+            if (this.filter()?.type === FILTER_TYPE.SPORT) {
+              this.filterDataBySport()
+            } else if (this.filter()?.type === FILTER_TYPE.EVENT) {
+              this.filterDataByEvent()
+            } else {
+              this.fetchInitialData()
+            }
+          }
+        }))
   }
 
   fetchCount() {
@@ -123,7 +167,7 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
     let resp = this.apiService.send2ServerRelative(`${this.requestEP}/live_markets/sports/${this.selectedUserId}`);
     resp.subscribe((data) => {
       if (data.status == 'ok') {
-         this.sports = data.result
+        this.sports =data.result
       }
     });
   }
@@ -132,16 +176,31 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
     let resp = this.apiService.send2ServerRelative(`${this.requestEP}/live_markets/events/${this.selectedUserId}`);
     resp.subscribe((data) => {
       if (data.status == 'ok') {
-        this.eventNames = data.result
+        this.eventNames = data.result.map((event: any) => ({...event, VISIBLE: true}))
       }
     });
+  }
+
+  fetchInitialData() {
+    return this.fetch(
+      this.requestEP + '/',
+      this.sort.active,
+      this.sort.direction,
+      this.paginator.pageIndex,
+    )
+      .subscribe({
+        next: (response) => {
+          this.data = new MatTableDataSource(response.result);
+          this.isLoadingResults = false;
+        }
+      })
   }
 
   async refreshData() {
     this.selectedSport.setValue('');
     this.selectedEvent.setValue('');
     this.fetchCount();
-    merge(this.sort.sortChange,this.paginator.page)
+    merge(this.sort.sortChange, this.paginator.page)
       .pipe(
         startWith({}),
         switchMap(() => {
@@ -168,7 +227,7 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
         }),
       )
       .subscribe((data) => {
-        this.data = data;
+        this.data = new MatTableDataSource(data as Market[]);
         this.isLoadingResults = false;
         this.filteredResult = false;
       });
@@ -184,24 +243,7 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
     return this.apiService.send2ServerRelative(ep);
   }
 
-  getMarketDetails(marketId: string, selectionId: number) {
-    this.marketId = marketId;
-    this.selectionId = selectionId;
-    let body = {
-      MARKET_ID: marketId,
-      SELECTION_ID: selectionId,
-      USER_ID: this.selectedUserId
-    }
-    let resp = this.apiService.send2ServerRelative(`${this.requestEP}/live_details`, true, body);
-    resp.subscribe((data) => {
-      if (data.status == 'ok') {
-         this.marketDetails = data.result;
-      }
-    });
-
-  }
-
-  filterData() {
+  filterDataBySport() {
     let sport = this.selectedSport.value;
     let resp = this.apiService.send2ServerRelative(`${this.requestEP}/live_markets_filter/${sport}/${this.selectedUserId}`);
     resp.subscribe((data) => {
@@ -210,7 +252,6 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
         this.filteredResult = true;
       }
     });
-
   }
 
   filterDataByEvent() {
@@ -224,22 +265,88 @@ export class LiveMarketsComponent implements AfterViewInit, OnInit{
     });
   }
 
+  toggleElementExpansion(event: Event, element: Market | null) {
+    event.preventDefault()
+    event.stopPropagation()
+
+    const currentExpandedElement = this.expandedElement$.value
+    this.expandedElement$.next(currentExpandedElement ? null : element);
+  }
+
+  compareValues(first?: Market, second?: Market | null) {
+    return `${first?.MARKET_ID}-${first?.SELECTION_ID}-${first?.BETTING_TYPE}-${first?.PROVIDER}-${first?.PROVIDER_ID}` === `${second?.MARKET_ID}-${second?.SELECTION_ID}-${second?.BETTING_TYPE}-${second?.PROVIDER}-${second?.PROVIDER_ID}`
+  }
+
+  trackBy(index: number, item: Market) {
+    return `${item?.MARKET_ID}-${item?.SELECTION_ID}-${item?.BETTING_TYPE}-${item?.PROVIDER}-${item?.PROVIDER_ID}`
+  }
+
+  private regulateFilters(change: { type: FILTER_TYPE, value: string | null }) {
+    if (change.type === FILTER_TYPE.SPORT) {
+      const sport = this.sports.find((sport) => sport.SPORT === change.value)
+      this.eventNames = this.eventNames.map((event) => ({...event, VISIBLE: event.SPORT_ID === sport?.SPORT_ID}))
+      this.selectedEvent.setValue(null, {emitEvent: false})
+    } else if (change.type === FILTER_TYPE.EVENT) {
+      const event = this.eventNames.find((event) => event.EVENT_NAME === change.value)
+      const sport = this.sports.find((sport) => sport.SPORT_ID === event?.SPORT_ID)
+      this.selectedSport.setValue(sport?.SPORT ?? null, {emitEvent: false})
+      this.eventNames = this.eventNames.map((event) => ({...event, VISIBLE: event.SPORT_ID === sport?.SPORT_ID}))
+    }
+  }
+
+  getParentUserDetail(id: string) {
+    let resp = this.apiService.send2ServerRelative(
+      `${'users'}/get/${id}`
+    );
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+        let user = data.result[0];
+        this.parentUser = user;
+        this.parents = [...this.parents, user];
+        console.log(   this.parents,"=====")
+      }
+    });
+  }
+
+  isLastIndex(index: number): boolean {
+    return index === this.parents.length - 1;
+  }
+
 }
 
 export interface Market {
-    MARKET_ID: string,
-    SELECTION_ID: number,
-    EVENT_NAME: string,
-    COMPETITION_NAME: string,
-    MARKET_TYPE: string,
-    MARKET_START_TIME: string,
-    SETTLED_ON: string,
-    SPORT: string,
-    SELECTION_NAME: string,
-  }
+  MARKET_ID: string,
+  SELECTION_ID: number,
+  EVENT_NAME: string,
+  COMPETITION_NAME: string,
+  MARKET_TYPE: string,
+  MARKET_START_TIME: string,
+  SETTLED_ON: string,
+  SPORT: string,
+  SELECTION_NAME: string,
+  BETTING_TYPE: string,
+  PROVIDER: string,
+  PROVIDER_ID: string
+}
 
-  export interface MarketDetail {
-    SELECTION_NAME: string,
-    CHILD_PNL: number,
-    RISK: number,
-  }
+export interface MarketDetail {
+  SELECTION_NAME: string,
+  CHILD_PNL: number,
+  RISK: number,
+}
+
+enum FILTER_TYPE {
+  SPORT = 'SPORT',
+  EVENT = 'EVENT',
+}
+
+interface EventFilter {
+  EVENT_NAME: string
+  SPORT_ID: number
+  VISIBLE: boolean
+}
+
+interface SportFilter {
+  SPORT: string
+  SPORT_ID: number
+}

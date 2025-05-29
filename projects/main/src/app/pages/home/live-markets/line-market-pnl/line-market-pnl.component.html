@@ -1,0 +1,32 @@
+<div class="dialog-header">
+  <h2>Run Amount</h2>
+  <mat-icon mat-dialog-close>close</mat-icon>
+</div>
+<mat-dialog-content class="mat-typography">
+  <table>
+    <thead>
+      <tr>
+        <th>Run</th>
+        <th class="th-right-header">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (each of runPnLs; track each) {
+        @if (each.runs >= 0) {
+          <tr>
+            <td>{{ each.runs }}</td>
+            <td class="th-right-header">
+              <b
+                [ngClass]="{
+                  'text-g': each.pnl > 0,
+                  'text-r': each.pnl < 0,
+                }"
+                >{{ each.pnl | number: "1.0-2" }}</b
+              >
+            </td>
+          </tr>
+        }
+      }
+    </tbody>
+  </table>
+</mat-dialog-content>
