@@ -11,14 +11,14 @@ export const SettingsRoutes: Routes = [
           {
             path: 'supported-countries',
             component: SupportedCountriesComponent,
-            // canActivate: [AuthGuard],
-            // data: { permission: 'canConfigureCountry' }
+            canActivate: [AuthGuard],
+            data: { permission: 'canConfigureCountry' }
           },
           {
             path: 'supported-sports',
             component: SupportedSportsComponent,
-            // canActivate: [AuthGuard],
-            // data: { permission: 'canConfigureSport' }
+            canActivate: [AuthGuard],
+            data: { permission: 'canConfigureSport' }
           },
           {
             path: 'roles',

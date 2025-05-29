@@ -8,7 +8,9 @@ import {ApiService} from "./api.service";
 export class AuthService {
   private userPermissions: string[] = [];
 
-  constructor() {}
+  constructor(private apiService: ApiService) {
+
+  }
 
   // checking if the user is authenticated
   isAuthenticated(): boolean {
@@ -21,6 +23,8 @@ export class AuthService {
   }
 
   hasPermission(requiredPermission: string): boolean {
-    return this.userPermissions.includes(requiredPermission);
+    let uData = this.apiService.getUserData()
+    let permissions = uData.PERMISSIONS;
+    return permissions.includes(requiredPermission);
   }
 }

@@ -7,7 +7,6 @@ import { Observable, Subject } from 'rxjs';
 // export const sURL = 'http://localhost:8080/' + 'v1/api/';
 import { environment } from '../environments/environment';
 import { Router } from '@angular/router';
-import {AuthService} from "./auth.service";
 
 export interface ApiResponse {
   result: any[];
@@ -21,7 +20,7 @@ export class ApiService {
   oRoles = null;
   oPermissions = null;
 
-  constructor(private http: HttpClient, private router: Router, private authService: AuthService) {
+  constructor(private http: HttpClient, private router: Router) {
   }
 
   clearUserToken() {
@@ -44,7 +43,6 @@ export class ApiService {
     let oUserFields = oData.user_fields;
     this.oRoles = oUserFields.ROLES;
     this.oPermissions = oUserFields.PERMISSIONS;
-    this.authService.setPermissions(oUserFields.PERMISSIONS);
   }
 
   getUserToken() {
