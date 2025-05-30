@@ -6,11 +6,12 @@ import { AppForgotPasswordComponent } from './forgot-password/forgot-password.co
 import { AppLoginComponent } from './login/login.component';
 import { AppRegisterComponent } from './register/register.component';
 import { AppLockscreenComponent } from './lockscreen/lockscreen.component';
+import {AccessDeniedComponent} from "./access-denied/access-denied.component";
 
 export const AuthenticationRoutes: Routes = [
   {
     path: '',
-    children: [      
+    children: [
       {
         path: 'error',
         component: AppErrorComponent,
@@ -35,6 +36,10 @@ export const AuthenticationRoutes: Routes = [
         path: 'lockscreen',
         component: AppLockscreenComponent,
       },
+      {
+        path: 'access-denied',
+        component: AccessDeniedComponent
+      }
     ],
   },
 ];

@@ -1,0 +1,156 @@
+<mat-card class="cardWithShadow theme-card">
+  <mat-card-header>
+
+    <mat-card-title class="header-row"
+    >
+      <button
+        mat-icon-button
+        *ngIf="subName"
+        (click)="navigateToUser()"
+        aria-label="Back to users"
+      >
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+
+      <div>{{title}} Management </div>
+      <div *ngIf="subName" class="custom-subtitle">User: {{ subName }}</div>
+    </mat-card-title>
+
+  </mat-card-header>
+
+  <mat-card-content class="b-t-1 p-y-24">
+    <div class="navigation-container">
+      <div class="menu-column">
+        <mat-tree [dataSource]="dataSource" [treeControl]="treeControl">
+          <!-- Leaf Nodes (Non-expandable) -->
+          <mat-tree-node
+            *matTreeNodeDef="let node"
+            matTreeNodePadding
+            class="checklist-leaf-node"
+          >
+            <div class="node-content">
+                <button
+                  color="primary"
+                  mat-flat-button
+                  class="m-x-10 btn-action styled-btn"
+                  (click)="openDialog(node, $event, false,'0', '0'); $event.stopPropagation()"
+                >
+<!--                  3-->
+                  {{ console.log('nodeee', node)}}
+                </button>
+
+              <span
+                [class]="
+                  !isUserHiddenNav(node.id) && node.type != 'MARKET'
+                    ? 'nav'
+                    : ''
+                "
+              >{{ node.name }}</span
+              >
+            </div>
+          </mat-tree-node>
+
+          <!-- Expandable Nodes -->
+          <mat-tree-node
+            *matTreeNodeDef="let node; when: hasChild"
+            matTreeNodePadding
+            class="expandable-node"
+          >
+            <div class="d-flex align-items-center">
+              <!-- Click to fetch new data -->
+              <mat-icon
+                (click)="
+
+                    onNodeClick(node, $event, false)
+
+                "
+                mat-icon-button
+                matTreeNodeToggle
+                class="btn-action"
+                [attr.aria-label]="'Toggle ' + node.name"
+              >
+                {{
+
+                     treeControl.isExpanded(node)
+                      ? "expand_more"
+                      : "chevron_right"
+
+                }}
+              </mat-icon>
+
+              <div
+                class="node-content"
+                (click)="onNodeClick(node, $event, true) "
+              >
+                  <button
+                    mat-flat-button
+                    color="primary"
+                    (click)="openDialog(node, $event,false,'0', '0'); $event.stopPropagation()"
+                    class="m-x-10 btn-action styled-btn"
+                  >
+
+
+                    {{ node.amount > 0 ? node.amount + '%' : 'NO' }}
+                  </button>
+
+                <span
+                  [class]="
+                     node.type != 'MARKET'
+                      ? 'nav'
+                      : ''
+                  "
+                >{{ node.name }}</span
+                >
+              </div>
+            </div>
+          </mat-tree-node>
+        </mat-tree>
+      </div>
+
+      <!-- Hidden Items Column -->
+      <div class="hidden-items-column">
+<!--        <h3 class="hidden-items-title">Hidden Items</h3>-->
+
+        <ng-container *ngIf="groupedHiddenNavs?.length; else noHiddenItems">
+          <div
+            class="hidden-items-column-items"
+            *ngFor="let entry of groupedHiddenNavs"
+          >
+            <h4>{{ getTypeName(entry.type) }}</h4>
+
+            <div class="">
+              <div
+                *ngFor="let item of entry.hiddenNavs"
+                class="hidden-item "
+              >
+                <div>
+                  <button
+                    class="m-x-10 btn-action styled-btn"
+                    mat-flat-button
+                    (click)="openItem(item.NAV_ID, $event, item.ID)"
+                    color="primary"
+                  >
+                    {{item.VALUE}}%
+                  </button>
+                  {{ item.NAV_NAME }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-template #noHiddenItems>
+          <div class="no-hidden-item card">
+            <p>No customized {{title}}.</p>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+
+    @if(isLoadingResults ) {
+      <div class="betkit-loading-shade">
+        <mat-spinner></mat-spinner>
+      </div>
+    }
+  </mat-card-content>
+</mat-card>

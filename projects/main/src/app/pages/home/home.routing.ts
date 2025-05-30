@@ -38,6 +38,7 @@ import { ServicesConfigComponent } from "./service-config/services-config.compon
 import { NavigationConfigComponent } from "./naviagation-config/navigation-config.component";
 import { BmFancyConfigComponent } from "./bm-fancy-config/bm-fancy-config.component";
 import { ZeroCommissionMarket } from "./zero-commission-market/zero-commission-market.component";
+import {AuthGuard} from "../../auth.guard";
 
 
 
@@ -72,7 +73,9 @@ export const HomeRoutes: Routes = [
       },
       {
         path: 'white-label',
-        component: WhiteLabelComponent
+        component: WhiteLabelComponent,
+        canActivate: [AuthGuard],
+        data: { permission: 'canEnableWhiteLabel' }
       },
       {
         path: 'add',
@@ -96,15 +99,22 @@ export const HomeRoutes: Routes = [
       },
       {
         path: 'commission',
-        component: CommissionComponent
+        component: CommissionComponent,
+        canActivate: [AuthGuard],
+        data: { permission: 'canSetCommission' }
+
       },
       {
         path: 'risk',
-        component: RiskComponent
+        component: RiskComponent,
+        canActivate: [AuthGuard],
+        data: { permission: 'canSetTakeRisk' }
       },
       {
         path: 'bet-info',
-        component: BetInfoComponent
+        component: BetInfoComponent,
+        canActivate: [AuthGuard],
+        data: { permission: 'canViewBetInfo' }
       },
       {
         path: 'wallet',
@@ -136,15 +146,21 @@ export const HomeRoutes: Routes = [
       },
       {
         path: 'live-markets',
-        component: LiveMarketsComponent
+        component: LiveMarketsComponent,
+        canActivate: [AuthGuard],
+        data: { permission: 'canViewPL' }
       },
       {
         path: 'settled-markets',
-        component: SettledMarketsComponent
+        component: SettledMarketsComponent,
+        canActivate: [AuthGuard],
+        data: { permission: 'canViewBettingPnL' }
       },
       {
         path: 'account-statement',
-        component: AccountStatementComponent
+        component: AccountStatementComponent,
+        canActivate: [AuthGuard],
+        data: { permission: 'canViewReports' }
       },
       {
         path: 'market-overview',

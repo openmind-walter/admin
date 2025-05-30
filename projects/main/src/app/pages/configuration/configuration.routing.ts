@@ -6,6 +6,7 @@ import { EditAccountComponent } from "./betfair-accounts/edit-account/edit-accou
 import { LinkAccountComponent } from "./betfair-accounts/link-account/link-account.component";
 import { ChangePasswordComponent } from "./change-password/change-password.component";
 import {FeatureFlagComponent} from "./feature-flag/feature-flag.component";
+import {AuthGuard} from "../../auth.guard";
 
 export const ConfigurationRoutes: Routes = [
     {
@@ -17,7 +18,9 @@ export const ConfigurationRoutes: Routes = [
           },
           {
             path: 'betfair-accounts',
-            component: BetfairAccountsComponent
+            component: BetfairAccountsComponent,
+            // canActivate: [AuthGuard],
+            // data: { permission: 'canSetupBetFairAccounts' }
           },
           {
             path: 'add-account',
