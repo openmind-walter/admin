@@ -23,8 +23,8 @@ export const SettingsRoutes: Routes = [
           {
             path: 'roles',
             component: RolesComponent,
-            // canActivate: [AuthGuard],
-            // data: { permission: '' }
+            canActivate: [AuthGuard],
+            data: { permission: 'canManageRoles' }
           }
         ]
     }

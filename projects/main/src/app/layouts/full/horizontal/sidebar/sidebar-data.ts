@@ -138,7 +138,12 @@ export const navItems: NavItem[] = [
   displayName: '0% Commission Market',
   iconName: '',
   route: 'home/zero-commission-market',
-}
+},
+  {
+    displayName: 'Operators',
+    iconName: '',
+    route: 'home/operators',
+  }
 ];
 
 

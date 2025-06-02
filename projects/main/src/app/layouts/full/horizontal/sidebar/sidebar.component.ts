@@ -132,25 +132,44 @@ export class AppHorizontalSidebarComponent implements OnInit {
       let item = navItems.filter(item => item.navCap == 'Funds' || item.displayName == 'Deposit' || item.displayName == 'Withdraw' || item.displayName == 'Transfer' || item.displayName == 'Wallets')
       items = [...items, ...item];
     }
-    if (role == 'super_admin') {
-      let item = navItems.filter(item => item.displayName == 'Roles' || item.displayName == 'Services Config')
+
+    if (permissions.includes('canManageRoles')) {
+      let item = navItems.filter(item => item.displayName === 'Roles');
+      items = [...items, ...item];
+    }
+
+    if (permissions.includes('canConfigureSystemConfigs')) {
+      let item = navItems.filter(item => item.displayName === 'Services Config');
+      items = [...items, ...item];
+    }
+
+    if (permissions.includes('canManageFeatureFlags')) {
       if (this.featureFlagService.getFeature('enableFeatureFlag')) {
         let item = navItems.filter(item => item.displayName == 'Feature Flags')
         items = [...items, ...item]
       }
+    }
+
+    if (permissions.includes('canDoResettlement')) {
       if (this.featureFlagService.getFeature('enableResettlement')) {
         let item = navItems.filter(item => item.displayName == 'Resettlement')
         items = [...items, ...item]
       }
-
-      items = [...items, ...item];
     }
 
      if (permissions.includes('canConfigureBookmakerFancy')) {
       let item = navItems.filter(item => item.displayName == 'BM Fancy Config')
       items = [...items, ...item];
     }
-           if (role == 'super_master'|| role == 'master') {
+    if (permissions.includes('canCreateOperator')) {
+      if (this.featureFlagService.getFeature('enableOperators')) {
+        let item = navItems.filter(item => item.displayName === 'Operators');
+        items = [...items, ...item];
+      }
+
+    }
+
+     if (role == 'super_master'|| role == 'master') {
       let item = navItems.filter(item => item.displayName == '0% Commission Market')
       items = [...items, ...item];
     }

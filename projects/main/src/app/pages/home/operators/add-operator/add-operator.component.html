@@ -1,0 +1,37 @@
+<div class="">
+      <form [formGroup]="userFG">
+        <mat-card-content>
+          <div class="row">
+            <div class="col-lg-6">
+              <!-- input -->
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">User Name <span class="text-r">*</span></mat-label>
+              <mat-form-field appearance="outline" class="w-100" color="primary">
+                <input matInput type="text" formControlName="name" required />
+                @if(userFG.get('name')?.hasError('forbiddenValue')) {
+                <mat-error>Name already exists.</mat-error>
+                }
+              </mat-form-field>
+
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Password<span class="text-r">*</span></mat-label>
+              <mat-form-field appearance="outline" class="w-100" color="primary">
+                <input matInput type="password" formControlName="password" required />
+              </mat-form-field>
+
+              <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Confirm Password<span class="text-r">*</span></mat-label>
+              <mat-form-field appearance="outline" class="w-100" color="primary">
+                <input matInput type="password" formControlName="confirmPassword" required />
+              </mat-form-field>
+              @if (userFG.hasError('passwordNoMatch') && (userFG.touched || userFG.dirty)) {
+                <mat-error>Passwords do not match.</mat-error>
+              }
+
+            </div>
+          </div>
+
+          <div class="m-t-12">
+            <button mat-flat-button color="primary" class="" (click)="addUser()">Submit</button>
+            <button mat-flat-button color="warn" class="m-l-8 " [routerLink]="['/home/operators']">Cancel</button>
+          </div>
+        </mat-card-content>
+      </form>
+</div>

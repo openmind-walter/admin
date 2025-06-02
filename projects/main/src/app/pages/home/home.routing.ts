@@ -39,6 +39,8 @@ import { NavigationConfigComponent } from "./naviagation-config/navigation-confi
 import { BmFancyConfigComponent } from "./bm-fancy-config/bm-fancy-config.component";
 import { ZeroCommissionMarket } from "./zero-commission-market/zero-commission-market.component";
 import {AuthGuard} from "../../auth.guard";
+import {OperatorsComponent} from "./operators/operators.component";
+import {AddOperatorComponent} from "./operators/add-operator/add-operator.component";
 
 
 
@@ -180,7 +182,9 @@ export const HomeRoutes: Routes = [
       },
       {
         path: 'resettlement',
-        component: ResettlementComponent
+        component: ResettlementComponent,
+        canActivate: [AuthGuard],
+        data: { permission: 'canDoResettlement' }
       },
       {
         path: 'user-hierarchy',
@@ -200,7 +204,9 @@ export const HomeRoutes: Routes = [
       },
       {
         path: 'services-config',
-        component: ServicesConfigComponent
+        component: ServicesConfigComponent,
+        canActivate: [AuthGuard],
+        data: { permission: 'canConfigureSystemConfigs' }
       },
       {
         path: 'navigation-config',
@@ -213,6 +219,18 @@ export const HomeRoutes: Routes = [
          {
         path: 'zero-commission-market',
         component: ZeroCommissionMarket
+      },
+      {
+        path: 'operators',
+        component: OperatorsComponent,
+        canActivate: [AuthGuard],
+        data: { permission: 'canCreateOperator' }
+      },
+      {
+        path: 'add-operator',
+        component: AddOperatorComponent,
+        canActivate: [AuthGuard],
+        data: { permission: 'canCreateOperator' }
       },
     ]
   }

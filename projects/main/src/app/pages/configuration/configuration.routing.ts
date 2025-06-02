@@ -15,12 +15,14 @@ export const ConfigurationRoutes: Routes = [
           {
             path: 'exchange-rate',
             component: ExchangeRateComponent,
+            canActivate: [AuthGuard],
+            data: { permission: 'canConfigureCurrency' }
           },
           {
             path: 'betfair-accounts',
             component: BetfairAccountsComponent,
-            // canActivate: [AuthGuard],
-            // data: { permission: 'canSetupBetFairAccounts' }
+            canActivate: [AuthGuard],
+            data: { permission: 'canSetupBetFairAccounts' }
           },
           {
             path: 'add-account',
@@ -40,7 +42,9 @@ export const ConfigurationRoutes: Routes = [
           },
           {
             path: 'feature-flags',
-            component: FeatureFlagComponent
+            component: FeatureFlagComponent,
+            canActivate: [AuthGuard],
+            data: { permission: 'canManageFeatureFlags' }
           }
         ]
     }

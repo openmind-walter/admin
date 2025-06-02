@@ -322,7 +322,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
         })
       )
       .subscribe((data) => {
-        this.data = data.filter(d => !d.IS_HIDDEN);
+        this.data = data.filter(d => !d.IS_HIDDEN && d.ROLE_NAME !== 'operator');
         this.hiddenData = data.filter(d => d.IS_HIDDEN);
         this.isLoadingResults = false;
 
