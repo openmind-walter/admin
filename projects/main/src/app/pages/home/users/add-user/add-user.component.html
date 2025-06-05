@@ -19,7 +19,7 @@
               <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">User Name <span class="text-r">*</span></mat-label>
               <mat-form-field appearance="outline" class="w-100" color="primary">
                 <input matInput type="text" formControlName="name" required />
-                @if(userFG.get('name')?.hasError('forbiddenValue')) {
+                @if(userFG.controls.name.hasError('forbiddenValue')) {
                 <mat-error>Name already exists.</mat-error>
                 }
               </mat-form-field>
@@ -50,16 +50,50 @@
 
               <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Password<span class="text-r">*</span></mat-label>
               <mat-form-field appearance="outline" class="w-100" color="primary">
-                <input matInput type="password" formControlName="password" required />
+                <input matInput [type]="showPassword() ? 'text' : 'password'" formControlName="newPassword" required />
+                <button matSuffix mat-icon-button aria-label="generate random password" (click)="generateRandomPassword($event)">
+                  <mat-icon>bolt</mat-icon>
+                </button>
+                <button matSuffix mat-icon-button aria-label="show or hide password" (click)="togglePasswordVisibility($event)">
+                  <mat-icon>{{ showPassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+                </button>
               </mat-form-field>
 
               <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Confirm Password<span class="text-r">*</span></mat-label>
               <mat-form-field appearance="outline" class="w-100" color="primary">
-                <input matInput type="password" formControlName="confirmPassword" required />
+                <input matInput [type]="showPassword() ? 'text' : 'password'" formControlName="confirmNewPassword" required />
+                <button matSuffix mat-icon-button aria-label="show or hide password" (click)="togglePasswordVisibility($event)">
+                  <mat-icon>{{ showPassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+                </button>
               </mat-form-field>
-              @if (userFG.hasError('passwordNoMatch') && (userFG.touched || userFG.dirty)) {
-                <mat-error>Passwords do not match.</mat-error>
-              }
+<!--              @if (userFG.hasError('passwordNoMatch') && (userFG.touched || userFG.dirty)) {-->
+<!--                <mat-error>Passwords do not match.</mat-error>-->
+<!--              }-->
+
+
+              <div class="validation-steps">
+                <app-password-validation-step
+                  [isDirty]="Boolean(userFG.controls.newPassword.dirty || userFG.controls.confirmNewPassword.dirty)"
+                  [error]="userFG.controls.newPassword.errors?.['required'] || userFG.controls.newPassword.errors?.['missingUpperCase']"
+                  [validationMessage]="'validation.missingUpperCase' | translate: { amount: 1 }"/>
+                <app-password-validation-step
+                  [isDirty]="Boolean(userFG.controls.newPassword.dirty || userFG.controls.confirmNewPassword.dirty)"
+                  [error]="userFG.controls.newPassword.errors?.['required'] || userFG.controls.newPassword.errors?.['missingLowerCase']"
+                  [validationMessage]="'validation.missingLowerCase' | translate: { amount: 1 }"/>
+                <app-password-validation-step
+                  [isDirty]="Boolean(userFG.controls.newPassword.dirty || userFG.controls.confirmNewPassword.dirty)"
+                  [error]="userFG.controls.newPassword.errors?.['required'] || userFG.controls.newPassword.errors?.['missingNumbers']"
+                  [validationMessage]="'validation.missingNumbers' | translate: { amount: 3 }"/>
+                <app-password-validation-step
+                  [isDirty]="Boolean(userFG.controls.newPassword.dirty || userFG.controls.confirmNewPassword.dirty)"
+                  [error]="userFG.controls.newPassword.errors?.['required'] || userFG.controls.newPassword.errors?.['missingSpecialCharacter']"
+                  [validationMessage]="'validation.missingSpecialCharacter' | translate: { amount: 1 }"/>
+                <app-password-validation-step
+                  [isDirty]="Boolean(userFG.controls.newPassword.dirty || userFG.controls.confirmNewPassword.dirty)"
+                  [error]="userFG.errors?.['passwordMismatch']"
+                  [validationMessage]="'validation.passwordMismatch' | translate"/>
+              </div>
+
 
               @if (userFG.value.role == 'sub_account') {
 

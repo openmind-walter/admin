@@ -116,6 +116,6 @@
     "missingLowerCase": "Must include at least {{amount}} lowercase letter",
     "missingNumbers": "Must include at least {{amount}} numbers",
     "missingSpecialCharacter": "Must include at least {{amount}} special character",
-    "passwordMismatch": "Passwords don't match"
+    "passwordMismatch": "Passwords match"
   }
 }

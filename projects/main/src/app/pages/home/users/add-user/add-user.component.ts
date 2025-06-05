@@ -1,5 +1,4 @@
-import { Component, ViewChild, AfterViewInit, OnInit } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
+import {Component, ViewChild, AfterViewInit, OnInit, signal} from '@angular/core';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { ApiService, ApiResponse } from '../../../../../../../shared/src/lib/services/api.service';
 import { Router, RouterLink } from '@angular/router';
@@ -18,6 +17,12 @@ import { User } from '../users.component';
 import { RoleList } from '../../../../../../src/app/pages/settings/roles/roles.component';
 import { Currency } from '../../../configuration/betfair-accounts/add-account/add-account.component';
 import { environment } from '../../../../../../../shared/src/lib/environments/environment';
+import {
+  PasswordValidationStepComponent
+} from "../reset-password/components/password-validation-step/password-validation-step.component";
+import {TranslateModule} from "@ngx-translate/core";
+import {strongPasswordValidator} from "../reset-password/validators/strong-password.validator";
+import {confirmPasswordValidator} from "../reset-password/validators/confirm-password.validator";
 
 @Component({
   selector: 'add-user',
@@ -26,7 +31,6 @@ import { environment } from '../../../../../../../shared/src/lib/environments/en
     MatCardModule,
     MatProgressSpinnerModule,
     MatCheckboxModule,
-    MatPaginator,
     MatSortModule,
     MatTableModule,
     MatFormFieldModule,
@@ -35,7 +39,9 @@ import { environment } from '../../../../../../../shared/src/lib/environments/en
     MatButton,
     MaterialModule,
     TablerIconsModule,
-    RouterLink
+    RouterLink,
+    PasswordValidationStepComponent,
+    TranslateModule
   ],
   providers: [ApiService],
   templateUrl: './add-user.component.html',
@@ -54,6 +60,7 @@ export class AddUserComponent implements OnInit{
     countries: any[] = [];
     selectedTabIndex: number = 0;
     enableSetRCsubaccount: boolean=environment.enableSetRCsubaccount;
+  showPassword = signal<boolean>(false);
 
   passwordMatchValidiator: ValidatorFn = (
     control: AbstractControl
@@ -69,8 +76,8 @@ export class AddUserComponent implements OnInit{
       name: new FormControl('', [Validators.required, this.customValidator()]),
       firstName: new FormControl(),
       lastName: new FormControl(),
-      password: new FormControl('', [Validators.required]),
-      confirmPassword: new FormControl('', [Validators.required]),
+      newPassword: new FormControl('', [Validators.required, strongPasswordValidator]),
+      confirmNewPassword: new FormControl('', [Validators.required]),
       role: new FormControl('', Validators.required),
       currency: new FormControl(),
       selectedCountry: new FormControl(),
@@ -80,7 +87,7 @@ export class AddUserComponent implements OnInit{
       postalCode: new FormControl(),
       enableLossLimit: new FormControl(false),
       lossLimit: new FormControl(0)
-    }, { validators: this.passwordMatchValidiator })
+    }, { validators: confirmPasswordValidator })
 
     onTabChange(index: number) {
       this.selectedTabIndex = index;
@@ -169,38 +176,77 @@ export class AddUserComponent implements OnInit{
     });
   }
 
-      addUser() {
-        if(this.userFG.valid) {
-            let formValues = this.userFG.value;
-            let body = {
-              NAME: formValues.name,
-              PASSWORD: formValues.password,
-              EMAIL: formValues.email,
-              ROLE: formValues.role,
-              CURRENCY: formValues.currency,
-              ENABLE_LOSS_LIMIT: formValues.enableLossLimit,
-              LOSS_LIMIT: formValues.lossLimit,
-              FIRST_NAME: formValues.firstName,
-              LAST_NAME: formValues.lastName,
-              PHONE: formValues.phone,
-              COUNTRY_CODE: formValues.selectedCountry,
-              CITY: formValues.city,
-              ADDRESS_LINE1: formValues.addressLine1,
-              ADDRESS_LINE2: formValues.addressLine2,
-              POSTAL_CODE: formValues.postalCode,
+  generateRandomPassword(event: Event): void {
+    event.stopPropagation()
+    const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+    const lower = 'abcdefghijklmnopqrstuvwxyz'
+    const numbers = '0123456789'
+    const specials = '!@#$%^&*(),.?":{}|<>'
 
-            }
+    function getRandomChar(chars: string): string {
+      return chars[Math.floor(Math.random() * chars.length)]
+    }
 
-            let resp = this.apiService.send2ServerRelative(
-                `${this.requestEP}`, true, body
-              );
-              resp.subscribe((data) => {
-                if (data.status == 'ok') {
-                  this.router.navigate(['/home/users'])
-                } else {
-                  //Display error message
-                }
-              });
-        }
+    const password = [
+      getRandomChar(upper),
+      getRandomChar(lower),
+      getRandomChar(numbers),
+      getRandomChar(numbers),
+      getRandomChar(numbers),
+      getRandomChar(specials),
+    ]
+
+    // Shuffle the password array
+    for (let i = password.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[password[i], password[j]] = [password[j], password[i]]
+    }
+
+    const shuffledPassword = password.join('')
+
+    this.userFG.controls.newPassword?.setValue(shuffledPassword, {emitEvent: true})
+    this.userFG.controls.newPassword?.markAsDirty()
+  }
+
+  togglePasswordVisibility(event: Event) {
+    event.stopPropagation()
+    this.showPassword.update((currentValue) => !currentValue)
+  }
+
+  addUser() {
+    if(this.userFG.valid) {
+      let formValues = this.userFG.value;
+      let body = {
+        NAME: formValues.name,
+        PASSWORD: formValues.newPassword,
+        EMAIL: formValues.email,
+        ROLE: formValues.role,
+        CURRENCY: formValues.currency,
+        ENABLE_LOSS_LIMIT: formValues.enableLossLimit,
+        LOSS_LIMIT: formValues.lossLimit,
+        FIRST_NAME: formValues.firstName,
+        LAST_NAME: formValues.lastName,
+        PHONE: formValues.phone,
+        COUNTRY_CODE: formValues.selectedCountry,
+        CITY: formValues.city,
+        ADDRESS_LINE1: formValues.addressLine1,
+        ADDRESS_LINE2: formValues.addressLine2,
+        POSTAL_CODE: formValues.postalCode,
+
       }
+
+      let resp = this.apiService.send2ServerRelative(
+        `${this.requestEP}`, true, body
+      );
+      resp.subscribe((data) => {
+        if (data.status == 'ok') {
+          this.router.navigate(['/home/users'])
+        } else {
+          //Display error message
+        }
+      });
+    }
+  }
+
+  protected readonly Boolean = Boolean;
 }

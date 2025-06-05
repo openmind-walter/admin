@@ -33,8 +33,7 @@ import {confirmPasswordValidator} from "./validators/confirm-password.validator"
     TranslateModule,
   ],
   providers: [ApiService],
-  templateUrl: './reset-password.component.html',
-  styleUrl: './reset-password.component.scss'
+  templateUrl: './reset-password.component.html'
 })
 export class ResetPasswordComponent implements OnInit {
   accountEP = 'user';

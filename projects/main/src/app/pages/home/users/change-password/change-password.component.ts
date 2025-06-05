@@ -28,8 +28,7 @@ import {TranslateModule} from "@ngx-translate/core";
     TranslateModule
   ],
   providers: [ApiService],
-  templateUrl: './change-password.component.html',
-  styleUrl: './change-password.component.scss',
+  templateUrl: './change-password.component.html'
 })
 export class ChangePasswordComponent implements OnInit {
   requestEP = 'users';
