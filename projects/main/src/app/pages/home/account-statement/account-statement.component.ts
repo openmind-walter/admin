@@ -44,6 +44,7 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
   isLoadingResults = true;
   isRateLimitReached = false;
   selectedInterval = new FormControl('23');
+  selectedType = new FormControl('');
   userId: any;
   parentUser = {ID: '', NAME: '', BALANCE: 0, CURRENCY_SYMBOL: '', WALLET_ID: 0};
   parentRole: any;
@@ -125,11 +126,13 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
     let body = {
       FROM_DATE: this.range.value.dateFrom,
       TO_DATE: this.range.value.dateTo,
-      WALLET_ID: this.parentUser?.WALLET_ID
+      WALLET_ID: this.parentUser?.WALLET_ID,
+      TYPE: this.selectedType.value,
     }
     let user = this.userId? this.userId : this.parentUser?.ID;
+    let ep = this.selectedType.value?  `${this.requestEP}/count/filter/${user}` : `${this.requestEP}/count/${user}`;
     this.apiService
-      .send2ServerRelative(`${this.requestEP}/count/${user}`, true, body)
+      .send2ServerRelative(ep, true, body)
       .subscribe((data) => {
         if (data.status == 'ok') {
           this.maxLength = data.result[0]['COUNT'];
@@ -176,11 +179,12 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
     page: number,
   ): Observable<ApiResponse> {
     let user = this.userId? this.userId : this.parentUser?.ID;
-    let ep = `${url}${user}/${page}/${this.itemsPerPage}/${sort}/${order}`;
+    let ep = this.selectedType.value?  `${url}filter/${user}/${page}/${this.itemsPerPage}/${sort}/${order}` : `${url}${user}/${page}/${this.itemsPerPage}/${sort}/${order}`;
     let body = {
       FROM_DATE: this.range.value.dateFrom,
       TO_DATE: this.range.value.dateTo,
-      WALLET_ID: this.parentUser?.WALLET_ID
+      WALLET_ID: this.parentUser?.WALLET_ID,
+      TYPE: this.selectedType.value,
     }
     return this.apiService.send2ServerRelative(ep, true, body);
   }
@@ -192,6 +196,12 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
    this.location.back();
   }
 
+  clearFilter() {
+    this.selectedType.setValue('');
+    
+    this.refreshData();
+
+  }
   prepareDataForExcel(data: any[]) {
     const cap = (text: string) => this.capFirst.transform(text || "");
     const num = (num: any) => this.decimalPipe.transform(num, "1.2-2");

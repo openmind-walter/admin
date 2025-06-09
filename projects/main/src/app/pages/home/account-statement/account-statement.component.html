@@ -59,9 +59,21 @@
             {{ "Download Spreadsheet" }}
           </button>
         </div>
-<!--        <div (click)="refreshData()">-->
-<!--          <mat-icon>refresh</mat-icon>-->
-<!--        </div>-->
+
+        <div>
+          <mat-form-field appearance="outline">
+            <mat-select [formControl]="selectedType" placeholder="select type" (selectionChange)="refreshData()">
+              <mat-option value="risk">Risk</mat-option>
+              <mat-option value="commission">Commission</mat-option>
+              <mat-option value="transfer">Transfer</mat-option>
+              <mat-option value="settled">Bet</mat-option>
+            </mat-select>
+            <mat-hint>...risk...</mat-hint>
+          </mat-form-field>
+        </div>
+        <div (click)="clearFilter()">
+          <mat-icon>refresh</mat-icon>
+        </div>
       </div>
 
     </div>
