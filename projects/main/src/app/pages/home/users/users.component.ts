@@ -69,6 +69,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
   isActiveUsers = true;
   downLineData = {TOTAL_BALANCE: 0, TOTAL_EXPOSURE: 0, TOTAL_BETTING_PNL: 0, TOTAL_WITHDRAWAL: 0};
   funds: Fund = {FUNDS_TO_CHILDREN: 0, FUNDS_FROM_CHILDREN: 0, FUNDS_FROM_PARENT_CASH: 0, FUNDS_FROM_PARENT_CREDIT: 0, FUNDS_TO_PARENT: 0};
+  netPL = 0;
   title = '';
   titleOne = '';
   isDialogOpen = false;
@@ -120,6 +121,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
     this.accountType = this.checkAccountType(u.ROLE);
     this.getParentUserDetail(u.ID);
     this.getFunds();
+    this.getNetPL();
     localStorage.removeItem('userId');
     localStorage.removeItem('userName');
     localStorage.removeItem('userRole');
@@ -357,6 +359,17 @@ export class UsersComponent implements OnInit, AfterViewInit {
     resp.subscribe((data) => {
       if (data.status == 'ok') {
         this.funds = data.result[0];
+      }
+    });
+  }
+
+  getNetPL() {
+    let resp = this.apiService.send2ServerRelative(
+      `users/get_net_pl`
+    );
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+        this.netPL = data.result[0]['NET_PL'];
       }
     });
   }
