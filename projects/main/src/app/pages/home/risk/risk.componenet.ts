@@ -50,6 +50,11 @@ export class RiskComponent implements OnInit {
     maxAllowedRisk: number;
     isLoadingResults = true;
     isRateLimitReached = false;
+    uData: any;
+    userId: any;
+    username: any;
+    userRole: any;
+    isSubAccount = false;
 
     riskFG = new FormGroup({
       rate: new FormControl('', [Validators.required, this.maxValueValidator()])
@@ -67,7 +72,15 @@ export class RiskComponent implements OnInit {
     }
 
    ngOnInit(): void {
-    this.fetchSports();
+     this.uData = this.apiService.getUserData();
+     this.userId = localStorage.getItem('userId');
+     this.username = localStorage.getItem('userName');
+     this.userRole = localStorage.getItem('userRole') ? localStorage.getItem('userRole') : '';
+     if ( this.userId && this.userRole == 'sub_account' && this.uData.ROLE == 'master' ) {
+       this.isSubAccount = true;
+     }
+
+     this.fetchSports();
    }
 
    async fetchSports() {
@@ -86,9 +99,10 @@ export class RiskComponent implements OnInit {
     }
 
    fetchRisks(sports: Sport[]) {
-    let resp = this.apiService.send2ServerRelative(
-        `${this.requestEP}`
-      );
+      let ep = this.isSubAccount? `${this.requestEP}/sub_account/${this.userId}`: this.requestEP;
+      let resp = this.apiService.send2ServerRelative(
+          ep
+        );
 
       resp.subscribe((data) => {
         if (data.status == 'ok') {
@@ -117,12 +131,10 @@ export class RiskComponent implements OnInit {
     }
 
    fetchRiskHierarchy(sport: any) {
-    let user = this.apiService.getUserData();
-    if(user.ROLE == 'super_admin') {
+    if(this.uData.ROLE == 'super_admin') {
       this.maxAllowedRisk = sport.MAX_INTERNAL_RISK ;
       return
     } else {
-
        let resp = this.apiService.send2ServerRelative(
         `${this.requestEP}/hierarchy/${sport.SPORT_ID}`
       );
@@ -141,10 +153,12 @@ export class RiskComponent implements OnInit {
           let body = {
               SPORT_ID: this.editingRowIndex,
               RATE: rate,
+              USER_ID: this.userId,
           }
 
+          let ep = this.isSubAccount? `${this.requestEP}/sub_account`: this.requestEP;
           let resp = this.apiService.send2ServerRelative(
-                `${this.requestEP}`, true, body
+                ep, true, body
             );
 
             resp.subscribe((data) => {
@@ -164,10 +178,12 @@ export class RiskComponent implements OnInit {
               let body = {
                   SPORT_ID: this.editingRowIndex,
                   RATE: rate,
+                  USER_ID: this.userId,
               }
 
+              let ep = this.isSubAccount? `${this.requestEP}/sub_account`: `${this.requestEP}/update`;
               let resp = this.apiService.send2ServerRelative(
-                    `${this.requestEP}/update`, true, body
+                    ep, true, body
                 );
 
                 resp.subscribe((data) => {
@@ -196,6 +212,25 @@ updateRow(row: any) {
 cancelUpdate() {
   this.editingRowIndex = '';
 }
+
+  delete(sportId: number) {
+
+    let body = {
+      SPORT_ID: sportId,
+      USER_ID: this.userId,
+    }
+    let resp = this.apiService.send2ServerRelative(
+      `${this.requestEP}/delete`, true, body
+    );
+
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+        window.location.reload();
+      } else {
+        //Show error
+      }
+    })
+  }
 
 
 }

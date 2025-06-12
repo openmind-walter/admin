@@ -114,7 +114,9 @@
                     <span> {{row.NAME }}</span>
                   </a>
                 } @else {
-                  {{row.NAME }}
+                  <a [routerLink]="['/home/my-account']" [queryParams]="{ID: row.ID, name: row.NAME }" (click)="setLocalStorage(row.ID, row.NAME, row.ROLE_NAME)">
+                    <span> {{row.NAME }}</span>
+                  </a>
                 }
 
               </td>

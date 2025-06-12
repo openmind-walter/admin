@@ -1,7 +1,9 @@
 <div class="">
-    <div class="">
-
-          <mat-card-title>Configure risk</mat-card-title>
+    <div class="d-grid">
+      <mat-card-title>Configure risk</mat-card-title>
+      @if (isSubAccount) {
+        <mat-card-subtitle>{{ username }}</mat-card-subtitle>
+      }
 
     </div>
     <mat-card-content>
@@ -42,10 +44,16 @@
                     </div>
                   }@else {
                     <div class="f-s-14 d-flex">
-                  <button mat-stroked-button class="d-flex align-items-center justify-content-center" (click)="row.RATE ? updateRow(row): editRow(row)">
-                    {{ row.RATE ? 'Update Risk' : 'Set Risk'}}
-                </button>
-                </div>
+                      <button mat-stroked-button class="d-flex align-items-center justify-content-center" (click)="row.RATE ? updateRow(row): editRow(row)">
+                        {{ row.RATE ? 'Update Risk' : 'Set Risk'}}
+                      </button>
+
+                      @if (isSubAccount && row.RATE) {
+                        <button mat-button class="d-flex align-items-center justify-content-center" (click)="delete(row.SPORT_ID)">
+                          <i-tabler name="trash" class="icon-16"></i-tabler>
+                        </button>
+                      }
+                    </div>
                   }
 
                 </td>

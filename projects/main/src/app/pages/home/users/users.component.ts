@@ -217,6 +217,12 @@ export class UsersComponent implements OnInit, AfterViewInit {
     });
   }
 
+  setLocalStorage(id: string, name: string, role: string) {
+    localStorage.setItem('userId', id);
+    localStorage.setItem('userName', name);
+    localStorage.setItem('userRole', role);
+  }
+
   updateParentDetails(id: string) {
     let resp = this.apiService.send2ServerRelative(
       `${this.requestEP}/get/${id}`
