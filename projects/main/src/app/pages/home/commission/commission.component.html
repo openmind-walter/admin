@@ -1,104 +1,114 @@
 <div class="">
-    <div>
-        <mat-card-title class="">Commission</mat-card-title>
-        <mat-card-subtitle></mat-card-subtitle>
-    </div>
+  <div class="d-grid">
+    <mat-card-title class="">Commission</mat-card-title>
+    @if (isSubAccount) {
+      <mat-card-subtitle>{{ username }}</mat-card-subtitle>
+    }
+  </div>
 
 
-        <mat-card-content class="">
-            <div class="betkit-container">
-              @if(isLoadingResults || isRateLimitReached) {
-                <div class="betkit-loading-shade">
-                  @if(isLoadingResults) {
-                    <mat-spinner></mat-spinner>
-                  }
-                  @if(isRateLimitReached) {
-                    <div class="betkit-rate-limit-reached">
-                      Unable to load data.
-                    </div>
+  <mat-card-content class="">
+    <div class="betkit-container">
+      @if (isLoadingResults || isRateLimitReached) {
+        <div class="betkit-loading-shade">
+          @if (isLoadingResults) {
+            <mat-spinner></mat-spinner>
+          }
+          @if (isRateLimitReached) {
+            <div class="betkit-rate-limit-reached">
+              Unable to load data.
+            </div>
+          }
+        </div>
+      }
+      <div class="betkit-table-container responsive-table" [formGroup]="commissionFG">
+        <table mat-table [dataSource]="activeSports">
+
+          <ng-container matColumnDef="action">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+              Action
+            </th>
+            <td mat-cell *matCellDef="let row">
+              @if (editingRowIndex == row.SPORT_ID) {
+
+                <div class="f-s-14 d-flex">
+                  <button mat-icon-button class="d-flex align-items-center justify-content-center"
+                          (click)="row.RATE? updateCommission(): setCommission()">
+                    <i-tabler name="check" class="icon-18 d-flex align-items-center"></i-tabler>
+                  </button>
+
+                  <button mat-icon-button class="d-flex align-items-center justify-content-center"
+                          (click)="cancelUpdate()">
+                    <i-tabler name="x" class="icon-18 d-flex align-items-center"></i-tabler>
+                  </button>
+                </div>
+              } @else {
+                <div class="f-s-14 d-flex">
+                  <button mat-stroked-button class="d-flex align-items-center justify-content-center"
+                          (click)="row.RATE ? updateRow(row): editRow(row)">
+                    {{ row.RATE ? 'Update Commission' : 'Set Commission' }}
+                  </button>
+                  @if (isSubAccount && row.RATE) {
+                    <button mat-button class="d-flex align-items-center justify-content-center" (click)="delete(row.SPORT_ID)">
+                      <i-tabler name="trash" class="icon-16"></i-tabler>
+                    </button>
                   }
                 </div>
               }
-                <div class="betkit-table-container responsive-table" [formGroup]="commissionFG">
-                  <table mat-table [dataSource]="activeSports">
 
-                    <ng-container matColumnDef="action">
-                      <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-                        Action
-                      </th>
-                        <td mat-cell *matCellDef="let row">
-                          @if(editingRowIndex == row.SPORT_ID) {
-
-                            <div class="f-s-14 d-flex">
-                              <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="row.RATE? updateCommission(): setCommission()">
-                                <i-tabler name="check" class="icon-18 d-flex align-items-center"></i-tabler>
-                              </button>
-
-                              <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="cancelUpdate()">
-                                <i-tabler name="x" class="icon-18 d-flex align-items-center"></i-tabler>
-                              </button>
-                            </div>
-                          }@else {
-                            <div class="f-s-14 d-flex">
-                          <button mat-stroked-button class="d-flex align-items-center justify-content-center" (click)="row.RATE ? updateRow(row): editRow(row)">
-                            {{ row.RATE ? 'Update Commission' : 'Set Commission'}}
-                        </button>
-                        </div>
-                          }
-
-                        </td>
+            </td>
 
 
-                    </ng-container>
+          </ng-container>
 
-                    <ng-container matColumnDef="name">
-                      <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-                        Name
-                      </th>
-                          <td mat-cell *matCellDef="let row">
-                            {{ row.NAME }}
-                          </td>
-                    </ng-container>
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+              Name
+            </th>
+            <td mat-cell *matCellDef="let row">
+              {{ row.NAME }}
+            </td>
+          </ng-container>
 
-                    <ng-container matColumnDef="rate">
-                      <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
-                        Rate
-                      </th>
-                        <td mat-cell *matCellDef="let row;" class="th-right-header">
+          <ng-container matColumnDef="rate">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
+              Rate
+            </th>
+            <td mat-cell *matCellDef="let row;" class="th-right-header">
 
-                          @if(editingRowIndex == row.SPORT_ID) {
-                            <mat-form-field>
-                              <input type="number" matInput placeholder="Rate" formControlName="rate">
-                              @if (commissionFG.get('rate')?.errors?.['maxValue']) {
-                                <mat-error>Max allowed value:{{ maxAllowedCommission }}</mat-error>
-                              }
-                           </mat-form-field>
+              @if (editingRowIndex == row.SPORT_ID) {
+                <mat-form-field>
+                  <input type="number" matInput placeholder="Rate" formControlName="rate">
+                  @if (commissionFG.get('rate')?.errors?.['maxValue']) {
+                    <mat-error>Max allowed value:{{ maxAllowedCommission }}</mat-error>
+                  }
+                </mat-form-field>
 
-                          } @else{
-                            <span>
+              } @else {
+                <span>
                             {{ row.RATE }}
                           </span>
-                          }
+              }
 
-                        </td>
-
-
-                    </ng-container>
-
-                      <ng-container  matColumnDef="add_row">
-                        <th mat-header-cell *matHeaderCellDef></th>
-                        <td mat-cell *matCellDef="let row"></td>
-                      </ng-container>
-
-                    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-                    <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+            </td>
 
 
-                  </table>
-                </div>
+          </ng-container>
 
-              </div>
+          <ng-container matColumnDef="add_row">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let row"></td>
+          </ng-container>
 
-        </mat-card-content>
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+
+        </table>
+      </div>
+
+    </div>
+
+  </mat-card-content>
 
 </div>
