@@ -76,7 +76,7 @@ export class RiskComponent implements OnInit {
      this.userId = localStorage.getItem('userId');
      this.username = localStorage.getItem('userName');
      this.userRole = localStorage.getItem('userRole') ? localStorage.getItem('userRole') : '';
-     if ( this.userId && this.userRole == 'sub_account' && this.uData.ROLE == 'master' ) {
+     if ( this.userId && this.userRole == 'sub_account' && (this.uData.ROLE == 'master' || this.uData.ROLE == 'super_admin') ) {
        this.isSubAccount = true;
      }
 
