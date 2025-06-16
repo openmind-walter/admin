@@ -47,7 +47,7 @@ export class CommissionComponent implements OnInit {
   isLoadingResults = true;
   isRateLimitReached = false;
   commissionFG = new FormGroup({
-    rate: new FormControl('', [Validators.required, this.maxValueValidator()])
+    rate: new FormControl('', [Validators.required, Validators.min(0), this.maxValueValidator()])
   })
   commissionHierarchy: any;
   totalCommission: number;

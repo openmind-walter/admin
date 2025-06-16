@@ -29,7 +29,7 @@ import { pageSizeOptions } from '../../../../../../shared/src/lib/utils/common';
   })
 export class SupportedSportsComponent implements AfterViewInit {
   requestEP = 'sports';
-  displayedColumns: string[] = ['sport_id','name', 'is_active', 'internal_risk', 'external_risk', 'max_allowed_commission', 'action'];
+  displayedColumns: string[] = ['sport_id','name', 'internal_risk', 'external_risk', 'max_allowed_commission', 'action'];
   data: Sport[] = [];
   searchParam = new FormControl('');
 

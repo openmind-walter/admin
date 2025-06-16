@@ -57,7 +57,7 @@ export class RiskComponent implements OnInit {
     isSubAccount = false;
 
     riskFG = new FormGroup({
-      rate: new FormControl('', [Validators.required, this.maxValueValidator()])
+      rate: new FormControl('', [Validators.required, Validators.min(0), this.maxValueValidator()])
     })
 
     constructor(private apiService: ApiService, private router: Router) {}
