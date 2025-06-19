@@ -15,7 +15,7 @@ import { CountryList } from "../../settings/supported-countries/supported-countr
 import {MatCard} from "@angular/material/card";
 import {ActivatedRoute} from "@angular/router";
 import {MatCheckbox} from "@angular/material/checkbox";
-import { MatSlideToggle } from "@angular/material/slide-toggle";
+import { CustomSwitchComponent } from "../../../../../../shared/src/lib/custom-switch/custom-switch.component";
 
 @Component({
   selector: "my-account",
@@ -24,14 +24,14 @@ import { MatSlideToggle } from "@angular/material/slide-toggle";
     MatButtonModule,
     AddressFormComponent,
     ContactDetailsFormComponent,
-    AboutYouFormComponent,
+    AboutYouFormComponent, 
+    CustomSwitchComponent,
     PercentPipe,
     MatProgressBarModule,
     TranslateModule,
     MatIconModule,
     MatCard,
-    DatePipe,
-    MatSlideToggle
+    DatePipe
   ],
   templateUrl: "./my-account.component.html",
   styleUrl: "./my-account.component.scss",
@@ -118,7 +118,7 @@ export class MyAccountComponent implements OnInit {
 
   onEnable2FA(event: any) {
     let body = {
-      ENABLE_2FA: event.checked,
+      ENABLE_2FA: !this.myAccount.IS_2FA_ENABLED,
       ID: this.myAccount.ID,
     };
     let resp = this.apiService.send2ServerRelative(

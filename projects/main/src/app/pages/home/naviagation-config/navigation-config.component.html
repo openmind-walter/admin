@@ -20,12 +20,8 @@
           <mat-tree-node *matTreeNodeDef="let node" matTreeNodePadding class="checklist-leaf-node"
             [class.level-0]="node.level === 0">
             <div class="node-content">
-
-
-              <div class="custom-switch" [class.checked]="!isUserHiddenNav(node.id)"
-                (click)="onToggleNav(node); $event.stopPropagation()">
-                <div class="switch-thumb"></div>
-              </div>
+              <app-custom-switch [checked]="!isUserHiddenNav(node.id)" (toggle)="onToggleNav(node)">
+              </app-custom-switch>
               <span [class]="!isUserHiddenNav(node.id) && node.type != 'MARKET' ? 'nav' : ''">{{ node.name }}</span>
               <!-- ...existing code for buttons if you want to keep them... -->
             </div>
@@ -47,11 +43,8 @@
               </mat-icon>
               <div class="node-content" (click)="!isUserHiddenNav(node.id) ? onNodeClick(node, $event, true) : null">
 
-
-                <div class="custom-switch" [class.checked]="!isUserHiddenNav(node.id)" (change)="onToggleNav(node)"
-                  (click)="onToggleNav(node);$event.stopPropagation()">
-                  <div class="switch-thumb"></div>
-                </div>
+                <app-custom-switch [checked]="!isUserHiddenNav(node.id)" (toggle)="onToggleNav(node)">
+                </app-custom-switch>
                 <span [class]="!isUserHiddenNav(node.id) && node.type != 'MARKET' ? 'nav' : ''">{{ node.name }}
                   <ng-container *ngIf="loadingNodeId === node.id">
                     <mat-spinner diameter="20"
@@ -94,12 +87,12 @@
       </div>
     </div>
 
- 
+
   </mat-card-content>
 
-     @if(isLoadingResults ) {
-    <div class="betkit-loading-shade">
-      <mat-spinner></mat-spinner>
-    </div>
-    }
+  @if(isLoadingResults ) {
+  <div class="betkit-loading-shade">
+    <mat-spinner></mat-spinner>
+  </div>
+  }
 </div>

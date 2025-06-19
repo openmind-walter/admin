@@ -12,6 +12,7 @@ import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { MatSliderModule } from "@angular/material/slider";
+import { CustomSwitchComponent } from '../../../../../../shared/src/lib/custom-switch/custom-switch.component';
 
 
 @Component({
@@ -24,6 +25,7 @@ import { MatSliderModule } from "@angular/material/slider";
     MatSliderModule,
     MatCardContent,
     MatCardTitle,
+    CustomSwitchComponent,
     MaterialModule,
     CommonModule
   ],
@@ -93,21 +95,7 @@ import { MatSliderModule } from "@angular/material/slider";
       position: relative;
     }
 
-    /* Diamond node marker - center on vertical line */
-    // .mat-tree-node::before,
-    // .mat-nested-tree-node::before {
-    //   content: '';
-    //   position: absolute;
-    //   left: 21px; /* 28px (vertical line) - 7px (half diamond width) */
-    //   top: 50%;
-    //   transform: translateY(-50%) rotate(45deg);
-    //   width: 14px;
-    //   height: 14px;
-    //   background: #111;
-    //   border: 2px solid #111;
-    //   z-index: 2;
-    //   box-sizing: border-box;
-    // }
+
 
     .mat-nested-tree-node:not(:last-child)::after {
       content: '';
@@ -137,46 +125,6 @@ import { MatSliderModule } from "@angular/material/slider";
     .mat-nested-tree-node.level-0 .node-content::before {
       display: none;
     }
-
- 
-
-
-.custom-switch {
-  width: 2.4375rem; /* 39px */
-  height: 1.4375rem; /* 23px */
-  border-radius: 0.75rem; /* 12px */
-  position: relative;
-  cursor: pointer;
-  transition: all 0.3s;
-  background-color: transparent;
-  border: 0.125rem solid #5AC2BC;
-  box-sizing: border-box;
-
-  .switch-thumb {
-    width: 1.25rem; /* 20px */
-    height: 1.25rem; /* 20px */
-    background-color: white;
-    border-radius: 50%;
-    position: absolute;
-    top: 0;
-    left: 0;
-    transition: transform 0.3s;
-    border: 0.125rem solid #5AC2BC;
-    box-sizing: border-box;
-  }
-
-  &.checked {
-    background-color: #5AC2BC;
-
-    .switch-thumb {
-      transform: translateX(1rem); // 16px
-      border: 0.125rem solid white;
-    }
-  }
-}
-
-
-
 
 
   `],
