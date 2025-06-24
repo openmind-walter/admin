@@ -192,18 +192,6 @@
             </td>
           </ng-container>
 
-          <ng-container matColumnDef="bm">
-
-            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-              <div *ngIf="checkFlag('bookmaker')"> BM </div>
-            </th>
-            <td mat-cell *matCellDef="let row">
-              <span *ngIf="checkFlag('bookmaker')">
-                <a [routerLink]="['/home/book-maker', row.ID]" [queryParams]="{ name: row.DOMAIN_NAME }">Configure</a>
-              </span>
-            </td>
-          </ng-container>
-
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
           <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
         </table>

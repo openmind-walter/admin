@@ -27,7 +27,6 @@ import { EditUserCommissionComponent } from "./users/edit-user/edit-user-commiss
 import { EditUserRiskComponent } from "./users/edit-user/edit-user-risk/edit-user-risk.componenet";
 import { ResetPasswordComponent } from "./users/reset-password/reset-password.component";
 import { MyAccountComponent } from "./my-account/my-account.component";
-import { BookMakerComponent } from "./white-label/book-maker/book-maker.component";
 import { ResettlementComponent } from "./resettlement/resettlement.component";
 import { UserHierarchyComponent } from "./user-hierarchy/user-hierarchy.component";
 import { BetStatusComponent } from "./bet/bet-status/bet-status.component";
@@ -175,10 +174,6 @@ export const HomeRoutes: Routes = [
       {
         path: 'my-account',
         component: MyAccountComponent
-      },
-      {
-        path: 'book-maker/:ID',
-        component: BookMakerComponent
       },
       {
         path: 'resettlement',
