@@ -50,7 +50,8 @@ import { CommissionComponent } from './commission/commission.componenet';
     SbBetCheckComponent,
     ZeroCommissionMarket,
     OperatorsComponent,
-    AddOperatorComponent
+    AddOperatorComponent,
+    MarketConfigComponent
   ],
   declarations: [],
 })
@@ -86,6 +87,7 @@ import { SbBetCheckComponent } from './sb-bet-check/sb-bet-check.component';
 import { ZeroCommissionMarket } from './zero-commission-market/zero-commission-market.component';
 import { OperatorsComponent } from "./operators/operators.component";
 import { AddOperatorComponent } from "./operators/add-operator/add-operator.component";
+import { MarketConfigComponent } from './white-label/market-config/market-conifg.component';
 
 
 

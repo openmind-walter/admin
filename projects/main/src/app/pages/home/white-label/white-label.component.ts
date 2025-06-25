@@ -15,9 +15,9 @@ import { User } from '../users/users.component';
 import { ApiService, ApiResponse } from '../../../../../../shared/src/lib/services/api.service';
 import { pageSizeOptions } from "../../../../../../shared/src/lib/utils/common";
 import { FeatureFlag } from '../../../../../../shared/src/lib/types/feature-flag.type';
-import {ConfirmationDialogComponent} from "../../dialog/confirmation-dialog.component";
-import {BetfairAccount} from "../../configuration/betfair-accounts/betfair-accounts.component";
-import {MatDialog, MatDialogRef} from "@angular/material/dialog";
+import { ConfirmationDialogComponent } from "../../dialog/confirmation-dialog.component";
+import { BetfairAccount } from "../../configuration/betfair-accounts/betfair-accounts.component";
+import { MatDialog, MatDialogRef } from "@angular/material/dialog";
 
 @Component({
   selector: 'white-label',
@@ -33,7 +33,7 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
   disabledWl: WhiteLabel[] = [];
   users: User[] = [];
   user: any;
-  displayedColumns: string[] = ['domain_name', 'name', 'bf_account', 'balance', 'exposure', 'available_balance', 'is_active', 'is_disabled', 'is_2fa_enabled', 'sports', 'countries', 'bitslip', 'accounts'];
+  displayedColumns: string[] = ['domain_name', 'name', 'bf_account', 'balance', 'exposure', 'available_balance', 'is_active', 'is_disabled', 'is_2fa_enabled', 'sports', 'countries', 'bitslip', 'market', 'accounts'];
 
   isSearchResult = false;
   searchParam = new FormControl('');
@@ -97,11 +97,8 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
       });
   }
 
-  checkFlag(name: string) {
-    if (this.fetchFlagList.length == 0) return false;
-    let flag = this.fetchFlagList.find(f => f.NAME == name);
-    if (!flag) return false;
-    return flag?.IS_ENABLED;
+  canAccessMarketConfig() {
+    return this.user.ROLE == "super_admin"
   }
 
   switchTab(value: string) {
@@ -240,20 +237,20 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
     };
 
     if (event.checked) {
-        let resp = this.apiService.send2ServerRelative(
-          this.requestEP + '/disable',
-          true,
-          body
-        );
-        resp.subscribe((data) => {
-          if (data.status == 'ok')
-            this.refreshData();
-        });
-      } else {
-        console.log('You can not enable wl')
-        this.refreshData();
-      }
+      let resp = this.apiService.send2ServerRelative(
+        this.requestEP + '/disable',
+        true,
+        body
+      );
+      resp.subscribe((data) => {
+        if (data.status == 'ok')
+          this.refreshData();
+      });
+    } else {
+      console.log('You can not enable wl')
+      this.refreshData();
     }
+  }
 
   onEnable2FA(name: string, event: any) {
     let body = {
@@ -302,7 +299,7 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
       this.dialogRef = null;
     });
   }
-    geBalance(row: WhiteLabel) {
+  geBalance(row: WhiteLabel) {
     let exposure = Number(row.EXPOSURE)
     return Number(row.AVAILABLE_TO_BET_BALANCE) + Math.abs(exposure);
   }

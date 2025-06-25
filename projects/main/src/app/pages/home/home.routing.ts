@@ -29,7 +29,6 @@ import { ResetPasswordComponent } from "./users/reset-password/reset-password.co
 import { MyAccountComponent } from "./my-account/my-account.component";
 import { ResettlementComponent } from "./resettlement/resettlement.component";
 import { UserHierarchyComponent } from "./user-hierarchy/user-hierarchy.component";
-import { BetStatusComponent } from "./bet/bet-status/bet-status.component";
 import { BfBetCheckComponent } from "./bf-bet-check/bf-bet-check.component";
 import { AuditLogComponent } from "./audit-log/audit-log.component";
 import { DashboardComponent } from "./dashboard/dashboard.component";
@@ -37,9 +36,10 @@ import { ServicesConfigComponent } from "./service-config/services-config.compon
 import { NavigationConfigComponent } from "./naviagation-config/navigation-config.component";
 import { BmFancyConfigComponent } from "./bm-fancy-config/bm-fancy-config.component";
 import { ZeroCommissionMarket } from "./zero-commission-market/zero-commission-market.component";
-import {AuthGuard} from "../../auth.guard";
-import {OperatorsComponent} from "./operators/operators.component";
-import {AddOperatorComponent} from "./operators/add-operator/add-operator.component";
+import { AuthGuard } from "../../auth.guard";
+import { OperatorsComponent } from "./operators/operators.component";
+import { AddOperatorComponent } from "./operators/add-operator/add-operator.component";
+import { MarketConfigComponent } from "./white-label/market-config/market-conifg.component";
 
 
 
@@ -176,6 +176,10 @@ export const HomeRoutes: Routes = [
         component: MyAccountComponent
       },
       {
+        path: 'market-config/:ID',
+        component: MarketConfigComponent
+      },
+      {
         path: 'resettlement',
         component: ResettlementComponent,
         canActivate: [AuthGuard],
@@ -211,7 +215,7 @@ export const HomeRoutes: Routes = [
         path: 'bm-fancy-config',
         component: BmFancyConfigComponent
       },
-         {
+      {
         path: 'zero-commission-market',
         component: ZeroCommissionMarket
       },
