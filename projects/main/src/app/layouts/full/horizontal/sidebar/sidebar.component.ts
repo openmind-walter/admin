@@ -174,7 +174,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
       items = [...items, ...item];
     }
 
-    item = navItems.filter(item => item.displayName == 'Change Password' || item.displayName == 'Bet Ticker' );
+    item = navItems.filter(item => item.displayName == 'Change Password' || item.displayName == 'Bet Ticker' || item.displayName == 'Bet Ticker V1' );
     items = [...items, ...item];
 
     //set sidnav lists based on permissions

@@ -6,5 +6,6 @@ export const environment = {
   enableDashboard: true,
   firstIndexPnl: false,
   riskCalculatorURL: 'https://dev-market.sadmincontrol.com/risk_calculator',
-  betTickerURL:'https://dev-betticker'
+  betTickerURL:'https://dev-betticker',
+  betTickerV1URL:'https://dev-betticker-v1'
 };
