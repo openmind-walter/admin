@@ -62,9 +62,11 @@ export class ApiService {
     let email = oUserFields.EMAIL;
     let roles = oUserFields.ROLES;
     let permissions = oUserFields.PERMISSIONS;
-    let parentId = oUserFields.PARENT_ID
+    let parentId = oUserFields.PARENT_ID;
+    let domainId = oUserFields?.DOMAIN_ID;
 
-    return { ID: id, NAME: name, EMAIL: email, PARERNT_ID: parentId, ROLE: roles, PERMISSIONS: permissions }
+
+    return { ID: id, NAME: name, EMAIL: email, PARERNT_ID: parentId, ROLE: roles, PERMISSIONS: permissions, DOMAIN_ID: domainId }
   }
 
   performTokenRefresh() {
@@ -143,13 +145,13 @@ export class ApiService {
     if (uname === 'admin' && pwd === 'admin123') {
       let oUserData = {
         access_token: 'DEV_TOKEN',
-         refresh_token:'',
+        refresh_token: '',
         name: uname,
         domain_id: '',
-        domain_name: domainName ||'',
+        domain_name: domainName || '',
         is_2fa_enabled: "false",
-        is_2fa_verified:"false",
-        id:''
+        is_2fa_verified: "false",
+        id: ''
 
       };
 
@@ -170,10 +172,10 @@ export class ApiService {
         domain_name: data.user_fields.DOMAIN_NAME,
         is_2fa_enabled: data.user_fields.IS_2FA_ENABLED,
         is_2fa_verified: data.user_fields.IS_2FA_VERIFIED,
-        id:data.user_fields.ID,
+        id: data.user_fields.ID,
       };
       // this.saveUserToken(oUserData);
-      return   oUserData;
+      return oUserData;
     } catch (error) {
       console.error(error);
       return null;
@@ -204,7 +206,7 @@ export class ApiService {
   }
 }
 
-export  interface UserDataType {
+export interface UserDataType {
   id: string;
   access_token: string;
   refresh_token: string;
