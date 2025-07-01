@@ -1,0 +1,285 @@
+import {Component, OnInit} from '@angular/core';
+import {ApiService} from '../../../../../../shared/src/lib/services/api.service';
+import {Router, RouterLink} from '@angular/router';
+import {MatCardModule} from '@angular/material/card';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {
+  AbstractControl,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidationErrors,
+  ValidatorFn,
+  Validators
+} from '@angular/forms';
+import {MatInputModule} from '@angular/material/input';
+import {MatButton, MatButtonModule} from '@angular/material/button';
+import {TablerIconsModule} from 'angular-tabler-icons';
+import {MatTableModule} from '@angular/material/table';
+import {MatProgressSpinner} from "@angular/material/progress-spinner";
+import {DecimalPipe} from "@angular/common";
+
+@Component({
+  selector: 'static-risk',
+  standalone: true,
+  imports: [
+    MatCardModule,
+    MatFormFieldModule,
+    ReactiveFormsModule,
+    MatInputModule,
+    MatButton,
+    TablerIconsModule,
+    RouterLink,
+    MatTableModule,
+    MatButtonModule,
+    MatProgressSpinner,
+    DecimalPipe
+  ],
+  providers: [ApiService],
+  templateUrl: './static-risk.component.html',
+})
+export class StaticRiskComponent implements OnInit {
+
+  requestEP = 'risk_limit';
+  riskLimitEP = 'risk/child_limit';
+  sportsEP = 'sports';
+  activeSports: Sport[] = [];
+  riskLimit: RiskLimit[] = [];
+  risks: Risk[];
+  sportId: number;
+  displayedColumns: string[] = ['name', 'own_limit', 'child_limit', 'rate', 'action', 'add_row'];
+  editingRowIndex = '';
+  editLimit = '';
+  riskHierarchy: any;
+  totalRisk = 0;
+  maxAllowedRisk: number;
+  isLoadingResults = true;
+  isRateLimitReached = false;
+  uData: any;
+  userId: any;
+  username: any;
+  userRole: any;
+  isSubAccount = false;
+
+  riskFG = new FormGroup({
+    rate: new FormControl('', [Validators.required, Validators.min(0), this.maxValueValidator()]),
+    childRate: new FormControl(0, [Validators.min(0), this.maxChildLimitValidator()])
+  })
+
+  constructor(private apiService: ApiService, private router: Router) {
+  }
+
+  maxValueValidator(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      if (control.value > this.maxAllowedRisk) {
+        return {maxValue: true};
+      }
+      return null;
+    };
+  }
+
+  maxChildLimitValidator(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      if (control.value > this.maxAllowedRisk) {
+        return {maxValue: true};
+      }
+      return null;
+    };
+  }
+
+  ngOnInit(): void {
+    this.uData = this.apiService.getUserData();
+    this.userId = localStorage.getItem('userId');
+    this.username = localStorage.getItem('userName');
+    this.userRole = localStorage.getItem('userRole') ? localStorage.getItem('userRole') : '';
+    if (this.userId && this.userRole == 'sub_account' && (this.uData.ROLE == 'master' || this.uData.ROLE == 'super_admin')) {
+      this.isSubAccount = true;
+    }
+
+    this.fetchSports();
+  }
+
+  async fetchSports() {
+    let resp = this.apiService.send2ServerRelative(
+      `${this.requestEP}/${this.userId}`,
+    );
+
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+        this.riskLimit = data.result;
+        this.isLoadingResults = false;
+      } else {
+        this.isRateLimitReached = true;
+
+      }
+    })
+
+  }
+
+  fetchRiskHierarchy(sport: any) {
+    if (this.uData.ROLE == 'super_admin') {
+      this.maxAllowedRisk = sport.MAX_INTERNAL_RISK;
+      return
+    } else {
+      let resp = this.apiService.send2ServerRelative(
+        `${this.requestEP}/hierarchy/${sport.SPORT_ID}`
+      );
+
+      resp.subscribe((data) => {
+        if (data.status == 'ok') {
+          this.maxAllowedRisk = data.result[0]['GET_MAX_ALLOWED_RISK'];
+        }
+      })
+    }
+  }
+
+  setRisk() {
+    if (this.riskFG.valid) {
+      let rate = this.riskFG.value.rate
+
+      let body = {
+        SPORT_ID: this.editingRowIndex,
+        RATE: rate,
+        USER_ID: this.userId,
+      }
+
+      let ep = this.isSubAccount ? `${this.requestEP}/sub_account` : this.requestEP;
+      let resp = this.apiService.send2ServerRelative(
+        ep, true, body
+      );
+
+      resp.subscribe((data) => {
+        if (data.status == 'ok') {
+          window.location.reload();
+        } else {
+          //Show error
+        }
+      })
+    }
+  }
+
+  updateRisk() {
+    if (this.riskFG.valid) {
+      let rate = this.riskFG.value.rate
+
+      let body = {
+        SPORT_ID: this.editingRowIndex,
+        RATE: rate,
+        USER_ID: this.userId,
+      }
+
+      let ep = this.isSubAccount ? `${this.requestEP}/sub_account` : `${this.requestEP}/update`;
+      let resp = this.apiService.send2ServerRelative(
+        ep, true, body
+      );
+
+      resp.subscribe((data) => {
+        if (data.status == 'ok') {
+          window.location.reload();
+        } else {
+          //Show error
+        }
+      })
+    }
+  }
+
+  setChildLimit() {
+    if (this.riskFG.value.childRate) {
+      let rate = this.riskFG.value.childRate
+
+      let body = {
+        SPORT_ID: this.editLimit,
+        RATE: rate,
+        USER_ID: this.userId,
+      }
+
+      let resp = this.apiService.send2ServerRelative(
+        `${this.requestEP}`, true, body
+      );
+
+      resp.subscribe((data) => {
+        if (data.status == 'ok') {
+          window.location.reload();
+        } else {
+          //Show error
+        }
+      })
+    }
+  }
+
+
+  editRow(row: any) {
+    this.editingRowIndex = row.SPORT_ID;
+    this.fetchRiskHierarchy(row);
+  }
+
+  setLimit(row: any) {
+    this.editLimit = row.SPORT_ID;
+    this.riskFG.setValue({
+      rate: row.RATE,
+      childRate: row.CHILD_LIMIT
+    })
+  }
+
+  updateRow(row: any) {
+    this.editingRowIndex = row.SPORT_ID;
+    this.fetchRiskHierarchy(row);
+    this.riskFG.setValue({
+      rate: row.RATE, childRate: 0
+    })
+  }
+
+  cancelUpdate() {
+    this.editingRowIndex = '';
+  }
+
+  cancelSetLimit() {
+    this.editLimit = ''
+  }
+
+  delete(sportId: number) {
+
+    let body = {
+      SPORT_ID: sportId,
+      USER_ID: this.userId,
+    }
+    let resp = this.apiService.send2ServerRelative(
+      `${this.requestEP}/delete`, true, body
+    );
+
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+        window.location.reload();
+      } else {
+        //Show error
+      }
+    })
+  }
+
+
+}
+
+export interface RiskLimit {
+  NAME: string,
+  SPORT_ID: string,
+  RATE: number,
+  OWN_LIMIT: number,
+  CHILD_LIMIT: number
+}
+
+export interface Risk {
+  USER_ID: string,
+  CHILD_USER_ID: string,
+  SPORT_ID: string,
+  RATE: number,
+  OWN_LIMIT: number,
+  CHILD_LIMIT: number
+}
+
+export interface Sport {
+  NAME: string
+  SPORT_ID: string,
+  RATE: number | null,
+  MAX_INTERNAL_RISK: number,
+  MAX_EXTERNAL_RISK: number
+}

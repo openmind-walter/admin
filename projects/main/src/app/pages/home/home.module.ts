@@ -51,7 +51,8 @@ import { CommissionComponent } from './commission/commission.componenet';
     SbBetCheckComponent,
     ZeroCommissionMarket,
     OperatorsComponent,
-    AddOperatorComponent
+    AddOperatorComponent,
+    StaticRiskComponent
   ],
   declarations: [],
 })
@@ -88,6 +89,7 @@ import { SbBetCheckComponent } from './sb-bet-check/sb-bet-check.component';
 import { ZeroCommissionMarket } from './zero-commission-market/zero-commission-market.component';
 import { OperatorsComponent } from "./operators/operators.component";
 import { AddOperatorComponent } from "./operators/add-operator/add-operator.component";
+import { StaticRiskComponent } from "./static-risk/static-risk.componenet";
 
 
 

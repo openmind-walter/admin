@@ -66,6 +66,11 @@ export const navItems: NavItem[] = [
     route: 'home/risk',
   },
   {
+    displayName: 'Static Risk',
+    iconName: '',
+    route: 'home/static-risk',
+  },
+  {
     displayName: 'Exchange Rate',
     iconName: '',
     route: 'configuration/exchange-rate',

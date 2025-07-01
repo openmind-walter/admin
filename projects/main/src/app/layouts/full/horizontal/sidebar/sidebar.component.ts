@@ -62,7 +62,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
       items = [...items, ...item]
     }
     if (permissions.includes('canSetTakeRisk')) {
-      let item = navItems.filter(item => item.displayName == 'Risk Taking')
+      let item = navItems.filter(item => item.displayName == 'Risk Taking' || item.displayName == 'Static Risk');
       items = [...items, ...item];
     }
     if (permissions.includes('canConfigureCountry')) {

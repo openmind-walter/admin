@@ -41,6 +41,7 @@ import { ZeroCommissionMarket } from "./zero-commission-market/zero-commission-m
 import {AuthGuard} from "../../auth.guard";
 import {OperatorsComponent} from "./operators/operators.component";
 import {AddOperatorComponent} from "./operators/add-operator/add-operator.component";
+import {StaticRiskComponent} from "./static-risk/static-risk.componenet";
 
 
 
@@ -232,6 +233,10 @@ export const HomeRoutes: Routes = [
         canActivate: [AuthGuard],
         data: { permission: 'canCreateOperator' }
       },
+      {
+        path: 'static-risk',
+        component: StaticRiskComponent
+      }
     ]
   }
 
