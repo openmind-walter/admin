@@ -22,10 +22,10 @@
 
         <ng-container matColumnDef="ENABLE_AUTO_BOOKMAKER">
           <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
-            Enable
+           Is Enabled
           </th>
           <td mat-cell *matCellDef="let row">
-            <mat-checkbox (change)="enableDisbleWL(row.ID, $event)"  [checked]="row.ENABLE_AUTO_BOOKMAKER"></mat-checkbox>
+      <app-custom-switch [checked]="row.ENABLE_AUTO_BOOKMAKER" (toggle)="enableDisbleWL(row)"></app-custom-switch>
           </td>
         </ng-container>
 
@@ -33,6 +33,12 @@
         <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
       </table>
     </div>
+    
+   @if(isLoadingResults ) {
+  <div class="betkit-loading-shade">
+    <mat-spinner></mat-spinner>
+  </div>
+  }
   </mat-card-content>
 
 

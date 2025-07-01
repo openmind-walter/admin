@@ -57,17 +57,15 @@
                   <h4>{{ "2FA Enabled" }}</h4>
                 </td>
                 <td>
-                  
-                  <mat-slide-toggle color="primary" class="custom-slide-toggle" [checked]="myAccount?.IS_2FA_ENABLED"
-                                      (change)="onEnable2FA($event)" labelPosition="before">
-                  </mat-slide-toggle>
+                  <app-custom-switch [checked]="myAccount?.IS_2FA_ENABLED ?? false" (toggle)="onEnable2FA($event)">
+                  </app-custom-switch>
                 </td>
               </tr>
             </tbody>
           </table>
           }
 
-          
+        
         </div>
         <div class="section">
           <h4 class="bg-active p-15">{{ "Contact Details" | translate }}</h4>

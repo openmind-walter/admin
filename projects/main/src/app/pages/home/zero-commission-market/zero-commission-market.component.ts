@@ -1,13 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatCardHeader, MatCardContent, MatCardTitle, MatCard } from '@angular/material/card';
-import { ReactiveFormsModule, FormGroup, FormControl } from '@angular/forms';
-import { MatTab } from '@angular/material/tabs';
-import { MatIcon } from '@angular/material/icon';
+import { MatCardHeader, MatCardContent, MatCardTitle } from '@angular/material/card';
+import { ReactiveFormsModule, FormControl } from '@angular/forms';
 import { MatTreeModule } from '@angular/material/tree';
 import { MaterialModule } from '../../../material.module';
 import { ApiService } from '../../../../../../shared/src/lib/services/api.service';
-import { MatSlideToggle } from '@angular/material/slide-toggle';
+import { CustomSwitchComponent } from '../../../../../../shared/src/lib/custom-switch/custom-switch.component';
 
 
 @Component({
@@ -15,7 +13,6 @@ import { MatSlideToggle } from '@angular/material/slide-toggle';
   templateUrl: './zero-commission-market.component.html',
   standalone: true,
   imports: [
-    MatTab,
     MatCardHeader,
     MatCardContent,
     MatCardTitle,
@@ -23,8 +20,7 @@ import { MatSlideToggle } from '@angular/material/slide-toggle';
     CommonModule,
     ReactiveFormsModule,
     MatTreeModule,
-    MatIcon,
-    MatSlideToggle
+    CustomSwitchComponent
   ],
   styles: [`
     .form-container {
@@ -85,11 +81,11 @@ export class ZeroCommissionMarket implements OnInit {
   }
 
 
-  enableDisbleWL(ID: number, $event: any) {
+  enableDisbleWL(row: UserWhitelabel ) {
     this.isLoadingResults = true;
     let body = {
-      ID,
-      IS_ENABLED: $event.checked ? true : false
+      ID: row.ID ,
+      IS_ENABLED: row. ENABLE_AUTO_BOOKMAKER? false : true
     };
     this.apiService.send2ServerRelative(`wl-auto_bm/enable_disable`, true, body)
       .subscribe(

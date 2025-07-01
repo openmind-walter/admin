@@ -36,12 +36,31 @@ export class AppHorizontalNavItemComponent implements OnInit {
     if(item && item.displayName==='Bet Ticker'){
       this.onBetTickerSelected(item);
     }
+    else if(item && item.displayName==='Bet Ticker V1'){
+      this.onBetTickerV1Selected(item);
+    }
     else if (!item.children || !item.children.length) {
       this.router.navigate([item.route]);
     }
     
   }
+  onBetTickerV1Selected(item:any){
+      let url = '';
+      let oUserData = this.apiService.getUserToken();
+      if (oUserData == null) {
+        return;
+      }
+      const accessToken = oUserData.access_token;
+      url = environment.betTickerV1URL+"."+this.apiService.getDomainName()+`?token=${accessToken}`; 
+      if (!this.betTickerWindow || this.betTickerWindow.closed) {
+        this.betTickerWindow = window.open(url, 'betTickerTab');
+      } else {
+        this.betTickerWindow.location.href = url; 
+        this.betTickerWindow.focus();
+      }
+      this.cdr.detectChanges();
 
+    }
   onBetTickerSelected(item:any){
     let url = '';
     let oUserData = this.apiService.getUserToken();

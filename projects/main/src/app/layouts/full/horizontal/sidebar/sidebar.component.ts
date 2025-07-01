@@ -9,6 +9,9 @@ import { NavItem } from "../../vertical/sidebar/nav-item/nav-item";
 import { ApiService } from "../../../../../../../shared/src/lib/services/api.service";
 import { environment } from '../../../../../../../shared/src/lib/environments/environment';
 import { FeatureFlagService } from "../../../../../../../shared/src/lib/services/feature-flag.service";
+import { WhiteLabelMarketConfig } from '../../../../pages/home/white-label/market-config/market-conifg.component';
+import { of } from 'rxjs';
+import { filter, map, switchMap } from 'rxjs/operators';
 
 @Component({
   selector: 'app-horizontal-sidebar',
@@ -19,7 +22,6 @@ import { FeatureFlagService } from "../../../../../../../shared/src/lib/services
 export class AppHorizontalSidebarComponent implements OnInit {
   navItems = navItems;
   parentActive = '';
-
   mobileQuery: MediaQueryList;
   private _mobileQueryListener: () => void;
 
@@ -50,7 +52,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
     let items: NavItem[] = [];
     const shouldDisplayLivePnLFirst = environment.firstIndexPnl;
     const hasLivePnL = (name: string) => items.some(item => item.displayName === name);
-    let item = navItems.filter(item => item.displayName == 'Home'|| item.displayName == 'Dynamic Data' || item.displayName == 'Navigation Config' || item.displayName == 'Commission Management' || item.displayName == 'Risk Management');
+    let item = navItems.filter(item => item.displayName == 'Home' || item.displayName == 'Dynamic Data' || item.displayName == 'Navigation Config' || item.displayName == 'Commission Management' || item.displayName == 'Risk Management');
     items = [...items, ...item];
 
     // if (this.featureFlagService.getFeature('enableDashboard')) {
@@ -157,7 +159,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
       }
     }
 
-     if (permissions.includes('canConfigureBookmakerFancy')) {
+    if (permissions.includes('canConfigureBookmakerFancy')) {
       let item = navItems.filter(item => item.displayName == 'BM Fancy Config')
       items = [...items, ...item];
     }
@@ -169,17 +171,57 @@ export class AppHorizontalSidebarComponent implements OnInit {
 
     }
 
-     if (role == 'super_master'|| role == 'master') {
+    if ((permissions.includes('canEnableAutoBookmaker')) && (role == 'super_master' || role == 'master' || role == 'admin')) {
       let item = navItems.filter(item => item.displayName == '0% Commission Market')
       items = [...items, ...item];
     }
 
-    item = navItems.filter(item => item.displayName == 'Change Password' || item.displayName == 'Bet Ticker' );
+    item = navItems.filter(item => item.displayName == 'Change Password');
     items = [...items, ...item];
 
     //set sidnav lists based on permissions
-
     this.navItems = items;
+    if ((permissions.includes('canViewBetTicker')))
+      this.getNavPerWhiteLabelMarketConfig();
+  }
+
+  getNavPerWhiteLabelMarketConfig() {
+    const { DOMAIN_ID } = this.apiService.getUserData();
+    const config$ = (!DOMAIN_ID || DOMAIN_ID === '0')
+      ? of<WhiteLabelMarketConfig[]>([])
+      : this.apiService
+        .send2ServerRelative(
+          `white_label_market_config/${DOMAIN_ID}`, false)
+        .pipe(
+          filter(res => res.status === 'ok'),
+          map(res => res.result)
+        );
+
+    config$
+      .pipe(
+        map(config => {
+          interface MarketConfig {
+            NAME: string;
+            IS_ACTIVE: boolean;
+            [key: string]: any;
+          }
+
+          const isActive = (name: string): boolean =>
+            DOMAIN_ID === '0' || (config as MarketConfig[]).some((c: MarketConfig) => c.NAME === name && c.IS_ACTIVE);
+
+          return [
+            ...(isActive('BET_TICKER')
+              ? navItems.filter(i => i.displayName === 'Bet Ticker')
+              : []),
+            ...(isActive('BET_TICKER_HYBRID')
+              ? navItems.filter(i => i.displayName === 'Bet Ticker V1')
+              : []),
+          ];
+        })
+      )
+      .subscribe(items => {
+        this.navItems = [...this.navItems, ...items];
+      });
   }
 
 }

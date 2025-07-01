@@ -166,7 +166,7 @@ export class BmFancyNavigationComponent implements OnInit {
   }
 
   fetchEventChildren(element: Partial<MarketEvent>) {
-    this.apiService.send2Server(`${environment.mURL}/sb/bm-fancy/event/${element.id}?wl=0`, false).subscribe({
+    this.apiService.send2Server(`${environment.mURL}/sb/bm-fancy/event/${element.id}?wl=0&skipAutoBF=true`, false).subscribe({
       next: (data) => {
         if (data?.message === 'Success' && data.data) {
           const fancy = data.data?.fancy[0] as FancyMarket;

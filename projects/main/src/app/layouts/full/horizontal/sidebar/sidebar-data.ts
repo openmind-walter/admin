@@ -102,6 +102,11 @@ export const navItems: NavItem[] = [
     route: 'home/reset-password',
   },
   {
+    displayName: 'Bet Ticker V1',
+    iconName: '',
+    route: 'home/bet-ticker-v1',
+  },
+  {
     displayName: 'Bet Ticker',
     iconName: '',
     route: 'home/bet-ticker',

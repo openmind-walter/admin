@@ -27,10 +27,8 @@ import { EditUserCommissionComponent } from "./users/edit-user/edit-user-commiss
 import { EditUserRiskComponent } from "./users/edit-user/edit-user-risk/edit-user-risk.componenet";
 import { ResetPasswordComponent } from "./users/reset-password/reset-password.component";
 import { MyAccountComponent } from "./my-account/my-account.component";
-import { BookMakerComponent } from "./white-label/book-maker/book-maker.component";
 import { ResettlementComponent } from "./resettlement/resettlement.component";
 import { UserHierarchyComponent } from "./user-hierarchy/user-hierarchy.component";
-import { BetStatusComponent } from "./bet/bet-status/bet-status.component";
 import { BfBetCheckComponent } from "./bf-bet-check/bf-bet-check.component";
 import { AuditLogComponent } from "./audit-log/audit-log.component";
 import { DashboardComponent } from "./dashboard/dashboard.component";
@@ -42,6 +40,7 @@ import {AuthGuard} from "../../auth.guard";
 import {OperatorsComponent} from "./operators/operators.component";
 import {AddOperatorComponent} from "./operators/add-operator/add-operator.component";
 import {StaticRiskComponent} from "./static-risk/static-risk.componenet";
+import { MarketConfigComponent } from "./white-label/market-config/market-conifg.component";
 
 
 
@@ -178,8 +177,8 @@ export const HomeRoutes: Routes = [
         component: MyAccountComponent
       },
       {
-        path: 'book-maker/:ID',
-        component: BookMakerComponent
+        path: 'market-config/:ID',
+        component: MarketConfigComponent
       },
       {
         path: 'resettlement',
@@ -217,7 +216,7 @@ export const HomeRoutes: Routes = [
         path: 'bm-fancy-config',
         component: BmFancyConfigComponent
       },
-         {
+      {
         path: 'zero-commission-market',
         component: ZeroCommissionMarket
       },

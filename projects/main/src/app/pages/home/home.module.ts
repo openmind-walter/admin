@@ -39,7 +39,6 @@ import { CommissionComponent } from './commission/commission.componenet';
     EditUserRiskComponent,
     ResetPasswordComponent,
     MyAccountComponent,
-    BookMakerComponent,
     ResettlementComponent,
     UserHierarchyComponent,
     BfBetCheckComponent,
@@ -52,7 +51,8 @@ import { CommissionComponent } from './commission/commission.componenet';
     ZeroCommissionMarket,
     OperatorsComponent,
     AddOperatorComponent,
-    StaticRiskComponent
+    StaticRiskComponent,
+    MarketConfigComponent
   ],
   declarations: [],
 })
@@ -76,7 +76,6 @@ import { EditUserCommissionComponent } from "./users/edit-user/edit-user-commiss
 import { EditUserRiskComponent } from "./users/edit-user/edit-user-risk/edit-user-risk.componenet";
 import { ResetPasswordComponent } from "./users/reset-password/reset-password.component";
 import { MyAccountComponent } from "./my-account/my-account.component";
-import { BookMakerComponent } from "./white-label/book-maker/book-maker.component";
 import { ResettlementComponent } from "./resettlement/resettlement.component";
 import { UserHierarchyComponent } from "./user-hierarchy/user-hierarchy.component";
 import { BfBetCheckComponent } from './bf-bet-check/bf-bet-check.component';
@@ -90,6 +89,7 @@ import { ZeroCommissionMarket } from './zero-commission-market/zero-commission-m
 import { OperatorsComponent } from "./operators/operators.component";
 import { AddOperatorComponent } from "./operators/add-operator/add-operator.component";
 import { StaticRiskComponent } from "./static-risk/static-risk.componenet";
+import { MarketConfigComponent } from './white-label/market-config/market-conifg.component';
 
 
 
