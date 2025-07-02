@@ -59,14 +59,24 @@ export class AppHorizontalSidebarComponent implements OnInit {
     //   let item = navItems.filter(item => item.displayName == 'Dashboard')
     //   items = [...items, ...item]
     // }
+
     if (permissions.includes('canSetCommission')) {
       let item = navItems.filter(item => item.displayName == 'Commission')
       items = [...items, ...item]
     }
     if (permissions.includes('canSetTakeRisk')) {
-      let item = navItems.filter(item => item.displayName == 'Risk Taking' || item.displayName == 'Static Risk');
+      let item = navItems.filter(item => item.displayName == 'Risk Taking');
       items = [...items, ...item];
     }
+
+    if (permissions.includes('canSetTakeRisk')) {
+      if (this.featureFlagService.getFeature('enableStaticRisk')) {
+        let item = navItems.filter(item => item.displayName === 'Static Risk');
+        items = [...items, ...item];
+      }
+
+    }
+
     if (permissions.includes('canConfigureCountry')) {
       let item = navItems.filter(item => item.displayName == 'Supported Countries')
       items = [...items, ...item];

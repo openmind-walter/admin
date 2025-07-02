@@ -47,7 +47,7 @@ export class StaticRiskComponent implements OnInit {
   riskLimit: RiskLimit[] = [];
   risks: Risk[];
   sportId: number;
-  displayedColumns: string[] = ['name', 'own_limit', 'child_limit', 'rate', 'action', 'add_row'];
+  displayedColumns: string[] = ['name', 'own_limit', 'rate', 'action', 'add_row'];
   editingRowIndex = '';
   editLimit = '';
   riskHierarchy: any;
@@ -94,6 +94,10 @@ export class StaticRiskComponent implements OnInit {
     this.userRole = localStorage.getItem('userRole') ? localStorage.getItem('userRole') : '';
     if (this.userId && this.userRole == 'sub_account' && (this.uData.ROLE == 'master' || this.uData.ROLE == 'super_admin')) {
       this.isSubAccount = true;
+    }
+
+    if (!this.isSubAccount) {
+      this.displayedColumns.splice(2,0, 'child_limit');
     }
 
     this.fetchSports();

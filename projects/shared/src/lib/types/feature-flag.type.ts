@@ -19,6 +19,7 @@ export type FeatureFlags = {
     resettleBets: boolean;
     showProvider: boolean;
     enableOperators: boolean;
+    enableStaticRisk: boolean;
 };
 
 type _FeatureFlagKeys = keyof FeatureFlags;

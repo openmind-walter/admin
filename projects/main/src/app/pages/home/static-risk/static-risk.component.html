@@ -47,9 +47,12 @@
                         {{ row.RATE ? 'Update Risk' : 'Set Risk'}}
                       </button>
 
-                      <button mat-stroked-button class="d-flex align-items-center justify-content-center" (click)="setLimit(row)">
-                        Set Limit
-                      </button>
+                      @if (!isSubAccount) {
+                        <button mat-stroked-button class="d-flex align-items-center justify-content-center" (click)="setLimit(row)">
+                          Set Limit
+                        </button>
+                      }
+
 
 
 
@@ -84,39 +87,42 @@
               </td>
             </ng-container>
 
-            <ng-container matColumnDef="child_limit">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
-                Child Limit
-              </th>
-              <td mat-cell *matCellDef="let row">
+            @if (!isSubAccount) {
+              <ng-container matColumnDef="child_limit">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
+                  Child Limit
+                </th>
+                <td mat-cell *matCellDef="let row">
 
-                @if(editLimit == row.SPORT_ID) {
-                  <div class="f-s-14 d-flex">
-                  <mat-form-field>
-                    <input type="number" matInput placeholder="Rate" formControlName="childRate" [max]="row.OWN_LIMIT">
-                    @if (riskFG.get('childRate')?.errors?.['max']) {
-                      <mat-error>Max allowed value:{{ row.OWN_LIMIT }}</mat-error>
-                    }
-                  </mat-form-field>
+                  @if(editLimit == row.SPORT_ID) {
+                    <div class="f-s-14 d-flex">
+                      <mat-form-field>
+                        <input type="number" matInput placeholder="Rate" formControlName="childRate" [max]="row.OWN_LIMIT">
+                        @if (riskFG.get('childRate')?.errors?.['max']) {
+                          <mat-error>Max allowed value:{{ row.OWN_LIMIT }}</mat-error>
+                        }
+                      </mat-form-field>
 
-                    <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="setChildLimit()">
-                      <i-tabler name="check" class="icon-18 d-flex align-items-center"></i-tabler>
-                    </button>
+                      <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="setChildLimit()">
+                        <i-tabler name="check" class="icon-18 d-flex align-items-center"></i-tabler>
+                      </button>
 
-                    <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="cancelSetLimit()">
-                      <i-tabler name="x" class="icon-18 d-flex align-items-center"></i-tabler>
-                    </button>
-                  </div>
+                      <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="cancelSetLimit()">
+                        <i-tabler name="x" class="icon-18 d-flex align-items-center"></i-tabler>
+                      </button>
+                    </div>
 
-                } @else{
-                  <span>
+                  } @else{
+                    <span>
                      {{ row.CHILD_LIMIT | number: "1.2-2" }}
                   </span>
-                }
+                  }
 
 
-              </td>
-            </ng-container>
+                </td>
+              </ng-container>
+            }
+
 
             <ng-container matColumnDef="rate">
               <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16 th-right-header">
@@ -126,9 +132,9 @@
 
                   @if(editingRowIndex == row.SPORT_ID) {
                     <mat-form-field>
-                      <input type="number" matInput placeholder="Rate" formControlName="rate" [max]="row.OWN_LIMIT - row.CHILD_LIMIT">
+                      <input type="number" matInput placeholder="Rate" formControlName="rate" [max]=" isSubAccount? row.OWN_LIMIT : (row.OWN_LIMIT - row.CHILD_LIMIT)">
                       @if (riskFG.get('rate')?.errors?.['max']) {
-                        <mat-error>Max allowed value:{{ (row.OWN_LIMIT - row.CHILD_LIMIT) | number: "1.2-2" }}</mat-error>
+                        <mat-error>Max allowed value:{{ isSubAccount ? (row.OWN_LIMIT | number: "1.2-2" ) : (row.OWN_LIMIT - row.CHILD_LIMIT) | number: "1.2-2" }}</mat-error>
                       }
                     </mat-form-field>
 
