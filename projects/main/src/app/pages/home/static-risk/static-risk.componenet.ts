@@ -41,8 +41,8 @@ import {DecimalPipe, NgIf} from "@angular/common";
 })
 export class StaticRiskComponent implements OnInit {
 
-  requestEP = 'risk_limit';
-  riskLimitEP = 'risk/child_limit';
+  requestEP = 'risk';
+  riskLimitEP = 'risk_limit';
   sportsEP = 'sports';
   activeSports: Sport[] = [];
   riskLimit: RiskLimit[] = [];
@@ -106,7 +106,7 @@ export class StaticRiskComponent implements OnInit {
 
   async fetchSports() {
     let resp = this.apiService.send2ServerRelative(
-      `${this.requestEP}/${this.userId}`,
+      `${this.riskLimitEP}/${this.userId}`,
     );
 
     resp.subscribe((data) => {
@@ -199,7 +199,7 @@ export class StaticRiskComponent implements OnInit {
       }
 
       let resp = this.apiService.send2ServerRelative(
-        `${this.requestEP}`, true, body
+        `${this.riskLimitEP}`, true, body
       );
 
       resp.subscribe((data) => {
