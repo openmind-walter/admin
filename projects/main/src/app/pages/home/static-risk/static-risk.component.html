@@ -1,4 +1,8 @@
-<div class="">
+<div *ngIf="!userId && (uData.ROLE !== 'super_admin')">
+  <p>Please select a user from Home page to configure static risk</p>
+</div>
+
+<div *ngIf="userId || uData.ROLE == 'super_admin'" class="">
     <div class="d-grid">
       <mat-card-title>Configure risk</mat-card-title>
         <mat-card-subtitle>{{ username }}</mat-card-subtitle>
@@ -47,7 +51,7 @@
                         {{ row.RATE ? 'Update Risk' : 'Set Risk'}}
                       </button>
 
-                      @if (!isSubAccount) {
+                      @if (!isSubAccount && uData.ROLE !== 'super_admin') {
                         <button mat-stroked-button class="d-flex align-items-center justify-content-center" (click)="setLimit(row)">
                           Set Limit
                         </button>
@@ -87,7 +91,7 @@
               </td>
             </ng-container>
 
-            @if (!isSubAccount) {
+            @if (!isSubAccount && uData.ROLE !== 'super_admin') {
               <ng-container matColumnDef="child_limit">
                 <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
                   Child Limit
@@ -132,9 +136,9 @@
 
                   @if(editingRowIndex == row.SPORT_ID) {
                     <mat-form-field>
-                      <input type="number" matInput placeholder="Rate" formControlName="rate" [max]=" isSubAccount? row.OWN_LIMIT : (row.OWN_LIMIT - row.CHILD_LIMIT)">
+                      <input type="number" matInput placeholder="Rate" formControlName="rate" [max]=" isSubAccount || uData.ROLE == 'super_admin'? row.OWN_LIMIT : (row.OWN_LIMIT - row.CHILD_LIMIT)">
                       @if (riskFG.get('rate')?.errors?.['max']) {
-                        <mat-error>Max allowed value:{{ isSubAccount ? (row.OWN_LIMIT | number: "1.2-2" ) : (row.OWN_LIMIT - row.CHILD_LIMIT) | number: "1.2-2" }}</mat-error>
+                        <mat-error>Max allowed value:{{ isSubAccount || uData.ROLE == 'super_admin' ? (row.OWN_LIMIT | number: "1.2-2" ) : (row.OWN_LIMIT - row.CHILD_LIMIT) | number: "1.2-2" }}</mat-error>
                       }
                     </mat-form-field>
 

@@ -17,7 +17,7 @@ import {MatButton, MatButtonModule} from '@angular/material/button';
 import {TablerIconsModule} from 'angular-tabler-icons';
 import {MatTableModule} from '@angular/material/table';
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
-import {DecimalPipe} from "@angular/common";
+import {DecimalPipe, NgIf} from "@angular/common";
 
 @Component({
   selector: 'static-risk',
@@ -33,7 +33,8 @@ import {DecimalPipe} from "@angular/common";
     MatTableModule,
     MatButtonModule,
     MatProgressSpinner,
-    DecimalPipe
+    DecimalPipe,
+    NgIf
   ],
   providers: [ApiService],
   templateUrl: './static-risk.component.html',
@@ -96,7 +97,7 @@ export class StaticRiskComponent implements OnInit {
       this.isSubAccount = true;
     }
 
-    if (!this.isSubAccount) {
+    if (!this.isSubAccount && this.uData.ROLE !== 'super_admin') {
       this.displayedColumns.splice(2,0, 'child_limit');
     }
 
