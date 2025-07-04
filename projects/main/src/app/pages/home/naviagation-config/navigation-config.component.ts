@@ -339,13 +339,17 @@ export class NavigationConfigComponent {
     if (toggle)
       this.treeControl.toggle(node);
     // this.isLoadingResults = true;
-    this.loadingNodeId = node.id;
+    //  this.loadingNodeId = node.id;
     const parentNode = this.flatNodeMap.get(node);
     if (!node.expandable || parentNode?.children?.length) {
       // this.isLoadingResults = false;
       this.loadingNodeId = null;
+      if (parentNode?.children) {
+        parentNode!.children = undefined;
+      }
       return;
     }
+    this.loadingNodeId = node.id;
     let apiUrl = '';
     switch (node.type) {
       case 'EVENT_TYPE':
