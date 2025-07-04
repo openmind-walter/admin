@@ -101,9 +101,9 @@
                   @if(editLimit == row.SPORT_ID) {
                     <div class="f-s-14 d-flex">
                       <mat-form-field>
-                        <input type="number" matInput placeholder="Rate" formControlName="childRate" [max]="row.OWN_LIMIT">
-                        @if (riskFG.get('childRate')?.errors?.['max']) {
-                          <mat-error>Max allowed value:{{ row.OWN_LIMIT }}</mat-error>
+                        <input type="number" matInput placeholder="Child Rate" formControlName="childRate">
+                        @if (riskFG.get('childRate')?.errors?.['maxValue']) {
+                          <mat-error>Max allowed value:{{ maxAllowedRisk | number: "1.2-2" }}</mat-error>
                         }
                       </mat-form-field>
 
@@ -136,9 +136,9 @@
 
                   @if(editingRowIndex == row.SPORT_ID) {
                     <mat-form-field>
-                      <input type="number" matInput placeholder="Rate" formControlName="rate" [max]=" isSubAccount || uData.ROLE == 'super_admin'? row.OWN_LIMIT : (row.OWN_LIMIT - row.CHILD_LIMIT)">
-                      @if (riskFG.get('rate')?.errors?.['max']) {
-                        <mat-error>Max allowed value:{{ isSubAccount || uData.ROLE == 'super_admin' ? (row.OWN_LIMIT | number: "1.2-2" ) : (row.OWN_LIMIT - row.CHILD_LIMIT) | number: "1.2-2" }}</mat-error>
+                      <input type="number" matInput placeholder="Rate" formControlName="rate" >
+                      @if (riskFG.get('rate')?.errors?.['maxValue']) {
+                        <mat-error>Max allowed value:{{ maxAllowedRisk | number: "1.2-2" }}</mat-error>
                       }
                     </mat-form-field>
 
