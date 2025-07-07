@@ -54,6 +54,7 @@ export class StaticRiskComponent implements OnInit {
   riskHierarchy: any;
   totalRisk = 0;
   maxAllowedRisk: number;
+  maxAllowedRiskLimit: number;
   isLoadingResults = true;
   isRateLimitReached = false;
   uData: any;
@@ -64,7 +65,7 @@ export class StaticRiskComponent implements OnInit {
 
   riskFG = new FormGroup({
     rate: new FormControl('', [Validators.required, Validators.min(0), this.maxValueValidator()]),
-    childRate: new FormControl(0, [Validators.min(0), this.maxValueValidator()])
+    childRate: new FormControl(0, [Validators.min(0), this.maxChildLimitValidator()])
   })
 
   constructor(private apiService: ApiService, private router: Router) {
@@ -79,14 +80,14 @@ export class StaticRiskComponent implements OnInit {
     };
   }
 
-  // maxChildLimitValidator(): ValidatorFn {
-  //   return (control: AbstractControl): ValidationErrors | null => {
-  //     if (control.value > this.maxAllowedRisk) {
-  //       return {maxValue: true};
-  //     }
-  //     return null;
-  //   };
-  // }
+  maxChildLimitValidator(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      if (control.value > this.maxAllowedRiskLimit) {
+        return {maxValue: true};
+      }
+      return null;
+    };
+  }
 
   ngOnInit(): void {
     this.uData = this.apiService.getUserData();
@@ -226,7 +227,7 @@ export class StaticRiskComponent implements OnInit {
       childRate: row.CHILD_LIMIT
     })
 
-    this.maxAllowedRisk = Number(parseFloat(row.OWN_LIMIT).toFixed(2)) - Number(parseFloat(row.RATE).toFixed(2));
+    this.maxAllowedRiskLimit = Number(parseFloat(row.OWN_LIMIT).toFixed(2)) - Number(parseFloat(row.RATE).toFixed(2));
   }
 
   updateRow(row: any) {

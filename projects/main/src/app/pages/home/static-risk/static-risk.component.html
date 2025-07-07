@@ -103,7 +103,7 @@
                       <mat-form-field>
                         <input type="number" matInput placeholder="Child Rate" formControlName="childRate">
                         @if (riskFG.get('childRate')?.errors?.['maxValue']) {
-                          <mat-error>Max allowed value:{{ maxAllowedRisk | number: "1.2-2" }}</mat-error>
+                          <mat-error>Max allowed value:{{ maxAllowedRiskLimit | number: "1.2-2" }}</mat-error>
                         }
                       </mat-form-field>
 
