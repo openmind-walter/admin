@@ -189,7 +189,7 @@ export class StaticRiskComponent implements OnInit {
   }
 
   setChildLimit() {
-    if (this.riskFG.value.childRate) {
+    if (this.riskFG.get('childRate')?.valid) {
       let rate = this.riskFG.value.childRate
 
       let body = {
