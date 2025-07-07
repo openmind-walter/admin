@@ -62,6 +62,7 @@ export class StaticRiskComponent implements OnInit {
   username: any;
   userRole: any;
   isSubAccount = false;
+  isMasterOrSadmin = false;
 
   riskFG = new FormGroup({
     rate: new FormControl('', [Validators.required, Validators.min(0), this.maxValueValidator()]),
@@ -98,7 +99,7 @@ export class StaticRiskComponent implements OnInit {
       this.isSubAccount = true;
     }
 
-    if (!this.isSubAccount && this.uData.ROLE !== 'super_admin') {
+    if (!this.isSubAccount && (this.uData.ROLE !== 'super_admin' && this.uData.ROLE !== 'master')) {
       this.displayedColumns.splice(2,0, 'child_limit');
     }
 
@@ -216,7 +217,7 @@ export class StaticRiskComponent implements OnInit {
 
   editRow(row: any) {
     this.editingRowIndex = row.SPORT_ID;
-    this.maxAllowedRisk = this.isSubAccount || this.uData.ROLE == 'super_admin'? Number(parseFloat(row.OWN_LIMIT).toFixed(2)) :
+    this.maxAllowedRisk = this.isSubAccount || this.uData.ROLE == 'super_admin' || this.uData.ROLE == 'master'? Number(parseFloat(row.OWN_LIMIT).toFixed(2)) :
       (Number(parseFloat(row.OWN_LIMIT).toFixed(2)) - Number(parseFloat(row.CHILD_LIMIT).toFixed(2)))
   }
 
@@ -232,7 +233,7 @@ export class StaticRiskComponent implements OnInit {
 
   updateRow(row: any) {
     this.editingRowIndex = row.SPORT_ID;
-    this.maxAllowedRisk = this.isSubAccount || this.uData.ROLE == 'super_admin'? Number(parseFloat(row.OWN_LIMIT).toFixed(2)) :
+    this.maxAllowedRisk = this.isSubAccount || this.uData.ROLE == 'super_admin' || this.uData.ROLE == 'master'? Number(parseFloat(row.OWN_LIMIT).toFixed(2)) :
       (Number(parseFloat(row.OWN_LIMIT).toFixed(2)) - Number(parseFloat(row.CHILD_LIMIT).toFixed(2)))
     this.riskFG.setValue({
       rate: row.RATE, childRate: 0

@@ -1,8 +1,8 @@
-<div *ngIf="!userId && (uData.ROLE !== 'super_admin')">
+<div *ngIf="!userId && (uData.ROLE == 'admin' || uData.ROLE == 'super_master')">
   <p>Please select a user from Home page to configure static risk</p>
 </div>
 
-<div *ngIf="userId || uData.ROLE == 'super_admin'" class="">
+<div *ngIf="userId || uData.ROLE == 'super_admin' || uData.ROLE == 'master'" class="">
     <div class="d-grid">
       <mat-card-title>Configure risk</mat-card-title>
         <mat-card-subtitle>{{ username }}</mat-card-subtitle>
@@ -57,9 +57,6 @@
                         </button>
                       }
 
-
-
-
                       @if (isSubAccount && row.RATE) {
                         <button mat-button class="d-flex align-items-center justify-content-center" (click)="delete(row.SPORT_ID)">
                           <i-tabler name="trash" class="icon-16"></i-tabler>
@@ -91,7 +88,7 @@
               </td>
             </ng-container>
 
-            @if (!isSubAccount && uData.ROLE !== 'super_admin') {
+            @if (!isSubAccount && (uData.ROLE !== 'super_admin' && uData.ROLE !== 'master' )) {
               <ng-container matColumnDef="child_limit">
                 <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
                   Child Limit
