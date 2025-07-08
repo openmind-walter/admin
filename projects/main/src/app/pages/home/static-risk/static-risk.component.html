@@ -37,7 +37,7 @@
                   @if(editingRowIndex == row.SPORT_ID) {
 
                     <div class="f-s-14 d-flex">
-                      <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="row.RATE? updateRisk(): setRisk()">
+                      <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="row.RATE ? updateRisk(): setRisk()">
                         <i-tabler name="check" class="icon-18 d-flex align-items-center"></i-tabler>
                       </button>
 
@@ -141,7 +141,7 @@
 
                   } @else{
                     <span>
-                    {{ row.RATE }}
+                    {{ row.RATE  }}
                   </span>
                   }
 

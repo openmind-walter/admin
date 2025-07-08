@@ -158,7 +158,7 @@ export class StaticRiskComponent implements OnInit {
       let body = {
         SPORT_ID: this.editingRowIndex,
         RATE: rate,
-        USER_ID: this.userId,
+        USER_ID: this.isSubAccount? this.userId: this.uData.ID,
       }
 
       let ep = this.isSubAccount ? `${this.requestEP}/sub_account` : this.requestEP;
@@ -285,7 +285,7 @@ export class StaticRiskComponent implements OnInit {
 export interface RiskLimit {
   NAME: string,
   SPORT_ID: string,
-  RATE: number,
+  RATE: number  | null,
   OWN_LIMIT: number,
   CHILD_LIMIT: number
 }
