@@ -18,6 +18,7 @@ import {TablerIconsModule} from 'angular-tabler-icons';
 import {MatTableModule} from '@angular/material/table';
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {DecimalPipe, NgIf} from "@angular/common";
+import {safeParseFloat} from "../../../../../../shared/src/lib/utils/common";
 
 @Component({
   selector: 'static-risk',
@@ -74,7 +75,12 @@ export class StaticRiskComponent implements OnInit {
 
   maxValueValidator(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
-      if (control.value > this.maxAllowedRisk) {
+      const inputValue = parseFloat(control.value);
+      const multiplier = Math.pow(10, 2);
+      const roundedInputValue = Math.round(inputValue * multiplier) / multiplier;
+      const roundedMaxValue = Math.round(this.maxAllowedRisk * multiplier) / multiplier;
+
+      if (roundedInputValue > roundedMaxValue) {
         return {maxValue: true};
       }
       return null;
@@ -83,8 +89,13 @@ export class StaticRiskComponent implements OnInit {
 
   maxChildLimitValidator(): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
-      if (control.value > this.maxAllowedRiskLimit) {
-        return {maxValue: true};
+      const inputValue = parseFloat(control.value);
+      const multiplier = Math.pow(10, 2);
+      const roundedInputValue = Math.round(inputValue * multiplier) / multiplier;
+      const roundedMaxValue = Math.round(this.maxAllowedRiskLimit * multiplier) / multiplier;
+
+      if (roundedInputValue > roundedMaxValue) {
+        return { maxLimit: true};
       }
       return null;
     };
@@ -172,7 +183,7 @@ export class StaticRiskComponent implements OnInit {
       let body = {
         SPORT_ID: this.editingRowIndex,
         RATE: rate,
-        USER_ID: this.userId,
+        USER_ID: this.isSubAccount? this.userId: this.uData.ID,
       }
 
       let ep = this.isSubAccount ? `${this.requestEP}/sub_account` : `${this.requestEP}/update`;
@@ -182,7 +193,7 @@ export class StaticRiskComponent implements OnInit {
 
       resp.subscribe((data) => {
         if (data.status == 'ok') {
-          window.location.reload();
+           window.location.reload();
         } else {
           //Show error
         }
@@ -217,8 +228,8 @@ export class StaticRiskComponent implements OnInit {
 
   editRow(row: any) {
     this.editingRowIndex = row.SPORT_ID;
-    this.maxAllowedRisk = this.isSubAccount || this.uData.ROLE == 'super_admin' || this.uData.ROLE == 'master'? Number(parseFloat(row.OWN_LIMIT).toFixed(2)) :
-      (Number(parseFloat(row.OWN_LIMIT).toFixed(2)) - Number(parseFloat(row.CHILD_LIMIT).toFixed(2)))
+    this.maxAllowedRisk = this.isSubAccount || this.uData.ROLE == 'super_admin' || this.uData.ROLE == 'master'? safeParseFloat(row.OWN_LIMIT) :
+      safeParseFloat(row.OWN_LIMIT) - safeParseFloat(row.CHILD_LIMIT);
   }
 
   setLimit(row: any) {
@@ -228,15 +239,15 @@ export class StaticRiskComponent implements OnInit {
       childRate: row.CHILD_LIMIT
     })
 
-    this.maxAllowedRiskLimit = Number(parseFloat(row.OWN_LIMIT).toFixed(2)) - Number(parseFloat(row.RATE).toFixed(2));
+    this.maxAllowedRiskLimit = safeParseFloat(row.OWN_LIMIT) - safeParseFloat(row.RATE);
   }
 
   updateRow(row: any) {
     this.editingRowIndex = row.SPORT_ID;
-    this.maxAllowedRisk = this.isSubAccount || this.uData.ROLE == 'super_admin' || this.uData.ROLE == 'master'? Number(parseFloat(row.OWN_LIMIT).toFixed(2)) :
-      (Number(parseFloat(row.OWN_LIMIT).toFixed(2)) - Number(parseFloat(row.CHILD_LIMIT).toFixed(2)))
+    this.maxAllowedRisk = this.isSubAccount || this.uData.ROLE == 'super_admin' || this.uData.ROLE == 'master'? safeParseFloat(row.OWN_LIMIT) :
+      safeParseFloat(row.OWN_LIMIT) - safeParseFloat(row.CHILD_LIMIT)
     this.riskFG.setValue({
-      rate: row.RATE, childRate: 0
+      rate: row.RATE, childRate: row.CHILD_LIMIT
     })
   }
 
