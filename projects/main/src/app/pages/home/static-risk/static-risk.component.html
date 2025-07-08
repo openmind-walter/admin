@@ -51,7 +51,7 @@
                         {{ row.RATE ? 'Update Risk' : 'Set Risk'}}
                       </button>
 
-                      @if (!isSubAccount && uData.ROLE !== 'super_admin') {
+                      @if (!isSubAccount && uData.ROLE !== 'super_admin' && uData.ROLE !== 'master') {
                         <button mat-stroked-button class="d-flex align-items-center justify-content-center" (click)="setLimit(row)">
                           Set Limit
                         </button>
