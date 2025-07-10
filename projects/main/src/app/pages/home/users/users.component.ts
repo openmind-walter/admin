@@ -614,13 +614,6 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   }
 
-  getNetFundsUpline(fundsFromParentCash: any, fundsFromParentCredit: any, fundsToParent: any) {
-    return Number(parseFloat(fundsFromParentCash).toFixed(2))
-      + Number(parseFloat(fundsFromParentCredit).toFixed(2))
-      + Number(parseFloat(fundsToParent).toFixed(2));
-
-  }
-
   getNumber(value: any) {
     let num = parseFloat(value);
     return Number(num.toFixed(2));
