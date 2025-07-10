@@ -40,20 +40,20 @@
   <div class="d-flex flex-wrap gap-8">
     @if (parentUser.ROLE_NAME != 'super_admin') {
       <div>
-        <d-details title="Funds Received from Upline" [fund]="getBalance(funds.FUNDS_FROM_PARENT_CASH , funds.FUNDS_FROM_PARENT_CREDIT)" />
+        <d-details title="Net Funds Received from Upline" [fund]="getNetFundsUpline(funds.FUNDS_FROM_PARENT_CASH , funds.FUNDS_FROM_PARENT_CREDIT, funds.FUNDS_TO_PARENT)" />
       </div>
     }
     <div>
-      <d-details title="Funds distributed to Downline" [fund]="funds.FUNDS_TO_CHILDREN" />
+      <d-details title="Net Distributed Funds to Downline" [fund]="getBalance(funds.FUNDS_TO_CHILDREN, downLineData.TOTAL_WITHDRAWAL)" />
     </div>
 
     <div>
       <d-details title="Downline Betting P/L" [fund]="downLineData.TOTAL_BETTING_PNL" />
     </div>
 
-    <div>
-      <d-details title="Total Downline Withdrawal" [fund]="-downLineData.TOTAL_WITHDRAWAL"></d-details>
-    </div>
+<!--    <div>-->
+<!--      <d-details title="Total Downline Withdrawal" [fund]="downLineData.TOTAL_WITHDRAWAL"></d-details>-->
+<!--    </div>-->
 
     <div>
       <d-details title="Total Downline Balance" [fund]="downLineData.TOTAL_BALANCE"></d-details>
