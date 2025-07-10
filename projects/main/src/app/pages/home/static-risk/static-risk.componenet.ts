@@ -63,10 +63,10 @@ export class StaticRiskComponent implements OnInit {
   username: any;
   userRole: any;
   isSubAccount = false;
-  isMasterOrSadmin = false;
+  canConfigureRisk = false;
 
   riskFG = new FormGroup({
-    rate: new FormControl('', [Validators.required, Validators.min(0), this.maxValueValidator()]),
+    rate: new FormControl(0, [Validators.required, Validators.min(0), this.maxValueValidator()]),
     childRate: new FormControl(0, [Validators.min(0), this.maxChildLimitValidator()])
   })
 
@@ -132,6 +132,33 @@ export class StaticRiskComponent implements OnInit {
       }
     })
 
+  }
+
+  getRiskConfigurationMessage(): string {
+    const { userId, uData, userRole } = this;
+
+    // Case 1: No user selected AND current user is Admin or Super Master
+    if (!userId && (uData.ROLE === 'admin' || uData.ROLE === 'super_master')) {
+      return 'Please select a user from Home page to configure static risk';
+    }
+
+    // Case 2: User selected, but role mismatch for Super Admin
+    if (userId && userRole !== 'sub_account' && uData.ROLE === 'super_admin') {
+      return 'You can only configure static risk for sub account';
+    }
+
+    // Case 3: User selected, but role mismatch for Admin
+    if (userId && userRole !== 'super_master' && uData.ROLE === 'admin') {
+      return 'You can only configure static risk for super master';
+    }
+
+    // Case 4: User selected, but role mismatch for Super Master
+    if (userId && userRole !== 'master' && uData.ROLE === 'super_master') {
+      return 'You can only configure static risk for master';
+    }
+
+    this.canConfigureRisk = true;
+    return '';
   }
 
   fetchRiskHierarchy(sport: any) {
@@ -294,7 +321,7 @@ export interface Risk {
   USER_ID: string,
   CHILD_USER_ID: string,
   SPORT_ID: string,
-  RATE: number,
+  RATE: number | null
   OWN_LIMIT: number,
   CHILD_LIMIT: number
 }

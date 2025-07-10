@@ -1,8 +1,6 @@
-<div *ngIf="!userId && (uData.ROLE == 'admin' || uData.ROLE == 'super_master')">
-  <p>Please select a user from Home page to configure static risk</p>
-</div>
+{{ getRiskConfigurationMessage() }}
 
-<div *ngIf="userId || uData.ROLE == 'super_admin' || uData.ROLE == 'master'" class="">
+<div *ngIf="canConfigureRisk">
     <div class="d-grid">
       <mat-card-title>Configure risk</mat-card-title>
         <mat-card-subtitle>{{ username }}</mat-card-subtitle>
@@ -165,3 +163,4 @@
       </div>
     </mat-card-content>
   </div>
+
