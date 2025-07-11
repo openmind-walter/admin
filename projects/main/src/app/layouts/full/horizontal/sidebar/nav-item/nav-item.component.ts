@@ -39,11 +39,28 @@ export class AppHorizontalNavItemComponent implements OnInit {
     else if(item && item.displayName==='Bet Ticker V1'){
       this.onBetTickerV1Selected(item);
     }
+    else if(item && item.displayName==='KJsport9 Admin'){
+      this.onKjsport9Selected(item);
+    }
     else if (!item.children || !item.children.length) {
       this.router.navigate([item.route]);
     }
     
   }
+
+  onKjsport9Selected(item:any){
+      let url = '';
+      url = environment.kjsport9URL; 
+      if (!this.betTickerWindow || this.betTickerWindow.closed) {
+        this.betTickerWindow = window.open(url, 'kjsport9Tab');
+      } else {
+        this.betTickerWindow.location.href = url; 
+        this.betTickerWindow.focus();
+      }
+      this.cdr.detectChanges();
+
+    }
+
   onBetTickerV1Selected(item:any){
       let url = '';
       let oUserData = this.apiService.getUserToken();

@@ -8,5 +8,6 @@ export const environment = {
   mURL: 'https://uat-market.sadmincontrol.com',
   riskCalculatorURL: 'https://uat-feed-rust.sadmincontrol.com/risk_calculator',
   betTickerURL:'https://uat-betticker',
-  betTickerV1URL:'https://uat-betticker-v1'
+  betTickerV1URL:'https://uat-betticker-v1',
+  kjsport9URL:'https://kjs-back.pkrsrv.com/webadmin-VDX0Xj'
 };
