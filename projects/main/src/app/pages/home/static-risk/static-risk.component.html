@@ -49,7 +49,7 @@
                         {{ row.RATE ? 'Update Risk' : 'Set Risk'}}
                       </button>
 
-                      @if (!isSubAccount && uData.ROLE !== 'super_admin' && uData.ROLE !== 'master') {
+                      @if (!isSubAccount && uData.ROLE !== 'master' && userId) {
                         <button mat-stroked-button class="d-flex align-items-center justify-content-center" (click)="setLimit(row)">
                           Set Limit
                         </button>
@@ -86,7 +86,7 @@
               </td>
             </ng-container>
 
-            @if (!isSubAccount && (uData.ROLE !== 'super_admin' && uData.ROLE !== 'master' )) {
+            @if (!isSubAccount && uData.ROLE !== 'master' && userId) {
               <ng-container matColumnDef="child_limit">
                 <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
                   Child Limit
