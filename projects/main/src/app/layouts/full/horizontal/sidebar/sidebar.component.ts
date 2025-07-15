@@ -191,8 +191,20 @@ export class AppHorizontalSidebarComponent implements OnInit {
 
     //set sidnav lists based on permissions
     this.navItems = items;
+    
+    let oUserData = this.apiService.getUserToken();
+    const domainName = oUserData == null?'':oUserData.domain_name;
+    if (domainName === 'kjsports9.com') {
+      const kjAdminItem = navItems.find(item => item.displayName === 'KJsport9 Admin');
+    if (kjAdminItem) {
+        items.push(kjAdminItem);
+      }
+    }
+
     if ((permissions.includes('canViewBetTicker')))
       this.getNavPerWhiteLabelMarketConfig();
+
+    
   }
 
   getNavPerWhiteLabelMarketConfig() {

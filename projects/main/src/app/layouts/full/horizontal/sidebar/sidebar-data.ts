@@ -112,6 +112,11 @@ export const navItems: NavItem[] = [
     route: 'home/bet-ticker',
   },
   {
+    displayName: 'KJsport9 Admin',
+    iconName: '',
+    route: 'home/kjsport9-admin',
+  },
+  {
     displayName: 'Feature Flags',
     iconName: '',
     route: 'configuration/feature-flags',
