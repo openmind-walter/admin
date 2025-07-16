@@ -25,11 +25,11 @@ import {MatDialog} from "@angular/material/dialog";
 
   .row-data{
     font-weight: bold;
-    border-bottom:.1rem solid #5ac2bc !important;
+    border-bottom:.1rem solid #1565C0 !important;
   }
 
   .select-toggle{
-    background-color: #5ac2bc !important;
+    background-color: #1565C0 !important;
     color: white;
   }
 

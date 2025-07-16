@@ -4,7 +4,7 @@
     >{{ title }}</div
     >
     <div class="text-center">
-      <h4 class=" m-0 {{ fund < 0 ? 'text-r-b' : 'f-w-600'}}  ">
+      <h4 class=" m-0 {{ fund < 0 ? 'text-r-b' : fund == 0 ? 'f-w-600' : 'text-g'}}  ">
         {{ fund | number: "1.2-2" }}
       </h4>
     </div>
