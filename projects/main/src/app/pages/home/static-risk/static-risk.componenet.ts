@@ -267,7 +267,7 @@ export class StaticRiskComponent implements OnInit {
       childRate: row.CHILD_LIMIT
     })
 
-    this.maxAllowedRiskLimit = this.uData.ROLE = 'super_admin' ? this.fixedRiskLimit: safeParseFloat(row.OWN_LIMIT) - safeParseFloat(row.RATE);
+    this.maxAllowedRiskLimit = this.uData.ROLE == 'super_admin' ? this.fixedRiskLimit: safeParseFloat(row.OWN_LIMIT) - safeParseFloat(row.RATE);
   }
 
   updateRow(row: any) {
