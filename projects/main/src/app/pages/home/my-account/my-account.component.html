@@ -63,9 +63,34 @@
               </tr>
             </tbody>
           </table>
+
+            @if (commissions.length > 0) {
+              <table  class="detail-table">
+                <thead>
+                <tr>
+                  <th class="th-right-header">Sport</th>
+                  <th class="th-right-header">Commission %</th>
+                </tr>
+                </thead>
+                <tbody>
+                  @for (each of commissions; track each) {
+                    <tr>
+                      <td class="th-right-header">{{ each.SPORT_NAME }}</td>
+                      <td class="th-right-header">
+                        <b
+                        >{{ each.SUM | number: "1.0-2" }}</b
+                        >
+                      </td>
+                    </tr>
+                  }
+
+                </tbody>
+              </table>
+            }
+
           }
 
-        
+
         </div>
         <div class="section">
           <h4 class="bg-active p-15">{{ "Contact Details" | translate }}</h4>

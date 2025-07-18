@@ -3,7 +3,7 @@ import { MatButtonModule } from "@angular/material/button";
 import { AddressFormComponent } from "./components/address-form/address-form.component";
 import { ContactDetailsFormComponent } from "./components/contact-details-form/contact-details-form.component";
 import { AboutYouFormComponent } from "./components/about-you-form/about-you-form.component";
-import {DatePipe, PercentPipe} from "@angular/common";
+import {DatePipe, DecimalPipe, PercentPipe} from "@angular/common";
 
 import { MatProgressBarModule } from "@angular/material/progress-bar";
 import { TranslateModule } from "@ngx-translate/core";
@@ -16,6 +16,16 @@ import {MatCard} from "@angular/material/card";
 import {ActivatedRoute} from "@angular/router";
 import {MatCheckbox} from "@angular/material/checkbox";
 import { CustomSwitchComponent } from "../../../../../../shared/src/lib/custom-switch/custom-switch.component";
+import {
+  MatCell,
+  MatCellDef,
+  MatColumnDef,
+  MatFooterCell, MatFooterCellDef,
+  MatFooterRow, MatFooterRowDef,
+  MatHeaderCell, MatHeaderCellDef, MatHeaderRow, MatHeaderRowDef, MatRow, MatRowDef,
+  MatTable
+} from "@angular/material/table";
+import {MatSortHeader} from "@angular/material/sort";
 
 @Component({
   selector: "my-account",
@@ -24,26 +34,45 @@ import { CustomSwitchComponent } from "../../../../../../shared/src/lib/custom-s
     MatButtonModule,
     AddressFormComponent,
     ContactDetailsFormComponent,
-    AboutYouFormComponent, 
+    AboutYouFormComponent,
     CustomSwitchComponent,
     PercentPipe,
     MatProgressBarModule,
     TranslateModule,
     MatIconModule,
     MatCard,
-    DatePipe
+    DatePipe,
+    MatTable,
+    MatCell,
+    MatCellDef,
+    MatColumnDef,
+    MatFooterCell,
+    MatHeaderCell,
+    MatSortHeader,
+    MatFooterRow,
+    MatFooterRowDef,
+    MatHeaderRow,
+    MatHeaderRowDef,
+    MatRow,
+    MatRowDef,
+    MatFooterCellDef,
+    MatHeaderCellDef,
+    DecimalPipe
   ],
   templateUrl: "./my-account.component.html",
   styleUrl: "./my-account.component.scss",
 })
 export class MyAccountComponent implements OnInit {
   requestEP = 'users'
+  requestCEP = 'commission/total'
   loader = inject(LoaderService);
   editFlag = false;
   myAccount: any = null;
   apiService = inject(ApiService);
   snackbar = inject(SnackbarService);
   countries: CountryList[];
+  commissions: CommSport[];
+
   userId: any;
   userName: any;
 
@@ -62,6 +91,7 @@ export class MyAccountComponent implements OnInit {
   ngOnInit() {
     this.getUserAccount();
     this.fetchCountries();
+    this.fetchCommission();
   }
 
   getUserAccount() {
@@ -81,6 +111,16 @@ export class MyAccountComponent implements OnInit {
       .subscribe((response: any) => {
         if (response.status === "ok") {
           this.countries = response?.result;
+        }
+      });
+  }
+
+  fetchCommission() {
+    this.apiService
+      .send2ServerRelative(`${this.requestCEP}/${this.userId}`)
+      .subscribe((response: any) => {
+        if (response.status === "ok") {
+          this.commissions = response?.result;
         }
       });
   }
@@ -140,4 +180,11 @@ export class MyAccountComponent implements OnInit {
 
     });
   }
+}
+
+export interface CommSport {
+  USER_ID: string;
+  SUM: number;
+  SPORT_ID: number;
+  SPORT_NAME: string;
 }
