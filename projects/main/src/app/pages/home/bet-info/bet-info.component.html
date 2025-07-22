@@ -38,7 +38,7 @@
     <div class="m-r-32">
       <mat-form-field appearance="outline">
         <!--            <mat-label>Enter a date range</mat-label>-->
-        <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
+        <mat-date-range-input [formGroup]="range" [rangePicker]="picker" (selectionchange)="setDateHours()">
           <input matStartDate formControlName="dateFrom" placeholder="Start date">
           <input matEndDate formControlName="dateTo" placeholder="End date">
         </mat-date-range-input>

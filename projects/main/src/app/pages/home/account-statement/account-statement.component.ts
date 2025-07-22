@@ -43,7 +43,7 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
   itemsPerPage = 10;
   isLoadingResults = true;
   isRateLimitReached = false;
-  selectedInterval = new FormControl('23');
+  selectedInterval = new FormControl('12');
   selectedType = new FormControl('');
   userId: any;
   parentUser = {ID: '', NAME: '', BALANCE: 0, CURRENCY_SYMBOL: '', WALLET_ID: 0};
@@ -96,8 +96,15 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
     dateCopy.setHours(dateCopy.getHours() - Number(this.selectedInterval.value));
     this.range.setValue({dateFrom: dateCopy, dateTo: currentDate});
 
+    this.setDateHours();
+
     this.refreshData();
 
+  }
+
+  setDateHours() {
+    this.range.controls.dateFrom.value?.setHours(0, 0, 0, 0);
+    this.range.controls.dateTo.value?.setHours(23, 59, 59, 999);
   }
 
   getParentUserDetail(id:string) {
@@ -198,7 +205,7 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
 
   clearFilter() {
     this.selectedType.setValue('');
-    
+
     this.refreshData();
 
   }
