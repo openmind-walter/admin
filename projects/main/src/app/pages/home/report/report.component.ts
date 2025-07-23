@@ -167,6 +167,7 @@ export class ReportComponent implements OnInit, AfterViewInit {
     // Subtract the hours (convert hours to milliseconds)
     dateCopy.setHours(dateCopy.getHours() - Number(this.selectedInterval.value));
     this.range.setValue({dateFrom: dateCopy, dateTo: currentDate});
+    this.setDateHours();
   }
 
   onSelectionChange() {
