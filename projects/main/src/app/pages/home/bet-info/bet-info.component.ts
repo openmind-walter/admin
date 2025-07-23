@@ -113,6 +113,11 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
     // this.refreshData();
   }
 
+  setDateHours() {
+    this.range.controls.dateFrom.value?.setHours(0, 0, 0, 0);
+    this.range.controls.dateTo.value?.setHours(23, 59, 59, 999);
+  }
+
   async refreshData() {
     await this.fetchCount();
     merge(this.sort.sortChange, this.paginator.page)

@@ -10,7 +10,7 @@ export const navItems: NavItem[] = [
     route: '/starter',
   },
   {
-    displayName: 'Users',
+    displayName: 'Home',
     iconName: 'home',
     route: 'home/users',
   },

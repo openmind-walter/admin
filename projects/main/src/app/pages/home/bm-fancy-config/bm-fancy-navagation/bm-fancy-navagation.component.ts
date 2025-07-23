@@ -27,10 +27,10 @@ import { MatTreeModule } from '@angular/material/tree';
   ],
   styles: [`
     .form-container {
-      width: 50%; 
+      width: 50%;
       max-width:37.5rem;
       margin: 3rem auto;
-    
+
     }
 
     .custom-row {
@@ -52,7 +52,7 @@ import { MatTreeModule } from '@angular/material/tree';
   }
 
   .select-toggle {
-  background-color: #5ac2bc !important;
+  background-color: #1565C0 !important;
   color: white;
 }
 
@@ -66,7 +66,7 @@ import { MatTreeModule } from '@angular/material/tree';
   min-height: 100vh;
 }
 
-  
+
   `],
 })
 
@@ -310,7 +310,7 @@ export class BmFancyNavigationComponent implements OnInit {
 
 
   isHiddenNav(id: string): boolean {
-    //  return  true; 
+    //  return  true;
 
     return this.navWlConfigs.some(
       n => n.NAV_ID == id && (n.WHITE_LABEL_ID != null && this.whiteLabelIds.includes(n.WHITE_LABEL_ID)));

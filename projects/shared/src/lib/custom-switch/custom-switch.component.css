@@ -6,7 +6,7 @@
   cursor: pointer;
   transition: all 0.3s;
   background-color: transparent;
-  border: 0.125rem solid #5AC2BC;
+  border: 0.125rem solid #1565C0;
   box-sizing: border-box;
 }
 
@@ -19,12 +19,12 @@
   top: 0;
   left: 0;
   transition: transform 0.3s;
-  border: 0.125rem solid #5AC2BC;
+  border: 0.125rem solid #1565C0;
   box-sizing: border-box;
 }
 
 .custom-switch.checked {
-  background-color: #5AC2BC;
+  background-color: #1565C0;
 }
 
 .custom-switch.checked .switch-thumb {

@@ -63,13 +63,14 @@ export class StaticRiskComponent implements OnInit {
   username: any;
   userRole: any;
   isSubAccount = false;
-  isMasterOrSadmin = false;
+  canConfigureRisk = false;
 
   riskFG = new FormGroup({
-    rate: new FormControl('', [Validators.required, Validators.min(0), this.maxValueValidator()]),
+    rate: new FormControl(0, [Validators.required, Validators.min(0), this.maxValueValidator()]),
     childRate: new FormControl(0, [Validators.min(0), this.maxChildLimitValidator()])
   })
 
+  fixedRiskLimit = 100;
   constructor(private apiService: ApiService, private router: Router) {
   }
 
@@ -110,7 +111,7 @@ export class StaticRiskComponent implements OnInit {
       this.isSubAccount = true;
     }
 
-    if (!this.isSubAccount && (this.uData.ROLE !== 'super_admin' && this.uData.ROLE !== 'master')) {
+    if (!this.isSubAccount && this.uData.ROLE !== 'master' && this.userId) {
       this.displayedColumns.splice(2,0, 'child_limit');
     }
 
@@ -134,22 +135,49 @@ export class StaticRiskComponent implements OnInit {
 
   }
 
-  fetchRiskHierarchy(sport: any) {
-    if (this.uData.ROLE == 'super_admin') {
-      this.maxAllowedRisk = sport.MAX_INTERNAL_RISK;
-      return
-    } else {
-      let resp = this.apiService.send2ServerRelative(
-        `${this.requestEP}/hierarchy/${sport.SPORT_ID}`
-      );
+  getRiskConfigurationMessage(): string {
+    const { userId, uData, userRole } = this;
 
-      resp.subscribe((data) => {
-        if (data.status == 'ok') {
-          this.maxAllowedRisk = data.result[0]['GET_MAX_ALLOWED_RISK'];
-        }
-      })
+    // Case 1: No user selected AND current user is Admin or Super Master
+    if (!userId && (uData.ROLE === 'admin' || uData.ROLE === 'super_master')) {
+      return 'Please select a user from Home page to configure static risk';
     }
+
+    // Case 2: User selected, but role mismatch for Super Admin
+    if (userId && (userRole == 'super_master' || userRole == 'master') && uData.ROLE === 'super_admin') {
+      return 'You can only configure static risk for Admin and Sub Account roles';
+    }
+
+    // Case 3: User selected, but role mismatch for Admin
+    if (userId && userRole !== 'super_master' && uData.ROLE === 'admin') {
+      return 'You can only configure static risk for super master';
+    }
+
+    // Case 4: User selected, but role mismatch for Super Master
+    if (userId && userRole !== 'master' && uData.ROLE === 'super_master') {
+      return 'You can only configure static risk for master';
+    }
+
+    this.canConfigureRisk = true;
+    return '';
   }
+
+  // fetchRiskHierarchy(sport: any) {
+  //   if (this.uData.ROLE == 'super_admin') {
+  //     this.maxAllowedRisk = sport.MAX_INTERNAL_RISK;
+  //     return
+  //   } else {
+  //     let resp = this.apiService.send2ServerRelative(
+  //       `${this.requestEP}/hierarchy/${sport.SPORT_ID}`
+  //     );
+  //
+  //     resp.subscribe((data) => {
+  //       if (data.status == 'ok') {
+  //         this.maxAllowedRisk = data.result[0]['GET_MAX_ALLOWED_RISK'];
+  //       }
+  //     })
+  //   }
+  // }
 
   setRisk() {
     if (this.riskFG.valid) {
@@ -239,7 +267,7 @@ export class StaticRiskComponent implements OnInit {
       childRate: row.CHILD_LIMIT
     })
 
-    this.maxAllowedRiskLimit = safeParseFloat(row.OWN_LIMIT) - safeParseFloat(row.RATE);
+    this.maxAllowedRiskLimit = this.uData.ROLE == 'super_admin' ? this.fixedRiskLimit: safeParseFloat(row.OWN_LIMIT) - safeParseFloat(row.RATE);
   }
 
   updateRow(row: any) {
@@ -294,7 +322,7 @@ export interface Risk {
   USER_ID: string,
   CHILD_USER_ID: string,
   SPORT_ID: string,
-  RATE: number,
+  RATE: number | null
   OWN_LIMIT: number,
   CHILD_LIMIT: number
 }

@@ -1,8 +1,6 @@
-<div *ngIf="!userId && (uData.ROLE == 'admin' || uData.ROLE == 'super_master')">
-  <p>Please select a user from Home page to configure static risk</p>
-</div>
+{{ getRiskConfigurationMessage() }}
 
-<div *ngIf="userId || uData.ROLE == 'super_admin' || uData.ROLE == 'master'" class="">
+<div *ngIf="canConfigureRisk">
     <div class="d-grid">
       <mat-card-title>Configure risk</mat-card-title>
         <mat-card-subtitle>{{ username }}</mat-card-subtitle>
@@ -38,28 +36,28 @@
 
                     <div class="f-s-14 d-flex">
                       <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="row.RATE ? updateRisk(): setRisk()">
-                        <i-tabler name="check" class="icon-18 d-flex align-items-center"></i-tabler>
+                        <i-tabler name="check" class="icon-18 d-flex align-items-center text-pr"></i-tabler>
                       </button>
 
-                      <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="cancelUpdate()">
-                        <i-tabler name="x" class="icon-18 d-flex align-items-center"></i-tabler>
+                      <button mat-icon-button class="d-flex align-items-center justify-content-center " (click)="cancelUpdate()">
+                        <i-tabler name="x" class="icon-18 d-flex align-items-center text-r-b"></i-tabler>
                       </button>
                     </div>
                   }@else {
                     <div class="f-s-14 d-flex gap-5">
-                      <button mat-stroked-button class="d-flex align-items-center justify-content-center" (click)="row.RATE ? updateRow(row): editRow(row)">
+                      <button mat-raised-button color="primary" class="d-flex align-items-center justify-content-center" (click)="row.RATE ? updateRow(row): editRow(row)">
                         {{ row.RATE ? 'Update Risk' : 'Set Risk'}}
                       </button>
 
-                      @if (!isSubAccount && uData.ROLE !== 'super_admin' && uData.ROLE !== 'master') {
-                        <button mat-stroked-button class="d-flex align-items-center justify-content-center" (click)="setLimit(row)">
+                      @if (!isSubAccount && uData.ROLE !== 'master' && userId) {
+                        <button mat-raised-button color="primary" class="d-flex align-items-center justify-content-center" (click)="setLimit(row)">
                           Set Limit
                         </button>
                       }
 
                       @if (isSubAccount && row.RATE) {
-                        <button mat-button class="d-flex align-items-center justify-content-center" (click)="delete(row.SPORT_ID)">
-                          <i-tabler name="trash" class="icon-16"></i-tabler>
+                        <button mat-button color="primary" class="d-flex align-items-center justify-content-center" (click)="delete(row.SPORT_ID)">
+                          <i-tabler name="trash" class="icon-16 text-r-b"></i-tabler>
                         </button>
                       }
                     </div>
@@ -88,7 +86,7 @@
               </td>
             </ng-container>
 
-            @if (!isSubAccount && (uData.ROLE !== 'super_admin' && uData.ROLE !== 'master' )) {
+            @if (!isSubAccount && uData.ROLE !== 'master' && userId) {
               <ng-container matColumnDef="child_limit">
                 <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">
                   Child Limit
@@ -105,11 +103,11 @@
                       </mat-form-field>
 
                       <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="setChildLimit()">
-                        <i-tabler name="check" class="icon-18 d-flex align-items-center"></i-tabler>
+                        <i-tabler name="check" class="icon-18 d-flex align-items-center text-pr"></i-tabler>
                       </button>
 
                       <button mat-icon-button class="d-flex align-items-center justify-content-center" (click)="cancelSetLimit()">
-                        <i-tabler name="x" class="icon-18 d-flex align-items-center"></i-tabler>
+                        <i-tabler name="x" class="icon-18 d-flex align-items-center text-r-b"></i-tabler>
                       </button>
                     </div>
 
@@ -165,3 +163,4 @@
       </div>
     </mat-card-content>
   </div>
+

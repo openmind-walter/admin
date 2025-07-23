@@ -1,6 +1,6 @@
 <div class="">
   <div class="">
-    <div class="row p-x-30 p-b-8">
+    <div class="row p-x-16 p-b-8">
       @if (uData.ID == userId) {
 
       } @else {
@@ -13,7 +13,7 @@
       }
 
     </div>
-    <div class="row justify-content-between p-x-15">
+    <div class="row justify-content-between">
       <div class="col-7 d-flex flex-wrap gap-8">
         <div>
 
@@ -63,9 +63,12 @@
         <!--          <mat-icon>refresh</mat-icon>-->
         <!--        </div>-->
       </div>
-      <button mat-raised-button color="primary" (click)="refreshData()">
-        <mat-icon>refresh</mat-icon>
-      </button>
+      <div class="col-5 text-right">
+        <button mat-raised-button color="primary" (click)="refreshData()">
+          <mat-icon>refresh</mat-icon>
+        </button>
+      </div>
+
 
     </div>
   </div>

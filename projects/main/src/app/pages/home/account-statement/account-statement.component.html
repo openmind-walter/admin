@@ -1,18 +1,18 @@
 <div class="">
   <div class="">
-    <div class="row justify-content-between p-x-15">
+    <div class="row ">
       <div class=" align-items-center">
         @if (userId) {
           <button class="m-t-8 fetch-button" mat-raised-button color="primary" (click)="goBack()"><mat-icon> keyboard_backspace </mat-icon>Back</button>
         }
       </div>
 
-      <div class="col-7 d-flex flex-wrap gap-8">
+      <div class="col-12 d-flex flex-wrap gap-8">
         <div>
 
           <mat-form-field appearance="outline">
 <!--            <mat-label>Enter a date range</mat-label>-->
-            <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
+            <mat-date-range-input [formGroup]="range" [rangePicker]="picker" (selectionchange)="setDateHours()">
               <input matStartDate formControlName="dateFrom" placeholder="Start date">
               <input matEndDate formControlName="dateTo" placeholder="End date">
             </mat-date-range-input>
@@ -37,8 +37,8 @@
         <div>
           <mat-form-field appearance="outline">
             <mat-select [formControl]="selectedInterval" placeholder="select interval" (selectionChange)="setDateInterval()">
-              <mat-option value="23">For Today</mat-option>
-              <mat-option value="48">From Yesterday</mat-option>
+              <mat-option value="12">For Today</mat-option>
+              <mat-option value="24">From Yesterday</mat-option>
               <mat-option value="168">Last 7 days</mat-option>
               <mat-option value="360">Last 15 days</mat-option>
               <mat-option value="720">Last 30 days</mat-option>
@@ -71,8 +71,11 @@
             <mat-hint>...risk...</mat-hint>
           </mat-form-field>
         </div>
-        <div (click)="clearFilter()">
-          <mat-icon>refresh</mat-icon>
+
+        <div>
+          <button mat-raised-button color="primary" (click)="clearFilter()">
+            <mat-icon>refresh</mat-icon>
+          </button>
         </div>
       </div>
 
