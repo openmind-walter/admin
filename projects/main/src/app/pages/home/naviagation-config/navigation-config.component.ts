@@ -231,18 +231,6 @@ export class NavigationConfigComponent {
 
 
   getSports() {
-    this.apiService.send2Server(`https://dev-manual-bm-fancy.sadmincontrol.com/v1/mn-bm-fancy-market/all/BOOKMAKER/1?locale=en
-`, false)
-      .subscribe({
-        next: data => {
-          console.log('mn market', data);
-
-        },
-        error: err => {
-          console.error('Error  mn  market', err);
-
-        }
-      });
     this.apiService.send2Server(environment.mURL + `/navigation/sports?locale=en`, false)
       .subscribe({
         next: data => {
