@@ -20,6 +20,7 @@ export type FeatureFlags = {
     showProvider: boolean;
     enableOperators: boolean;
     enableStaticRisk: boolean;
+    enableStaticCommission: boolean;
 };
 
 type _FeatureFlagKeys = keyof FeatureFlags;

@@ -18,6 +18,7 @@ import {TablerIconsModule} from 'angular-tabler-icons';
 import {MatTableModule} from '@angular/material/table';
 import {Sport} from '../risk/risk.componenet';
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
+import {NgIf} from "@angular/common";
 
 @Component({
   selector: 'commission',
@@ -76,7 +77,7 @@ export class CommissionComponent implements OnInit {
     this.userId = localStorage.getItem('userId');
     this.username = localStorage.getItem('userName');
     this.userRole = localStorage.getItem('userRole') ? localStorage.getItem('userRole') : '';
-    if (this.userId && this.userRole == 'sub_account' && (this.uData.ROLE == 'master' || this.uData.ROLE == 'super_admin')) {
+    if (this.userId && this.userRole == 'sub_account' && this.uData.ROLE == 'master' ) {
       this.isSubAccount = true;
     }
     this.fetchSports();
@@ -189,10 +190,11 @@ export class CommissionComponent implements OnInit {
   updateCommission() {
     if (this.commissionFG.valid) {
       let rate = this.commissionFG.value.rate
+      let uid = this.userId ? this.userId : this.uData.ID;
       let body = {
         SPORT_ID: this.editingRowIndex,
         RATE: rate,
-        USER_ID: this.userId
+        USER_ID: uid
       }
 
       let ep = this.isSubAccount ? `${this.requestEP}/sub_account` : `${this.requestEP}/update`;

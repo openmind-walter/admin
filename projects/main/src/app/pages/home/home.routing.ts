@@ -41,6 +41,7 @@ import {OperatorsComponent} from "./operators/operators.component";
 import {AddOperatorComponent} from "./operators/add-operator/add-operator.component";
 import {StaticRiskComponent} from "./static-risk/static-risk.componenet";
 import { MarketConfigComponent } from "./white-label/market-config/market-conifg.component";
+import {StaticCommissionComponent} from "./static-commission/static-commission.componenet";
 
 
 
@@ -234,7 +235,15 @@ export const HomeRoutes: Routes = [
       },
       {
         path: 'static-risk',
-        component: StaticRiskComponent
+        component: StaticRiskComponent,
+        canActivate: [AuthGuard],
+        data: { permission: 'canSetTakeRisk' }
+      },
+      {
+        path: 'static-commission',
+        component: StaticCommissionComponent,
+        canActivate: [AuthGuard],
+        data: { permission: 'canSetCommission' }
       }
     ]
   }
