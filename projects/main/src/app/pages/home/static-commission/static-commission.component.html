@@ -46,7 +46,7 @@
               } @else {
                 <div class="f-s-14 d-flex">
                   <button mat-raised-button color="primary" class="d-flex align-items-center justify-content-center"
-                          (click)="row.RATE ? updateRow(row): editRow(row)" [disabled]="(!userId && uData.ROLE !== 'super_admin')">
+                          (click)="row.RATE ? updateRow(row): editRow(row)">
                     {{ row.RATE ? 'Update Commission' : 'Set Commission' }}
                   </button>
                   @if (isSubAccount && row.RATE) {
@@ -87,8 +87,8 @@
 
               } @else {
                 <span>
-                            {{ row.RATE }}
-                          </span>
+                  {{ row.RATE }}
+                </span>
               }
 
             </td>

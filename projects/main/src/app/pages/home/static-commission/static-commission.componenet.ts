@@ -88,10 +88,10 @@ export class StaticCommissionComponent implements OnInit {
   getCommissionConfigurationMessage(): string {
     const { userId, uData, userRole } = this;
 
-    // Case 1: No user selected AND current user is Admin or Super Master
-    // if (!userId && uData.ROLE !== 'super_admin') {
-    //   return 'Please select a user from Home page to configure static commission';
-    // }
+    //Case 1: No user selected AND current user is Admin or Super Master
+    if (!userId) {
+      return 'Please select a user from Home page to configure static commission';
+    }
 
     // Case 2: User selected, but role mismatch for Super Admin
     if (userId && userRole !== 'admin' && uData.ROLE === 'super_admin') {
