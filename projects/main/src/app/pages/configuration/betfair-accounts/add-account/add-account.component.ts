@@ -18,7 +18,7 @@ import {
   FormGroup,
   Validators,
   AbstractControl,
-  ValidatorFn,
+  ValidatorFn, ValidationErrors,
 } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
@@ -27,6 +27,7 @@ import { TablerIconsModule } from 'angular-tabler-icons';
 import { MaterialModule } from '../../../../material.module';
 import { BetfairAccount } from '../betfair-accounts.component';
 import { WhiteLabel } from '../../../home/white-label/white-label.component';
+import {hashUsernameSHA256} from "../../../../../../../shared/src/lib/providers/encrypt-value";
 
 @Component({
   selector: 'add-account',
@@ -70,17 +71,18 @@ export class AddAccountComponent implements OnInit {
     password: new FormControl(''),
     isSelfFunded: new FormControl(null, Validators.required),
     type: new FormControl(''),
-  }, {validators: this.customValidator()});
- 
+  }, {validators: this.customValidator});
+
 
   customValidator(): ValidatorFn {
     return (control: AbstractControl): { [key: string]: any } | null => {
       const username = control.get('username')?.value;
       const type = control.get('type')?.value;
-      const forbidden = this.data.filter((d) => d.USERNAME == username && d.ACCOUNT_TYPE == type && d.IS_ACTIVE).length > 0;
+      const forbidden = this.data.filter((d) => d.HASHED_USERNAME == username && d.ACCOUNT_TYPE == type && d.IS_ACTIVE).length > 0;
       return username && type && forbidden ? { invalidUsername: true } : null;
     };
   }
+
 
   constructor(
     private apiService: ApiService,
@@ -151,7 +153,7 @@ export class AddAccountComponent implements OnInit {
         APP_KEY: formValues.appKey,
         IS_SELF_FUNDED: formValues.isSelfFunded,
         IS_ACTIVE: false,
-        REF_ID: 0     
+        REF_ID: 0
       };
 
       let resp = this.apiService.send2ServerRelative(
@@ -165,18 +167,6 @@ export class AddAccountComponent implements OnInit {
         }
       });
     }
-  }
-
-  validateAccount() {
-    let formValues = this.accountFG.value;
-
-    let activeAccount = this.data.filter(account =>
-        account.USERNAME == formValues.username && account.ACCOUNT_TYPE == formValues.type && account.IS_ACTIVE == true).length > 0;
-    if(activeAccount) {
-      this.accountFG.get('username')?.setErrors({invalidUsername: true})
-    }  
-   
-
   }
 }
 

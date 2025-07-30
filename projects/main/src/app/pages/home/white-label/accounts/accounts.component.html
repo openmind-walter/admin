@@ -12,11 +12,11 @@
           <button mat-flat-button color="primary"  [routerLink] ="['/home/white-label']">Back</button>
         </div>
       </div>
-        
+
     </div>
-    
+
     <mat-card-content class="b-t-1">
-      <div>Betfair account: {{wlAccount.BF_ACCOUNT_NAME}}</div>
+      <div>Betfair account: {{wlAccount.BF_ACCOUNT_NAME.substring(0, 15)}}</div>
       <div>Country: {{wlAccount.COUNTRY_CODE}}</div>
       <div>Currency: {{wlAccount.CURRENCY_CODE}}</div>
       <div>User ID: {{wlAccount.USER_ID}}</div>

@@ -3,15 +3,15 @@
       <div class="d-flex justify-content-between">
         <div>
           <mat-card-title class="m-b-0">Betfair Account Edit</mat-card-title>
-          <mat-card-subtitle>{{account}}</mat-card-subtitle>
+          <mat-card-subtitle>{{account.substring(0,15)}}</mat-card-subtitle>
         </div>
-        
+
         <div class="d-flex align-items-center text-right">
           <button mat-stroked-button color="primary" [routerLink]="['/configuration/change-password']" [queryParams]="{ username: account }">Change Password</button>
         </div>
-        
+
       </div>
-        
+
     </div>
     <form [formGroup]="accountFG" (submit)="updateAccount()">
     <mat-card-content class="b-t-1">
@@ -28,7 +28,7 @@
                   }
                 </mat-select>
               </mat-form-field>
-      
+
               <!-- input -->
               <mat-label class="mat-subtitle-2 f-w-600 m-b-8 d-block">Currency</mat-label>
               <mat-form-field appearance="outline" class="w-100">
@@ -41,9 +41,9 @@
                   </mat-select>
               </mat-form-field>
 
-             
-      
-              
+
+
+
             </div>
             <div class="col-lg-6">
                 <!-- input -->
@@ -61,10 +61,10 @@
             </div>
 
           </div>
-       
-        
+
+
     </mat-card-content>
-    
+
     <mat-card-actions class="b-t-1">
         <button mat-flat-button color="warn" [routerLink] ="['/configuration/betfair-accounts']">Cancel</button>
         <button mat-flat-button color="primary" class="m-l-8" type="submit">Update</button>

@@ -1,8 +1,6 @@
 import { Component, ViewChild, AfterViewInit, OnInit } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
-import { merge, Observable, of as observableOf } from 'rxjs';
-import { catchError, map, startWith, switchMap } from 'rxjs/operators';
 import {
   ApiResponse,
   ApiService,
@@ -61,14 +59,6 @@ export class EditAccountComponent implements OnInit, AfterViewInit {
   selfFunded: boolean = true;
   accountFG: FormGroup;
 
-  customValidator(): ValidatorFn {
-    return (control: AbstractControl): { [key: string]: any } | null => {
-      const forbidden =
-        this.data.filter((d) => d.USERNAME == control.value).length > 0;
-      return forbidden ? { forbiddenValue: { value: control.value } } : null;
-    };
-  }
-
   constructor(
     private apiService: ApiService,
     private router: Router,
@@ -98,7 +88,7 @@ export class EditAccountComponent implements OnInit, AfterViewInit {
           appKey: account.APP_KEY,
           isSelfFunded: account.IS_SELF_FUNDED,
         });
-        this.account = account.USERNAME;
+        this.account = account.HASHED_USERNAME;
       }
     });
   }

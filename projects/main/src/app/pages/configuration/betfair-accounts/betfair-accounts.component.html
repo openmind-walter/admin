@@ -52,7 +52,7 @@
               User Name
             </th>
             <td mat-cell *matCellDef="let row">
-              {{ row.USERNAME }}
+              {{ row.HASHED_USERNAME.substring(0,15) }}
             </td>
           </ng-container>
 
@@ -138,12 +138,12 @@
               }
 
                 @if (uData.PERMISSIONS.includes('canLinkAccount') && row.IS_ACTIVE && row.ACCOUNT_TYPE != 'quote') {
-                <a mat-icon-button class="f-s-14" [routerLink]="['/configuration/link-account', row.ID]" [queryParams]="{ name: row.USERNAME, linkToAdmin: false }">
+                <a mat-icon-button class="f-s-14" [routerLink]="['/configuration/link-account', row.ID]" [queryParams]="{ name: row.HASHED_USERNAME, linkToAdmin: false }">
                   LSM
                 </a>
 
                 @if (!row.IS_LINKED) {
-                <a mat-icon-button class="f-s-14" [routerLink]="['/configuration/link-account', row.ID]" [queryParams]="{ name: row.USERNAME, linkToAdmin: true }">
+                <a mat-icon-button class="f-s-14" [routerLink]="['/configuration/link-account', row.ID]" [queryParams]="{ name: row.HASHED_USERNAME, linkToAdmin: true }">
                   LA
                 </a>
                 }
