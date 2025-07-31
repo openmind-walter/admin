@@ -216,7 +216,7 @@ export class StaticCommissionComponent implements OnInit {
         if (data.status == 'ok') {
           window.location.reload();
         } else {
-          //Show error
+          //
         }
       })
     }
