@@ -164,7 +164,7 @@ export class StaticCommissionComponent implements OnInit {
   }
 
   fetchCommissionHierarchy(sportId: string) {
-    let uid = this.userId && this.userRole !== 'sub_account' ? this.userId : this.uData.ID;
+    let uid = this.userId;
     let resp = this.apiService.send2ServerRelative(
       `${this.requestEP}/max_allowed/${sportId}/${uid}`
     );
