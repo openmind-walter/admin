@@ -27,7 +27,6 @@ import { TablerIconsModule } from 'angular-tabler-icons';
 import { MaterialModule } from '../../../../material.module';
 import { BetfairAccount } from '../betfair-accounts.component';
 import { WhiteLabel } from '../../../home/white-label/white-label.component';
-import {hashUsernameSHA256} from "../../../../../../../shared/src/lib/providers/encrypt-value";
 
 @Component({
   selector: 'add-account',
