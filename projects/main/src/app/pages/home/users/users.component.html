@@ -279,7 +279,7 @@
                       PR
                     </button>
 
-                    <button class="f-s-12 btn-mini b-li-blue" [routerLink]="['/home/account-statement']" [queryParams]="{ id: row.ID, parent_role: parentUser.ROLE_NAME}" matTooltip="Account Statement">
+                    <button class="f-s-12 btn-mini b-li-blue" [routerLink]="['/home/account-statement']" [queryParams]="{ id: row.ID, name: row.NAME, parent_role: parentUser.ROLE_NAME}" matTooltip="Account Statement">
                       AS
                     </button>
 

@@ -46,6 +46,7 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
   selectedInterval = new FormControl('12');
   selectedType = new FormControl('');
   userId: any;
+  username: any;
   parentUser = {ID: '', NAME: '', BALANCE: 0, CURRENCY_SYMBOL: '', WALLET_ID: 0};
   parentRole: any;
   readonly range = new FormGroup({
@@ -69,6 +70,7 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
     this.uData = this.apiService.getUserData();
     this.activatedRoute.queryParamMap.subscribe(p => {
       this.userId = p.get('id');
+      this.username = p.get('name');
       this.parentRole = p.get('parent_role');
     });
 

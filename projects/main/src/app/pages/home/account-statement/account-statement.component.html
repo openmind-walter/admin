@@ -1,11 +1,18 @@
 <div class="">
   <div class="">
     <div class="row ">
-      <div class=" align-items-center">
+
         @if (userId) {
-          <button class="m-t-8 fetch-button" mat-raised-button color="primary" (click)="goBack()"><mat-icon> keyboard_backspace </mat-icon>Back</button>
+          <div class="col-12">
+          <button class="" mat-raised-button color="primary" (click)="goBack()"><mat-icon> keyboard_backspace </mat-icon>Back</button>
+          </div>
+          <div class="col-12 m-b-16">
+            {{username}}
+          </div>
         }
-      </div>
+
+
+
 
       <div class="col-12 d-flex flex-wrap gap-8">
         <div>

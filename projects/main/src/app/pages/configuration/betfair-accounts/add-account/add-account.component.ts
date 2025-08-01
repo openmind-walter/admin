@@ -1,7 +1,6 @@
 import { Component, ViewChild, AfterViewInit, OnInit } from '@angular/core';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort, MatSortModule } from '@angular/material/sort';
-import { merge, Observable, of as observableOf } from 'rxjs';
 import { catchError, map, startWith, switchMap } from 'rxjs/operators';
 import {
   ApiResponse,
@@ -18,7 +17,7 @@ import {
   FormGroup,
   Validators,
   AbstractControl,
-  ValidatorFn, ValidationErrors,
+  ValidatorFn, ValidationErrors, AsyncValidatorFn,
 } from '@angular/forms';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
@@ -27,6 +26,7 @@ import { TablerIconsModule } from 'angular-tabler-icons';
 import { MaterialModule } from '../../../../material.module';
 import { BetfairAccount } from '../betfair-accounts.component';
 import { WhiteLabel } from '../../../home/white-label/white-label.component';
+import {hashUsernameSHA256} from "../../../../../../../shared/src/lib/providers/encrypt-value";
 
 @Component({
   selector: 'add-account',
@@ -70,18 +70,58 @@ export class AddAccountComponent implements OnInit {
     password: new FormControl(''),
     isSelfFunded: new FormControl(null, Validators.required),
     type: new FormControl(''),
-  }, {validators: this.customValidator});
+  }, {asyncValidators: this.customValidator()});
 
 
-  customValidator(): ValidatorFn {
-    return (control: AbstractControl): { [key: string]: any } | null => {
-      const username = control.get('username')?.value;
-      const type = control.get('type')?.value;
-      const forbidden = this.data.filter((d) => d.HASHED_USERNAME == username && d.ACCOUNT_TYPE == type && d.IS_ACTIVE).length > 0;
-      return username && type && forbidden ? { invalidUsername: true } : null;
+  customValidator(): AsyncValidatorFn {
+    return async (control: AbstractControl): Promise<ValidationErrors | null> => {
+      const usernameControl = control.get('username');
+
+      if (!usernameControl || !usernameControl.value ) {
+        // Clear any previous 'invalidUsername' error if the input is now empty
+        if (usernameControl && usernameControl.hasError('invalidUsername')) {
+          const errors = usernameControl.errors;
+          if (errors) {
+            delete errors['invalidUsername'];
+            if (Object.keys(errors).length === 0) {
+              usernameControl.setErrors(null);
+            } else {
+              usernameControl.setErrors(errors);
+            }
+          }
+        }
+        return null;
+      }
+
+      const username = usernameControl.value;
+      let hashedUsername: string;
+      try {
+        hashedUsername = await hashUsernameSHA256(username);
+      } catch (error) {
+        console.error('Error hashing username in validator:', error);
+        return { hashingError: true };
+      }
+
+      const isForbidden = this.data.filter(
+        (d) => d.HASHED_USERNAME === hashedUsername &&
+          d.IS_ACTIVE
+      ).length > 0;
+
+      // Set/Clear the error on the 'username' control or return the error
+      if (isForbidden) {
+        usernameControl.setErrors({ ...usernameControl.errors, invalidUsername: true });
+        return { invalidUsername: true };
+      } else {
+        if (usernameControl.hasError('invalidUsername')) {
+          const errors = usernameControl.errors;
+          if (errors) {
+            delete errors['invalidUsername'];
+          }
+        }
+        return null;
+      }
     };
   }
-
 
   constructor(
     private apiService: ApiService,
