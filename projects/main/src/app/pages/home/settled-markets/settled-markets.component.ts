@@ -5,7 +5,7 @@ import {CommonModule, DatePipe, DecimalPipe} from '@angular/common';
 import {merge, Observable, of as observableOf} from 'rxjs';
 import {catchError, map, startWith, switchMap} from 'rxjs/operators';
 import {ApiResponse, ApiService,} from '../../../../../../shared/src/lib/services/api.service';
-import {Router} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 import {MatTableModule} from '@angular/material/table';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
@@ -67,6 +67,9 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
   selectedInterval = new FormControl('24');
   sports:Sport[] = [];
   filteredResult = false;
+  userId: any;
+  username: any;
+  parentRole: any;
 
   readonly range = new FormGroup({
     dateFrom: new FormControl<Date | null>(null),
@@ -81,11 +84,17 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
     private apiService: ApiService,
     private router: Router,
     private datePipe: DatePipe,
-    private decimalPipe: DecimalPipe
+    private decimalPipe: DecimalPipe,
+    private activatedRoute: ActivatedRoute,
   ) {}
 
   ngOnInit(): void {
     this.uData = this.apiService.getUserData();
+    let uid = localStorage.getItem('userId');
+    let uname = this.username = localStorage.getItem('userName');
+
+    this.userId = uid ? uid : this.uData.ID;
+    this.username = uname ? uname : this.uData.NAME;
     this.setDateInterval();
   }
 
@@ -123,6 +132,7 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
     let body = {
       DATE_FROM: this.range.value.dateFrom,
       DATE_TO: this.range.value.dateTo,
+      USER_ID: this.userId,
     }
     this.apiService
       .send2ServerRelative(`${this.requestEP}/settled_market_details/count/${this.selectedSport.value}`, true, body)
@@ -139,6 +149,7 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
     let body = {
       DATE_FROM: this.range.value.dateFrom,
       DATE_TO: this.range.value.dateTo,
+      USER_ID: this.userId,
     }
     let resp = this.apiService.send2ServerRelative(`${this.requestEP}/settled_market_details/sports`, true, body);
     resp.subscribe(async (data) => {
@@ -205,6 +216,7 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
     let body = {
       DATE_FROM: this.range.value.dateFrom,
       DATE_TO: this.range.value.dateTo,
+      USER_ID: this.userId,
     }
     return this.apiService.send2ServerRelative(ep,true,body);
   }
