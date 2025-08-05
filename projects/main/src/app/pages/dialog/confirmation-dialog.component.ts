@@ -59,6 +59,9 @@ import {DecimalPipe} from "@angular/common";
 
   customValidator(): ValidatorFn {
     return (control: AbstractControl): { [key: string]: any } | null => {
+      if (!control.value) {
+        return null;
+      }
       const insufficient = this.data.title == 'Withdraw' ?  control.value > this.data.balance : false;
       return insufficient ? { 'insufficientBalance': { value: control.value } } : null;
     };

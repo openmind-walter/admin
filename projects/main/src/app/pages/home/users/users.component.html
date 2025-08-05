@@ -234,8 +234,8 @@
               </th>
               <td mat-cell *matCellDef="let row" [formGroup]="transferFG" class="">
                   <div class="d-flex flex-wrap gap-5">
-                    <button  class="btn-mini b-b-gr text-b" (click)="openDialog(row, 'Deposit', false, '0', '0')" [disabled]="disableDW" >Deposit</button>
-                    <button  class="btn-mini b-b-gr text-b" (click)="openDialog(row, 'Withdraw', false, '0', '0')" [disabled]="disableDW">Withdraw</button>
+                    <button  class="btn-mini b-b-gr text-b" (click)="doTransfer(row, 'Deposit')" [disabled]="disableDW" >Deposit</button>
+                    <button  class="btn-mini b-b-gr text-b" (click)="doTransfer(row, 'Withdraw')" [disabled]="disableDW">Withdraw</button>
                   </div>
               </td>
               <td mat-footer-cell *matFooterCellDef></td>

@@ -45,20 +45,20 @@
         <mat-error class="m-b-12">{{errorMessage}}</mat-error>
       }
 
-      @if (data.title == 'Withdraw') {
-        Balance: <span class="f-w-500">{{ data.balance | number: "1.2-2"}}</span>
-      }
+
+      Balance: <span class="f-w-500">{{ data.balance | number: "1.2-2"}}</span>
+
       <form [formGroup]="transferFG">
 
         <div class="custom-form-field-solid m-t-20">
           <span class="custom-form-label">Amount</span>
           <input type="number" formControlName="amount" (mouseenter)="clear()" required>
         </div>
-        @if (transferFG.get('amount')?.hasError('required') && (transferFG.get('amount')?.touched || transferFG.get('amount')?.dirty) ) {
+        @if (transferFG.get('amount')?.errors?.['required'] && (transferFG.get('amount')?.touched || transferFG.get('amount')?.dirty) ) {
           <div><mat-error>Amount is required</mat-error></div>
         }
 
-        @if (transferFG.get('amount')?.hasError('insufficientBalance') && (transferFG.get('insufficientBalance')?.touched || transferFG.get('amount')?.dirty) ) {
+        @if (transferFG.get('amount')?.errors?.['insufficientBalance'] && (transferFG.get('insufficientBalance')?.touched || transferFG.get('amount')?.dirty) ) {
           <div><mat-error>Insufficient balance</mat-error></div>
         }
 
@@ -71,7 +71,7 @@
           <span class="custom-form-label">Password</span>
           <input type="password" formControlName="password" (mouseenter)="clear()" required>
         </div>
-        @if (transferFG.get('password')?.hasError('required') && (transferFG.touched || transferFG.dirty) ) {
+        @if (transferFG.get('password')?.errors?.['required'] && (transferFG.touched || transferFG.dirty) ) {
           <div><mat-error>Password is required</mat-error></div>
         }
       <span class="d-flex gap-10 justify-content-center m-t-30">

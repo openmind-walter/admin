@@ -1,7 +1,7 @@
 import {AfterViewInit, Component, inject, OnInit, ViewChild} from '@angular/core';
 import {MatPaginator} from '@angular/material/paginator';
 import {MatSort, MatSortModule} from '@angular/material/sort';
-import {merge, Observable, of as observableOf} from 'rxjs';
+import {firstValueFrom, merge, Observable, of, of as observableOf} from 'rxjs';
 import {catchError, map, startWith, switchMap} from 'rxjs/operators';
 import {ApiResponse, ApiService} from '../../../../../../shared/src/lib/services/api.service';
 import {Router, RouterLink} from '@angular/router';
@@ -73,6 +73,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
   title = '';
   titleOne = '';
   isDialogOpen = false;
+  transferBalance = 0;
 
   transferFG = new FormGroup({
     amount: new FormControl('', [Validators.required]),
@@ -451,10 +452,36 @@ export class UsersComponent implements OnInit, AfterViewInit {
     });
   }
 
+  getAvailableBalance(id: string, type: string): Promise<number> {
+    const uid = type === 'Withdraw' ? id : this.parentUser.ID;
 
+    return firstValueFrom(
+      this.apiService.send2ServerRelative(
+        `${this.requestEP}/get/${uid}`
+      ).pipe(
+        map((data) => {
+          if (data.status === 'ok' && data.result && data.result[0]) {
+            const user = data.result[0];
+            return Number(user.BALANCE) + Number(user.EXPOSURE);
+          }
+          return 0.0;
+        }),
+        catchError((error) => {
+          console.error('Failed to fetch balance:', error);
+          return of(0.0);
+        })
+      )
+    );
+  }
+
+  async doTransfer(row: User, type: string) {
+    let balance = await this.getAvailableBalance(row.ID, type);
+    this.openDialog(row, type, balance, false, '0', '0')
+  }
   openDialog(
     row: User,
     title: string,
+    balance: number,
     confirmation: boolean,
     enterAnimationDuration: string,
     exitAnimationDuration: string
@@ -469,7 +496,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
         confirmation: confirmation,
         title: title,
         description: '',
-        balance: this.getBalance( row.BALANCE, row.EXPOSURE),
+        balance: balance,
         isDialogOpen: this.isDialogOpen,
         onAction: (amount: number, description: string, password: any, deposit_type: string) =>
           this.transfer(row.WALLET_ID, title.toLowerCase(), amount, description, password, deposit_type),
