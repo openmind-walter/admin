@@ -19,6 +19,8 @@ import {MatTableModule} from '@angular/material/table';
 import {MatProgressSpinner} from "@angular/material/progress-spinner";
 import {DecimalPipe, NgIf} from "@angular/common";
 import {safeParseFloat} from "../../../../../../shared/src/lib/utils/common";
+import {firstValueFrom, of} from "rxjs";
+import {catchError, map} from "rxjs/operators";
 
 @Component({
   selector: 'static-risk',
@@ -49,13 +51,14 @@ export class StaticRiskComponent implements OnInit {
   riskLimit: RiskLimit[] = [];
   risks: Risk[];
   sportId: number;
-  displayedColumns: string[] = ['name', 'own_limit', 'rate', 'action', 'add_row'];
+  displayedColumns: string[] = ['name', 'rate', 'action', 'add_row'];
   editingRowIndex = '';
   editLimit = '';
   riskHierarchy: any;
   totalRisk = 0;
   maxAllowedRisk: number;
   maxAllowedRiskLimit: number;
+  childRiskLimit: number;
   isLoadingResults = true;
   isRateLimitReached = false;
   uData: any;
@@ -107,12 +110,18 @@ export class StaticRiskComponent implements OnInit {
     this.userId = localStorage.getItem('userId');
     this.username = localStorage.getItem('userName');
     this.userRole = localStorage.getItem('userRole') ? localStorage.getItem('userRole') : '';
-    if (this.userId && this.userRole == 'sub_account' && (this.uData.ROLE == 'master' || this.uData.ROLE == 'super_admin')) {
+    if (this.userId && this.userRole == 'sub_account' && this.uData.ROLE == 'master') {
       this.isSubAccount = true;
     }
 
+    let insertionIndex = 1;
+    if (this.uData.ROLE !== 'super_admin') {
+      this.displayedColumns.splice(insertionIndex,0, 'own_limit');
+      insertionIndex++;
+    }
+
     if (!this.isSubAccount && this.uData.ROLE !== 'master' && this.userId) {
-      this.displayedColumns.splice(2,0, 'child_limit');
+      this.displayedColumns.splice(insertionIndex,0, 'child_limit');
     }
 
     this.fetchSports();
@@ -139,13 +148,13 @@ export class StaticRiskComponent implements OnInit {
     const { userId, uData, userRole } = this;
 
     // Case 1: No user selected AND current user is Admin or Super Master
-    if (!userId && (uData.ROLE === 'admin' || uData.ROLE === 'super_master')) {
+    if (!userId ) {
       return 'Please select a user from Home page to configure static risk';
     }
 
     // Case 2: User selected, but role mismatch for Super Admin
-    if (userId && (userRole == 'super_master' || userRole == 'master') && uData.ROLE === 'super_admin') {
-      return 'You can only configure static risk for Admin and Sub Account roles';
+    if (userId && userRole !== 'admin' && uData.ROLE === 'super_admin') {
+      return 'You can only configure static risk for Admin role';
     }
 
     // Case 3: User selected, but role mismatch for Admin
@@ -162,22 +171,35 @@ export class StaticRiskComponent implements OnInit {
     return '';
   }
 
-  // fetchRiskHierarchy(sport: any) {
-  //   if (this.uData.ROLE == 'super_admin') {
-  //     this.maxAllowedRisk = sport.MAX_INTERNAL_RISK;
-  //     return
-  //   } else {
-  //     let resp = this.apiService.send2ServerRelative(
-  //       `${this.requestEP}/hierarchy/${sport.SPORT_ID}`
-  //     );
-  //
-  //     resp.subscribe((data) => {
-  //       if (data.status == 'ok') {
-  //         this.maxAllowedRisk = data.result[0]['GET_MAX_ALLOWED_RISK'];
-  //       }
-  //     })
-  //   }
-  // }
+//   async getMaxChildRiskLimit(sport_id: any) {
+//       let resp = this.apiService.send2ServerRelative(
+//         `${this.requestEP}/max_limit/${this.userId}/${sport_id}`
+//       );
+//       resp.subscribe((data) => {
+//         if (data.status == 'ok') {
+//           this.childRiskLimit = data.result[0]['MAX'];
+//         }
+//       })
+// }
+
+  getMaxChildRiskLimit(sportId: any ): Promise<number> {
+    return firstValueFrom(
+      this.apiService.send2ServerRelative(
+        `${this.requestEP}/max_limit/${this.userId}/${sportId}`
+      ).pipe(
+        map((data) => {
+          if (data.status === 'ok' && data.result && data.result[0]) {
+            return data.result[0]['MAX']
+          }
+          return 0.0;
+        }),
+        catchError((error) => {
+          console.error('Failed to fetch :', error);
+          return of(0.0);
+        })
+      )
+    );
+  }
 
   setRisk() {
     if (this.riskFG.valid) {
@@ -186,7 +208,7 @@ export class StaticRiskComponent implements OnInit {
       let body = {
         SPORT_ID: this.editingRowIndex,
         RATE: rate,
-        USER_ID: this.isSubAccount? this.userId: this.uData.ID,
+        USER_ID: this.userId,
       }
 
       let ep = this.isSubAccount ? `${this.requestEP}/sub_account` : this.requestEP;
@@ -211,7 +233,7 @@ export class StaticRiskComponent implements OnInit {
       let body = {
         SPORT_ID: this.editingRowIndex,
         RATE: rate,
-        USER_ID: this.isSubAccount? this.userId: this.uData.ID,
+        USER_ID: this.userId,
       }
 
       let ep = this.isSubAccount ? `${this.requestEP}/sub_account` : `${this.requestEP}/update`;
@@ -221,7 +243,7 @@ export class StaticRiskComponent implements OnInit {
 
       resp.subscribe((data) => {
         if (data.status == 'ok') {
-           window.location.reload();
+          // window.location.reload();
         } else {
           //Show error
         }
@@ -256,23 +278,24 @@ export class StaticRiskComponent implements OnInit {
 
   editRow(row: any) {
     this.editingRowIndex = row.SPORT_ID;
-    this.maxAllowedRisk = this.isSubAccount || this.uData.ROLE == 'super_admin' || this.uData.ROLE == 'master'? safeParseFloat(row.OWN_LIMIT) :
+    this.maxAllowedRisk = this.isSubAccount ? safeParseFloat(row.OWN_LIMIT) : this.uData.ROLE == 'super_admin' ? (100 - safeParseFloat(row.CHILD_LIMIT)):
       safeParseFloat(row.OWN_LIMIT) - safeParseFloat(row.CHILD_LIMIT);
   }
 
-  setLimit(row: any) {
+  async setLimit(row: any) {
     this.editLimit = row.SPORT_ID;
     this.riskFG.setValue({
       rate: row.RATE,
       childRate: row.CHILD_LIMIT
     })
 
-    this.maxAllowedRiskLimit = this.uData.ROLE == 'super_admin' ? this.fixedRiskLimit: safeParseFloat(row.OWN_LIMIT) - safeParseFloat(row.RATE);
+    let childLimit = await this.getMaxChildRiskLimit(row.SPORT_ID);
+    this.maxAllowedRiskLimit = this.uData.ROLE == 'super_admin' ? this.fixedRiskLimit: safeParseFloat(row.OWN_LIMIT) - safeParseFloat(childLimit);
   }
 
   updateRow(row: any) {
     this.editingRowIndex = row.SPORT_ID;
-    this.maxAllowedRisk = this.isSubAccount || this.uData.ROLE == 'super_admin' || this.uData.ROLE == 'master'? safeParseFloat(row.OWN_LIMIT) :
+    this.maxAllowedRisk = this.isSubAccount ? safeParseFloat(row.OWN_LIMIT) : this.uData.ROLE == 'super_admin' ? (100 - safeParseFloat(row.CHILD_LIMIT)):
       safeParseFloat(row.OWN_LIMIT) - safeParseFloat(row.CHILD_LIMIT)
     this.riskFG.setValue({
       rate: row.RATE, childRate: row.CHILD_LIMIT
