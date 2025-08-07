@@ -226,7 +226,7 @@ export class StaticRiskComponent implements OnInit {
 
       resp.subscribe((data) => {
         if (data.status == 'ok') {
-          // window.location.reload();
+           window.location.reload();
         } else {
           //Show error
         }
@@ -280,7 +280,7 @@ export class StaticRiskComponent implements OnInit {
     })
 
     let childLimit = await this.getMaxChildRiskLimit(row.SPORT_ID);
-    this.maxAllowedRiskLimit = this.uData.ROLE == 'super_admin' ? this.fixedRiskLimit: safeParseFloat(row.OWN_LIMIT) - safeParseFloat(childLimit);
+    this.maxAllowedRiskLimit = this.uData.ROLE == 'super_admin' ? this.fixedRiskLimit - safeParseFloat(row.RATE): safeParseFloat(row.OWN_LIMIT) - safeParseFloat(row.RATE);
   }
 
   updateRow(row: any) {
@@ -318,7 +318,6 @@ export class StaticRiskComponent implements OnInit {
       }
     })
   }
-
 
   protected readonly Number = Number;
 }
