@@ -126,11 +126,6 @@ export const navItems: NavItem[] = [
     iconName: '',
     route: 'configuration/feature-flags',
   },
-  {
-    displayName: 'Dynamic Data',
-    iconName: '',
-    route: 'home/user-hierarchy',
-  },
 
   {
     displayName: 'Audit Log',

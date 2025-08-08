@@ -92,6 +92,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
   itemsPerPage = 10;
   isLoadingResults = true;
   isRateLimitReached = false;
+  shouldStick = false;
   protected readonly pageSizeOptions = pageSizeOptions;
   snackbar = inject(SnackbarService);
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
@@ -320,6 +321,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
           // Flip flag to show that loading has finished.
           this.isLoadingResults = false;
           this.isRateLimitReached = false;
+          this.shouldStick = true;
           // this.resultsLength = data.result.length;
 
           return data.result;
@@ -334,6 +336,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
         this.data = data.filter(d => !d.IS_HIDDEN && d.ROLE_NAME !== 'operator');
         this.hiddenData = data.filter(d => d.IS_HIDDEN);
         this.isLoadingResults = false;
+        this.shouldStick = true;
 
       });
   }
