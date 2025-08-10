@@ -17,6 +17,14 @@ import {FeatureFlagService} from "../../../../../../shared/src/lib/services/feat
 import {PrimaryColumn, SecondaryColumn} from "./types/report-table-column.type";
 import {APP_DATE_FORMATS, AppDateAdapter} from "../../../../../../shared/src/lib/providers/format-datepicker";
 
+import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+import timezone from 'dayjs/plugin/timezone';
+
+// Extend dayjs with the plugins
+dayjs.extend(utc);
+dayjs.extend(timezone);
+
 
 @Component({
   selector: 'report',
@@ -46,6 +54,8 @@ export class ReportComponent implements OnInit, AfterViewInit {
   isLoadingResults = true;
   isRateLimitReached = false;
   selectedInterval = new FormControl('168');
+  timeZones: string[];
+  selectedTimeZone = new FormControl<string | undefined>('Europe/London', { nonNullable: true });
   userId: any;
   parentUser = {ID: '', NAME: '', BALANCE: 0, CURRENCY_SYMBOL: '', WALLET_ID: 0};
   parentRole: any;
@@ -93,6 +103,7 @@ export class ReportComponent implements OnInit, AfterViewInit {
 
   previewDateRangeTo = signal<Date | null>(null)
 
+
   @ViewChild(MatPaginator) paginator: MatPaginator = Object.create(null);
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
   protected readonly pageSizeOptions = pageSizeOptions;
@@ -109,7 +120,6 @@ export class ReportComponent implements OnInit, AfterViewInit {
     private readonly featureFlagService: FeatureFlagService
   ) {
     this.uData = this.apiService.getUserData();
-
     this.userId = localStorage.getItem('userId') ? localStorage.getItem('userId') : this.uData.ID;
     this.parentRole = localStorage.getItem('userRole') ? localStorage.getItem('userRole') : this.uData.ROLE;
 
@@ -124,7 +134,6 @@ export class ReportComponent implements OnInit, AfterViewInit {
     const diff = Math.abs(to?.value?.getTime() - from?.value?.getTime());
     const diffDays = Math.ceil(diff / (1000 * 3600 * 24));
 
-    console.log('ismaxdateranglimi', from && to && diffDays > 30 ? {maxDateRange: true} : null);
     return from && to && diffDays > 30 ? {maxDateRange: true} : null;
   };
 
@@ -134,6 +143,7 @@ export class ReportComponent implements OnInit, AfterViewInit {
   }, {validators: this.maxDateRangeValidator});
 
   ngOnInit() {
+    this.timeZones = Intl.supportedValuesOf('timeZone');
     this.setDateInterval();
     this.fetchParent();
     let user = this.apiService.getUserData();
@@ -175,10 +185,24 @@ export class ReportComponent implements OnInit, AfterViewInit {
     this.refreshData();
   }
 
-  setDateHours() {
-    this.range.controls.dateFrom.value?.setHours(0, 0, 0, 0);
-    this.range.controls.dateTo.value?.setHours(23, 59, 59, 999);
+  onTimeZoneChange() {
+    this.setDateHours();
+    this.refreshData();
+  }
 
+  setDateHours() {
+    let dateFrom = this.range.controls.dateFrom.value;
+    let dateTo = this.range.controls.dateTo.value;
+
+    //Set date hour to include the day upto current local time
+    dateFrom?.setHours(0, 0, 0, 0);
+    dateTo?.setHours(23, 59, 59, 999);
+
+    //Convert the date to the selected time zone
+    const start = dayjs(dateFrom).tz(this.selectedTimeZone.value, false);
+    const end = dayjs(dateTo).tz(this.selectedTimeZone.value, false);
+
+    this.range.setValue({dateFrom: start.toDate(), dateTo: end.toDate()});
   }
   ngAfterViewInit() {
     this.refreshData();
