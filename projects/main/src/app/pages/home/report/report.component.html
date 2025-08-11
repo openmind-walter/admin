@@ -297,7 +297,7 @@
 
       <div class="table-container">
         <div class="preview-text-container">
-          <p>Preview for date from {{ previewDateRangeFrom() | date:'dd-MM-yyyy' }} to {{ previewDateRangeTo() | date:'dd-MM-yyyy' }}</p>
+          <p>Preview for date from {{ previewDateRangeFrom() | date:'dd-MM-yyyy' }} to {{ previewDateRangeTo() | date:'dd-MM-yyyy' }}{{','}} {{selectedTimeZone.value}}</p>
         </div>
         <table  matSort matSortActive="name" matSortDisableClear matSortDirection="desc">
           <thead>
