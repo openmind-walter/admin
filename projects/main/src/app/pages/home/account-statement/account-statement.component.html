@@ -69,13 +69,18 @@
 
         <div>
           <mat-form-field appearance="outline">
-            <mat-select [formControl]="selectedType" placeholder="select type" (selectionChange)="refreshData()">
+            <mat-select [formControl]="selectedType" placeholder="Transaction Type" (selectionChange)="refreshData()">
+              <mat-option value="">All Transactions</mat-option>
+              <mat-option value="cash_deposit">Cash Deposit</mat-option>
+<!--              <mat-option value="credit_deposit">Credit Deposit</mat-option>-->
+              <mat-option value="cash_withdrawal">Cash Withdrawal</mat-option>
+<!--              <mat-option value="credit_withdrawal">Credit Withdrawal</mat-option>-->
               <mat-option value="risk">Risk</mat-option>
               <mat-option value="commission">Commission</mat-option>
               <mat-option value="transfer">Transfer</mat-option>
               <mat-option value="settled">Bet</mat-option>
             </mat-select>
-            <mat-hint>...risk...</mat-hint>
+            <mat-hint>Filter by transaction type</mat-hint>
           </mat-form-field>
         </div>
 
@@ -83,6 +88,45 @@
           <button mat-raised-button color="primary" (click)="clearFilter()">
             <mat-icon>refresh</mat-icon>
           </button>
+        </div>
+
+        <div *ngIf="hasActiveFilters()">
+          <button mat-raised-button color="warn" (click)="clearAllFilters()">
+            <mat-icon>clear_all</mat-icon>
+            Clear All Filters
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Filter Indicators -->
+      <div class="col-12 m-t-16" *ngIf="hasActiveFilters()">
+        <div class="filter-status">
+          <h4 class="m-b-8">Active Filters:</h4>
+          <mat-chip-listbox>
+            <mat-chip *ngIf="hasTransactionTypeFilter()" (removed)="clearTransactionTypeFilter()">
+              {{ getTransactionTypeLabel(selectedType.value!) }}
+              <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip>
+            <mat-chip *ngIf="hasDateFilter()" (removed)="clearDateFilter()">
+              {{ getDateRangeLabel() }}
+              <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip>
+          </mat-chip-listbox>
+        </div>
+      </div>
+
+      <!-- Results Summary -->
+      <div class="col-12 m-t-16" *ngIf="!isLoadingResults">
+        <div class="results-summary">
+          <span class="results-count mat-body-1">
+            Showing {{ data.length }} of {{ resultsLength }} transactions
+            <span *ngIf="hasActiveFilters()" class="filter-applied">
+              (filtered)
+            </span>
+          </span>
+          <span *ngIf="resultsLength === 0 && hasActiveFilters()" class="no-results mat-body-2">
+            No transactions found matching the selected criteria.
+          </span>
         </div>
       </div>
 

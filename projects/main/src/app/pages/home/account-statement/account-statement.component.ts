@@ -1,20 +1,20 @@
-import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
-import {MaterialModule} from '../../../material.module';
-import {CommonModule, DatePipe, DecimalPipe, Location} from '@angular/common';
-import {ApiResponse, ApiService,} from '../../../../../../shared/src/lib/services/api.service';
-import {ActivatedRoute, Router} from '@angular/router';
-import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
-import {MatInputModule} from '@angular/material/input';
-import {MatPaginator} from "@angular/material/paginator";
-import {MatSort} from "@angular/material/sort";
-import {merge, Observable, of as observableOf} from "rxjs";
-import {catchError, map, startWith, switchMap} from "rxjs/operators";
-import {MarketDetailComponent} from "../settled-markets/market-detail/market-detail.component";
-import {provideNativeDateAdapter} from "@angular/material/core";
-import {CapitalizeFirstPipe} from "../../../../../../shared/src/lib/pipe/capitalize-first.pipe";
-import {downloadJSONAsExcel, pageSizeOptions} from "../../../../../../shared/src/lib/utils/common";
-import {TranslateModule} from "@ngx-translate/core";
-import {FeatureFlagService} from "../../../../../../shared/src/lib/services/feature-flag.service";
+import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
+import { MaterialModule } from '../../../material.module';
+import { CommonModule, DatePipe, DecimalPipe, Location } from '@angular/common';
+import { ApiResponse, ApiService, } from '../../../../../../shared/src/lib/services/api.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { MatInputModule } from '@angular/material/input';
+import { MatPaginator } from "@angular/material/paginator";
+import { MatSort } from "@angular/material/sort";
+import { merge, Observable, of as observableOf } from "rxjs";
+import { catchError, map, startWith, switchMap } from "rxjs/operators";
+import { MarketDetailComponent } from "../settled-markets/market-detail/market-detail.component";
+import { provideNativeDateAdapter } from "@angular/material/core";
+import { CapitalizeFirstPipe } from "../../../../../../shared/src/lib/pipe/capitalize-first.pipe";
+import { downloadJSONAsExcel, pageSizeOptions } from "../../../../../../shared/src/lib/utils/common";
+import { TranslateModule } from "@ngx-translate/core";
+import { FeatureFlagService } from "../../../../../../shared/src/lib/services/feature-flag.service";
 import { TruncateDecimalPipe } from "../../../../../../shared/src/lib/pipe/truncate-decimal.pipe";
 
 
@@ -32,11 +32,12 @@ import { TruncateDecimalPipe } from "../../../../../../shared/src/lib/pipe/trunc
   ],
   providers: [provideNativeDateAdapter(), DatePipe, DecimalPipe, CapitalizeFirstPipe],
   templateUrl: './account-statement.component.html',
+  styleUrl: './account-statement.component.scss'
 })
-export class AccountStatementComponent implements OnInit, AfterViewInit{
-  requestEP='reports/balance_statement/child'
+export class AccountStatementComponent implements OnInit, AfterViewInit {
+  requestEP = 'reports/balance_statement/child'
   data: AccountStatement[] = [];
-  columnsToDisplay = ['settled_on', 'bet_id', 'placed_on','description', 'size', 'f_odds', 'avg_odds','result','dr','cr','balance'];
+  columnsToDisplay = ['settled_on', 'bet_id', 'placed_on', 'description', 'size', 'f_odds', 'avg_odds', 'result', 'dr', 'cr', 'balance'];
   uData: any;
   maxLength = 100;
   resultsLength = 0;
@@ -47,7 +48,7 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
   selectedType = new FormControl('');
   userId: any;
   username: any;
-  parentUser = {ID: '', NAME: '', BALANCE: 0, CURRENCY_SYMBOL: '', WALLET_ID: 0};
+  parentUser = { ID: '', NAME: '', BALANCE: 0, CURRENCY_SYMBOL: '', WALLET_ID: 0 };
   parentRole: any;
   readonly range = new FormGroup({
     dateFrom: new FormControl<Date | null>(null),
@@ -77,7 +78,7 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
   }
 
   ngOnInit() {
-    let id = this.userId? this.userId : this.uData.ID;
+    let id = this.userId ? this.userId : this.uData.ID;
     let resp = this.apiService.send2ServerRelative(
       `users/get/${id}`
     );
@@ -96,7 +97,7 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
     let dateCopy = new Date(currentDate);
     // Subtract the hours (convert hours to milliseconds)
     dateCopy.setHours(dateCopy.getHours() - Number(this.selectedInterval.value));
-    this.range.setValue({dateFrom: dateCopy, dateTo: currentDate});
+    this.range.setValue({ dateFrom: dateCopy, dateTo: currentDate });
 
     this.setDateHours();
 
@@ -109,7 +110,7 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
     this.range.controls.dateTo.value?.setHours(23, 59, 59, 999);
   }
 
-  getParentUserDetail(id:string) {
+  getParentUserDetail(id: string) {
     let resp = this.apiService.send2ServerRelative(
       `users/get/${id}`
     );
@@ -132,14 +133,17 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
 
   fetchCount() {
     this.maxLength = 100;
+    const type = this.getTransactionTypeValue(this.selectedType.value);
+
     let body = {
       FROM_DATE: this.range.value.dateFrom,
       TO_DATE: this.range.value.dateTo,
       WALLET_ID: this.parentUser?.WALLET_ID,
-      TYPE: this.selectedType.value,
+      TYPE: type,
     }
-    let user = this.userId? this.userId : this.parentUser?.ID;
-    let ep = this.selectedType.value?  `${this.requestEP}/count/filter/${user}` : `${this.requestEP}/count/${user}`;
+    let user = this.userId ? this.userId : this.parentUser?.ID;
+    let ep = this.selectedType.value ? `${this.requestEP}/count/filter/${user}` : `${this.requestEP}/count/${user}`;
+
     this.apiService
       .send2ServerRelative(ep, true, body)
       .subscribe((data) => {
@@ -152,7 +156,7 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
 
   async refreshData() {
     this.fetchCount();
-    merge(this.sort.sortChange,this.paginator.page)
+    merge(this.sort.sortChange, this.paginator.page)
       .pipe(
         startWith({}),
         switchMap(() => {
@@ -175,7 +179,8 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
         }),
       )
       .subscribe((data) => {
-        this.data = data;
+        // Apply client-side filtering for cash deposit/withdrawal
+        this.data = this.applyClientSideFiltering(data);
         this.isLoadingResults = false;
         // this.filteredResult = false;
       });
@@ -187,13 +192,16 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
     order: string,
     page: number,
   ): Observable<ApiResponse> {
-    let user = this.userId? this.userId : this.parentUser?.ID;
-    let ep = this.selectedType.value?  `${url}filter/${user}/${page}/${this.itemsPerPage}/${sort}/${order}` : `${url}${user}/${page}/${this.itemsPerPage}/${sort}/${order}`;
+    let user = this.userId ? this.userId : this.parentUser?.ID;
+    let ep = this.selectedType.value ? `${url}filter/${user}/${page}/${this.itemsPerPage}/${sort}/${order}` : `${url}${user}/${page}/${this.itemsPerPage}/${sort}/${order}`;
+
+    const type = this.getTransactionTypeValue(this.selectedType.value);
+
     let body = {
       FROM_DATE: this.range.value.dateFrom,
       TO_DATE: this.range.value.dateTo,
       WALLET_ID: this.parentUser?.WALLET_ID,
-      TYPE: this.selectedType.value,
+      TYPE: type,
     }
     return this.apiService.send2ServerRelative(ep, true, body);
   }
@@ -202,7 +210,7 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
 
   goBack(): void {
     // this.router.navigate(['/home/users'],  { queryParams: { parentId: this.parentUser.PARENT_ID, parentRole: this.parentRole }})
-   this.location.back();
+    this.location.back();
   }
 
   clearFilter() {
@@ -211,6 +219,92 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
     this.refreshData();
 
   }
+
+
+  hasActiveFilters(): boolean {
+    return this.hasDateFilter() || this.hasTransactionTypeFilter();
+  }
+
+  hasDateFilter(): boolean {
+    return !!(this.range.value.dateFrom && this.range.value.dateTo);
+  }
+
+  hasTransactionTypeFilter(): boolean {
+    return !!(this.selectedType.value && this.selectedType.value !== '');
+  }
+
+  getTransactionTypeLabel(type: string): string {
+    const typeLabels: { [key: string]: string } = {
+      'cash_deposit': 'Cash Deposit',
+      'cash_withdrawal': 'Cash Withdrawal',
+      'risk': 'Risk',
+      'commission': 'Commission',
+      'transfer': 'Transfer',
+      'settled': 'Bet'
+    };
+    return typeLabels[type] || type;
+  }
+
+  getDateRangeLabel(): string {
+    if (!this.hasDateFilter()) {
+      return '';
+    }
+    const dateFrom = this.datePipe.transform(this.range.value.dateFrom, 'MMM d, y');
+    const dateTo = this.datePipe.transform(this.range.value.dateTo, 'MMM d, y');
+    return `${dateFrom} - ${dateTo}`;
+  }
+
+  clearTransactionTypeFilter(): void {
+    this.selectedType.setValue('');
+    this.refreshData();
+  }
+
+  clearDateFilter(): void {
+    this.range.setValue({ dateFrom: null, dateTo: null });
+    this.refreshData();
+  }
+
+  clearAllFilters(): void {
+    this.selectedType.setValue('');
+    this.range.setValue({ dateFrom: null, dateTo: null });
+    this.refreshData();
+  }
+
+  private getTransactionTypeValue(uiFilterType: string | null): string {
+    if (!uiFilterType) {
+      return '';
+    }
+
+    // For cash deposit/withdrawal, send 'transfer' to backend
+    if (uiFilterType === 'cash_deposit' || uiFilterType === 'cash_withdrawal') {
+      return 'transfer';
+    }
+
+    return uiFilterType;
+  }
+
+  // Apply client-side filtering for cash deposit/withdrawal
+  private applyClientSideFiltering(data: AccountStatement[]): AccountStatement[] {
+    const selectedType = this.selectedType.value;
+
+    // If no filter or not cash deposit/withdrawal, return all data
+    if (!selectedType || !['cash_deposit', 'cash_withdrawal'].includes(selectedType)) {
+      return data;
+    }
+
+    // Filter based on AMOUNT field for cash transactions
+    return data.filter(row => {
+      if (selectedType === 'cash_deposit') {
+        // Show only positive amounts (deposits)
+        return row.AMOUNT > 0;
+      } else if (selectedType === 'cash_withdrawal') {
+        // Show only negative amounts (withdrawals)
+        return row.AMOUNT < 0;
+      }
+      return true;
+    });
+  }
+
   prepareDataForExcel(data: any[]) {
     const cap = (text: string) => this.capFirst.transform(text || "");
     const num = (num: any) => this.decimalPipe.transform(num, "1.2-2");
@@ -260,7 +354,7 @@ export class AccountStatementComponent implements OnInit, AfterViewInit{
   }
 
   handleDownload() {
-    let user = this.userId? this.userId : this.parentUser?.ID;
+    let user = this.userId ? this.userId : this.parentUser?.ID;
     let ep = `${this.requestEP}/${user}/0/10000/bet_id/desc`; //Create separate end point for download of all the data
     let body = {
       FROM_DATE: this.range.value.dateFrom,
