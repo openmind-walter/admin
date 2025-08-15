@@ -1,6 +1,6 @@
 <div class="">
-  <div class="">
-    <div class="row p-x-16 p-b-8">
+  <div class="p-x-16">
+    <div class="row p-b-8">
       @if (uData.ID == userId) {
 
       } @else {
@@ -14,7 +14,7 @@
 
     </div>
     <div class="row justify-content-between">
-      <div class="col-7 d-flex flex-wrap gap-8">
+      <div class="d-flex flex-wrap gap-8">
         <div>
 
           <mat-form-field appearance="outline">
@@ -63,11 +63,30 @@
         <!--          <mat-icon>refresh</mat-icon>-->
         <!--        </div>-->
       </div>
-      <div class="col-5 text-right">
-        <button mat-raised-button color="primary" (click)="refreshData()">
-          <mat-icon>refresh</mat-icon>
-        </button>
+
+      <div class="text-right d-flex gap-8 flex-wrap">
+        <div>
+          <mat-form-field appearance="outline">
+            <mat-select [formControl]="selectedTimeZone" (selectionChange)="onTimeZoneChange()">
+              @for(option of timeZones; track option) {
+                <mat-option [value]="option">
+                {{ option }}
+                </mat-option>
+              }
+            </mat-select>
+            <mat-hint>...Time Zone...</mat-hint>
+          </mat-form-field>
+        </div>
+        <div class="">
+          <button mat-raised-button color="primary" (click)="refreshData()">
+            <mat-icon>refresh</mat-icon>
+          </button>
+        </div>
+
       </div>
+
+
+
 
 
     </div>
@@ -278,9 +297,9 @@
 
       <div class="table-container">
         <div class="preview-text-container">
-          <p>Preview for date from {{ previewDateRangeFrom() | date:'dd-MM-yyyy' }} to {{ previewDateRangeTo() | date:'dd-MM-yyyy' }}</p>
+          <p>Preview for date from {{ previewDateRangeFrom() | date:'dd-MM-yyyy' }} to {{ previewDateRangeTo() | date:'dd-MM-yyyy' }}{{','}} {{selectedTimeZone.value}}</p>
         </div>
-        <table matSort matSortActive="name" matSortDisableClear matSortDirection="desc">
+        <table  matSort matSortActive="name" matSortDisableClear matSortDirection="desc">
           <thead>
           <tr class="group-headers">
             @for (column of primaryColumns; track column.id) {
