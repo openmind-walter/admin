@@ -92,9 +92,9 @@ export const navItems: NavItem[] = [
     route: 'settings/supported-sports',
   },
   {
-    displayName: 'Resettlement',
+    displayName: 'Settlement',
     iconName: '',
-    route: 'home/resettlement',
+    route: 'home/settlement',
   },
   {
     displayName: 'Roles',

@@ -1,0 +1,65 @@
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background-color: #1565C0;
+  color: white;
+  padding: 12px;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-weight: bold;
+  text-align: center;
+  flex: 1;
+}
+
+.close-icon {
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: white;
+  position: absolute;
+  top: 0.8rem;
+  right: 0.8rem;
+  transition: color 0.2s;
+}
+
+.close-icon:hover {
+  color: #e0e0e0;
+}
+
+.modal-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 16px;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.settle-btn {
+  background-color: #25ac32 !important;
+  color: white !important;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 8px 0;
+}
+
+
+
+
+.settle-btn:disabled {
+  background-color: #a5d6a7 !important; /* lighter green */
+  color: #e0e0e0 !important;
+  cursor: not-allowed;
+  opacity: 0.7;
+}

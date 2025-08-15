@@ -2,7 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { ApiService } from '../../../../../../shared/src/lib/services/api.service';
 import { MaterialModule } from '../../../material.module';
 import { CommonModule } from '@angular/common';
-import {  MatCardHeader, MatCardContent, MatCardTitle } from '@angular/material/card';
 import { ReactiveFormsModule, FormGroup, FormControl } from '@angular/forms';
 import { MatTab } from '@angular/material/tabs';
 import { BmFancyNavigationComponent } from './bm-fancy-navagation/bm-fancy-navagation.component';
@@ -14,9 +13,7 @@ import { BmFancyNavigationComponent } from './bm-fancy-navagation/bm-fancy-navag
   standalone: true,
   imports: [
     MatTab,
-    MatCardHeader,
-    MatCardContent,
-    MatCardTitle,
+
     MaterialModule,
     CommonModule,
     ReactiveFormsModule,

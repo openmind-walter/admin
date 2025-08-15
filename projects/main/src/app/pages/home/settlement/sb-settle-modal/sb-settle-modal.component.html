@@ -1,0 +1,44 @@
+<div class="modal-header">
+    <h3>
+        {{ data.setVoid ? 'Void' : 'Settle' }} {{ data.settleMany ? 'All' : '' }} Market{{ data.settleMany ? 's' : '' }}
+    </h3>
+    <mat-icon class="close-icon" (click)="onClose()">close</mat-icon>
+</div>
+
+<mat-dialog-content class="modal-content">
+
+    @if(!data.setVoid) {
+    @if (data.unSettledBet.BETTING_TYPE === "LINE") {
+    <h1 class="section-title">Enter Price</h1>
+    <mat-form-field appearance="fill" class="full-width">
+        <input matInput type="number" [formControl]="settleControl" min="0" step="1"
+            (keypress)="allowOnlyNumbers($event)" />
+    </mat-form-field>
+    }
+    @else {
+    <h1 class="section-title">Select Winner</h1>
+    <mat-form-field appearance="fill" class="full-width">
+
+        <mat-select [formControl]="settleControl">
+            <mat-option *ngFor="let runner of data.market.RUNNERS" [value]="runner.selectionId">
+                {{ runner.runnerName }}
+            </mat-option>
+        </mat-select>
+    </mat-form-field>
+    }
+
+    }
+
+    @if (data.settleMany) {
+    <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Password</mat-label>
+        <input matInput type="password" [formControl]="passwordControl" autocomplete="off" />
+    </mat-form-field>
+    }
+
+    <button mat-raised-button class="settle-btn full-width" (click)="settledBet()"
+        [disabled]="data.setVoid? !passwordControl.value:(!settleControl.value || (data.settleMany && !passwordControl.value))">
+        {{ data.setVoid ? 'VOID' : ' SETTLE ' }}
+    </button>
+
+</mat-dialog-content>

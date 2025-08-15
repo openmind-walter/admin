@@ -172,7 +172,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
 
     if (permissions.includes('canDoResettlement')) {
       if (this.featureFlagService.getFeature('enableResettlement')) {
-        let item = navItems.filter(item => item.displayName == 'Resettlement')
+        let item = navItems.filter(item => item.displayName == 'Settlement')
         items = [...items, ...item]
       }
     }
