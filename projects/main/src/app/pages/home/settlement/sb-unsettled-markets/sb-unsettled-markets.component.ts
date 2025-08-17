@@ -286,13 +286,13 @@ export class SbUnsettledMarketsComponent implements OnInit, AfterViewInit {
             MARKET_ID: market.MARKETID,
             SELECTION_ID: unSettledBet.SELECTION_ID,
             PROVIDER_ID: unSettledBet.PROVIDER_ID,
-            PROVIDER: 'SB',
             CLOSED_TIME,
-            RESULT: { OUTCOME },
             OUTCOME,
-            BETTING_TYPE: unSettledBet.BETTING_TYPE
+            BETTING_TYPE: unSettledBet.BETTING_TYPE,
           }
-          : {})
+          : {
+            BF_SIZE: unSettledBet.ODDS,
+          }),
       }
     ).subscribe({
       next: (data) => {
