@@ -114,7 +114,7 @@ export class SbUnsettledMarketsComponent implements OnInit, AfterViewInit {
     'BETTING_TYPE',
     'PRICE',
     'SIZE',
-    'PROFIT_LOSS',
+    'POTENTIAL_PROFIT',
     // 'STATUS',
     'action'
   ];
