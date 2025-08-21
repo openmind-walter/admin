@@ -53,7 +53,8 @@ import { CommissionComponent } from './commission/commission.componenet';
     AddOperatorComponent,
     StaticRiskComponent,
     MarketConfigComponent,
-    StaticCommissionComponent
+    StaticCommissionComponent,
+    WlPermissionsComponent
   ],
   declarations: [],
 })
@@ -92,6 +93,7 @@ import { AddOperatorComponent } from "./operators/add-operator/add-operator.comp
 import { StaticRiskComponent } from "./static-risk/static-risk.componenet";
 import { MarketConfigComponent } from './white-label/market-config/market-conifg.component';
 import {StaticCommissionComponent} from "./static-commission/static-commission.componenet";
+import { WlPermissionsComponent } from "./white-label/wl-permissions/wl-permissions.component";
 
 
 

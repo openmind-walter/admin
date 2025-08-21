@@ -33,7 +33,7 @@ export class WhiteLabelComponent implements AfterViewInit, OnInit {
   disabledWl: WhiteLabel[] = [];
   users: User[] = [];
   user: any;
-  displayedColumns: string[] = ['domain_name', 'name', 'bf_account', 'balance', 'exposure', 'available_balance', 'is_active', 'is_disabled', 'is_2fa_enabled', 'sports', 'countries', 'bitslip', 'market', 'accounts'];
+  displayedColumns: string[] = ['domain_name', 'name', 'bf_account', 'balance', 'exposure', 'available_balance', 'is_active', 'is_disabled', 'is_2fa_enabled', 'sports', 'countries', 'bitslip', 'permissions', 'accounts'];
 
   isSearchResult = false;
   searchParam = new FormControl('');

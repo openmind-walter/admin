@@ -42,6 +42,7 @@ import {AddOperatorComponent} from "./operators/add-operator/add-operator.compon
 import {StaticRiskComponent} from "./static-risk/static-risk.componenet";
 import { MarketConfigComponent } from "./white-label/market-config/market-conifg.component";
 import {StaticCommissionComponent} from "./static-commission/static-commission.componenet";
+import {WlPermissionsComponent} from "./white-label/wl-permissions/wl-permissions.component";
 
 
 
@@ -99,6 +100,10 @@ export const HomeRoutes: Routes = [
       {
         path: 'sports/:ID',
         component: SportsComponent
+      },
+      {
+        path: 'wl-permissions/:ID',
+        component: WlPermissionsComponent
       },
       {
         path: 'commission',

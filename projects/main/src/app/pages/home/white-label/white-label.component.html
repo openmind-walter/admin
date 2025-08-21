@@ -179,6 +179,17 @@
             </td>
           </ng-container>
 
+          <ng-container matColumnDef="permissions">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+              Permission
+            </th>
+            <td mat-cell *matCellDef="let row">
+              <span>
+                <a [routerLink]="['/home/wl-permissions', row.ID]" [queryParams]="{  userId: row.USER_ID, name: row.NAME }">Permissions</a>
+              </span>
+            </td>
+          </ng-container>
+
 
           <ng-container matColumnDef="accounts">
             <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
@@ -192,17 +203,17 @@
             </td>
           </ng-container>
 
-          <ng-container matColumnDef="market">
+<!--          <ng-container matColumnDef="market">-->
 
-            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
-              <div *ngIf="canAccessMarketConfig()"> Market </div>
-            </th>
-            <td mat-cell *matCellDef="let row">
-              <span *ngIf="canAccessMarketConfig()">
-                <a [routerLink]="['/home/market-config', row.ID]" [queryParams]="{ name: row.DOMAIN_NAME }">Configure</a>
-              </span>
-            </td>
-          </ng-container>
+<!--            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
+<!--              <div *ngIf="canAccessMarketConfig()"> Market </div>-->
+<!--            </th>-->
+<!--            <td mat-cell *matCellDef="let row">-->
+<!--              <span *ngIf="canAccessMarketConfig()">-->
+<!--                <a [routerLink]="['/home/market-config', row.ID]" [queryParams]="{ name: row.DOMAIN_NAME }">Configure</a>-->
+<!--              </span>-->
+<!--            </td>-->
+<!--          </ng-container>-->
 
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
           <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
