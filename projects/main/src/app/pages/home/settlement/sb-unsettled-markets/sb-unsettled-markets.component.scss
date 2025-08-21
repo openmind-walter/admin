@@ -1,0 +1,78 @@
+.action-buttons {
+  display: flex;
+  gap: 4px; /* space between buttons */
+}
+
+.action-buttons button {
+  font-size: 12px; /* reduce button text size */
+  padding: 2px 8px;
+}
+
+.mat-mdc-table {
+  font-size: 12px; /* reduce table text */
+}
+
+.mat-mdc-header-cell,
+.mat-mdc-cell {
+  padding: 6px 8px !important;
+}
+.settle-btn {
+  font-size: 0.9rem !important;
+  font-weight: 400 !important;
+  background-color: #25ac32;
+  color: white;
+  padding: 5px 15px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+
+}
+
+.settle-btn:hover {
+  background-color: #1e8d29;
+}
+
+.void-btn {
+  font-size: 0.9rem !important;
+  font-weight: 400 !important;
+  background-color: #f87171; // Light red
+  color: white;
+  padding: 5px 15px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+
+  &:hover {
+    background-color: #e53935; // Darker red on hover
+  }
+}
+
+.no-data-message {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px; /* Adjust height as needed */
+  text-align: center;
+  font-size: 1.1rem;
+  color: #666;
+}
+
+
+
+
+.disabled-button,
+.disabled-button:hover,
+.disabled-button:focus {
+  background-color: #e0e0e0;
+  color: #999;
+  cursor: not-allowed;
+  box-shadow: none;
+  border: none;
+}
+
+.unsettled-table  {
+  font-size:  0.9rem !important;
+  color: #444;
+}

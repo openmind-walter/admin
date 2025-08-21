@@ -10,10 +10,8 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
 import { TablerIconsModule } from 'angular-tabler-icons';
 import { MaterialModule } from '../../../material.module';
-import {DatePipe, DecimalPipe} from "@angular/common";
-import {MarketDetailComponent} from "../settled-markets/market-detail/market-detail.component";
+import {DatePipe} from "@angular/common";
 import {ResettlementDetailComponent} from "./resettlement-detail/resettlement-detail.component";
-import {MarketDetail} from "../settled-markets/settled-markets.component";
 import {animate, state, style, transition, trigger} from "@angular/animations";
 
 @Component({
@@ -29,11 +27,8 @@ import {animate, state, style, transition, trigger} from "@angular/animations";
     MatButton,
     MaterialModule,
     TablerIconsModule,
-    RouterLink,
     DatePipe,
-    ResettlementDetailComponent,
-    DecimalPipe,
-    MarketDetailComponent
+    ResettlementDetailComponent
   ],
   providers: [ApiService],
   templateUrl: './resettlement.component.html',

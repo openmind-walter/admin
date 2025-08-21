@@ -43,6 +43,7 @@ import {StaticRiskComponent} from "./static-risk/static-risk.componenet";
 import { MarketConfigComponent } from "./white-label/market-config/market-conifg.component";
 import {StaticCommissionComponent} from "./static-commission/static-commission.componenet";
 import {WlPermissionsComponent} from "./white-label/wl-permissions/wl-permissions.component";
+import { SettlementComponent } from "./settlement/settlement.component";
 
 
 
@@ -187,8 +188,8 @@ export const HomeRoutes: Routes = [
         component: MarketConfigComponent
       },
       {
-        path: 'resettlement',
-        component: ResettlementComponent,
+        path: 'settlement',
+        component: SettlementComponent,
         canActivate: [AuthGuard],
         data: { permission: 'canDoResettlement' }
       },

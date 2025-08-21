@@ -39,7 +39,6 @@ import { CommissionComponent } from './commission/commission.componenet';
     EditUserRiskComponent,
     ResetPasswordComponent,
     MyAccountComponent,
-    ResettlementComponent,
     UserHierarchyComponent,
     BfBetCheckComponent,
     AuditLogComponent,
@@ -54,7 +53,8 @@ import { CommissionComponent } from './commission/commission.componenet';
     StaticRiskComponent,
     MarketConfigComponent,
     StaticCommissionComponent,
-    WlPermissionsComponent
+    WlPermissionsComponent,
+    SettlementComponent,
   ],
   declarations: [],
 })
@@ -78,7 +78,6 @@ import { EditUserCommissionComponent } from "./users/edit-user/edit-user-commiss
 import { EditUserRiskComponent } from "./users/edit-user/edit-user-risk/edit-user-risk.componenet";
 import { ResetPasswordComponent } from "./users/reset-password/reset-password.component";
 import { MyAccountComponent } from "./my-account/my-account.component";
-import { ResettlementComponent } from "./resettlement/resettlement.component";
 import { UserHierarchyComponent } from "./user-hierarchy/user-hierarchy.component";
 import { BfBetCheckComponent } from './bf-bet-check/bf-bet-check.component';
 import { AuditLogComponent } from "./audit-log/audit-log.component";
@@ -94,6 +93,8 @@ import { StaticRiskComponent } from "./static-risk/static-risk.componenet";
 import { MarketConfigComponent } from './white-label/market-config/market-conifg.component';
 import {StaticCommissionComponent} from "./static-commission/static-commission.componenet";
 import { WlPermissionsComponent } from "./white-label/wl-permissions/wl-permissions.component";
+import { SettlementComponent } from './settlement/settlement.component';
+
 
 
 

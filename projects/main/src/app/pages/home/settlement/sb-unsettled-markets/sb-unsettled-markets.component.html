@@ -1,0 +1,185 @@
+<div class="table-responsive-sm p-12 ">
+
+    <div class="pt-4 bg-white rounded-2xl shadow w-full max-w-6xl mx-auto">
+        <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; width: 100%;">
+
+            <!-- Filter Controls -->
+            <div style="display: flex; gap: 1rem; flex: 1; min-width: 0;">
+                <!-- Event -->
+                <mat-form-field appearance="fill" style="flex: 1;">
+                    <mat-label>Event</mat-label>
+                    <mat-select [formControl]="eventControl">
+                        <!-- <mat-option [value]="null">-- None --</mat-option> -->
+                        @for (ev of events; track $index) {
+                        <mat-option [value]="ev">{{ ev }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+
+                <!-- Market Type -->
+                <mat-form-field appearance="fill" style="flex: 1;">
+                    <mat-label>Market Type</mat-label>
+                    <mat-select [formControl]="marketTypeControl">
+                        @for (mt of marketTypes; track $index) {
+                        <mat-option [value]="mt">{{ mt == 'LINE' ? 'Fancy':'Bookmaker' }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+
+                <!-- Market -->
+                <mat-form-field appearance="fill" style="flex: 1;">
+                    <mat-label>Market</mat-label>
+                    <mat-select [formControl]="marketControl">
+                        @for (mkt of markets; track $index) {
+                        <mat-option [value]="mkt">{{ mkt }}</mat-option>
+                        }
+                    </mat-select>
+                </mat-form-field>
+            </div>
+
+            <!-- Buttons -->
+            <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1rem;">
+                <button class="void-btn" [disabled]="!activeMarket" [ngClass]="{ 'disabled-button': !activeMarket }"
+                    style="padding: 6px 16px; font-size: 0.75rem;" (click)="voidAll()">VOID ALL</button>
+                <button class="settle-btn" [disabled]="!activeMarket" [ngClass]="{ 'disabled-button': !activeMarket }"
+                    style="padding: 6px 16px; font-size: 0.75rem;" (click)="settleAll()">SETTLE ALL</button>
+            </div>
+
+        </div>
+    </div>
+
+
+
+
+
+    <table mat-table [dataSource]="finalFilteredData" matSort matSortDirection="desc" class="unsettled-table"
+        class="mat-elevation-z1 styled-table">
+        <!-- USER_NAME -->
+        <ng-container matColumnDef="USER_NAME">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600  mat-subtitle-1 f-s-14">Username</th>
+            <td class="unsettled-table" mat-cell *matCellDef="let row">{{ row.USERNAME }}</td>
+        </ng-container>
+
+        <!-- PARENT_NAME -->
+        <ng-container matColumnDef="PARENT_NAME">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600  mat-subtitle-1 f-s-14">Parent Name</th>
+            <td class="unsettled-table" mat-cell *matCellDef="let row">{{ row.PARENT }}</td>
+        </ng-container>
+
+        <!-- ID (narrower column) -->
+        <ng-container matColumnDef="ID">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600  mat-subtitle-1 f-s-14"> Internal ID</th>
+            <td class="unsettled-table" mat-cell *matCellDef="let row" class="id-col">{{ row.ID }}</td>
+        </ng-container>
+
+
+        <!-- MACHED_ON -->
+        <ng-container matColumnDef="MACHED_ON">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600  mat-subtitle-1 f-s-14">Matched On</th>
+            <td class="unsettled-table" mat-cell *matCellDef="let row">{{ row.MATCHED_ON | date:'short' }}</td>
+        </ng-container>
+
+        <!-- EVENT_NAME -->
+        <ng-container matColumnDef="EVENT_NAME">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600  mat-subtitle-1 f-s-14">Event Name</th>
+            <td class="unsettled-table" mat-cell *matCellDef="let row">{{ row.EVENT_NAME }}</td>
+        </ng-container>
+
+        <!-- MARKET_NAME -->
+        <ng-container matColumnDef="MARKET_NAME">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600  mat-subtitle-1 f-s-14">Market Name</th>
+            <td class="unsettled-table" mat-cell *matCellDef="let row"> {{ row.BETTING_TYPE == 'LINE' ? row.RUNNER_NAME
+                :row.MARKET_NAME }}</td>
+        </ng-container>
+
+        <!-- RUNNER_NAME -->
+        <ng-container matColumnDef="RUNNER_NAME">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600  mat-subtitle-1 f-s-14">Runner Name</th>
+            <td class="unsettled-table" mat-cell *matCellDef="let row">{{ row.BETTING_TYPE == 'LINE' ? '' :
+                row.RUNNER_NAME }}</td>
+        </ng-container>
+
+        <!-- BETTING_TYPE -->
+        <ng-container matColumnDef="BETTING_TYPE">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600  mat-subtitle-1 f-s-14">Type</th>
+            <td class="unsettled-table" mat-cell *matCellDef="let row">{{ row.BETTING_TYPE }}</td>
+        </ng-container>
+
+        <!-- PRICE -->
+        <ng-container matColumnDef="PRICE">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600  mat-subtitle-1 f-s-14">Odds</th>
+            <td class="unsettled-table" mat-cell *matCellDef="let row">{{ row.PRICE }}</td>
+        </ng-container>
+
+        <!-- SIZE -->
+        <ng-container matColumnDef="SIZE">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600  mat-subtitle-1 f-s-14">Size</th>
+            <td class="unsettled-table" mat-cell *matCellDef="let row">{{ row.SIZE_MATCHED }}</td>
+        </ng-container>
+
+        <!-- PROFIT_LOSS -->
+        <ng-container matColumnDef="POTENTIAL_PROFIT">
+            <th mat-header-cell *matHeaderCellDef class=" f-w-600 mat-subtitle-1 f-s-14">Profit/Loss</th>
+            <td class="unsettled-table" mat-cell *matCellDef="let row">
+                {{ (row.SIDE == 'LAY' || row.SIDE == 'NO') ? row.POTENTIAL_LOSS : row.POTENTIAL_PROFIT }}
+            </td>
+
+        </ng-container>
+
+        <!-- STATUS -->
+        <!-- <ng-container matColumnDef="STATUS">
+            <th mat-header-cell *matHeaderCellDef class=" f-w-600 mat-subtitle-1 f-s-16">Status</th>
+            <td class="unsettled-table" mat-cell *matCellDef="let row">{{ row.STATUS }}</td>
+        </ng-container> -->
+
+
+        <!-- ACTION -->
+        <ng-container matColumnDef="action">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let row">
+                <div class="action-buttons">
+                    <button class="void-btn " (click)="void(row)">VOID</button>
+                    <!-- <button class="settle-btn" (click)="settle(row)">SETTLE</button> -->
+
+                </div>
+            </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnsToDisplay"></tr>
+        <tr mat-row *matRowDef="let row; columns: columnsToDisplay"></tr>
+    </table>
+
+    @if(!data || data.length == 0)
+    {
+    <ng-container>
+        <div class="no-data-message">
+            There are no unsettled markets.
+        </div>
+    </ng-container>
+
+    }
+    @else if(finalFilteredData.length==0) {
+    <ng-container>
+        <div class="no-data-message">
+            Select Event, Market Type and Market.
+        </div>
+    </ng-container>
+
+    }
+
+
+
+    @if(isLoadingResults || isRateLimitReached){
+    <div class="betkit-loading-shade">
+        @if(isLoadingResults)
+        {
+        <mat-spinner></mat-spinner>
+        }
+        @if(isRateLimitReached)
+        {
+        <div class="betkit-rate-limit-reached">
+            Unable to load data.
+        </div>
+        }
+    </div>
+    }
