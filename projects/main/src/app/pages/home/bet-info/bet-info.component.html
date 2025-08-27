@@ -23,7 +23,7 @@
             <mat-option value="SETTLED">Settled</mat-option>
             <mat-option value="CANCELLED">Cancelled</mat-option>
             <mat-option value="LAPSED">Lapsed</mat-option>
-            <mat-option value="VOIDED">Voided</mat-option>
+<!--            <mat-option value="VOIDED">Voided</mat-option>-->
           }
 
         </mat-select>
@@ -167,6 +167,22 @@
           <th mat-header-cell *matHeaderCellDef mat-sort-header class="f-w-600 mat-subtitle-1 f-s-16">Status</th>
           <td mat-cell *matCellDef="let row">{{ row.RESULT }}</td>
         </ng-container>
+
+
+        @if (showResettleBtn) {
+          <ng-container matColumnDef="action">
+            <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">
+
+            </th>
+            <td mat-cell *matCellDef="let row">
+              @if(row.STATUS == 'SETTLED') {
+                <button mat-flat-button color="primary" (click)="resettle(row)" class="">Resettle</button>
+              }
+
+            </td>
+          </ng-container>
+        }
+
 
 
         <tr mat-header-row *matHeaderRowDef="recentBetsColumns; sticky: true"></tr>

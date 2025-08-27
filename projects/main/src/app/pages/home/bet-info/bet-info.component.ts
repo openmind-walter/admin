@@ -73,7 +73,8 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
   betStatus = new FormControl('current');
   betType = new FormControl('MATCHED');
   isSearchResult = false;
-
+  resettlementEP = 'resettlement';
+  showResettleBtn = false;
 
   maxLength = 100;
   resultsLength = 0;
@@ -103,6 +104,11 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
 
 
   ngAfterViewInit() {
+    this.showResettleBtn = this.featureFlagService.getFeature('enableResettlement');
+    if (this.showResettleBtn) {
+      this.recentBetsColumns.push('action')
+    }
+
     this.sort.sortChange.subscribe(() => {
       this.paginator.pageIndex = 0;
     });
@@ -250,6 +256,29 @@ export class BetInfoComponent implements OnInit, AfterViewInit {
   }
 
   fetchBetsByType() {
+  }
+
+  resettle(row: RecentBets) {
+    let body = {
+      BET_ID: row.ID,
+      RESULT: row.RESULT == 'WON'? 1 : 0,
+      NEW_RESULT: row.RESULT == 'WON'? 0 : 1,
+      PROCESSED: false,
+      SELECTION_ID: row.SELECTION_ID,
+      MARKET_ID: row.MARKET_ID
+    }
+
+    this.isLoadingResults = true;
+    let resp = this.apiService.send2ServerRelative(
+      this.resettlementEP,
+      true,
+      body
+    );
+    resp.subscribe((data) => {
+      if (data.status == 'ok')
+        this.refreshData();
+        this.isLoadingResults = false;
+    });
   }
 
 }
