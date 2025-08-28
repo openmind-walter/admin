@@ -55,6 +55,7 @@ import { CommissionComponent } from './commission/commission.componenet';
     StaticCommissionComponent,
     WlPermissionsComponent,
     SettlementComponent,
+    UserPermissionsComponent
   ],
   declarations: [],
 })
@@ -94,6 +95,7 @@ import { MarketConfigComponent } from './white-label/market-config/market-conifg
 import {StaticCommissionComponent} from "./static-commission/static-commission.componenet";
 import { WlPermissionsComponent } from "./white-label/wl-permissions/wl-permissions.component";
 import { SettlementComponent } from './settlement/settlement.component';
+import { UserPermissionsComponent } from "./user-permissions/user-permissions.component";
 
 
 

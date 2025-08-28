@@ -1,4 +1,4 @@
-    <div class="p-30">
+    <div class="p-15">
       <div class="d-flex gap-8" >
         <div class="">
           <button mat-flat-button color="primary"  [routerLink] ="['/home/white-label']"><mat-icon>arrow_back</mat-icon></button>
@@ -17,7 +17,6 @@
 
     </div>
 
-    <mat-card-content class="">
       <div class="p-15 rounded b-1 m-b-16 m-x-18">
         @if(isLoadingResults || isRateLimitReached) {
           <div class="betkit-loading-shade">
@@ -39,21 +38,57 @@
 <!--            </mat-checkbox>-->
 <!--          </div>-->
 <!--        </div>-->
-        <mat-list #countryList>
+
+
+
+        <mat-list #permissionList>
+          <div class="row justify-content-between">
+            <div class="col-6">
+            </div>
+            <div class=" col-6 ">
+              <span>Is Inheritable?</span>
+            </div>
+          </div>
           @for (permission of wlPermissions; track permission) {
-            <mat-list-item class="d-flex gap-5">
-<!--              <div class="d-flex gap-5">-->
 
-                <mat-checkbox [checked]="permission.IS_MATCHED" (change)="onCheckBoxClick(permission.PERMISSION_NAME, $event)"></mat-checkbox>
-
-                  {{ convertCamelCase(permission.PERMISSION_NAME) }}
-
-
-<!--              </div>-->
+            <mat-list-item>
+              <div class="row justify-content-between">
+                <div class="col-6">
+                  <mat-checkbox [checked]="permission.IS_ACTIVE" (change)="onCheckBoxClick(permission.PERMISSION_NAME, permission.IS_OVERRIDE, $event)"></mat-checkbox>
+                  <span>{{ convertCamelCase(permission.PERMISSION_NAME) }}</span>
+                </div>
+                <div class=" col-6 ">
+                  <mat-checkbox [checked]="permission.IS_OVERRIDE" (change)="onOverrideChange(permission.PERMISSION_NAME, permission.IS_ACTIVE, $event)" [disabled]="!permission.IS_ACTIVE"></mat-checkbox>
+<!--                  <span>Is Inheritable?</span>-->
+                </div>
+              </div>
 
             </mat-list-item>
-<!--            <mat-divider></mat-divider>-->
+            <mat-divider></mat-divider>
+
+<!--            <mat-list-item>-->
+<!--              <div class="d-flex gap-5 align-items-center">-->
+<!--                <mat-checkbox [checked]="permission.IS_ACTIVE" (change)="onCheckBoxClick(permission.PERMISSION_NAME, permission.IS_OVERRIDE, $event)"></mat-checkbox>-->
+<!--                <span>{{ convertCamelCase(permission.PERMISSION_NAME) }}</span>-->
+<!--                <mat-checkbox [checked]="permission.IS_OVERRIDE" (change)="onOverrideChange(permission.PERMISSION_NAME, permission.IS_ACTIVE, $event)"></mat-checkbox>-->
+<!--              </div>-->
+<!--            </mat-list-item>-->
           }
         </mat-list>
+
+
+<!--        <mat-list #permissionList>-->
+<!--          @for (permission of wlPermissions; track permission) {-->
+<!--            <mat-list-item class="d-flex gap-5">-->
+
+<!--              <mat-checkbox [checked]="permission.IS_ACTIVE" (change)="onCheckBoxClick(permission.PERMISSION_NAME,permission.IS_OVERRIDE, $event)"></mat-checkbox>-->
+
+<!--              {{ convertCamelCase(permission.PERMISSION_NAME) }}-->
+
+<!--              <mat-checkbox [checked]="permission.IS_OVERRIDE" (change)="onOverrideChange(permission.PERMISSION_NAME,permission.IS_ACTIVE, $event)"></mat-checkbox>-->
+
+
+<!--            </mat-list-item>-->
+<!--          }-->
+<!--        </mat-list>-->
       </div>
-    </mat-card-content>

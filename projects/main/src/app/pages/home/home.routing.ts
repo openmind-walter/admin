@@ -44,6 +44,7 @@ import { MarketConfigComponent } from "./white-label/market-config/market-conifg
 import {StaticCommissionComponent} from "./static-commission/static-commission.componenet";
 import {WlPermissionsComponent} from "./white-label/wl-permissions/wl-permissions.component";
 import { SettlementComponent } from "./settlement/settlement.component";
+import {UserPermissionsComponent} from "./user-permissions/user-permissions.component";
 
 
 
@@ -103,8 +104,12 @@ export const HomeRoutes: Routes = [
         component: SportsComponent
       },
       {
-        path: 'wl-permissions/:ID',
+        path: 'wl-permissions',
         component: WlPermissionsComponent
+      },
+      {
+        path: 'user-permissions',
+        component: UserPermissionsComponent
       },
       {
         path: 'commission',

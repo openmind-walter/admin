@@ -185,7 +185,7 @@
             </th>
             <td mat-cell *matCellDef="let row">
               <span>
-                <a [routerLink]="['/home/wl-permissions', row.ID]" [queryParams]="{  userId: row.USER_ID, name: row.NAME }">Permissions</a>
+                <a [routerLink]="['/home/wl-permissions']" [queryParams]="{ id: row.ID, userId: row.USER_ID, name: row.NAME }">Permissions</a>
               </span>
             </td>
           </ng-container>

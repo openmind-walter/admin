@@ -17,7 +17,7 @@ import { CountryList } from "../../../settings/supported-countries/supported-cou
 import {TablerIconsModule} from 'angular-tabler-icons';
 
 @Component({
-  selector: 'wl-permissions/:ID',
+  selector: 'wl-permissions',
   standalone: true,
   imports: [
     MatCardModule,
@@ -42,7 +42,7 @@ export class WlPermissionsComponent implements  AfterViewInit{
 
     requestEP = 'white_label/permissions';
     permissionEP = 'permission';
-    wlID: number;
+    wlID: any;
     wlName: any;
     userId : any;
     addNew = false;
@@ -53,13 +53,12 @@ export class WlPermissionsComponent implements  AfterViewInit{
     isLoadingResults = true;
     isRateLimitReached = false;
     constructor(private apiService: ApiService, private router: Router,  private activatedRoute: ActivatedRoute) {
-      this.wlID = this.activatedRoute.snapshot.params['ID'];
+      // this.wlID = this.activatedRoute.snapshot.params['ID'];
       this.activatedRoute.queryParamMap.subscribe(p => {
-        this.wlName = p.get('name');
-        this.userId = p.get('userId');
+        this.wlID = p.get('id');
+        this.wlName = p.get('name')? p.get('name'): localStorage.getItem('userName');
+        this.userId = p.get('userId') ? p.get('userId') : localStorage.getItem('userId');
       });
-
-      console.log('userid: ' + this.userId);
     }
 
     ngAfterViewInit() {
@@ -97,7 +96,7 @@ export class WlPermissionsComponent implements  AfterViewInit{
       resp.subscribe((data) => {
         this.isLoadingResults = false;
         if (data.status == 'ok'){
-          this.fetchWlCountries(this.wlID);
+          //this.fetchWlCountries(this.wlID);
         }
         else {
           this.isLoadingResults = false;
@@ -109,7 +108,8 @@ export class WlPermissionsComponent implements  AfterViewInit{
         this.isLoadingResults = true;
         this.isRateLimitReached = false;
 
-        let resp = this.apiService.send2ServerRelative(`${this.requestEP}/${this.wlID}`);
+
+        let resp = this.apiService.send2ServerRelative(`${this.requestEP}/${this.userId}`);
         resp.subscribe((data) => {
           this.isLoadingResults = false;
           if (data.status == 'ok') {
@@ -122,43 +122,19 @@ export class WlPermissionsComponent implements  AfterViewInit{
       }
 
 
-      fetchWlCountries(id: number) {
-        this.isLoadingResults = true;
-        this.isRateLimitReached = false;
-         let resp = this.apiService.send2ServerRelative(`${this.requestEP}/${id}`);
-         resp.subscribe(async(data) => {
-          this.isLoadingResults = false;
-           if (data.status == 'ok') {
-             this.wlPermissions = data.result;
-             await this.updateCountryList();
-           }else{
-            this.isRateLimitReached = true;
-             this.isLoadingResults = false;
-          }
-         });
-      }
-
-
-  onCheckBoxClick(permissionName: string, event: any) {
+  onCheckBoxClick(permissionName: string, isOverride: boolean, event: any) {
 
     let body = {
-      WL_ID: this.wlID,
-      USER_ID: this.userId,
       PERMISSION_NAME: permissionName,
-      IS_OVERRIDE: false,
+      USER_ID: this.userId,
+      IS_OVERRIDE: event.checked? isOverride : false,
+      IS_ACTIVE: event.checked,
     };
-
-    let url = '';
-    if (event.checked) {
-      url = this.requestEP;
-    } else {
-      url = `${this.requestEP}/delete`;
-    }
 
     this.isLoadingResults = true;
     this.isRateLimitReached = false;
     let resp = this.apiService.send2ServerRelative(
-      url,
+      this.requestEP,
       true,
       body,
     );
@@ -172,58 +148,33 @@ export class WlPermissionsComponent implements  AfterViewInit{
       }
     });
   }
-      async updateCountryList() {
-        // const activeCountryIds = new Set(this.wlCountries?.map(item => item.COUNTRY_CODE) || []);
-        // this.data=this.countries.map(currentItem1 => ({
-        //   ...currentItem1,
-        //   IS_ACTIVE: activeCountryIds?.has(currentItem1.COUNTRY_CODE),
-        // }));
-        // const allSelected = this.data.some((country: any) => country.IS_ACTIVE !== true);
-        //
-        // this.isAllSelected = !allSelected;
-    }
 
-      onCheckBoxClick2(countryCode: string, event: any) {
-        const isChecked = event.checked;
-        this.isAllSelected = isChecked;
-        const country = this.data.find(s => s.COUNTRY_CODE === countryCode);
-        this.isAllSelected = isChecked;
-        const selectedCountryIds = this.data.filter(country=>country.COUNTRY_CODE===countryCode).map(country => country.COUNTRY_CODE);
-        const stringRepresentation = `{${selectedCountryIds.join(',')}}`;
-        if (country) {
-          country.IS_ACTIVE = isChecked;
-        }
+  onOverrideChange(permissionName: string, isActive: boolean, event: any) {
 
-        this.isAllSelected = this.data.every(s => s.IS_ACTIVE);
-        let body = {
-          WHITE_LABEL_ID: this.wlID,
-          COUNTRY_CODES: stringRepresentation,
-        };
+    let body = {
+      PERMISSION_NAME: permissionName,
+      USER_ID: this.userId,
+      IS_OVERRIDE: event.checked,
+      IS_ACTIVE: isActive,
+    };
 
-        let path = '';
-        if (event.checked) {
-          path = `${this.requestEP}`;
-        } else {
-          path = `${this.requestEP}/delete`;
-        }
-        this.isLoadingResults = true;
-        this.isRateLimitReached = false;
-        let resp = this.apiService.send2ServerRelative(
-          path,
-          true,
-          body,
-        );
-        resp.subscribe((data) => {
-          this.isLoadingResults = false;
-          if (data.status == 'ok'){
-            this.fetchWlCountries(this.wlID);
-          } else {
-            this.isLoadingResults = false;
-            this.isRateLimitReached = true;
-          }
-
-        });
+    this.isLoadingResults = true;
+    this.isRateLimitReached = false;
+    let resp = this.apiService.send2ServerRelative(
+      this.requestEP,
+      true,
+      body,
+    );
+    resp.subscribe((data) => {
+      this.isLoadingResults = false;
+      if (data.status == 'ok'){
+        this.fetch();
+      } else {
+        this.isLoadingResults = false;
+        this.isRateLimitReached = true;
       }
+    });
+  }
 
   convertCamelCase(str: string) {
     const spacedStr = str.replace(/([A-Z])/g, ' $1');
@@ -234,5 +185,6 @@ export class WlPermissionsComponent implements  AfterViewInit{
 
 export interface WhiteLabelPermissions {
   PERMISSION_NAME: string,
-  IS_MATCHED: boolean
+  IS_OVERRIDE: boolean,
+  IS_ACTIVE: boolean,
 }
