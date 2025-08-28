@@ -155,6 +155,11 @@ export const navItems: NavItem[] = [
   route: 'home/zero-commission-market',
 },
   {
+    displayName: 'Permissions',
+    iconName: '',
+    route: 'home/user-permissions',
+  },
+  {
     displayName: 'Operators',
     iconName: '',
     route: 'home/operators',
