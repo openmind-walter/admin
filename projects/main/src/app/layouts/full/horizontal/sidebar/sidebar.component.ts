@@ -60,6 +60,11 @@ export class AppHorizontalSidebarComponent implements OnInit {
     //   items = [...items, ...item]
     // }
 
+    if (role == 'super_admin') {
+      let item = navItems.filter(item => item.displayName == 'Static Permissions');
+      items = [...items, ...item]
+    }
+
     if (role != 'super_admin') {
       let item = navItems.filter(item => item.displayName == 'Permissions')
       items = [...items, ...item]

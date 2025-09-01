@@ -160,6 +160,11 @@ export const navItems: NavItem[] = [
     route: 'home/user-permissions',
   },
   {
+    displayName: 'Static Permissions',
+    iconName: '',
+    route: 'home/static-permissions',
+  },
+  {
     displayName: 'Operators',
     iconName: '',
     route: 'home/operators',

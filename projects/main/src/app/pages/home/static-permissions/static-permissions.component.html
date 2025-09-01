@@ -1,0 +1,68 @@
+    <div class="p-15">
+      <div class="d-flex gap-8" >
+        <div class="">
+          <mat-card-title>Permissions</mat-card-title>
+        </div>
+      </div>
+
+    </div>
+
+      <div class="p-15 rounded  m-b-16 m-x-18">
+        @if(isLoadingResults || isRateLimitReached) {
+          <div class="betkit-loading-shade">
+            @if(isLoadingResults) {
+            <mat-spinner></mat-spinner>
+            }
+            @if(isRateLimitReached) {
+            <div class="betkit-rate-limit-reached">
+              Unable To Load Accounts.
+            </div>
+            }
+          </div>
+          }
+
+        <mat-list class="table-container" #permissionList>
+          <div class="d-flex justify-content-between flex-wrap">
+            <div class="col-6">
+              <mat-list-item><span class="mat-mdc-card-title">Admin</span></mat-list-item>
+              @for (permission of adminList; track permission) {
+
+                <mat-list-item>
+                  <span>{{ convertCamelCase(permission.NAME) }}</span>
+                </mat-list-item>
+              }
+            </div>
+            <div class="col-6">
+              <mat-list-item><span class="mat-mdc-card-title">Desktop</span></mat-list-item>
+              @for (permission of desktopList; track permission) {
+
+                <mat-list-item>
+                  <span>{{ convertCamelCase(permission.NAME) }}</span>
+                </mat-list-item>
+              }
+            </div>
+
+          </div>
+
+
+<!--          <div class="d-flex justify-content-between flex-wrap">-->
+<!--            <div class="col-4">-->
+<!--              @for (permission of adminList; track permission) {-->
+
+<!--                <mat-list-item>-->
+<!--                  <span>{{ convertCamelCase(permission.NAME) }}</span>-->
+<!--                </mat-list-item>-->
+<!--              }-->
+<!--            </div>-->
+<!--            <div class="col-4">-->
+<!--              @for (permission of desktopList; track permission) {-->
+
+<!--                <mat-list-item>-->
+<!--                  <span>{{ convertCamelCase(permission.NAME) }}</span>-->
+<!--                </mat-list-item>-->
+<!--              }-->
+<!--            </div>-->
+
+<!--          </div>-->
+        </mat-list>
+      </div>
