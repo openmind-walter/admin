@@ -45,8 +45,6 @@ import {StaticCommissionComponent} from "./static-commission/static-commission.c
 import {WlPermissionsComponent} from "./white-label/wl-permissions/wl-permissions.component";
 import { SettlementComponent } from "./settlement/settlement.component";
 import {UserPermissionsComponent} from "./user-permissions/user-permissions.component";
-import {StaticPermissionsComponent} from "./static-permissions/static-permissions.component";
-
 
 
 export const HomeRoutes: Routes = [
@@ -111,10 +109,6 @@ export const HomeRoutes: Routes = [
       {
         path: 'user-permissions',
         component: UserPermissionsComponent
-      },
-      {
-        path: 'static-permissions',
-        component: StaticPermissionsComponent
       },
       {
         path: 'commission',

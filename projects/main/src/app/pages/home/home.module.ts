@@ -56,7 +56,6 @@ import { CommissionComponent } from './commission/commission.componenet';
     WlPermissionsComponent,
     SettlementComponent,
     UserPermissionsComponent,
-    StaticPermissionsComponent
   ],
   declarations: [],
 })
@@ -97,8 +96,6 @@ import {StaticCommissionComponent} from "./static-commission/static-commission.c
 import { WlPermissionsComponent } from "./white-label/wl-permissions/wl-permissions.component";
 import { SettlementComponent } from './settlement/settlement.component';
 import { UserPermissionsComponent } from "./user-permissions/user-permissions.component";
-import { StaticPermissionsComponent } from "./static-permissions/static-permissions.component";
-
 
 
 
