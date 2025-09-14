@@ -32,7 +32,7 @@
         <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-14 p-x-24 p-l-0">
           {{ column | titlecase }}
         </th>
-        <td mat-cell *matCellDef="let element" class="p-x-24 f-s-14 p-l-0"
+        <td mat-cell *matCellDef="let element" class="p-x-24 f-s-14 p-l-0 cursor-pointer"
             (click)="
               expandedElement = expandedElement === element ? null : element;
               getPermissions(element.ID);
@@ -72,29 +72,43 @@
               element === expandedElement ? 'expanded' : 'collapsed'
             ">
 
-            <div class="p-15 rounded b-1 m-b-16 m-x-18">
+            <mat-list #permissionList>
+              @for (permission of permissions; track permission) {
 
-              <mat-list #permissionList>
-                @for (permission of permissions; track permission) {
-                  <mat-list-item>
-                    <div class="row justify-content-between">
-                      <div class="col-4">
-                        {{permission.NAME}}
-                      </div>
-                      <div class="text-right col-8 ">
-                        <mat-checkbox [checked]="permission.IS_ENABLED" (change)="onCheckBoxClick(permission.NAME, $event)"></mat-checkbox>
-                      </div>
+                <mat-list-item>
+                  <div class="row justify-content-between">
+                    <div class="col-6">
+                      <mat-checkbox [checked]="permission.IS_ACTIVE" (change)="onCheckBoxClick(permission.PERMISSION_NAME, permission.IS_OVERRIDE, $event)"></mat-checkbox>
+                      <span>{{ convertCamelCase(permission.PERMISSION_NAME) }}</span>
                     </div>
-
-                  </mat-list-item>
-                  <div class="position-relative">
-                    <mat-divider></mat-divider>
                   </div>
-                }
-              </mat-list>
 
+                </mat-list-item>
+<!--                <mat-divider></mat-divider>-->
+              }
+            </mat-list>
 
-            </div>
+<!--            <div class="p-15 rounded b-1 m-b-16 m-x-18">-->
+
+<!--              <mat-list #permissionList>-->
+<!--                @for (permission of permissions; track permission) {-->
+<!--                  <mat-list-item>-->
+<!--                    <div class="row justify-content-between">-->
+<!--                      <div class="col-4">-->
+<!--                        {{permission.NAME}}-->
+<!--                      </div>-->
+<!--                      <div class="text-right col-8 ">-->
+<!--                        <mat-checkbox [checked]="permission.IS_ENABLED" (change)="onCheckBoxClick(permission.NAME, $event)"></mat-checkbox>-->
+<!--                      </div>-->
+<!--                    </div>-->
+
+<!--                  </mat-list-item>-->
+<!--                  <div class="position-relative">-->
+<!--                    <mat-divider></mat-divider>-->
+<!--                  </div>-->
+<!--                }-->
+<!--              </mat-list>-->
+<!--            </div>-->
 
 
           </div>

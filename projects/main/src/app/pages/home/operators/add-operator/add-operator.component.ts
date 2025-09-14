@@ -42,6 +42,7 @@ export class AddOperatorComponent implements OnInit{
     requestEP = 'users';
     data: User[] = [];
     user: User;
+    uData: any;
 
   passwordMatchValidiator: ValidatorFn = (
     control: AbstractControl
@@ -69,6 +70,7 @@ export class AddOperatorComponent implements OnInit{
 
     ngOnInit(): void {
       this.fetchData();
+      this.uData = this.apiService.getUserData();
     }
 
       async fetchData() {
@@ -84,6 +86,7 @@ export class AddOperatorComponent implements OnInit{
         if(this.userFG.valid) {
             let formValues = this.userFG.value;
           let body = {
+            PARENT_ID: this.uData.ID,
             NAME: formValues.name,
             PASSWORD: formValues.password,
             EMAIL: '',

@@ -59,6 +59,7 @@ export class AddUserComponent implements OnInit{
     currencies: Currency[] = [];
     countries: any[] = [];
     selectedTabIndex: number = 0;
+    uData: any;
     enableSetRCsubaccount: boolean=environment.enableSetRCsubaccount;
   showPassword = signal<boolean>(false);
 
@@ -107,7 +108,9 @@ export class AddUserComponent implements OnInit{
         };
       }
 
-    constructor(private apiService: ApiService, private router: Router) {}
+    constructor(private apiService: ApiService, private router: Router) {
+      this.uData = this.apiService.getUserData();
+    }
 
     ngOnInit(): void {
       this.fetchData();
@@ -136,8 +139,7 @@ export class AddUserComponent implements OnInit{
       }
 
       filterRoles(roles: RoleList[]) {
-        let uData = this.apiService.getUserData();
-        let permissions = uData.PERMISSIONS.split(',')
+        let permissions = this.uData.PERMISSIONS.split(',')
         let items: RoleList[] = [];
 
         if(permissions.includes('canCreateSuperMaster')) {
@@ -216,7 +218,9 @@ export class AddUserComponent implements OnInit{
   addUser() {
     if(this.userFG.valid) {
       let formValues = this.userFG.value;
+      let userId = this.uData.ROLE = 'operator'? this.uData.PARERNT_ID : this.uData.ID;
       let body = {
+        PARENT_ID: userId,
         NAME: formValues.name,
         PASSWORD: formValues.newPassword,
         EMAIL: formValues.email,

@@ -10,6 +10,7 @@ import {MatFormFieldModule} from '@angular/material/form-field';
 import {AbstractControl, FormBuilder, ReactiveFormsModule, ValidatorFn,} from '@angular/forms';
 import {MatInputModule} from '@angular/material/input';
 import {User} from "../users/users.component";
+import {WhiteLabelPermissions} from "../white-label/wl-permissions/wl-permissions.component";
 
 @Component({
   selector: 'operators',
@@ -36,15 +37,15 @@ import {User} from "../users/users.component";
   ],
 })
 export class OperatorsComponent implements AfterViewInit, OnInit {
-  requestEP = 'users';
-  permissionEP = 'user_permissions';
+  requestEP = 'operators';
+  permissionEP = 'white_label/permissions';
   data: User[] = [];
   columnsToDisplay = ['NAME'];
   columnsToDisplayWithExpand = [...this.columnsToDisplay, 'expand'];
-  expandedElement: RoleList | null = null;
+  expandedElement: Operator | null = null;
   permissionsUnderUser: UserPermissionList[] = [];
-  permissions: PermissionList[] = [];
-
+  permissions: WhiteLabelPermissions[] = [];
+  uData: any;
   isLoadingResults = true;
   isRateLimitReached = false;
 
@@ -52,14 +53,16 @@ export class OperatorsComponent implements AfterViewInit, OnInit {
     private apiService: ApiService,
     private router: Router,
     private fb: FormBuilder,
-  ) {}
+  ) {
+  }
 
   ngOnInit(): void {
+    this.uData = this.apiService.getUserData();
   }
 
   ngAfterViewInit(): void {
     this.fetchData();
-    this.fetchPermissions();
+    // this.fetchPermissions();
   }
 
   // Validate existing role name
@@ -67,7 +70,7 @@ export class OperatorsComponent implements AfterViewInit, OnInit {
     return (control: AbstractControl): { [key: string]: any } | null => {
       const forbidden =
         this.data.filter((d) => d.NAME == control.value).length > 0;
-      return forbidden ? { forbiddenValue: { value: control.value } } : null;
+      return forbidden ? {forbiddenValue: {value: control.value}} : null;
     };
   }
 
@@ -94,7 +97,7 @@ export class OperatorsComponent implements AfterViewInit, OnInit {
         }),
       )
       .subscribe((data) => {
-        this.data = data.filter(d => d.ROLE_NAME == 'operator');
+        this.data = data;
       });
   }
 
@@ -102,71 +105,93 @@ export class OperatorsComponent implements AfterViewInit, OnInit {
     return this.apiService.send2ServerRelative(url);
   }
 
-  fetchPermissions() {
-    let uData = this.apiService.getUserData();
-    this.permissions = uData.PERMISSIONS.split(',').map((name: any) => {
-      return {
-        NAME: name,
-        IS_ENABLED: true
-      }
-    });
+  // fetchPermissions() {
+  //   let uData = this.apiService.getUserData();
+  //   this.permissions = uData.PERMISSIONS.split(',').map((name: any) => {
+  //     return {
+  //       NAME: name,
+  //       IS_ENABLED: true
+  //     }
+  //   });
+  //
+  // }
 
-  }
-
-  getPermissions(id: string) {
-    let resp = this.apiService.send2ServerRelative(`permissions/get_by_user/${id}`);
+  async getPermissions(id: string) {
+    this.isLoadingResults = true;
+    this.isRateLimitReached = false;
+    let ep = this.uData.ROLE == 'super_admin' ?  `${this.permissionEP}/${id}`: `${this.permissionEP}/child/${id}`
+    let resp = this.apiService.send2ServerRelative(ep);
     resp.subscribe((data) => {
+      this.isLoadingResults = false;
       if (data.status == 'ok') {
-        this.permissionsUnderUser = data.result;
-        let updatedPermissions = this.updatePermissionList(data.result);
-        this.permissions = updatedPermissions;
+        this.permissions = data.result;
+      } else {
+         this.isLoadingResults = false;
+        this.isRateLimitReached = true;
       }
     });
   }
 
-  updatePermissionList(rolePermissions: UserPermissionList[]) {
-    let permissions = this.permissions.reduce(
-      (perms: PermissionList[], currentItem1) => {
-        let matchingItem = rolePermissions.find(
-          (item) => item.PERMISSION_NAME === currentItem1.NAME,
-        );
-        if (matchingItem) {
-          perms.push({ ...currentItem1, IS_ENABLED: true });
-        } else {
-          perms.push({ ...currentItem1, IS_ENABLED: false });
-        }
-        return perms;
-      },
-      [],
-    );
+  // getPermissions(id: string) {
+  //   let resp = this.apiService.send2ServerRelative(`permissions/get_by_user/${id}`);
+  //   resp.subscribe((data) => {
+  //     if (data.status == 'ok') {
+  //       this.permissionsUnderUser = data.result;
+  //       let updatedPermissions = this.updatePermissionList(data.result);
+  //       this.permissions = updatedPermissions;
+  //     }
+  //   });
+  // }
 
-    return permissions;
-  }
+  // updatePermissionList(rolePermissions: UserPermissionList[]) {
+  //   let permissions = this.permissions.reduce(
+  //     (perms: PermissionList[], currentItem1) => {
+  //       let matchingItem = rolePermissions.find(
+  //         (item) => item.PERMISSION_NAME === currentItem1.NAME,
+  //       );
+  //       if (matchingItem) {
+  //         perms.push({ ...currentItem1, IS_ENABLED: true });
+  //       } else {
+  //         perms.push({ ...currentItem1, IS_ENABLED: false });
+  //       }
+  //       return perms;
+  //     },
+  //     [],
+  //   );
+  //
+  //   return permissions;
+  // }
 
-  onCheckBoxClick(permissionName: string, event: any) {
+  onCheckBoxClick(permissionName: string, isOverride:boolean, event: any) {
+
     let body = {
       PERMISSION_NAME: permissionName,
       USER_ID: this.expandedElement?.ID,
+      IS_OVERRIDE: isOverride,
+      IS_ACTIVE: event.checked,
     };
 
-    let path = '';
-    if (event.checked) {
-      path = 'add';
-    } else {
-      path = 'delete';
-    }
-
     this.isLoadingResults = true;
+    this.isRateLimitReached = false;
     let resp = this.apiService.send2ServerRelative(
-      `${this.permissionEP}/${path}`,
+      this.permissionEP,
       true,
       body,
     );
     resp.subscribe((data) => {
-      if (data.status == 'ok')
+      this.isLoadingResults = false;
+      if (data.status == 'ok') {
+        this.getPermissions(<string>this.expandedElement?.ID);
+      } else {
         this.isLoadingResults = false;
-        this.router.navigate([this.router.url]);
+        this.isRateLimitReached = true;
+      }
     });
+  }
+
+  convertCamelCase(str: string) {
+    const spacedStr = str.replace(/([A-Z])/g, ' $1');
+    return spacedStr.charAt(0).toUpperCase() + spacedStr.slice(1);
   }
 }
 
@@ -175,7 +200,7 @@ export interface UserPermissionList {
   USER_ID: string;
 }
 
-export interface RoleList {
+export interface Operator {
   ID: string;
   NAME: string;
 }
