@@ -91,7 +91,7 @@ export class AddOperatorComponent implements OnInit{
             PASSWORD: formValues.password,
             EMAIL: '',
             ROLE: formValues.role,
-            CURRENCY: '',
+            CURRENCY: null,
             ENABLE_LOSS_LIMIT: false,
             LOSS_LIMIT: 0,
             FIRST_NAME: '',
