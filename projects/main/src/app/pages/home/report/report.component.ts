@@ -198,7 +198,6 @@ export class ReportComponent implements OnInit, AfterViewInit {
     dateFrom?.setHours(0, 0, 0, 0);
     dateTo?.setHours(23, 59, 59, 999);
 
-    debugger
     //Convert the date to the selected time zone
     const start = dayjs(dateFrom).tz(this.selectedTimeZone.value, false);
     const end = dayjs(dateTo).tz(this.selectedTimeZone.value, false);
