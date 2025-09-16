@@ -53,7 +53,7 @@ export class ReportComponent implements OnInit, AfterViewInit {
   itemsPerPage = 10;
   isLoadingResults = true;
   isRateLimitReached = false;
-  selectedInterval = new FormControl('168');
+  selectedInterval = new FormControl('144');
   timeZones: string[];
   selectedTimeZone = new FormControl<string | undefined>('Europe/London', { nonNullable: true });
   userId: any;
@@ -198,6 +198,7 @@ export class ReportComponent implements OnInit, AfterViewInit {
     dateFrom?.setHours(0, 0, 0, 0);
     dateTo?.setHours(23, 59, 59, 999);
 
+    debugger
     //Convert the date to the selected time zone
     const start = dayjs(dateFrom).tz(this.selectedTimeZone.value, false);
     const end = dayjs(dateTo).tz(this.selectedTimeZone.value, false);
