@@ -58,6 +58,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
   hiddenData: User[] = [];
   uData: any;
   userId: any;
+  loggedInUser: any;
   accountType: string;
   selectedTab = new FormControl('active');
   selectedParent = new FormControl('');
@@ -124,6 +125,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
     this.getParentUserDetail(u.ID);
     this.getFunds();
     this.getNetPL();
+    this.getLoggedInUserDetail();
     localStorage.removeItem('userId');
     localStorage.removeItem('userName');
     localStorage.removeItem('userRole');
@@ -156,7 +158,11 @@ export class UsersComponent implements OnInit, AfterViewInit {
       localStorage.setItem('userId', id);
       localStorage.setItem('userName', name);
       localStorage.setItem('userRole', role);
-      this.disableDW = true;
+      if (this.uData.ROLE !== 'super_admin')
+      {
+        this.disableDW = true;
+      }
+
 
     } else {
       localStorage.removeItem('userId');
@@ -203,6 +209,17 @@ export class UsersComponent implements OnInit, AfterViewInit {
       this.isActiveUsers = true;
       this.refreshData();
     }
+  }
+
+  getLoggedInUserDetail() {
+    let resp = this.apiService.send2ServerRelative(
+      `${this.requestEP}/get/${this.uData.ID}`
+    );
+    resp.subscribe((data) => {
+      if (data.status == 'ok') {
+        this.loggedInUser = data.result[0];
+      }
+    });
   }
 
   getParentUserDetail(id: string) {
@@ -275,7 +292,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
     this.updateParentDetails(this.userId);
     this.refreshData();
     this.isActiveUsers = true;
-    this.disableDW = this.uData.ID != this.userId;
+    this.disableDW = this.uData.ID != this.userId && this.uData.ROLE !== 'super_admin';
 
   }
 
@@ -456,7 +473,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
   }
 
   getAvailableBalance(id: string, type: string): Promise<number> {
-    const uid = type === 'Withdraw' ? id : this.parentUser.ID;
+    const uid = type === 'Withdraw' ? id : this.uData.ID;
 
     return firstValueFrom(
       this.apiService.send2ServerRelative(
@@ -569,8 +586,8 @@ export class UsersComponent implements OnInit, AfterViewInit {
   }
 
   transfer(walletId: number, type: string, amount: number, description: string, password: any, depositType: string ) {
-      let from = type == 'deposit' ? this.parentUser.WALLET_ID : walletId;
-      let to = type == 'deposit' ? walletId : this.parentUser.WALLET_ID;
+      let from = type == 'deposit' ? this.loggedInUser.WALLET_ID : walletId;
+      let to = type == 'deposit' ? walletId : this.loggedInUser.WALLET_ID;
         let body = {
             SOURCE_WALLET_ID: from,
             DESTINATION_WALLET_ID: to,
