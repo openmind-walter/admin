@@ -104,7 +104,7 @@
         }
       </div>
     }
-    <div class="m-t-30 betkit-table-container responsive-table">
+    <div class=" betkit-table-container responsive-table">
       <!--      <table mat-table [dataSource]="data" matSort matSortActive="name" matSortDisableClear matSortDirection="desc">-->
       <!--        <ng-container matColumnDef="name">-->
       <!--          <th mat-header-cell *matHeaderCellDef class="f-w-600 mat-subtitle-1 f-s-16">-->
@@ -298,6 +298,11 @@
       <div class="table-container">
         <div class="preview-text-container">
           <p>Preview for date from {{ previewDateRangeFrom() | date:'dd-MM-yyyy' }} to {{ previewDateRangeTo() | date:'dd-MM-yyyy' }}{{','}} {{selectedTimeZone.value}}</p>
+        @if (generatedAt && !isLoadingResults && !isRateLimitReached)  
+        { <div class="generated-at" > Generated At: 
+            {{ generatedAt.format('DD-MM-YYYY, HH:MM')  }}
+           </div>
+          }
         </div>
         <table  matSort matSortActive="name" matSortDisableClear matSortDirection="desc">
           <thead>
