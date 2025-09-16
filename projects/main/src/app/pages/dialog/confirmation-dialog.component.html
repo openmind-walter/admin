@@ -58,7 +58,11 @@
           <div><mat-error>Amount is required</mat-error></div>
         }
 
-        @if (transferFG.get('amount')?.errors?.['insufficientBalance'] && (transferFG.get('insufficientBalance')?.touched || transferFG.get('amount')?.dirty) ) {
+        @if (transferFG.get('amount')?.errors?.['wrongNumber'] && (transferFG.get('amount')?.touched || transferFG.get('amount')?.dirty) ) {
+          <div><mat-error>Amount should be greater than zero</mat-error></div>
+        }
+
+        @if (transferFG.get('amount')?.errors?.['insufficientBalance'] && (transferFG.get('amount')?.touched || transferFG.get('amount')?.dirty) ) {
           <div><mat-error>Insufficient balance</mat-error></div>
         }
 
