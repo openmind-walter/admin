@@ -53,7 +53,7 @@ export class ReportComponent implements OnInit, AfterViewInit {
   itemsPerPage = 10;
   isLoadingResults = true;
   isRateLimitReached = false;
-  selectedInterval = new FormControl('144');
+  selectedInterval = new FormControl('6');
   timeZones: string[];
   selectedTimeZone = new FormControl<string | undefined>('Europe/London', { nonNullable: true });
   userId: any;
@@ -172,12 +172,9 @@ export class ReportComponent implements OnInit, AfterViewInit {
   }
 
   setDateInterval() {
-    const currentDate = new Date();
-    let dateCopy = new Date(currentDate);
-    // Subtract the hours (convert hours to milliseconds)
-    dateCopy.setHours(dateCopy.getHours() - Number(this.selectedInterval.value));
-    this.range.setValue({dateFrom: dateCopy, dateTo: currentDate});
-    this.setDateHours();
+    const endDate = dayjs(); //current date
+    let startDate = endDate.subtract(Number(this.selectedInterval.value), 'day');
+    this.range.setValue({dateFrom: startDate.toDate(), dateTo: endDate.toDate()});
   }
 
   onSelectionChange() {
@@ -185,25 +182,25 @@ export class ReportComponent implements OnInit, AfterViewInit {
     this.refreshData();
   }
 
-  onTimeZoneChange() {
-    this.setDateHours();
-    this.refreshData();
-  }
+  // onTimeZoneChange() {
+  //   this.setDateHours();
+  //   this.refreshData();
+  // }
 
-  setDateHours() {
-    let dateFrom = this.range.controls.dateFrom.value;
-    let dateTo = this.range.controls.dateTo.value;
-
-    //Set date hour to include the day upto current local time
-    dateFrom?.setHours(0, 0, 0, 0);
-    dateTo?.setHours(23, 59, 59, 999);
-
-    //Convert the date to the selected time zone
-    const start = dayjs(dateFrom).tz(this.selectedTimeZone.value, false);
-    const end = dayjs(dateTo).tz(this.selectedTimeZone.value, false);
-
-    this.range.setValue({dateFrom: start.toDate(), dateTo: end.toDate()});
-  }
+  // setDateHours() {
+  //   let dateFrom = this.range.controls.dateFrom.value;
+  //   let dateTo = this.range.controls.dateTo.value;
+  //
+  //   //Set date hour to include the day upto current local time
+  //   dateFrom?.setHours(0, 0, 0, 0);
+  //   dateTo?.setHours(23, 59, 59, 999);
+  //
+  //   //Convert the date to the selected time zone
+  //   const start = dayjs(dateFrom).tz(this.selectedTimeZone.value, false);
+  //   const end = dayjs(dateTo).tz(this.selectedTimeZone.value, false);
+  //
+  //   this.range.setValue({dateFrom: start.toDate(), dateTo: end.toDate()});
+  // }
   ngAfterViewInit() {
     this.refreshData();
   }
