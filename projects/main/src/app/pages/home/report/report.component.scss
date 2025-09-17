@@ -4,20 +4,24 @@
   .preview-text-container {
     width: 100%;
     display: flex;
-    justify-content: center;
     align-items: center;
-    background-color: #E4E4E4;
+    background-color: #e4e4e4;
     border-top: 1px black solid;
     border-right: 1px black solid;
     border-left: 1px black solid;
     border-radius: 8px 8px 0 0;
     padding: 8px 0;
-
+    font-weight: bold;
     p {
-      font-weight: bold;
-      padding: 0;
-      margin: 0;
+      margin: 0 auto;
+      text-align: center;
     }
+  }
+
+  .generated-at {
+    color: #333;
+    margin-left: 20px;
+    padding-right: 1rem;
   }
 }
 
@@ -41,35 +45,38 @@ tbody {
 }
 
 tfoot {
-  background-color: #E4E4E4;
+  background-color: #e4e4e4;
   font-weight: bold;
   border: 1px black solid;
 }
 
-thead, tbody, tfoot {
+thead,
+tbody,
+tfoot {
   & .sub-account {
-    background-color: #C7FCEC;
+    background-color: #c7fcec;
   }
 
   & .master {
-    background-color: #F5C6C0;
+    background-color: #f5c6c0;
   }
 
   & .super-master {
-    background-color: #B0E0E6;
+    background-color: #b0e0e6;
   }
 
   & .upline {
-    background-color: #D6C6E1;
+    background-color: #d6c6e1;
   }
 
   & .admin,
   & .super-admin {
-    background-color: #D6C6E1;
+    background-color: #d6c6e1;
   }
 }
 
-th, td {
+th,
+td {
   border: none;
   padding: 8px;
 }

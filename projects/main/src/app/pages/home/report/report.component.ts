@@ -6,7 +6,7 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidatorFn} from '@angular/forms';
 import {MatInputModule} from '@angular/material/input';
 import {MatPaginator} from "@angular/material/paginator";
-import {MatSort, MatSortable} from "@angular/material/sort";
+import {MatSort} from "@angular/material/sort";
 import {merge, Observable, of as observableOf} from "rxjs";
 import {catchError, map, startWith, switchMap} from "rxjs/operators";
 import {DateAdapter, MAT_DATE_FORMATS, provideNativeDateAdapter} from "@angular/material/core";
@@ -17,7 +17,7 @@ import {FeatureFlagService} from "../../../../../../shared/src/lib/services/feat
 import {PrimaryColumn, SecondaryColumn} from "./types/report-table-column.type";
 import {APP_DATE_FORMATS, AppDateAdapter} from "../../../../../../shared/src/lib/providers/format-datepicker";
 
-import dayjs from 'dayjs';
+import dayjs, { Dayjs } from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
 
@@ -60,6 +60,7 @@ export class ReportComponent implements OnInit, AfterViewInit {
   parentUser = {ID: '', NAME: '', BALANCE: 0, CURRENCY_SYMBOL: '', WALLET_ID: 0};
   parentRole: any;
   parents: Parent[];
+  generatedAt:Dayjs  |null
 
   primaryColumns: PrimaryColumn[] = [
     {id: 'SUB-ACCOUNT', colSpan: 8, name: 'SUB ACCOUNT', roles: ['master', 'super_master', 'admin', 'super_admin']},
@@ -272,7 +273,7 @@ export class ReportComponent implements OnInit, AfterViewInit {
             };
           });
         }
-
+        this.generatedAt=this.getFormattedCurrentDateInTimeZone();
         this.isLoadingResults = false;
         // this.filteredResult = false;
       });
@@ -406,6 +407,11 @@ export class ReportComponent implements OnInit, AfterViewInit {
 
     return classes;
   }
+
+  getFormattedCurrentDateInTimeZone() {
+  const now = new Date();
+  return  dayjs(now).tz(this.selectedTimeZone.value, false);  
+}
 }
 
 export interface Report {

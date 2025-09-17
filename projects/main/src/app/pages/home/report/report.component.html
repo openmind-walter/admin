@@ -108,6 +108,11 @@
       <div class="table-container">
         <div class="preview-text-container">
           <p>Preview for date from {{ previewDateRangeFrom() | date:'dd-MM-yyyy' }} to {{ previewDateRangeTo() | date:'dd-MM-yyyy' }}{{','}} {{selectedTimeZone.value}}</p>
+        @if (generatedAt && !isLoadingResults && !isRateLimitReached)
+        { <div class="generated-at" > Generated At:
+            {{ generatedAt.format('DD-MM-YYYY, HH:mm')  }}
+           </div>
+          }
         </div>
         <table  matSort matSortActive="name" matSortDisableClear matSortDirection="desc">
           <thead>
