@@ -17,6 +17,7 @@ import {MarketDetailComponent} from './market-detail/market-detail.component';
 import {MatPaginator} from '@angular/material/paginator';
 import {MatSort, MatSortModule} from '@angular/material/sort';
 import {downloadJSONAsExcel, pageSizeOptions} from "../../../../../../shared/src/lib/utils/common";
+import dayjs from "dayjs";
 
 @Component({
   selector: 'settled-markets',
@@ -129,9 +130,12 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
 
   fetchCount() {
     this.maxLength = 100;
+    let fromDate = dayjs(this.range.value.dateFrom).format('DD-MMM-YYYY');
+    let toDate = dayjs(this.range.value.dateTo).format('DD-MMM-YYYY');
+
     let body = {
-      DATE_FROM: this.range.value.dateFrom,
-      DATE_TO: this.range.value.dateTo,
+      DATE_FROM: fromDate,
+      DATE_TO: toDate,
       USER_ID: this.userId,
     }
     this.apiService
@@ -146,9 +150,12 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
 
 
   async fetchSports() {
+    let fromDate = dayjs(this.range.value.dateFrom).format('DD-MMM-YYYY');
+    let toDate = dayjs(this.range.value.dateTo).format('DD-MMM-YYYY');
+
     let body = {
-      DATE_FROM: this.range.value.dateFrom,
-      DATE_TO: this.range.value.dateTo,
+      DATE_FROM: fromDate,
+      DATE_TO: toDate,
       USER_ID: this.userId,
     }
     let resp = this.apiService.send2ServerRelative(`${this.requestEP}/settled_market_details/sports`, true, body);
@@ -213,9 +220,13 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
     page: number,
   ): Observable<ApiResponse> {
     let ep = `${url}settled_market_details/${this.selectedSport.value}/${page}/${this.itemsPerPage}`;
+
+    let fromDate = dayjs(this.range.value.dateFrom).format('DD-MMM-YYYY');
+    let toDate = dayjs(this.range.value.dateTo).format('DD-MMM-YYYY');
+
     let body = {
-      DATE_FROM: this.range.value.dateFrom,
-      DATE_TO: this.range.value.dateTo,
+      DATE_FROM: fromDate,
+      DATE_TO: toDate,
       USER_ID: this.userId,
     }
     return this.apiService.send2ServerRelative(ep,true,body);

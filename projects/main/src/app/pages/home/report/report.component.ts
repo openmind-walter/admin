@@ -174,6 +174,7 @@ export class ReportComponent implements OnInit, AfterViewInit {
 
   async setDateInterval() {
     const currentDate = new Date();
+
     let dateCopy = new Date(currentDate);
     const intervalHours = Number(this.selectedInterval.value);
 
@@ -278,9 +279,13 @@ export class ReportComponent implements OnInit, AfterViewInit {
     url: string,
   ): Observable<ApiResponse> {
     let ep = this.parentRole == 'master' ? `${url}` : `${url}/child`;
+
+    let fromDate = dayjs(this.range.value.dateFrom).format('DD-MMM-YYYY');
+    let toDate = dayjs(this.range.value.dateTo).format('DD-MMM-YYYY');
+
     let body = {
-      FROM_DATE: this.range.value.dateFrom,
-      TO_DATE: this.range.value.dateTo,
+      FROM_DATE: fromDate,
+      TO_DATE: toDate ,
       USER_ID: this.userId,
     }
     return this.apiService.send2ServerRelative(ep, true, body);
@@ -340,9 +345,11 @@ export class ReportComponent implements OnInit, AfterViewInit {
   }
 
   handleDownload() {
+    let fromDate = dayjs(this.range.value.dateFrom).format('DD-MMM-YYYY');
+    let toDate = dayjs(this.range.value.dateTo).format('DD-MMM-YYYY');
     let body = {
-      FROM_DATE: this.range.value.dateFrom,
-      TO_DATE: this.range.value.dateTo,
+      FROM_DATE: fromDate,
+      TO_DATE: toDate,
       USER_ID: this.userId
     }
 
