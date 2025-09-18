@@ -64,7 +64,7 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
   isLoadingResults = true;
   isRateLimitReached = false;
   selectedSport = new FormControl('test');
-  selectedInterval = new FormControl('24');
+  selectedInterval = new FormControl('12');
   sports:Sport[] = [];
   filteredResult = false;
   userId: any;
@@ -103,7 +103,7 @@ export class SettledMarketsComponent implements AfterViewInit, OnInit{
     let dateCopy = new Date(currentDate);
     const intervalHours = Number(this.selectedInterval.value);
 
-    if (intervalHours == 24) {
+    if (intervalHours == 12) {
       dateCopy.setHours(0);
     } else {
       dateCopy.setHours(dateCopy.getHours() - intervalHours);

@@ -42,12 +42,12 @@
         <div>
           <mat-form-field appearance="outline">
             <mat-select [formControl]="selectedInterval" placeholder="select interval" (selectionChange)="filterDataByInterval()">
-              <mat-option value="24">For Today</mat-option>
-              <mat-option value="48">From Yesterday</mat-option>
-              <mat-option value="168">Last 7 days</mat-option>
-              <mat-option value="360">Last 15 days</mat-option>
-              <mat-option value="720">Last 30 days</mat-option>
-              <mat-option value="1440">Last 60 days</mat-option>
+              <mat-option value="12">For Today</mat-option>
+              <mat-option value="24">From Yesterday</mat-option>
+              <mat-option value="144">Last 7 days</mat-option>
+              <mat-option value="336">Last 15 days</mat-option>
+              <mat-option value="696">Last 30 days</mat-option>
+              <mat-option value="1416">Last 60 days</mat-option>
             </mat-select>
             <mat-hint>...Last 7 days...</mat-hint>
           </mat-form-field>

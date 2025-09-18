@@ -53,7 +53,7 @@ export class ReportComponent implements OnInit, AfterViewInit {
   itemsPerPage = 10;
   isLoadingResults = true;
   isRateLimitReached = false;
-  selectedInterval = new FormControl('6');
+  selectedInterval = new FormControl('144'); //Default for last 7 days, calculated in hrs
   timeZones: string[];
   selectedTimeZone = new FormControl<string | undefined>('Europe/London', { nonNullable: true });
   userId: any;
@@ -172,36 +172,31 @@ export class ReportComponent implements OnInit, AfterViewInit {
     }
   }
 
-  setDateInterval() {
-    const endDate = dayjs(); //current date
-    let startDate = endDate.subtract(Number(this.selectedInterval.value), 'day');
-    this.range.setValue({dateFrom: startDate.toDate(), dateTo: endDate.toDate()});
+  async setDateInterval() {
+    const currentDate = new Date();
+    let dateCopy = new Date(currentDate);
+    const intervalHours = Number(this.selectedInterval.value);
+
+    if (intervalHours == 12) {
+      dateCopy.setHours(0);
+    } else {
+      dateCopy.setHours(dateCopy.getHours() - intervalHours);
+    }
+    this.range.setValue({dateFrom: dateCopy, dateTo: currentDate});
+  }
+
+  setDateHours() {
+    this.range.controls.dateFrom.value?.setHours(0, 0, 0, 0);
+    this.range.controls.dateTo.value?.setHours(23, 59, 59, 999);
+
   }
 
   onSelectionChange() {
-    this.setDateInterval();
-    this.refreshData();
+    this.setDateInterval().then(async r =>
+      await this.refreshData()
+    );
   }
 
-  // onTimeZoneChange() {
-  //   this.setDateHours();
-  //   this.refreshData();
-  // }
-
-  // setDateHours() {
-  //   let dateFrom = this.range.controls.dateFrom.value;
-  //   let dateTo = this.range.controls.dateTo.value;
-  //
-  //   //Set date hour to include the day upto current local time
-  //   dateFrom?.setHours(0, 0, 0, 0);
-  //   dateTo?.setHours(23, 59, 59, 999);
-  //
-  //   //Convert the date to the selected time zone
-  //   const start = dayjs(dateFrom).tz(this.selectedTimeZone.value, false);
-  //   const end = dayjs(dateTo).tz(this.selectedTimeZone.value, false);
-  //
-  //   this.range.setValue({dateFrom: start.toDate(), dateTo: end.toDate()});
-  // }
   ngAfterViewInit() {
     this.refreshData();
   }
@@ -410,7 +405,7 @@ export class ReportComponent implements OnInit, AfterViewInit {
 
   getFormattedCurrentDateInTimeZone() {
   const now = new Date();
-  return  dayjs(now).tz(this.selectedTimeZone.value, false);  
+  return  dayjs(now).tz(this.selectedTimeZone.value, false);
 }
 }
 

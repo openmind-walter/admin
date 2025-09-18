@@ -19,7 +19,7 @@
 
           <mat-form-field appearance="outline">
             <!--            <mat-label>Enter a date range</mat-label>-->
-            <mat-date-range-input [formGroup]="range" [rangePicker]="picker">
+            <mat-date-range-input [formGroup]="range" [rangePicker]="picker" (selectionchange)="setDateHours()">
               <input matStartDate formControlName="dateFrom" placeholder="Start date">
               <input matEndDate formControlName="dateTo" placeholder="End date">
             </mat-date-range-input>
@@ -40,9 +40,9 @@
         <div>
           <mat-form-field appearance="outline">
             <mat-select [formControl]="selectedInterval" placeholder="select interval" (selectionChange)="onSelectionChange()">
-              <mat-option value="6">Last 7 days</mat-option>
-              <mat-option value="14">Last 15 days</mat-option>
-              <mat-option value="29">Last 30 days</mat-option>
+             <mat-option value="144">Last 7 days</mat-option> <!--  calculated by hours when fetching 6*24 = 144 hrs for last 7 days including current day-->
+              <mat-option value="336">Last 15 days</mat-option>
+              <mat-option value="696">Last 30 days</mat-option>
             </mat-select>
             <mat-hint>...Last 7 days...</mat-hint>
           </mat-form-field>
