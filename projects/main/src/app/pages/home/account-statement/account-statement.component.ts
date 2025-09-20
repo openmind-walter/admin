@@ -1,21 +1,22 @@
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
-import { MaterialModule } from '../../../material.module';
-import { CommonModule, DatePipe, DecimalPipe, Location } from '@angular/common';
-import { ApiResponse, ApiService, } from '../../../../../../shared/src/lib/services/api.service';
-import { ActivatedRoute, Router } from '@angular/router';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { MatInputModule } from '@angular/material/input';
-import { MatPaginator } from "@angular/material/paginator";
-import { MatSort } from "@angular/material/sort";
-import { merge, Observable, of as observableOf } from "rxjs";
-import { catchError, map, startWith, switchMap } from "rxjs/operators";
-import { MarketDetailComponent } from "../settled-markets/market-detail/market-detail.component";
-import { provideNativeDateAdapter } from "@angular/material/core";
-import { CapitalizeFirstPipe } from "../../../../../../shared/src/lib/pipe/capitalize-first.pipe";
-import { downloadJSONAsExcel, pageSizeOptions } from "../../../../../../shared/src/lib/utils/common";
-import { TranslateModule } from "@ngx-translate/core";
-import { FeatureFlagService } from "../../../../../../shared/src/lib/services/feature-flag.service";
-import { TruncateDecimalPipe } from "../../../../../../shared/src/lib/pipe/truncate-decimal.pipe";
+import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
+import {MaterialModule} from '../../../material.module';
+import {CommonModule, DatePipe, DecimalPipe, Location} from '@angular/common';
+import {ApiResponse, ApiService,} from '../../../../../../shared/src/lib/services/api.service';
+import {ActivatedRoute, Router} from '@angular/router';
+import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
+import {MatInputModule} from '@angular/material/input';
+import {MatPaginator} from "@angular/material/paginator";
+import {MatSort} from "@angular/material/sort";
+import {merge, Observable, of as observableOf} from "rxjs";
+import {catchError, map, startWith, switchMap} from "rxjs/operators";
+import {provideNativeDateAdapter} from "@angular/material/core";
+import {CapitalizeFirstPipe} from "../../../../../../shared/src/lib/pipe/capitalize-first.pipe";
+import {downloadJSONAsExcel, pageSizeOptions} from "../../../../../../shared/src/lib/utils/common";
+import {TranslateModule} from "@ngx-translate/core";
+import {FeatureFlagService} from "../../../../../../shared/src/lib/services/feature-flag.service";
+import {TruncateDecimalPipe} from "../../../../../../shared/src/lib/pipe/truncate-decimal.pipe";
+import dayjs from "dayjs";
+import {CustomSwitchComponent} from "../../../../../../shared/src/lib/custom-switch/custom-switch.component";
 
 
 @Component({
@@ -26,9 +27,9 @@ import { TruncateDecimalPipe } from "../../../../../../shared/src/lib/pipe/trunc
     CommonModule,
     ReactiveFormsModule,
     MatInputModule,
-    MarketDetailComponent,
     TranslateModule,
-    TruncateDecimalPipe
+    TruncateDecimalPipe,
+    CustomSwitchComponent
   ],
   providers: [provideNativeDateAdapter(), DatePipe, DecimalPipe, CapitalizeFirstPipe],
   templateUrl: './account-statement.component.html',
@@ -36,6 +37,10 @@ import { TruncateDecimalPipe } from "../../../../../../shared/src/lib/pipe/trunc
 })
 export class AccountStatementComponent implements OnInit, AfterViewInit {
   requestEP = 'reports/balance_statement/child'
+  testEP = 'reports/balance_statement/child_v2'
+  actualEP = 'reports/balance_statement/child'
+
+  useV2 = false;
   data: AccountStatement[] = [];
   columnsToDisplay = ['settled_on', 'bet_id', 'placed_on', 'description', 'size', 'f_odds', 'avg_odds', 'result', 'dr', 'cr', 'balance'];
   uData: any;
@@ -90,15 +95,25 @@ export class AccountStatementComponent implements OnInit, AfterViewInit {
     });
   }
 
+  switchVersion(event:any) {
+    this.useV2 = !this.useV2;
+    this.requestEP = this.useV2 ? this.testEP : this.actualEP;
+  }
 
 
   setDateInterval() {
     const currentDate = new Date();
     let dateCopy = new Date(currentDate);
     // Subtract the hours (convert hours to milliseconds)
-    dateCopy.setHours(dateCopy.getHours() - Number(this.selectedInterval.value));
-    this.range.setValue({ dateFrom: dateCopy, dateTo: currentDate });
 
+    let intervalHours = Number(this.selectedInterval.value);
+    if (intervalHours == 12) {
+      dateCopy.setHours(0);
+    } else {
+      dateCopy.setHours(dateCopy.getHours() - intervalHours);
+    }
+
+    this.range.setValue({ dateFrom: dateCopy, dateTo: currentDate });
     this.setDateHours();
 
     this.refreshData();
@@ -135,12 +150,16 @@ export class AccountStatementComponent implements OnInit, AfterViewInit {
     this.maxLength = 100;
     const type = this.getTransactionTypeValue(this.selectedType.value);
 
+    let fromDate = dayjs(this.range.value.dateFrom).format('DD-MMM-YYYY');
+    let toDate = dayjs(this.range.value.dateTo).format('DD-MMM-YYYY');
+
     let body = {
-      FROM_DATE: this.range.value.dateFrom,
-      TO_DATE: this.range.value.dateTo,
+      FROM_DATE: fromDate,
+      TO_DATE: toDate,
       WALLET_ID: this.parentUser?.WALLET_ID,
       TYPE: type,
     }
+
     let user = this.userId ? this.userId : this.parentUser?.ID;
     let ep = this.selectedType.value ? `${this.requestEP}/count/filter/${user}` : `${this.requestEP}/count/${user}`;
 
@@ -197,9 +216,12 @@ export class AccountStatementComponent implements OnInit, AfterViewInit {
 
     const type = this.getTransactionTypeValue(this.selectedType.value);
 
+    let fromDate = dayjs(this.range.value.dateFrom).format('DD-MMM-YYYY');
+    let toDate = dayjs(this.range.value.dateTo).format('DD-MMM-YYYY');
+
     let body = {
-      FROM_DATE: this.range.value.dateFrom,
-      TO_DATE: this.range.value.dateTo,
+      FROM_DATE: fromDate,
+      TO_DATE: toDate,
       WALLET_ID: this.parentUser?.WALLET_ID,
       TYPE: type,
     }
@@ -356,9 +378,12 @@ export class AccountStatementComponent implements OnInit, AfterViewInit {
   handleDownload() {
     let user = this.userId ? this.userId : this.parentUser?.ID;
     let ep = `${this.requestEP}/${user}/0/10000/bet_id/desc`; //Create separate end point for download of all the data
+    let fromDate = dayjs(this.range.value.dateFrom).format('DD-MMM-YYYY');
+    let toDate = dayjs(this.range.value.dateTo).format('DD-MMM-YYYY');
+
     let body = {
-      FROM_DATE: this.range.value.dateFrom,
-      TO_DATE: this.range.value.dateTo,
+      FROM_DATE: fromDate,
+      TO_DATE: toDate,
       WALLET_ID: this.parentUser?.WALLET_ID
     }
 
