@@ -53,7 +53,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   requestEP = 'users';
   walletEP = 'wallet';
-  displayedColumns: string[] = ['name', 'role_name', 'credit_deposit', 'cash_deposit', 'total_deposit', 'withdrawal', 'betting_pnl', 'balance', 'exposure', 'available_balance', 'deposit', 'action'];
+  displayedColumns: string[] = ['name', 'role_name','parent' ,'credit_deposit', 'cash_deposit', 'total_deposit', 'withdrawal', 'betting_pnl', 'balance', 'exposure', 'available_balance', 'deposit', 'action'];
   data: User[] = [];
   hiddenData: User[] = [];
   uData: any;
@@ -709,7 +709,7 @@ export interface User {
   CASH_DEPOSIT: number,
   WITHDRAWAL: number,
   WALLET_BALANCE: number,
-
+  PARENT_NAME : string
 }
 
 export interface Fund {
