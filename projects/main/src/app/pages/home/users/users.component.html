@@ -149,12 +149,9 @@
               Parent
             </th>
             <td mat-cell *matCellDef="let row">
-              <span> {{row.PARENT }}</span>
-
-              <a href="#" (click)="switchParent(row.PARENT_ID)">
-                <span> {{row.PARENT_NAME }}</span>
+              <a (click)="switchParent(row.PARENT_ID)" class="cursor-pointer">
+                <span>{{ row.PARENT_NAME }}</span>
               </a>
-
             </td>
             <td mat-footer-cell *matFooterCellDef></td>
           </ng-container>
