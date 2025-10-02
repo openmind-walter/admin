@@ -1,25 +1,26 @@
-import {AfterViewInit, Component, OnInit, signal, ViewChild, ViewEncapsulation} from '@angular/core';
-import {MaterialModule} from '../../../material.module';
-import {CommonModule, DatePipe, DecimalPipe, Location} from '@angular/common';
-import {ApiResponse, ApiService,} from '../../../../../../shared/src/lib/services/api.service';
-import {ActivatedRoute, Router} from '@angular/router';
-import {AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidatorFn} from '@angular/forms';
-import {MatInputModule} from '@angular/material/input';
-import {MatPaginator} from "@angular/material/paginator";
-import {MatSort} from "@angular/material/sort";
-import {merge, Observable, of as observableOf} from "rxjs";
-import {catchError, map, startWith, switchMap} from "rxjs/operators";
-import {DateAdapter, MAT_DATE_FORMATS, provideNativeDateAdapter} from "@angular/material/core";
-import {CapitalizeFirstPipe} from "../../../../../../shared/src/lib/pipe/capitalize-first.pipe";
-import {downloadJSONAsExcel, pageSizeOptions} from "../../../../../../shared/src/lib/utils/common";
-import {TranslateModule} from "@ngx-translate/core";
-import {FeatureFlagService} from "../../../../../../shared/src/lib/services/feature-flag.service";
-import {PrimaryColumn, SecondaryColumn} from "./types/report-table-column.type";
-import {APP_DATE_FORMATS, AppDateAdapter} from "../../../../../../shared/src/lib/providers/format-datepicker";
+import { AfterViewInit, Component, OnInit, signal, ViewChild, ViewEncapsulation } from '@angular/core';
+import { MaterialModule } from '../../../material.module';
+import { CommonModule, DatePipe, DecimalPipe, Location } from '@angular/common';
+import { ApiResponse, ApiService, } from '../../../../../../shared/src/lib/services/api.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidatorFn } from '@angular/forms';
+import { MatInputModule } from '@angular/material/input';
+import { MatPaginator } from "@angular/material/paginator";
+import { MatSort } from "@angular/material/sort";
+import { merge, Observable, of as observableOf } from "rxjs";
+import { catchError, map, startWith, switchMap } from "rxjs/operators";
+import { DateAdapter, MAT_DATE_FORMATS, provideNativeDateAdapter } from "@angular/material/core";
+import { CapitalizeFirstPipe } from "../../../../../../shared/src/lib/pipe/capitalize-first.pipe";
+import { downloadJSONAsExcel, pageSizeOptions } from "../../../../../../shared/src/lib/utils/common";
+import { TranslateModule } from "@ngx-translate/core";
+import { FeatureFlagService } from "../../../../../../shared/src/lib/services/feature-flag.service";
+import { PrimaryColumn, SecondaryColumn } from "./types/report-table-column.type";
+import { APP_DATE_FORMATS, AppDateAdapter } from "../../../../../../shared/src/lib/providers/format-datepicker";
 
 import dayjs, { Dayjs } from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
+import { addDays } from 'date-fns';
 
 // Extend dayjs with the plugins
 dayjs.extend(utc);
@@ -37,8 +38,8 @@ dayjs.extend(timezone);
     TranslateModule
   ],
   providers: [provideNativeDateAdapter(), DatePipe, DecimalPipe, CapitalizeFirstPipe,
-    {provide: DateAdapter, useClass: AppDateAdapter},
-    {provide: MAT_DATE_FORMATS, useValue: APP_DATE_FORMATS}],
+  { provide: DateAdapter, useClass: AppDateAdapter },
+  { provide: MAT_DATE_FORMATS, useValue: APP_DATE_FORMATS }],
   templateUrl: './report.component.html',
   styleUrl: './report.component.scss',
   encapsulation: ViewEncapsulation.None
@@ -51,53 +52,59 @@ export class ReportComponent implements OnInit, AfterViewInit {
   maxLength = 100;
   resultsLength = 0;
   itemsPerPage = 10;
-  isLoadingResults = true;
+  isLoadingResults = false;
   isRateLimitReached = false;
   selectedInterval = new FormControl('144'); //Default for last 7 days, calculated in hrs
   timeZones: string[];
   selectedTimeZone = new FormControl<string | undefined>('Europe/London', { nonNullable: true });
   userId: any;
-  parentUser = {ID: '', NAME: '', BALANCE: 0, CURRENCY_SYMBOL: '', WALLET_ID: 0};
+  parentUser = { ID: '', NAME: '', BALANCE: 0, CURRENCY_SYMBOL: '', WALLET_ID: 0 };
   parentRole: any;
   parents: Parent[];
-  generatedAt:Dayjs  |null
+  generatedAt: Dayjs | null
+  onReportGenerate = false;
+  isApiReportVersioningEnabled: boolean = false;
+  activeReportVersion = 'child';
+
+
+
 
   primaryColumns: PrimaryColumn[] = [
-    {id: 'SUB-ACCOUNT', colSpan: 8, name: 'SUB ACCOUNT', roles: ['master', 'super_master', 'admin', 'super_admin']},
-    {id: 'MASTER', colSpan: 3, name: 'MASTER', roles: ['master', 'super_master', 'admin', 'super_admin']},
-    {id: 'SUPER-MASTER', colSpan: 3, name: 'SUPER MASTER', roles: ['super_master', 'admin', 'super_admin']},
-    {id: 'UPLINE', colSpan: 1, name: 'UPLINE', roles: ['master', 'super_master']},
-    {id: 'ADMIN', colSpan: 3, name: 'ADMIN', roles: ['admin', 'super_admin']},
-    {id: 'SUPER-ADMIN', colSpan: 3, name: 'SUPER ADMIN', roles: ['super_admin']},
+    { id: 'SUB-ACCOUNT', colSpan: 8, name: 'SUB ACCOUNT', roles: ['master', 'super_master', 'admin', 'super_admin'] },
+    { id: 'MASTER', colSpan: 3, name: 'MASTER', roles: ['master', 'super_master', 'admin', 'super_admin'] },
+    { id: 'SUPER-MASTER', colSpan: 3, name: 'SUPER MASTER', roles: ['super_master', 'admin', 'super_admin'] },
+    { id: 'UPLINE', colSpan: 1, name: 'UPLINE', roles: ['master', 'super_master'] },
+    { id: 'ADMIN', colSpan: 3, name: 'ADMIN', roles: ['admin', 'super_admin'] },
+    { id: 'SUPER-ADMIN', colSpan: 3, name: 'SUPER ADMIN', roles: ['super_admin'] },
   ]
   secondaryColumns: SecondaryColumn[] = [
-    {id: 'name', parentId: 'SUB-ACCOUNT', name: 'Username', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: true},
+    { id: 'name', parentId: 'SUB-ACCOUNT', name: 'Username', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: true },
     // TODO Dear Fre, when you add this attribute in the API response, please set the sortable attribute to true
-    {id: 'parent', parentId: 'SUB-ACCOUNT', name: 'Parent', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: false},
-    {id: 'no_bets', parentId: 'SUB-ACCOUNT', name: 'No. of Bets', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: true},
-    {id: 'stake', parentId: 'SUB-ACCOUNT', name: 'Stake', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: true},
-    {id: 'net_winning', parentId: 'SUB-ACCOUNT', name: 'Net Winning Amount', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: false},
-    {id: 'gross_pnl', parentId: 'SUB-ACCOUNT', name: 'Gross P/L', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: true},
-    {id: 'commission', parentId: 'SUB-ACCOUNT', name: 'Comm.', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: true},
-    {id: 'net_pnl', parentId: 'SUB-ACCOUNT', name: 'Net P/L', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: false},
+    { id: 'parent', parentId: 'SUB-ACCOUNT', name: 'Parent', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: false },
+    { id: 'no_bets', parentId: 'SUB-ACCOUNT', name: 'No. of Bets', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: true },
+    { id: 'stake', parentId: 'SUB-ACCOUNT', name: 'Stake', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: true },
+    { id: 'net_winning', parentId: 'SUB-ACCOUNT', name: 'Net Winning Amount', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: false },
+    { id: 'gross_pnl', parentId: 'SUB-ACCOUNT', name: 'Gross P/L', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: true },
+    { id: 'commission', parentId: 'SUB-ACCOUNT', name: 'Comm.', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: true },
+    { id: 'net_pnl', parentId: 'SUB-ACCOUNT', name: 'Net P/L', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: false },
 
-    {id: 'master_risk', parentId: 'MASTER', name: 'Risk Share', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: false},
-    {id: 'master_commission', parentId: 'MASTER', name: 'Comm. Share', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: false},
-    {id: 'master_net_pnl', parentId: 'MASTER', name: 'Net P/L', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: false},
+    { id: 'master_risk', parentId: 'MASTER', name: 'Risk Share', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: false },
+    { id: 'master_commission', parentId: 'MASTER', name: 'Comm. Share', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: false },
+    { id: 'master_net_pnl', parentId: 'MASTER', name: 'Net P/L', roles: ['master', 'super_master', 'admin', 'super_admin'], sortable: false },
 
-    {id: 'super_master_risk', parentId: 'SUPER-MASTER', name: 'Risk Share', roles: ['super_master', 'admin', 'super_admin'], sortable: false},
-    {id: 'super_master_commission', parentId: 'SUPER-MASTER', name: 'Comm. Share', roles: ['super_master', 'admin', 'super_admin'], sortable: false},
-    {id: 'super_master_net_pnl', parentId: 'SUPER-MASTER', name: 'Net P/L', roles: ['super_master', 'admin', 'super_admin'], sortable: false},
+    { id: 'super_master_risk', parentId: 'SUPER-MASTER', name: 'Risk Share', roles: ['super_master', 'admin', 'super_admin'], sortable: false },
+    { id: 'super_master_commission', parentId: 'SUPER-MASTER', name: 'Comm. Share', roles: ['super_master', 'admin', 'super_admin'], sortable: false },
+    { id: 'super_master_net_pnl', parentId: 'SUPER-MASTER', name: 'Net P/L', roles: ['super_master', 'admin', 'super_admin'], sortable: false },
 
-    {id: 'upline_net_pnl', parentId: 'UPLINE', name: 'Net P/L', roles: ['master', 'super_master'], sortable: false},
+    { id: 'upline_net_pnl', parentId: 'UPLINE', name: 'Net P/L', roles: ['master', 'super_master'], sortable: false },
 
-    {id: 'admin_risk', parentId: 'ADMIN', name: 'Risk Share', roles: ['admin', 'super_admin'], sortable: false},
-    {id: 'admin_commission', parentId: 'ADMIN', name: 'Comm. Share', roles: ['admin', 'super_admin'], sortable: false},
-    {id: 'admin_net_pnl', parentId: 'ADMIN', name: 'Net P/L', roles: ['admin', 'super_admin'], sortable: false},
+    { id: 'admin_risk', parentId: 'ADMIN', name: 'Risk Share', roles: ['admin', 'super_admin'], sortable: false },
+    { id: 'admin_commission', parentId: 'ADMIN', name: 'Comm. Share', roles: ['admin', 'super_admin'], sortable: false },
+    { id: 'admin_net_pnl', parentId: 'ADMIN', name: 'Net P/L', roles: ['admin', 'super_admin'], sortable: false },
 
-    {id: 'super_admin_risk', parentId: 'SUPER-ADMIN', name: 'Risk Share', roles: ['super_admin'], sortable: false},
-    {id: 'super_admin_commission', parentId: 'SUPER-ADMIN', name: 'Comm. Share', roles: ['super_admin'], sortable: false},
-    {id: 'super_admin_net_pnl', parentId: 'SUPER-ADMIN', name: 'Net P/L', roles: ['super_admin'], sortable: false},
+    { id: 'super_admin_risk', parentId: 'SUPER-ADMIN', name: 'Risk Share', roles: ['super_admin'], sortable: false },
+    { id: 'super_admin_commission', parentId: 'SUPER-ADMIN', name: 'Comm. Share', roles: ['super_admin'], sortable: false },
+    { id: 'super_admin_net_pnl', parentId: 'SUPER-ADMIN', name: 'Net P/L', roles: ['super_admin'], sortable: false },
   ]
 
   previewDateRangeFrom = signal<Date | null>(null)
@@ -112,9 +119,6 @@ export class ReportComponent implements OnInit, AfterViewInit {
 
   constructor(
     private apiService: ApiService,
-    private location: Location,
-    private activatedRoute: ActivatedRoute,
-    private router: Router,
     private datePipe: DatePipe,
     private decimalPipe: DecimalPipe,
     private capFirst: CapitalizeFirstPipe,
@@ -126,6 +130,12 @@ export class ReportComponent implements OnInit, AfterViewInit {
 
   }
 
+  selectedVersion = new FormControl('v1');
+
+  onAPIChange(value: string) {
+   this.activeReportVersion= value=='v1'?'child':'child_v2';
+  }
+
   maxDateRangeValidator: ValidatorFn = (
     control: AbstractControl
   ): { [key: string]: any } | null => {
@@ -135,22 +145,25 @@ export class ReportComponent implements OnInit, AfterViewInit {
     const diff = Math.abs(to?.value?.getTime() - from?.value?.getTime());
     const diffDays = Math.ceil(diff / (1000 * 3600 * 24));
 
-    return from && to && diffDays > 30 ? {maxDateRange: true} : null;
+    return from && to && diffDays > 30 ? { maxDateRange: true } : null;
   };
 
   range = new FormGroup({
     dateFrom: new FormControl<Date | null>(null),
     dateTo: new FormControl<Date | null>(null),
-  }, {validators: this.maxDateRangeValidator});
+  }, { validators: this.maxDateRangeValidator });
 
   ngOnInit() {
+
     this.timeZones = Intl.supportedValuesOf('timeZone');
-    this.setDateInterval();
-    this.fetchParent();
+    this.isApiReportVersioningEnabled = this.featureFlagService.getFeature('isApiReportVersioningEnabled')
+    //  this.setDateInterval();
+    // this.fetchParent();
     let user = this.apiService.getUserData();
     this.uData = user;
-    this.previewDateRangeFrom.set(this.range.controls.dateFrom.value)
-    this.previewDateRangeTo.set(this.range.controls.dateTo.value)
+    //  this.previewDateRangeFrom.set(this.range.controls.dateFrom.value)
+    //  this.previewDateRangeTo.set(this.range.controls.dateTo.value)
+    this.onSelectionChange('144')
 
     if (user.ROLE == 'super_master' || user.ROLE == 'admin' || user.ROLE == 'super_admin') {
       this.columnsToDisplay.push('super_master_risk');
@@ -183,7 +196,7 @@ export class ReportComponent implements OnInit, AfterViewInit {
     } else {
       dateCopy.setHours(dateCopy.getHours() - intervalHours);
     }
-    this.range.setValue({dateFrom: dateCopy, dateTo: currentDate});
+    this.range.setValue({ dateFrom: dateCopy, dateTo: currentDate });
   }
 
   setDateHours() {
@@ -192,14 +205,34 @@ export class ReportComponent implements OnInit, AfterViewInit {
 
   }
 
-  onSelectionChange() {
-    this.setDateInterval().then(async r =>
-      await this.refreshData()
-    );
+  onSelectionChange(paramValue?: string) {
+    // this.setDateInterval().then(async r =>
+    //   await this.refreshData()
+    // );
+
+    const value = paramValue ? paramValue : this.selectedInterval.value;
+    const today = new Date();
+
+    if (value === '144') { // Last 7 days
+      this.range.patchValue({
+        dateFrom: addDays(today, -6),
+        dateTo: today,
+      });
+    } else if (value === '336') { // Last 15 days
+      this.range.patchValue({
+        dateFrom: addDays(today, -14),
+        dateTo: today,
+      });
+    } else if (value === '696') { // Last 30 days
+      this.range.patchValue({
+        dateFrom: addDays(today, -29),
+        dateTo: today,
+      });
+    }
   }
 
   ngAfterViewInit() {
-    this.refreshData();
+    // this.refreshData();
   }
 
   fetchChildren(id: string, role: string) {
@@ -229,6 +262,11 @@ export class ReportComponent implements OnInit, AfterViewInit {
   }
   isLastIndex(index: number): boolean {
     return index === this.parents.length - 1;
+  }
+
+  async applyfilter() {
+    this.onReportGenerate = true;
+    await this.refreshData();
   }
 
   async refreshData() {
@@ -269,7 +307,7 @@ export class ReportComponent implements OnInit, AfterViewInit {
             };
           });
         }
-        this.generatedAt=this.getFormattedCurrentDateInTimeZone();
+        this.generatedAt = this.getFormattedCurrentDateInTimeZone();
         this.isLoadingResults = false;
         // this.filteredResult = false;
       });
@@ -278,14 +316,15 @@ export class ReportComponent implements OnInit, AfterViewInit {
   fetch(
     url: string,
   ): Observable<ApiResponse> {
-    let ep = this.parentRole == 'master' ? `${url}` : `${url}/child`;
+    let ep = this.parentRole == 'master' ? `${url}` : !this.isApiReportVersioningEnabled?
+     `${url}/child`:`${url}/${this.activeReportVersion}`;
 
     let fromDate = dayjs(this.range.value.dateFrom).format('DD-MMM-YYYY');
     let toDate = dayjs(this.range.value.dateTo).format('DD-MMM-YYYY');
 
     let body = {
       FROM_DATE: fromDate,
-      TO_DATE: toDate ,
+      TO_DATE: toDate,
       USER_ID: this.userId,
     }
     return this.apiService.send2ServerRelative(ep, true, body);
@@ -393,8 +432,8 @@ export class ReportComponent implements OnInit, AfterViewInit {
   }
 
   getPrimaryColumnClasses(currentColumn: PrimaryColumn, previousColumn?: PrimaryColumn) {
-    const classes =  {[currentColumn.id.toLowerCase()]: true}
-    if(previousColumn && previousColumn.id !== currentColumn.id) {
+    const classes = { [currentColumn.id.toLowerCase()]: true }
+    if (previousColumn && previousColumn.id !== currentColumn.id) {
       classes['first-cell'] = true
     }
 
@@ -402,8 +441,8 @@ export class ReportComponent implements OnInit, AfterViewInit {
   }
 
   getSecondaryColumnClasses(currentColumn: SecondaryColumn, previousColumn?: SecondaryColumn) {
-    const classes =  {[currentColumn.parentId.toLowerCase()]: true}
-    if(previousColumn && previousColumn.parentId !== currentColumn.parentId) {
+    const classes = { [currentColumn.parentId.toLowerCase()]: true }
+    if (previousColumn && previousColumn.parentId !== currentColumn.parentId) {
       classes['first-cell'] = true
     }
 
@@ -411,9 +450,26 @@ export class ReportComponent implements OnInit, AfterViewInit {
   }
 
   getFormattedCurrentDateInTimeZone() {
-  const now = new Date();
-  return  dayjs(now).tz(this.selectedTimeZone.value, false);
-}
+    const now = new Date();
+    return dayjs(now).tz(this.selectedTimeZone.value, false);
+  }
+
+  setQuickRange(days: number) {
+    const today = new Date();
+    const from = new Date();
+    from.setDate(today.getDate() - days);
+
+    this.range.patchValue({
+      dateFrom: from,
+      dateTo: today,
+    });
+
+    this.setDateHours();
+  }
+
+  isNotdateRangeSelected() {
+    return this.range.get('dateFrom')?.value == null || this.range.get('dateTo')?.value == null || this.range.hasError('maxDateRange')
+  }
 }
 
 export interface Report {

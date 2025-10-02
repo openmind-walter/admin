@@ -21,6 +21,7 @@ export type FeatureFlags = {
     enableOperators: boolean;
     enableStaticRisk: boolean;
     enableStaticCommission: boolean;
+    isApiReportVersioningEnabled: boolean;
 };
 
 type _FeatureFlagKeys = keyof FeatureFlags;

@@ -4,61 +4,87 @@
       @if (uData.ID == userId) {
 
       } @else {
-        @for (parent of parents; track $index) {
-          <a class="text-underline nav" [accessKey]="parent.USER_ID" (click)="onSelectParent(parent.USER_ID, parent.ROLE)">
-            <span>{{ parent.NAME }}</span>
-          </a>
-          <mat-icon *ngIf="!isLastIndex($index)">keyboard_double_arrow_right</mat-icon>
-        }
+      @for (parent of parents; track $index) {
+      <a class="text-underline nav" [accessKey]="parent.USER_ID" (click)="onSelectParent(parent.USER_ID, parent.ROLE)">
+        <span>{{ parent.NAME }}</span>
+      </a>
+      <mat-icon *ngIf="!isLastIndex($index)">keyboard_double_arrow_right</mat-icon>
+      }
       }
 
     </div>
-    <div class="row justify-content-between">
-      <div class="d-flex flex-wrap gap-8">
-        <div>
+    <div class="row justify-content-between p-x-16">
+      <div class="d-flex  gap-30 flex-wrap">
 
-          <mat-form-field appearance="outline">
-            <!--            <mat-label>Enter a date range</mat-label>-->
-            <mat-date-range-input [formGroup]="range" [rangePicker]="picker" (selectionchange)="setDateHours()">
-              <input matStartDate formControlName="dateFrom" placeholder="Start date">
-              <input matEndDate formControlName="dateTo" placeholder="End date">
-            </mat-date-range-input>
-            <mat-hint>DD-MM-YYYY – DD-MM-YYYY</mat-hint>
-            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
-            <mat-date-range-picker #picker></mat-date-range-picker>
-          </mat-form-field>
-          @if (range.hasError('maxDateRange') && (range.touched || range.dirty)) {
-            <mat-error>Max date range should be 30 days.</mat-error>
-          }
-        </div>
+
         <div>
-          <button mat-raised-button color="primary" (click)="refreshData()" [disabled]="range.get('dateFrom')?.value == null || range.get('dateTo')?.value == null || range.hasError('maxDateRange')">
-            Filter
-          </button>
+          <div class="w-100">
+            <mat-form-field appearance="outline" class="w-100">
+              <mat-date-range-input [formGroup]="range" [rangePicker]="picker" (selectionchange)="setDateHours()">
+                <input matStartDate formControlName="dateFrom" placeholder="Start date">
+                <input matEndDate formControlName="dateTo" placeholder="End date">
+              </mat-date-range-input>
+              <mat-hint>DD-MM-YYYY – DD-MM-YYYY</mat-hint>
+              <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-date-range-picker #picker></mat-date-range-picker>
+            </mat-form-field>
+          </div>
+
+
         </div>
 
         <div>
           <mat-form-field appearance="outline">
-            <mat-select [formControl]="selectedInterval" placeholder="select interval" (selectionChange)="onSelectionChange()">
-             <mat-option value="144">Last 7 days</mat-option> <!--  calculated by hours when fetching 6*24 = 144 hrs for last 7 days including current day-->
+            <mat-select [formControl]="selectedInterval" placeholder="Select interval"
+              (selectionChange)="onSelectionChange()">
+              <mat-option value="144">Last 7 days</mat-option>
               <mat-option value="336">Last 15 days</mat-option>
               <mat-option value="696">Last 30 days</mat-option>
             </mat-select>
-            <mat-hint>...Last 7 days...</mat-hint>
+            <mat-hint>Quick select</mat-hint>
           </mat-form-field>
+
+
         </div>
 
+
+
+
+        <button mat-raised-button color="primary" (click)="applyfilter()" [disabled]="isNotdateRangeSelected()">
+          Filter
+        </button>
+
         <div>
-          <button
-            [disabled]="data.length === 0"
-            mat-raised-button
-            color="primary"
-            (click)="handleDownload()"
-          >
+          <button [disabled]="data.length == 0 || !onReportGenerate" mat-raised-button color="primary"
+            (click)="handleDownload()">
             <mat-icon>description</mat-icon>
             {{ "Download Spreadsheet" }}
           </button>
         </div>
+
+@if (isApiReportVersioningEnabled)
+{
+
+  
+        <mat-radio-group
+  [formControl]="selectedVersion"
+  (change)="onAPIChange($event.value)"
+  aria-label="Select version"
+  class="d-block"> <!-- optional bootstrap utility to stack if you have bootstrap -->
+  
+  <mat-radio-button value="v1" color="primary" class="me-3">
+     v1
+  </mat-radio-button>
+
+  <mat-radio-button value="v2" color="primary">
+    v2
+  </mat-radio-button>
+  
+</mat-radio-group>
+
+}
+
+
         <!--        <div (click)="refreshData()">-->
         <!--          <mat-icon>refresh</mat-icon>-->
         <!--        </div>-->
@@ -66,19 +92,19 @@
 
       <div class="text-right d-flex gap-8 flex-wrap">
         <div>
-<!--          <mat-form-field appearance="outline">-->
-<!--            <mat-select [formControl]="selectedTimeZone" (selectionChange)="onTimeZoneChange()">-->
-<!--              @for(option of timeZones; track option) {-->
-<!--                <mat-option [value]="option">-->
-<!--                {{ option }}-->
-<!--                </mat-option>-->
-<!--              }-->
-<!--            </mat-select>-->
-<!--            <mat-hint>...Time Zone...</mat-hint>-->
-<!--          </mat-form-field>-->
+          <!--          <mat-form-field appearance="outline">-->
+          <!--            <mat-select [formControl]="selectedTimeZone" (selectionChange)="onTimeZoneChange()">-->
+          <!--              @for(option of timeZones; track option) {-->
+          <!--                <mat-option [value]="option">-->
+          <!--                {{ option }}-->
+          <!--                </mat-option>-->
+          <!--              }-->
+          <!--            </mat-select>-->
+          <!--            <mat-hint>...Time Zone...</mat-hint>-->
+          <!--          </mat-form-field>-->
         </div>
         <div class="">
-          <button mat-raised-button color="primary" (click)="refreshData()">
+          <button mat-raised-button color="primary" (click)="refreshData()" [disabled]="!onReportGenerate">
             <mat-icon>refresh</mat-icon>
           </button>
         </div>
@@ -92,137 +118,186 @@
     </div>
   </div>
   <mat-card-content>
-    @if (isLoadingResults || isRateLimitReached) {
-      <div class="betkit-loading-shade">
-        @if (isLoadingResults) {
-          <mat-spinner></mat-spinner>
-        }
-        @if (isRateLimitReached) {
-          <div class="betkit-rate-limit-reached">
-            Unable to load data.
-          </div>
-        }
-      </div>
+
+
+    @if(!onReportGenerate)
+    {
+    <div  style="font-size: medium;" class="d-flex align-items-center justify-content-center gap-2 bg-light  p-8 rounded w-100">
+      <mat-icon color="primary" class="fs-4">info</mat-icon>
+      <span class="fs-12 fw-medium">
+     Select a <strong>date range</strong> or choose a <strong>quick select</strong>, then click <strong>Filter</strong> to generate  report.
+      </span>
+    </div>
     }
-    <div class="m-t-30 betkit-table-container responsive-table">
+
+    @if (isLoadingResults || isRateLimitReached) {
+    <div class="betkit-loading-shade">
+      @if (isLoadingResults) {
+      <mat-spinner></mat-spinner>
+      }
+      @if (isRateLimitReached) {
+      <div class="betkit-rate-limit-reached">
+        Unable to load data.
+      </div>
+      }
+    </div>
+    }
+    <div *ngIf="onReportGenerate" class="m-t-26 betkit-table-container responsive-table">
       <div class="table-container">
         <div class="preview-text-container">
-          <p>Preview for date from {{ previewDateRangeFrom() | date:'dd-MM-yyyy' }} to {{ previewDateRangeTo() | date:'dd-MM-yyyy' }}{{','}} {{selectedTimeZone.value}}</p>
-        @if (generatedAt && !isLoadingResults && !isRateLimitReached)
-        { <div class="generated-at" > Generated At:
-            {{ generatedAt.format('DD-MM-YYYY, HH:mm')  }}
-           </div>
+          <p>Preview for date from {{ previewDateRangeFrom() | date:'dd-MM-yyyy' }} to {{ previewDateRangeTo() |
+            date:'dd-MM-yyyy' }}{{','}} {{selectedTimeZone.value}}</p>
+          @if (onReportGenerate && generatedAt && !isLoadingResults && !isRateLimitReached)
+          { <div class="generated-at"> Generated At:
+            {{ generatedAt.format('DD-MM-YYYY, HH:mm') }}
+          </div>
           }
         </div>
-        <table  matSort matSortActive="name" matSortDisableClear matSortDirection="desc">
+        <table matSort matSortActive="name" matSortDisableClear matSortDirection="desc">
           <thead>
-          <tr class="group-headers">
-            @for (column of primaryColumns; track column.id) {
+            <tr class="group-headers">
+              @for (column of primaryColumns; track column.id) {
               @if (column.roles.includes(uData.ROLE)) {
-                <th [ngClass]="getPrimaryColumnClasses(column, primaryColumns[$index-1])" [colSpan]="column.colSpan">{{ column.name }}</th>
+              <th [ngClass]="getPrimaryColumnClasses(column, primaryColumns[$index-1])" [colSpan]="column.colSpan">{{
+                column.name }}</th>
               }
-            }
-          </tr>
-          <tr>
-            @for (column of secondaryColumns; track column.id; ) {
+              }
+            </tr>
+            <tr>
+              @for (column of secondaryColumns; track column.id; ) {
               @if (column.roles.includes(uData.ROLE)) {
-                <th [ngClass]="getSecondaryColumnClasses(column, secondaryColumns[$index-1])" mat-sort-header [matColumnDef]="column.id" [disabled]="!column.sortable">{{ column.name }}</th>
+              <th [ngClass]="getSecondaryColumnClasses(column, secondaryColumns[$index-1])" mat-sort-header
+                [matColumnDef]="column.id" [disabled]="!column.sortable">{{ column.name }}</th>
               }
-            }
-          </tr>
+              }
+            </tr>
           </thead>
           <tbody>
             @for (row of data; track $index) {
-              <tr>
-                <td class="sub-account">
-                  @if (row.TYPE == 'sub_account') {
-                    {{ row.NAME }}
-                  } @else {
-                    <a class="cursor-pointer" (click)="fetchChildren(row.ID, row.TYPE)">{{ row.NAME }}</a>
-                  }
-                  </td>
-                <td class="sub-account">{{ row.PARENT }}</td>
-                <td class="sub-account text-dg">{{ row.NO_BETS }}</td>
-                <td class="sub-account text-dg">{{ row.STAKE | number: "1.2-2" }}</td>
-                <td class="{{ row.NET_WINNING_OF >= 0 ? 'text-dg' : 'text-r'}} sub-account">{{ row.NET_WINNING_OF | number: "1.2-2" }}</td>
-                <td class="{{ row.GROSS_PNL >= 0 ? 'text-dg' : 'text-r'}} sub-account">{{ row.GROSS_PNL | number: "1.2-2" }}</td>
-                <td class="{{ row.COMMISSION >= 0 ? 'text-dg' : 'text-r'}} sub-account">{{ row.COMMISSION | number: "1.2-2" }}</td>
-                <td class="{{ getTotal(row.GROSS_PNL, row.COMMISSION) >= 0 ? 'text-dg' : 'text-r'}} sub-account">{{ getTotal(row.GROSS_PNL, row.COMMISSION) | number: "1.2-2" }}</td>
-                <td class="{{ row.MASTER_RISK >= 0 ? 'text-dg': 'text-r'}} master first-cell">{{ row.MASTER_RISK | number: "1.2-2" }}</td>
-                <td class="master text-dg">{{ row.MASTER_COMMISSION | number: "1.2-2" }}</td>
-                <td class="master {{getTotal(row.MASTER_RISK, row.MASTER_COMMISSION) >=0 ?'text-dg' : 'text-r'}}">{{ getTotal(row.MASTER_RISK, row.MASTER_COMMISSION) | number: "1.2-2" }}</td>
-                @if (uData.ROLE == 'super_master' || uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
-                  <td class="super-master first-cell {{ row.SUPER_MASTER_RISK >= 0 ? 'text-dg': 'text-r'}}">{{ row.SUPER_MASTER_RISK | number: "1.2-2" }}</td>
-                  <td class="super-master text-dg">{{ row.SUPER_MASTER_COMMISSION | number: "1.2-2" }}</td>
-                  <td class="super-master {{ getTotal(row.SUPER_MASTER_RISK, row.SUPER_MASTER_COMMISSION) >= 0? 'text-dg': 'text-r'}}">{{  getTotal(row.SUPER_MASTER_RISK, row.SUPER_MASTER_COMMISSION) | number: "1.2-2" }}</td>
+            <tr>
+              <td class="sub-account">
+                @if (row.TYPE == 'sub_account') {
+                {{ row.NAME }}
+                } @else {
+                <a class="cursor-pointer" (click)="fetchChildren(row.ID, row.TYPE)">{{ row.NAME }}</a>
                 }
-                @if (uData.ROLE == 'master' || uData.ROLE == 'super_master') {
-                  <td class="upline first-cell">
-                    @if (uData.ROLE === 'master') {
-                      <span class="{{ getMasterUpline(row) >= 0 ? 'text-dg': 'text-r'}}">{{ getMasterUpline(row) | number:'1.2-2' }}</span>
-                    } @else {
-                      <span class="{{ getSuperMasterUpline(row) >= 0 ? 'text-dg': 'text-r'}}">{{ getSuperMasterUpline(row) | number:'1.2-2' }}</span>
-                    }
-                  </td>
+              </td>
+              <td class="sub-account">{{ row.PARENT }}</td>
+              <td class="sub-account text-dg">{{ row.NO_BETS }}</td>
+              <td class="sub-account text-dg">{{ row.STAKE | number: "1.2-2" }}</td>
+              <td class="{{ row.NET_WINNING_OF >= 0 ? 'text-dg' : 'text-r'}} sub-account">{{ row.NET_WINNING_OF |
+                number: "1.2-2" }}</td>
+              <td class="{{ row.GROSS_PNL >= 0 ? 'text-dg' : 'text-r'}} sub-account">{{ row.GROSS_PNL | number:
+                "1.2-2" }}</td>
+              <td class="{{ row.COMMISSION >= 0 ? 'text-dg' : 'text-r'}} sub-account">{{ row.COMMISSION | number:
+                "1.2-2" }}</td>
+              <td class="{{ getTotal(row.GROSS_PNL, row.COMMISSION) >= 0 ? 'text-dg' : 'text-r'}} sub-account">{{
+                getTotal(row.GROSS_PNL, row.COMMISSION) | number: "1.2-2" }}</td>
+              <td class="{{ row.MASTER_RISK >= 0 ? 'text-dg': 'text-r'}} master first-cell">{{ row.MASTER_RISK |
+                number: "1.2-2" }}</td>
+              <td class="master text-dg">{{ row.MASTER_COMMISSION | number: "1.2-2" }}</td>
+              <td class="master {{getTotal(row.MASTER_RISK, row.MASTER_COMMISSION) >=0 ?'text-dg' : 'text-r'}}">{{
+                getTotal(row.MASTER_RISK, row.MASTER_COMMISSION) | number: "1.2-2" }}</td>
+              @if (uData.ROLE == 'super_master' || uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
+              <td class="super-master first-cell {{ row.SUPER_MASTER_RISK >= 0 ? 'text-dg': 'text-r'}}">{{
+                row.SUPER_MASTER_RISK | number: "1.2-2" }}</td>
+              <td class="super-master text-dg">{{ row.SUPER_MASTER_COMMISSION | number: "1.2-2" }}</td>
+              <td
+                class="super-master {{ getTotal(row.SUPER_MASTER_RISK, row.SUPER_MASTER_COMMISSION) >= 0? 'text-dg': 'text-r'}}">
+                {{ getTotal(row.SUPER_MASTER_RISK, row.SUPER_MASTER_COMMISSION) | number: "1.2-2" }}</td>
+              }
+              @if (uData.ROLE == 'master' || uData.ROLE == 'super_master') {
+              <td class="upline first-cell">
+                @if (uData.ROLE === 'master') {
+                <span class="{{ getMasterUpline(row) >= 0 ? 'text-dg': 'text-r'}}">{{ getMasterUpline(row) |
+                  number:'1.2-2' }}</span>
+                } @else {
+                <span class="{{ getSuperMasterUpline(row) >= 0 ? 'text-dg': 'text-r'}}">{{ getSuperMasterUpline(row) |
+                  number:'1.2-2' }}</span>
                 }
-                @if (uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
-                  <td class="admin first-cell {{ row.ADMIN_RISK >= 0 ? 'text-dg': 'text-r'}}">{{ row.ADMIN_RISK | number: "1.2-2" }}</td>
-                  <td class="admin text-dg">{{ row.ADMIN_COMMISSION | number: "1.2-2" }}</td>
-                  <td class="admin {{ getTotal(row.ADMIN_RISK, row.ADMIN_COMMISSION) >= 0 ? 'text-dg': 'text-r'}}">{{ getTotal(row.ADMIN_RISK, row.ADMIN_COMMISSION) | number: "1.2-2" }}</td>
-                }
-                @if (uData.ROLE == 'super_admin') {
-                  <td class="super-admin first-cell {{ row.SUPER_ADMIN_RISK >= 0 ? 'text-dg': 'text-r'}}">{{ row.SUPER_ADMIN_RISK | number: "1.2-2" }}</td>
-                  <td class="super-admin text-dg">{{ row.SUPER_ADMIN_COMMISSION | number: "1.2-2" }}</td>
-                  <td class="super-admin {{ getTotal(row.SUPER_ADMIN_RISK, row.SUPER_ADMIN_COMMISSION) >= 0 ? 'text-dg': 'text-r'}}">{{ getTotal(row.SUPER_ADMIN_RISK, row.SUPER_ADMIN_COMMISSION) | number: "1.2-2" }}</td>
-                }
-              </tr>
+              </td>
+              }
+              @if (uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
+              <td class="admin first-cell {{ row.ADMIN_RISK >= 0 ? 'text-dg': 'text-r'}}">{{ row.ADMIN_RISK | number:
+                "1.2-2" }}</td>
+              <td class="admin text-dg">{{ row.ADMIN_COMMISSION | number: "1.2-2" }}</td>
+              <td class="admin {{ getTotal(row.ADMIN_RISK, row.ADMIN_COMMISSION) >= 0 ? 'text-dg': 'text-r'}}">{{
+                getTotal(row.ADMIN_RISK, row.ADMIN_COMMISSION) | number: "1.2-2" }}</td>
+              }
+              @if (uData.ROLE == 'super_admin') {
+              <td class="super-admin first-cell {{ row.SUPER_ADMIN_RISK >= 0 ? 'text-dg': 'text-r'}}">{{
+                row.SUPER_ADMIN_RISK | number: "1.2-2" }}</td>
+              <td class="super-admin text-dg">{{ row.SUPER_ADMIN_COMMISSION | number: "1.2-2" }}</td>
+              <td
+                class="super-admin {{ getTotal(row.SUPER_ADMIN_RISK, row.SUPER_ADMIN_COMMISSION) >= 0 ? 'text-dg': 'text-r'}}">
+                {{ getTotal(row.SUPER_ADMIN_RISK, row.SUPER_ADMIN_COMMISSION) | number: "1.2-2" }}</td>
+              }
+            </tr>
             }
           </tbody>
           <tfoot>
-          <tr>
-            <td colspan="2">TOTAL</td>
-            <td class="text-dg">{{ getTotalSum('NO_BETS')}}</td>
-            <td class="text-dg">{{ getTotalSum('STAKE') | number: "1.2-2" }}</td>
-            <td class="{{ getTotalSum('NET_WINNING_OF') >= 0 ? 'text-dg' : 'text-r'}}">{{ getTotalSum('NET_WINNING_OF') | number: "1.2-2" }}</td>
-            <td class="{{ getTotalSum('GROSS_PNL') >= 0 ? 'text-dg' : 'text-r'}}">{{ getTotalSum('GROSS_PNL') | number: "1.2-2" }}</td>
-            <td class="text-r">{{ getTotalSum('COMMISSION') | number: "1.2-2" }}</td>
-            <td class="{{ getTotalSumWithGetTotalFunction('GROSS_PNL', 'COMMISSION') >= 0 ? 'text-dg' : 'text-r'}}">{{ getTotalSumWithGetTotalFunction('GROSS_PNL', 'COMMISSION') | number: "1.2-2" }}</td>
-            <td class="{{ getTotalSum('MASTER_RISK') >= 0 ? 'text-dg' : 'text-r'}}">{{ getTotalSum('MASTER_RISK') | number: "1.2-2" }}</td>
-            <td class="text-dg">{{ getTotalSum('MASTER_COMMISSION') | number: "1.2-2" }}</td>
-            <td class="{{ getTotalSumWithGetTotalFunction('MASTER_RISK', 'MASTER_COMMISSION') >= 0 ? 'text-dg' : 'text-r'}}">{{ getTotalSumWithGetTotalFunction('MASTER_RISK', 'MASTER_COMMISSION') | number: "1.2-2" }}</td>
-            @if (uData.ROLE == 'super_master' || uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
-              <td class="{{ getTotalSum('SUPER_MASTER_RISK') >= 0 ? 'text-dg' : 'text-r'}}">{{ getTotalSum('SUPER_MASTER_RISK') | number: "1.2-2" }}</td>
+            <tr>
+              <td colspan="2">TOTAL</td>
+              <td class="text-dg">{{ getTotalSum('NO_BETS')}}</td>
+              <td class="text-dg">{{ getTotalSum('STAKE') | number: "1.2-2" }}</td>
+              <td class="{{ getTotalSum('NET_WINNING_OF') >= 0 ? 'text-dg' : 'text-r'}}">{{
+                getTotalSum('NET_WINNING_OF') | number: "1.2-2" }}</td>
+              <td class="{{ getTotalSum('GROSS_PNL') >= 0 ? 'text-dg' : 'text-r'}}">{{ getTotalSum('GROSS_PNL') |
+                number: "1.2-2" }}</td>
+              <td class="text-r">{{ getTotalSum('COMMISSION') | number: "1.2-2" }}</td>
+              <td class="{{ getTotalSumWithGetTotalFunction('GROSS_PNL', 'COMMISSION') >= 0 ? 'text-dg' : 'text-r'}}">
+                {{ getTotalSumWithGetTotalFunction('GROSS_PNL', 'COMMISSION') | number: "1.2-2" }}</td>
+              <td class="{{ getTotalSum('MASTER_RISK') >= 0 ? 'text-dg' : 'text-r'}}">{{ getTotalSum('MASTER_RISK') |
+                number: "1.2-2" }}</td>
+              <td class="text-dg">{{ getTotalSum('MASTER_COMMISSION') | number: "1.2-2" }}</td>
+              <td
+                class="{{ getTotalSumWithGetTotalFunction('MASTER_RISK', 'MASTER_COMMISSION') >= 0 ? 'text-dg' : 'text-r'}}">
+                {{ getTotalSumWithGetTotalFunction('MASTER_RISK', 'MASTER_COMMISSION') | number: "1.2-2" }}</td>
+              @if (uData.ROLE == 'super_master' || uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
+              <td class="{{ getTotalSum('SUPER_MASTER_RISK') >= 0 ? 'text-dg' : 'text-r'}}">{{
+                getTotalSum('SUPER_MASTER_RISK') | number: "1.2-2" }}</td>
               <td class="text-dg">{{ getTotalSum('SUPER_MASTER_COMMISSION') | number: "1.2-2" }}</td>
-              <td class="{{ getTotalSumWithGetTotalFunction('SUPER_MASTER_RISK', 'SUPER_MASTER_COMMISSION') >= 0 ? 'text-dg' : 'text-r'}}">{{ getTotalSumWithGetTotalFunction('SUPER_MASTER_RISK', 'SUPER_MASTER_COMMISSION') | number: "1.2-2" }}</td>
-            }
-            @if (uData.ROLE == 'master' || uData.ROLE == 'super_master') {
+              <td
+                class="{{ getTotalSumWithGetTotalFunction('SUPER_MASTER_RISK', 'SUPER_MASTER_COMMISSION') >= 0 ? 'text-dg' : 'text-r'}}">
+                {{ getTotalSumWithGetTotalFunction('SUPER_MASTER_RISK', 'SUPER_MASTER_COMMISSION') | number: "1.2-2"
+                }}</td>
+              }
+              @if (uData.ROLE == 'master' || uData.ROLE == 'super_master') {
               <td>
                 @if (uData.ROLE === 'master') {
-                  <span class="{{ getMasterUplineTotal() >= 0 ? 'text-dg' : 'text-r'}}">{{ getMasterUplineTotal() | number:'1.2-2' }}</span>
+                <span class="{{ getMasterUplineTotal() >= 0 ? 'text-dg' : 'text-r'}}">{{ getMasterUplineTotal() |
+                  number:'1.2-2' }}</span>
                 } @else {
-                  <span class="{{ getSuperMasterUplineTotal() >= 0 ? 'text-dg' : 'text-r' }}">{{ getSuperMasterUplineTotal() | number:'1.2-2' }}</span>
+                <span class="{{ getSuperMasterUplineTotal() >= 0 ? 'text-dg' : 'text-r' }}">{{
+                  getSuperMasterUplineTotal() | number:'1.2-2' }}</span>
                 }
               </td>
-            }
-            @if (uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
-              <td class="{{ getTotalSum('ADMIN_RISK') >= 0 ? 'text-dg' : 'text-r'}}" >{{ getTotalSum('ADMIN_RISK') | number: "1.2-2" }}</td>
+              }
+              @if (uData.ROLE == 'admin' || uData.ROLE == 'super_admin') {
+              <td class="{{ getTotalSum('ADMIN_RISK') >= 0 ? 'text-dg' : 'text-r'}}">{{ getTotalSum('ADMIN_RISK') |
+                number: "1.2-2" }}</td>
               <td class="text-dg">{{ getTotalSum('ADMIN_COMMISSION') | number: "1.2-2" }}</td>
-              <td class="{{ getTotalSumWithGetTotalFunction('ADMIN_RISK', 'ADMIN_COMMISSION')  >= 0 ? 'text-dg' : 'text-r'}}">{{ getTotalSumWithGetTotalFunction('ADMIN_RISK', 'ADMIN_COMMISSION')  | number: "1.2-2" }}</td>
-            }
-            @if (uData.ROLE == 'super_admin') {
-              <td class="{{ getTotalSum('SUPER_ADMIN_RISK') >= 0 ? 'text-dg' : 'text-r'}}">{{ getTotalSum('SUPER_ADMIN_RISK') | number: "1.2-2" }}</td>
+              <td
+                class="{{ getTotalSumWithGetTotalFunction('ADMIN_RISK', 'ADMIN_COMMISSION')  >= 0 ? 'text-dg' : 'text-r'}}">
+                {{ getTotalSumWithGetTotalFunction('ADMIN_RISK', 'ADMIN_COMMISSION') | number: "1.2-2" }}</td>
+              }
+              @if (uData.ROLE == 'super_admin') {
+              <td class="{{ getTotalSum('SUPER_ADMIN_RISK') >= 0 ? 'text-dg' : 'text-r'}}">{{
+                getTotalSum('SUPER_ADMIN_RISK') | number: "1.2-2" }}</td>
               <td class="text-dg">{{ getTotalSum('SUPER_ADMIN_COMMISSION') | number: "1.2-2" }}</td>
-              <td class="{{ getTotalSumWithGetTotalFunction('SUPER_ADMIN_RISK', 'SUPER_ADMIN_COMMISSION') >= 0 ? 'text-dg' : 'text-r'}}">{{ getTotalSumWithGetTotalFunction('SUPER_ADMIN_RISK', 'SUPER_ADMIN_COMMISSION') | number: "1.2-2" }}</td>
-            }
-          </tr>
+              <td
+                class="{{ getTotalSumWithGetTotalFunction('SUPER_ADMIN_RISK', 'SUPER_ADMIN_COMMISSION') >= 0 ? 'text-dg' : 'text-r'}}">
+                {{ getTotalSumWithGetTotalFunction('SUPER_ADMIN_RISK', 'SUPER_ADMIN_COMMISSION') | number: "1.2-2" }}
+              </td>
+              }
+            </tr>
           </tfoot>
         </table>
       </div>
 
     </div>
     <div>
-<!--      <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage" [pageSizeOptions]="pageSizeOptions"></mat-paginator>-->
+      <!--      <mat-paginator [length]="resultsLength" [pageSize]="itemsPerPage" [pageSizeOptions]="pageSizeOptions"></mat-paginator>-->
     </div>
   </mat-card-content>
 </div>
-
