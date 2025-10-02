@@ -67,7 +67,6 @@ export class StaticRiskComponent implements OnInit {
   userRole: any;
   isSubAccount = false;
   canConfigureRisk = false;
-
   riskFG = new FormGroup({
     rate: new FormControl(0, [Validators.required, Validators.min(0), this.maxValueValidator()]),
     childRate: new FormControl(0, [Validators.min(0), this.maxChildLimitValidator()])
