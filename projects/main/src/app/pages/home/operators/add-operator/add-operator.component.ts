@@ -73,6 +73,17 @@ export class AddOperatorComponent implements OnInit{
       this.uData = this.apiService.getUserData();
     }
 
+    get role(): string {
+      if (this.uData.ROLE == 'super_admin') {
+        return 'super_admin_operator';
+      } else if (this.uData.ROLE == 'admin') {
+        return 'admin_operator';
+      } else if (this.uData.ROLE == 'super_master') {
+        return 'super_master_operator';
+      } else {
+        return 'master_operator';
+      }
+    }
       async fetchData() {
         let resp = this.apiService.send2ServerRelative(this.requestEP);
         resp.subscribe((data) => {
@@ -90,7 +101,7 @@ export class AddOperatorComponent implements OnInit{
             NAME: formValues.name,
             PASSWORD: formValues.password,
             EMAIL: '',
-            ROLE: formValues.role,
+            ROLE: this.role,
             CURRENCY: null,
             ENABLE_LOSS_LIMIT: false,
             LOSS_LIMIT: 0,

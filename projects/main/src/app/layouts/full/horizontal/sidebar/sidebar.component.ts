@@ -60,10 +60,10 @@ export class AppHorizontalSidebarComponent implements OnInit {
     //   items = [...items, ...item]
     // }
 
-    // if (role != 'super_admin') {
-    //   let item = navItems.filter(item => item.displayName == 'Permissions')
-    //   items = [...items, ...item]
-    // }
+    if (role != 'super_admin') {
+      let item = navItems.filter(item => item.displayName == 'Permissions')
+      items = [...items, ...item]
+    }
 
     if (permissions.includes('canSetCommission') && !this.featureFlagService.getFeature('enableStaticCommission')) {
       let item = navItems.filter(item => item.displayName == 'Commission')

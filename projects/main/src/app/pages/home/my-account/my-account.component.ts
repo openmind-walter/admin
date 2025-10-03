@@ -16,16 +16,9 @@ import {MatCard} from "@angular/material/card";
 import {ActivatedRoute} from "@angular/router";
 import {MatCheckbox} from "@angular/material/checkbox";
 import { CustomSwitchComponent } from "../../../../../../shared/src/lib/custom-switch/custom-switch.component";
-import {
-  MatCell,
-  MatCellDef,
-  MatColumnDef,
-  MatFooterCell, MatFooterCellDef,
-  MatFooterRow, MatFooterRowDef,
-  MatHeaderCell, MatHeaderCellDef, MatHeaderRow, MatHeaderRowDef, MatRow, MatRowDef,
-  MatTable
-} from "@angular/material/table";
-import {MatSortHeader} from "@angular/material/sort";
+import {User} from "../users/users.component";
+import {MatDialog, MatDialogRef} from "@angular/material/dialog";
+import {LossLimitComponent} from "./loss-limit/loss-limit.component";
 
 @Component({
   selector: "my-account",
@@ -42,21 +35,6 @@ import {MatSortHeader} from "@angular/material/sort";
     MatIconModule,
     MatCard,
     DatePipe,
-    MatTable,
-    MatCell,
-    MatCellDef,
-    MatColumnDef,
-    MatFooterCell,
-    MatHeaderCell,
-    MatSortHeader,
-    MatFooterRow,
-    MatFooterRowDef,
-    MatHeaderRow,
-    MatHeaderRowDef,
-    MatRow,
-    MatRowDef,
-    MatFooterCellDef,
-    MatHeaderCellDef,
     DecimalPipe
   ],
   templateUrl: "./my-account.component.html",
@@ -67,16 +45,17 @@ export class MyAccountComponent implements OnInit {
   requestCEP = 'commission/total'
   loader = inject(LoaderService);
   editFlag = false;
-  myAccount: any = null;
+  myAccount: Account;
   apiService = inject(ApiService);
   snackbar = inject(SnackbarService);
   countries: CountryList[];
   commissions: CommSport[];
-
+  isDialogOpen = false;
+  dialogRef: MatDialogRef<LossLimitComponent> | null;
   userId: any;
   userName: any;
 
-  constructor( private activatedRoute: ActivatedRoute ) {
+  constructor( private activatedRoute: ActivatedRoute, private dialog: MatDialog ) {
     this.activatedRoute.queryParamMap.subscribe(p => {
       this.userId = p.get('ID');
       this.userName = p.get('name');
@@ -180,6 +159,53 @@ export class MyAccountComponent implements OnInit {
 
     });
   }
+
+  openDialog(
+    enterAnimationDuration: string,
+    exitAnimationDuration: string
+  ): void {
+    this.isDialogOpen = true;
+    const dialogRef = this.dialog.open(LossLimitComponent, {
+      autoFocus: true,
+      width: '450px',
+      enterAnimationDuration,
+      exitAnimationDuration,
+      data: {
+        isDialogOpen: this.isDialogOpen,
+        // onAction: (amount: number, description: string, password: any, deposit_type: string) =>
+        //   this.setLimit(row.WALLET_ID, title.toLowerCase(), amount, description, password, deposit_type),
+      },
+      disableClose: true,
+    });
+    this.dialogRef = dialogRef;
+
+
+    dialogRef.afterClosed().subscribe((result) => {
+      this.isDialogOpen = false;
+      this.dialogRef = null;
+    });
+  }
+}
+
+export interface Account {
+  ID: string;
+  FIRST_NAME: string;
+  LAST_NAME: string;
+  NAME: string;
+  DATEOFBIRTH: string;
+
+  CREATED_ON: string;
+  IS_2FA_ENABLED: boolean;
+  LOSS_LIMIT_ENABLED: boolean;
+  PHONE: string;
+  EMAIL: string;
+
+  COUNTRY: string;
+  CITY: string;
+  STATE: string;
+  POSTCODE: string;
+  ADDRESSLINE1: string;
+  ADDRESSLINE2: string;
 }
 
 export interface CommSport {
