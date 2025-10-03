@@ -67,7 +67,6 @@ export class StaticRiskComponent implements OnInit {
   userRole: any;
   isSubAccount = false;
   canConfigureRisk = false;
-
   riskFG = new FormGroup({
     rate: new FormControl(0, [Validators.required, Validators.min(0), this.maxValueValidator()]),
     childRate: new FormControl(0, [Validators.min(0), this.maxChildLimitValidator()])
@@ -110,7 +109,7 @@ export class StaticRiskComponent implements OnInit {
     this.userId = localStorage.getItem('userId');
     this.username = localStorage.getItem('userName');
     this.userRole = localStorage.getItem('userRole') ? localStorage.getItem('userRole') : '';
-    if (this.userId && this.userRole == 'sub_account' && this.uData.ROLE == 'master') {
+    if (this.userId && this.userRole == 'sub_account' && (this.uData.ROLE == 'master' || this.uData.ROLE == 'super_admin')) {
       this.isSubAccount = true;
     }
 
@@ -119,6 +118,7 @@ export class StaticRiskComponent implements OnInit {
     }
 
     this.fetchSports();
+
   }
 
   async fetchSports() {
@@ -126,9 +126,16 @@ export class StaticRiskComponent implements OnInit {
       `${this.riskLimitEP}/${this.userId}`,
     );
 
-    resp.subscribe((data) => {
+    resp.subscribe(async (data) => {
       if (data.status == 'ok') {
-        this.riskLimit = data.result;
+
+        let result = data.result as RiskLimit[];
+        for (const row of result) {
+          // Fetch the limit for each row asynchronously
+          row.OWN_LIMIT = await this.getOwnLimit(row);
+        }
+
+        this.riskLimit = result;
         this.isLoadingResults = false;
       } else {
         this.isRateLimitReached = true;
@@ -147,8 +154,8 @@ export class StaticRiskComponent implements OnInit {
     }
 
     // Case 2: User selected, but role mismatch for Super Admin
-    if (userId && userRole !== 'admin' && uData.ROLE === 'super_admin') {
-      return 'You can only configure static risk for Admin role';
+    if (userId && !(userRole === 'admin' || userRole === 'sub_account') && uData.ROLE === 'super_admin') {
+      return 'You can only configure static risk for Admin and Sub account role';
     }
 
     // Case 3: User selected, but role mismatch for Admin
@@ -168,11 +175,11 @@ export class StaticRiskComponent implements OnInit {
   getMaxChildRiskLimit(sportId: any ): Promise<number> {
     return firstValueFrom(
       this.apiService.send2ServerRelative(
-        `${this.requestEP}/max_limit/${this.userId}/${sportId}`
+        `${this.requestEP}/child_limit/${this.userId}/${sportId}`
       ).pipe(
         map((data) => {
           if (data.status === 'ok' && data.result && data.result[0]) {
-            return data.result[0]['MAX']
+            return data.result[0]['CHILD_LIMIT']
           }
           return 0.0;
         }),
@@ -258,9 +265,14 @@ export class StaticRiskComponent implements OnInit {
     }
   }
 
-  getOwnLimit(risk: RiskLimit): number {
+  async getOwnLimit(risk: RiskLimit): Promise<number> {
     if (this.uData.ROLE === 'super_admin') {
-      return this.fixedRiskLimit - risk.CHILD_LIMIT
+      if (this.userRole === 'admin') {
+        return this.fixedRiskLimit - risk.CHILD_LIMIT
+      } else {
+        let childLimit = await this.getMaxChildRiskLimit(risk.SPORT_ID);
+        return this.fixedRiskLimit - childLimit;
+      }
     }
 
     return risk.OWN_LIMIT;
