@@ -158,7 +158,7 @@ export class ReportComponent implements OnInit, AfterViewInit {
     this.timeZones = Intl.supportedValuesOf('timeZone');
     this.isApiReportVersioningEnabled = this.featureFlagService.getFeature('isApiReportVersioningEnabled')
     //  this.setDateInterval();
-    // this.fetchParent();
+     this.fetchParent();
     let user = this.apiService.getUserData();
     this.uData = user;
     //  this.previewDateRangeFrom.set(this.range.controls.dateFrom.value)

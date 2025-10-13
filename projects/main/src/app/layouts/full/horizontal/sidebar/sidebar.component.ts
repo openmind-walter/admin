@@ -52,7 +52,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
     let items: NavItem[] = [];
     const shouldDisplayLivePnLFirst = environment.firstIndexPnl;
     const hasLivePnL = (name: string) => items.some(item => item.displayName === name);
-    let item = navItems.filter(item => item.displayName == 'Home' || item.displayName == 'Navigation Config');
+    let item = navItems.filter(item => item.displayName == 'Home');
     items = [...items, ...item];
 
     // if (this.featureFlagService.getFeature('enableDashboard')) {
@@ -60,7 +60,12 @@ export class AppHorizontalSidebarComponent implements OnInit {
     //   items = [...items, ...item]
     // }
 
-    if (role != 'super_admin') {
+    if (permissions.includes('sportsNavigationManagement')) {
+      let item = navItems.filter(item => item.displayName == 'Navigation Config')
+      items = [...items, ...item];
+    }
+
+    if (role != 'super_admin' && permissions.includes('canManagePermissions')) {
       let item = navItems.filter(item => item.displayName == 'Permissions')
       items = [...items, ...item]
     }
@@ -107,7 +112,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
       items = [...items, ...item];
     }
     if (permissions.includes('canViewReports')) {
-      let item = navItems.filter(item => item.displayName == 'Reports' || item.displayName == 'Activity Report' || item.displayName == 'Account Statement')
+      let item = navItems.filter(item => item.displayName == 'Reports' || item.displayName == 'Reports-V2' || item.displayName == 'Account Statement')
       items = [...items, ...item];
     }
     if (permissions.includes('canEnableWhiteLabel')) {

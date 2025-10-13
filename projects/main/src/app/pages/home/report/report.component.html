@@ -5,7 +5,7 @@
 
       } @else {
       @for (parent of parents; track $index) {
-      <a class="text-underline nav" [accessKey]="parent.USER_ID" (click)="onSelectParent(parent.USER_ID, parent.ROLE)">
+      <a class="text-underline nav p-l-16" [accessKey]="parent.USER_ID" (click)="onSelectParent(parent.USER_ID, parent.ROLE)">
         <span>{{ parent.NAME }}</span>
       </a>
       <mat-icon *ngIf="!isLastIndex($index)">keyboard_double_arrow_right</mat-icon>
@@ -65,13 +65,13 @@
 @if (isApiReportVersioningEnabled)
 {
 
-  
+
         <mat-radio-group
   [formControl]="selectedVersion"
   (change)="onAPIChange($event.value)"
   aria-label="Select version"
   class="d-block"> <!-- optional bootstrap utility to stack if you have bootstrap -->
-  
+
   <mat-radio-button value="v1" color="primary" class="me-3">
      v1
   </mat-radio-button>
@@ -79,7 +79,7 @@
   <mat-radio-button value="v2" color="primary">
     v2
   </mat-radio-button>
-  
+
 </mat-radio-group>
 
 }

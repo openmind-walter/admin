@@ -45,6 +45,7 @@ import {StaticCommissionComponent} from "./static-commission/static-commission.c
 import {WlPermissionsComponent} from "./white-label/wl-permissions/wl-permissions.component";
 import { SettlementComponent } from "./settlement/settlement.component";
 import {UserPermissionsComponent} from "./user-permissions/user-permissions.component";
+import {ReportV2Component} from "./report_v2/report_v2.component";
 
 
 export const HomeRoutes: Routes = [
@@ -148,6 +149,10 @@ export const HomeRoutes: Routes = [
       {
         path: 'report',
         component: ReportComponent
+      },
+      {
+        path: 'report-v2',
+        component: ReportV2Component
       },
       {
         path: 'transfer/:ID',
