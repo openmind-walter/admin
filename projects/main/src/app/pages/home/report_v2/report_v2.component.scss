@@ -1,0 +1,91 @@
+.table-container {
+  width: 100%;
+
+  .preview-text-container {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    background-color: #e4e4e4;
+    border-top: 1px black solid;
+    border-right: 1px black solid;
+    border-left: 1px black solid;
+    border-radius: 8px 8px 0 0;
+    padding: 8px 0;
+    font-weight: bold;
+    p {
+      margin: 0 auto;
+      text-align: center;
+    }
+  }
+
+  .generated-at {
+    color: #333;
+    margin-left: 20px;
+    padding-right: 1rem;
+  }
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font-size: 14px;
+}
+
+thead {
+  font-weight: bold;
+  border-top: 1px black solid;
+  border-right: 1px black solid;
+  border-left: 1px black solid;
+}
+
+tbody {
+  border-right: 1px black solid;
+  border-left: 1px black solid;
+}
+
+tfoot {
+  background-color: #e4e4e4;
+  font-weight: bold;
+  border: 1px black solid;
+}
+
+thead,
+tbody,
+tfoot {
+  & .sub-account {
+    background-color: #c7fcec;
+  }
+
+  & .master {
+    background-color: #f5c6c0;
+  }
+
+  & .super-master {
+    background-color: #b0e0e6;
+  }
+
+  & .upline {
+    background-color: #d6c6e1;
+  }
+
+  & .admin,
+  & .super-admin {
+    background-color: #d6c6e1;
+  }
+}
+
+th,
+td {
+  border: none;
+  padding: 8px;
+}
+
+.first-cell {
+  border-left: 1px black solid;
+}
+
+.mat-sort-header-container {
+  display: flex;
+  justify-content: center;
+}

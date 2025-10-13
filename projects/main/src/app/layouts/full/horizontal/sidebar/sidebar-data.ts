@@ -23,6 +23,12 @@ export const navItems: NavItem[] = [
     iconName: '',
     route: 'home/report',
   },
+
+  {
+    displayName: 'Reports-V2',
+    iconName: '',
+    route: 'home/report-v2',
+  },
   {
     displayName: 'Account Statement',
     iconName: '',

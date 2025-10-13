@@ -113,7 +113,7 @@ export class WlPermissionsComponent implements  AfterViewInit{
         resp.subscribe((data) => {
           this.isLoadingResults = false;
           if (data.status == 'ok') {
-            this.wlPermissions = data.result;
+            this. wlPermissions = data.result;
           } else {
             this.isLoadingResults = false;
             this.isRateLimitReached = true;

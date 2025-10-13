@@ -72,7 +72,6 @@ export class AddOperatorComponent implements OnInit{
       this.fetchData();
       this.uData = this.apiService.getUserData();
     }
-
       async fetchData() {
         let resp = this.apiService.send2ServerRelative(this.requestEP);
         resp.subscribe((data) => {
