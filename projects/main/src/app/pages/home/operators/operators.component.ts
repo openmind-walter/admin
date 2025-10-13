@@ -119,8 +119,7 @@ export class OperatorsComponent implements AfterViewInit, OnInit {
   async getPermissions(id: string) {
     this.isLoadingResults = true;
     this.isRateLimitReached = false;
-    let ep = this.uData.ROLE == 'super_admin' ?  `${this.permissionEP}/${id}`: `${this.permissionEP}/child/${id}`
-    let resp = this.apiService.send2ServerRelative(ep);
+    let resp = this.apiService.send2ServerRelative(`${this.permissionEP}/operators/${id}`);
     resp.subscribe((data) => {
       this.isLoadingResults = false;
       if (data.status == 'ok') {
@@ -131,36 +130,6 @@ export class OperatorsComponent implements AfterViewInit, OnInit {
       }
     });
   }
-
-  // getPermissions(id: string) {
-  //   let resp = this.apiService.send2ServerRelative(`permissions/get_by_user/${id}`);
-  //   resp.subscribe((data) => {
-  //     if (data.status == 'ok') {
-  //       this.permissionsUnderUser = data.result;
-  //       let updatedPermissions = this.updatePermissionList(data.result);
-  //       this.permissions = updatedPermissions;
-  //     }
-  //   });
-  // }
-
-  // updatePermissionList(rolePermissions: UserPermissionList[]) {
-  //   let permissions = this.permissions.reduce(
-  //     (perms: PermissionList[], currentItem1) => {
-  //       let matchingItem = rolePermissions.find(
-  //         (item) => item.PERMISSION_NAME === currentItem1.NAME,
-  //       );
-  //       if (matchingItem) {
-  //         perms.push({ ...currentItem1, IS_ENABLED: true });
-  //       } else {
-  //         perms.push({ ...currentItem1, IS_ENABLED: false });
-  //       }
-  //       return perms;
-  //     },
-  //     [],
-  //   );
-  //
-  //   return permissions;
-  // }
 
   onCheckBoxClick(permissionName: string, isOverride:boolean, event: any) {
 
