@@ -220,16 +220,13 @@ export class AppHorizontalSidebarComponent implements OnInit {
       }
     }
 
-    // if ((permissions.includes('canViewBetTicker')))
-    //   this.getNavPerWhiteLabelMarketConfig();
-    
-    if (permissions.includes('betTicker')) {
-      this.loadTickerFromConfig('BET_TICKER', 'Bet Ticker');
-    }
+    // if (permissions.includes('betTicker')) {
+    //   this.loadTickerFromConfig('BET_TICKER', 'Bet Ticker');
+    // }
 
-    if (permissions.includes('betTickerHybrid')) {
-      this.loadTickerFromConfig('BET_TICKER_HYBRID', 'Bet Ticker V1');
-    }
+    // if (permissions.includes('betTickerHybrid')) {
+    //   this.loadTickerFromConfig('BET_TICKER_HYBRID', 'Bet Ticker V1');
+    // }
 
   }
   private loadTickerFromConfig(configName: string, displayName: string) {
@@ -260,43 +257,5 @@ export class AppHorizontalSidebarComponent implements OnInit {
         this.navItems = [...this.navItems, ...items];
       });
   }
-  // getNavPerWhiteLabelMarketConfig() {
-  //   const { DOMAIN_ID } = this.apiService.getUserData();
-  //   const config$ = (!DOMAIN_ID || DOMAIN_ID === '0')
-  //     ? of<WhiteLabelMarketConfig[]>([])
-  //     : this.apiService
-  //       .send2ServerRelative(
-  //         `white_label_market_config/${DOMAIN_ID}`, false)
-  //       .pipe(
-  //         filter(res => res.status === 'ok'),
-  //         map(res => res.result)
-  //       );
-
-  //   config$
-  //     .pipe(
-  //       map(config => {
-  //         interface MarketConfig {
-  //           NAME: string;
-  //           IS_ACTIVE: boolean;
-  //           [key: string]: any;
-  //         }
-
-  //         const isActive = (name: string): boolean =>
-  //           DOMAIN_ID === '0' || (config as MarketConfig[]).some((c: MarketConfig) => c.NAME === name && c.IS_ACTIVE);
-
-  //         return [
-  //           ...(isActive('BET_TICKER')
-  //             ? navItems.filter(i => i.displayName === 'Bet Ticker')
-  //             : []),
-  //           ...(isActive('BET_TICKER_HYBRID')
-  //             ? navItems.filter(i => i.displayName === 'Bet Ticker V1')
-  //             : []),
-  //         ];
-  //       })
-  //     )
-  //     .subscribe(items => {
-  //       this.navItems = [...this.navItems, ...items];
-  //     });
-  // }
-
+ 
 }
