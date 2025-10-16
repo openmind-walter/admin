@@ -24,7 +24,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
   parentActive = '';
   mobileQuery: MediaQueryList;
   private _mobileQueryListener: () => void;
-
+  private isSuperAdmin: boolean = false;
   constructor(
     public navService: NavService,
     private apiService: ApiService,
@@ -43,16 +43,18 @@ export class AppHorizontalSidebarComponent implements OnInit {
 
   ngOnInit(): void {
     this.validItems();
+    
   }
 
   validItems() {
     let udata = this.apiService.getUserData();
     let role = udata.ROLE;
+    this.isSuperAdmin = role == 'super_admin';
     let permissions = udata.PERMISSIONS.split(',');
     let items: NavItem[] = [];
     const shouldDisplayLivePnLFirst = environment.firstIndexPnl;
     const hasLivePnL = (name: string) => items.some(item => item.displayName === name);
-    let item = navItems.filter(item => item.displayName == 'Home'  || item.displayName == 'Navigation Config');
+    let item = navItems.filter(item => item.displayName == 'Home'  );
     items = [...items, ...item];
 
     // if (this.featureFlagService.getFeature('enableDashboard')) {
@@ -60,7 +62,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
     //   items = [...items, ...item]
     // }
 
-    if (permissions.includes('sportsNavigationManagement')) {
+    if (permissions.includes('sportsNavigationManagement')  || this.isSuperAdmin ) {
       let item = navItems.filter(item => item.displayName == 'Navigation Config')
       items = [...items, ...item];
     }
