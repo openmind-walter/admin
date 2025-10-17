@@ -3,6 +3,7 @@ trigger:
 - dev
 - uat
 - prod
+- sit
 
 pool:
   vmImage: ubuntu-latest
@@ -12,6 +13,7 @@ variables:
   dev_domain_name: 'dev-admin.sadmincontrol.com'
   uat_domain_name: 'uat-admin.sadmincontrol.com'
   prod_domain_name: 'admin.sadmincontrol.com'
+  sit_domain_name: 'sit-admin.sadmincontrol.com'
 
 steps:
 - task: NodeTool@0
@@ -31,6 +33,8 @@ steps:
       npm run build-dev
     elif [[ "$(Build.SourceBranchName)" == "uat" ]]; then
       npm run build-uat
+    elif [[ "$(Build.SourceBranchName)" == "sit" ]]; then
+      npm run build-sit
     else
       npm run build-dev
     fi
@@ -50,6 +54,14 @@ steps:
       awsCredentials: 'uat-aws'
       regionName: 'eu-west-1'
       bucketName: $(uat_domain_name)
+      sourceFolder: 'dist/main/browser'
+      globExpressions: '**'
+- ${{ if eq(variables['Build.SourceBranchName'], 'sit') }}:
+  - task: S3Upload@1
+    inputs:
+      awsCredentials: 'sit-aws'
+      regionName: 'eu-west-1'
+      bucketName: $(sit_domain_name)
       sourceFolder: 'dist/main/browser'
       globExpressions: '**'
 - ${{ if eq(variables['Build.SourceBranchName'], 'prod') }}:
