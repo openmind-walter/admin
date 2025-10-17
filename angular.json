@@ -81,6 +81,18 @@
                 }
               ]
             },
+            "sit": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true,
+              "fileReplacements": [
+                {
+                  "replace": "projects/shared/src/lib/environments/environment.ts",
+                  "with": "projects/shared/src/lib/environments/environment.sit.ts"
+                }
+              ]
+            },
             "uat": {
               "optimization": false,
               "extractLicenses": false,
@@ -362,6 +374,17 @@
               "extractLicenses": false,
               "sourceMap": true
             },
+            "betspiper-com-sit": {
+              "fileReplacements": [
+                {
+                  "replace": "projects/shared/src/lib/environments/environment.ts",
+                  "with": "projects/shared/src/lib/environments/environment.sit.ts"
+                }
+              ],
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            },
             "betspiper-com-uat": {
               "fileReplacements": [
                 {
@@ -452,6 +475,9 @@
             },
             "betspiper-com-dev": {
               "buildTarget": "main:build:betspiper-com-dev"
+            },
+             "betspiper-com-sit": {
+              "buildTarget": "main:build:betspiper-com-sit"
             },
             "betspiper-com-uat": {
               "buildTarget": "main:build:betspiper-com-uat"
