@@ -9,6 +9,7 @@
     "build-scratch": "ng build --project main --configuration scratch",
     "run-scratch": "ng serve --project main --configuration scratch",
     "build-dev": "ng build --project main --configuration=dev",
+    "build-sit": "ng build --project main --configuration=sit",
     "build-uat": "ng build --project main --configuration=uat",
     "build-prod": "ng build --project main --configuration=prod",
     "build-wincash100-com": "ng build --project main --configuration=wincash100-com-${ENV}",
