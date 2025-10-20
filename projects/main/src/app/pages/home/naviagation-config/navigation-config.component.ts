@@ -211,7 +211,7 @@ export class NavigationConfigComponent {
     if (!this.isLoadingResults) return;
     const user = this.apiService.getUserData();
     if (!this.sebUserId && !this.subName) {
-      this.getHiddenNav(user.PARERNT_ID);
+      this.getHiddenNav(user.PARENT_ID);
     }
     else this.getSports();
 

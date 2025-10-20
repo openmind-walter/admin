@@ -63,6 +63,7 @@ export class StaticRiskComponent implements OnInit {
   isRateLimitReached = false;
   uData: any;
   userId: any;
+  parentId: any;
   username: any;
   userRole: any;
   isSubAccount = false;
@@ -106,6 +107,7 @@ export class StaticRiskComponent implements OnInit {
 
   ngOnInit(): void {
     this.uData = this.apiService.getUserData();
+    this.parentId = this.uData.ROLE == 'operator' ? this.uData.PARENT_ID : this.uData.ID ;
     this.userId = localStorage.getItem('userId');
     this.username = localStorage.getItem('userName');
     this.userRole = localStorage.getItem('userRole') ? localStorage.getItem('userRole') : '';
@@ -123,7 +125,7 @@ export class StaticRiskComponent implements OnInit {
 
   async fetchSports() {
     let resp = this.apiService.send2ServerRelative(
-      `${this.riskLimitEP}/${this.userId}`,
+      `${this.riskLimitEP}/${this.userId}/${this.parentId}`,
     );
 
     resp.subscribe(async (data) => {
@@ -139,6 +141,7 @@ export class StaticRiskComponent implements OnInit {
         this.isLoadingResults = false;
       } else {
         this.isRateLimitReached = true;
+        this.isLoadingResults = false;
 
       }
     })
@@ -154,17 +157,17 @@ export class StaticRiskComponent implements OnInit {
     }
 
     // Case 2: User selected, but role mismatch for Super Admin
-    if (userId && !(userRole === 'admin' || userRole === 'sub_account') && uData.ROLE === 'super_admin') {
+    if (userId && !(userRole === 'admin' || userRole === 'sub_account') && (uData.ROLE === 'super_admin' || (this.uData.ROLE == 'operator' && this.uData.PARENT_ROLE == 'super_admin'))) {
       return 'You can only configure static risk for Admin and Sub account role';
     }
 
     // Case 3: User selected, but role mismatch for Admin
-    if (userId && userRole !== 'super_master' && uData.ROLE === 'admin') {
+    if (userId && userRole !== 'super_master' && (uData.ROLE === 'admin' || (this.uData.ROLE == 'operator' && this.uData.PARENT_ROLE == 'admin'))) {
       return 'You can only configure static risk for super master';
     }
 
     // Case 4: User selected, but role mismatch for Super Master
-    if (userId && userRole !== 'master' && uData.ROLE === 'super_master') {
+    if (userId && userRole !== 'master' && (uData.ROLE === 'super_master' || (this.uData.ROLE == 'operator' && this.uData.PARENT_ROLE == 'super_master'))) {
       return 'You can only configure static risk for master';
     }
 
@@ -173,9 +176,14 @@ export class StaticRiskComponent implements OnInit {
   }
 
   getMaxChildRiskLimit(sportId: any ): Promise<number> {
+    let body = {
+      USER_ID: this.userId,
+      SPORT_ID: sportId,
+      PARENT_ID: this.parentId,
+    };
     return firstValueFrom(
       this.apiService.send2ServerRelative(
-        `${this.requestEP}/child_limit/${this.userId}/${sportId}`
+        `${this.requestEP}/child_limit`, true, body
       ).pipe(
         map((data) => {
           if (data.status === 'ok' && data.result && data.result[0]) {
@@ -249,6 +257,7 @@ export class StaticRiskComponent implements OnInit {
         SPORT_ID: this.editLimit,
         RATE: rate,
         USER_ID: this.userId,
+        PARENT_ID: this.parentId,
       }
 
       let resp = this.apiService.send2ServerRelative(

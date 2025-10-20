@@ -100,7 +100,8 @@ export class UsersComponent implements OnInit, AfterViewInit {
   @ViewChild(MatSort) sort: MatSort = Object.create(null);
   dialogRef: MatDialogRef<ConfirmationDialogComponent> | null;
   searchParam: string | null = null;
-  disableDW = false;
+  disableD = false;
+  disableW = false;
 
   // tslint:disable-next-line - Disables all
   constructor(private apiService: ApiService, private dialog: MatDialog, private router: Router, private eventService: EventService) {
@@ -120,15 +121,18 @@ export class UsersComponent implements OnInit, AfterViewInit {
   ngOnInit(): void {
     let u = this.apiService.getUserData();
     this.uData = u;
-    this.userId = u.ID;
+    this.userId = this.uData.ROLE == 'operator'? this.uData.PARENT_ID : this.uData.ID;
+    // this.userId = u.ID;
     this.accountType = this.checkAccountType(u.ROLE);
-    this.getParentUserDetail(u.ID);
+    this.getParentUserDetail(this.userId);
     this.getFunds();
     this.getNetPL();
     this.getLoggedInUserDetail();
     localStorage.removeItem('userId');
     localStorage.removeItem('userName');
     localStorage.removeItem('userRole');
+    this.disableD = !this.uData.PERMISSIONS.includes('depositTransaction');
+    this.disableW = !this.uData.PERMISSIONS.includes('withdrawalTransaction');
   }
 
   ngAfterViewInit(): void {
@@ -158,9 +162,14 @@ export class UsersComponent implements OnInit, AfterViewInit {
       localStorage.setItem('userId', id);
       localStorage.setItem('userName', name);
       localStorage.setItem('userRole', role);
-      if (this.uData.ROLE !== 'super_admin')
+      if (this.uData.ROLE !== 'super_admin' && !this.uData.PERMISSIONS.includes('depositTransaction'))
       {
-        this.disableDW = true;
+        this.disableD = true;
+      }
+
+      if (this.uData.ROLE !== 'super_admin' && !this.uData.PERMISSIONS.includes('withdrawalTransaction'))
+      {
+        this.disableW = true;
       }
 
 
@@ -168,7 +177,10 @@ export class UsersComponent implements OnInit, AfterViewInit {
       localStorage.removeItem('userId');
       localStorage.removeItem('userName');
       localStorage.removeItem('userRole');
-      this.disableDW = false;
+
+      this.disableD = !this.uData.PERMISSIONS.includes('depositTransaction');
+      this.disableW = !this.uData.PERMISSIONS.includes('withdrawalTransaction');
+
 
     }
   }
@@ -212,8 +224,9 @@ export class UsersComponent implements OnInit, AfterViewInit {
   }
 
   getLoggedInUserDetail() {
+    let id = this.uData.ROLE == 'operator'? this.uData.PARENT_ID : this.uData.ID;
     let resp = this.apiService.send2ServerRelative(
-      `${this.requestEP}/get/${this.uData.ID}`
+      `${this.requestEP}/get/${id}`
     );
     resp.subscribe((data) => {
       if (data.status == 'ok') {
@@ -288,11 +301,19 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   switchParent(uID: any) {
     // let uID = this.selectedParent.value;
-    this.userId = uID;
+
+    if (uID == this.uData.ID && this.uData.ROLE == 'operator') {
+      this.userId = this.uData.PARENT_ID;
+    } else {
+      this.userId = uID;
+    }
+
     this.updateParentDetails(this.userId);
     this.refreshData();
     this.isActiveUsers = true;
-    this.disableDW = this.uData.ID != this.userId && this.uData.ROLE !== 'super_admin';
+    this.disableD = this.uData.ID != this.userId && this.uData.ROLE !== 'super_admin' && !this.uData.PERMISSIONS.includes('depositTransaction');
+    this.disableW = this.uData.ID != this.userId && this.uData.ROLE !== 'super_admin' && !this.uData.PERMISSIONS.includes('withdrawalTransaction');
+
 
   }
 
@@ -392,7 +413,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
 
   getNetPL() {
     let resp = this.apiService.send2ServerRelative(
-      `users/get_net_pl`
+      `users/get_net_pl/${this.userId}`
     );
     resp.subscribe((data) => {
       if (data.status == 'ok') {
@@ -473,7 +494,7 @@ export class UsersComponent implements OnInit, AfterViewInit {
   }
 
   getAvailableBalance(id: string, type: string): Promise<number> {
-    const uid = type === 'Withdraw' ? id : this.uData.ID;
+    const uid = type === 'Withdraw' ? id : this.uData.ROLE == 'operator' ? this.uData.PARENT_ID : this.uData.ID;
 
     return firstValueFrom(
       this.apiService.send2ServerRelative(

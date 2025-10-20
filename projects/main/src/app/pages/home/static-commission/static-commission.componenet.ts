@@ -61,6 +61,7 @@ export class StaticCommissionComponent implements OnInit {
   userRole: any;
   isSubAccount = false;
   canConfigureCommission = false;
+  parentId: any;
 
   constructor(private apiService: ApiService, private router: Router) {
   }
@@ -76,10 +77,11 @@ export class StaticCommissionComponent implements OnInit {
 
   ngOnInit(): void {
     this.uData = this.apiService.getUserData();
+    this.parentId = this.uData.ROLE == 'operator' ? this.uData.PARENT_ID : this.uData.ID
     this.userId = localStorage.getItem('userId');
     this.username = localStorage.getItem('userName');
     this.userRole = localStorage.getItem('userRole') ? localStorage.getItem('userRole') : '';
-    if (this.userId && this.userRole == 'sub_account' && this.uData.ROLE == 'master' ) {
+    if (this.userId && this.userRole == 'sub_account' && (this.uData.ROLE == 'master' || (this.uData.ROLE == 'operator' && this.uData.PARENT_ROLE == 'master')) ) {
       this.isSubAccount = true;
     }
     this.fetchSports();
@@ -94,21 +96,21 @@ export class StaticCommissionComponent implements OnInit {
     }
 
     // Case 2: User selected, but role mismatch for Super Admin
-    if (userId && userRole !== 'admin' && uData.ROLE === 'super_admin') {
+    if (userId && userRole !== 'admin' && (uData.ROLE === 'super_admin' || (this.uData.ROLE == 'operator' && this.uData.PARENT_ROLE == 'super_admin')) ) {
       return 'You can only configure static commission for Admin.';
     }
 
     // Case 3: User selected, but role mismatch for Admin
-    if (userId && userRole !== 'super_master' && uData.ROLE === 'admin') {
+    if (userId && userRole !== 'super_master' && (uData.ROLE === 'admin' || (this.uData.ROLE == 'operator' && this.uData.PARENT_ROLE == 'admin'))) {
       return 'You can only configure static commission for super master';
     }
 
     // Case 4: User selected, but role mismatch for Super Master
-    if (userId && userRole !== 'master' && uData.ROLE === 'super_master') {
+    if (userId && userRole !== 'master' && (uData.ROLE === 'super_master' || (this.uData.ROLE == 'operator' && this.uData.PARENT_ROLE == 'super_master'))) {
       return 'You can only configure static commission for master';
     }
 
-    if (userId && userRole !== 'sub_account' && uData.ROLE === 'master') {
+    if (userId && userRole !== 'sub_account' && (uData.ROLE === 'master' || (this.uData.ROLE == 'operator' && this.uData.PARENT_ROLE == 'master'))) {
       return 'You can only configure static commission for sub account';
     }
 
@@ -133,7 +135,8 @@ export class StaticCommissionComponent implements OnInit {
 
   fetchCommissions(sports: Sport[]) {
     let uid = this.userId ? this.userId : this.uData.ID;
-    let ep = this.isSubAccount ? `${this.requestEP}/sub_account/${this.userId}` : `${this.requestEP}/${uid}`;
+
+    let ep = this.isSubAccount ? `${this.requestEP}/sub_account/${this.userId}/${this.parentId}` : `${this.requestEP}/${uid}`;
     let resp = this.apiService.send2ServerRelative(
       ep
     );
@@ -157,6 +160,7 @@ export class StaticCommissionComponent implements OnInit {
         });
         this.isLoadingResults = false;
       } else {
+        this.isLoadingResults = false;
         this.isRateLimitReached = true;
       }
     })
@@ -205,6 +209,7 @@ export class StaticCommissionComponent implements OnInit {
         SPORT_ID: this.editingRowIndex,
         RATE: rate,
         USER_ID: uid,
+        PARENT_ID : this.parentId
       }
 
       let ep = this.isSubAccount ? `${this.requestEP}/sub_account` : `${this.requestEP}/child`;
@@ -229,7 +234,8 @@ export class StaticCommissionComponent implements OnInit {
       let body = {
         SPORT_ID: this.editingRowIndex,
         RATE: rate,
-        USER_ID: uid
+        USER_ID: uid,
+        PARENT_ID: this.parentId
       }
 
       let ep = this.isSubAccount ? `${this.requestEP}/sub_account` : `${this.requestEP}/update`;
@@ -251,6 +257,7 @@ export class StaticCommissionComponent implements OnInit {
     let body = {
       SPORT_ID: sportId,
       USER_ID: this.userId,
+      PARENT_ID: this.parentId
     }
     let resp = this.apiService.send2ServerRelative(
       `${this.requestEP}/delete`, true, body

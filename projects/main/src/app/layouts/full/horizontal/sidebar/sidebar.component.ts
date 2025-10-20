@@ -43,7 +43,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
 
   ngOnInit(): void {
     this.validItems();
-    
+
   }
 
   validItems() {
@@ -72,29 +72,24 @@ export class AppHorizontalSidebarComponent implements OnInit {
       items = [...items, ...item]
     }
 
-    if (permissions.includes('canSetCommission') && !this.featureFlagService.getFeature('enableStaticCommission')) {
-      let item = navItems.filter(item => item.displayName == 'Commission')
-      items = [...items, ...item]
-    }
+    // if (permissions.includes('canSetCommission') && !this.featureFlagService.getFeature('enableStaticCommission')) {
+    //   let item = navItems.filter(item => item.displayName == 'Commission')
+    //   items = [...items, ...item]
+    // }
 
     if (permissions.includes('canSetCommission')) {
-      if (this.featureFlagService.getFeature('enableStaticCommission')) {
         let item = navItems.filter(item => item.displayName === 'Static Commission');
         items = [...items, ...item];
-      }
     }
 
-    if (permissions.includes('canSetTakeRisk') && !this.featureFlagService.getFeature('enableStaticRisk')) {
-      let item = navItems.filter(item => item.displayName == 'Risk Taking');
-      items = [...items, ...item];
-    }
+    // if (permissions.includes('canSetTakeRisk') && !this.featureFlagService.getFeature('enableStaticRisk')) {
+    //   let item = navItems.filter(item => item.displayName == 'Risk Taking');
+    //   items = [...items, ...item];
+    // }
 
     if (permissions.includes('canSetTakeRisk')) {
-      if (this.featureFlagService.getFeature('enableStaticRisk')) {
         let item = navItems.filter(item => item.displayName === 'Static Risk');
         items = [...items, ...item];
-      }
-
     }
 
     if (permissions.includes('canConfigureCountry')) {
@@ -259,5 +254,5 @@ export class AppHorizontalSidebarComponent implements OnInit {
         this.navItems = [...this.navItems, ...items];
       });
   }
- 
+
 }

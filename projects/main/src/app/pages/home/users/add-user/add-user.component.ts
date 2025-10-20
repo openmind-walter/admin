@@ -218,7 +218,7 @@ export class AddUserComponent implements OnInit{
   addUser() {
     if(this.userFG.valid) {
       let formValues = this.userFG.value;
-      let userId = this.uData.ROLE == 'operator'? this.uData.PARERNT_ID : this.uData.ID;
+      let userId = this.uData.ROLE == 'operator'? this.uData.PARENT_ID : this.uData.ID;
       let body = {
         PARENT_ID: userId,
         NAME: formValues.name,
