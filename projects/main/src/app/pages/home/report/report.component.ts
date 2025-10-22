@@ -45,7 +45,7 @@ dayjs.extend(timezone);
   encapsulation: ViewEncapsulation.None
 })
 export class ReportComponent implements OnInit, AfterViewInit {
-  requestEP = 'reports/summary_report'
+  requestEP = 'reports/summary_report/child_optimized'
   data: Report[] = [];
   columnsToDisplay = ['name', 'type', 'no_bets', 'stake', 'net_winning', 'gross_pnl', 'commission', 'net_pnl', 'master_risk', 'master_commission', 'master_net_pnl'];
   uData: any;
@@ -133,7 +133,7 @@ export class ReportComponent implements OnInit, AfterViewInit {
   selectedVersion = new FormControl('v1');
 
   onAPIChange(value: string) {
-   this.activeReportVersion= value=='v1'?'child':'child_v2';
+   this.activeReportVersion= value=='v1'?'child':'child_optimized';
   }
 
   maxDateRangeValidator: ValidatorFn = (
@@ -316,8 +316,6 @@ export class ReportComponent implements OnInit, AfterViewInit {
   fetch(
     url: string,
   ): Observable<ApiResponse> {
-    let ep = this.parentRole == 'master' ? `${url}` : !this.isApiReportVersioningEnabled?
-     `${url}/child`:`${url}/${this.activeReportVersion}`;
 
     let fromDate = dayjs(this.range.value.dateFrom).format('DD-MMM-YYYY');
     let toDate = dayjs(this.range.value.dateTo).format('DD-MMM-YYYY');
@@ -327,7 +325,7 @@ export class ReportComponent implements OnInit, AfterViewInit {
       TO_DATE: toDate,
       USER_ID: this.userId,
     }
-    return this.apiService.send2ServerRelative(ep, true, body);
+    return this.apiService.send2ServerRelative(url, true, body);
   }
 
   risk(item: Report, role: string): number {
@@ -392,8 +390,7 @@ export class ReportComponent implements OnInit, AfterViewInit {
       USER_ID: this.userId
     }
 
-    let ep = this.parentRole == 'master' ? `${this.requestEP}/csv` : `${this.requestEP}/csv/child`;
-    let resp = this.apiService.send2ServerRelative(ep, true, body);
+    let resp = this.apiService.send2ServerRelative(this.requestEP, true, body);
     resp.subscribe((data) => {
       if (data.status == 'ok') {
         const excelData = this.prepareDataForExcel(data.result);

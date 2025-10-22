@@ -109,7 +109,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
       items = [...items, ...item];
     }
     if (permissions.includes('canViewReports')) {
-      let item = navItems.filter(item => item.displayName == 'Reports' ||  item.displayName == 'Reports-V2' ||  item.displayName == 'Account Statement')
+      let item = navItems.filter(item => item.displayName == 'Reports' ||  item.displayName == 'Account Statement')
       items = [...items, ...item];
     }
 
