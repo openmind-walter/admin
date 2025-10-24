@@ -56,7 +56,8 @@ import { CommissionComponent } from './commission/commission.componenet';
     WlPermissionsComponent,
     SettlementComponent,
     UserPermissionsComponent,
-    ReportV2Component
+    ReportV2Component,
+    UsersV2Component
   ],
   declarations: [],
 })
@@ -98,6 +99,7 @@ import { WlPermissionsComponent } from "./white-label/wl-permissions/wl-permissi
 import { SettlementComponent } from './settlement/settlement.component';
 import { UserPermissionsComponent } from "./user-permissions/user-permissions.component";
 import {ReportV2Component} from "./report_v2/report_v2.component";
+import {UsersV2Component} from "./users-v2/users-v2.component";
 
 
 

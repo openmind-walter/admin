@@ -19,6 +19,11 @@ export const navItems: NavItem[] = [
     route: 'home/users',
   },
   {
+    displayName: 'Home-V2',
+    iconName: '',
+    route: 'home/users-v2',
+  },
+  {
     displayName: 'Reports',
     iconName: '',
     route: 'home/report',

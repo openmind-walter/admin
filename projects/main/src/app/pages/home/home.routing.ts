@@ -46,6 +46,7 @@ import {WlPermissionsComponent} from "./white-label/wl-permissions/wl-permission
 import { SettlementComponent } from "./settlement/settlement.component";
 import {UserPermissionsComponent} from "./user-permissions/user-permissions.component";
 import {ReportV2Component} from "./report_v2/report_v2.component";
+import {UsersV2Component} from "./users-v2/users-v2.component";
 
 
 export const HomeRoutes: Routes = [
@@ -55,6 +56,10 @@ export const HomeRoutes: Routes = [
       {
         path: 'users',
         component: UsersComponent,
+      },
+      {
+        path: 'users-v2',
+        component: UsersV2Component,
       },
 
       {

@@ -72,6 +72,11 @@ export class AppHorizontalSidebarComponent implements OnInit {
       items = [...items, ...item]
     }
 
+    if (this.featureFlagService.getFeature('homeV2')) {
+      let item = navItems.filter(item => item.displayName == 'Home-V2');
+      items = [...items, ...item];
+    }
+
     // if (permissions.includes('canSetCommission') && !this.featureFlagService.getFeature('enableStaticCommission')) {
     //   let item = navItems.filter(item => item.displayName == 'Commission')
     //   items = [...items, ...item]
