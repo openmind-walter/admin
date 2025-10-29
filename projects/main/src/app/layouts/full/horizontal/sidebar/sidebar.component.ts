@@ -194,7 +194,7 @@ export class AppHorizontalSidebarComponent implements OnInit {
       let item = navItems.filter(item => item.displayName == 'BM Fancy Config')
       items = [...items, ...item];
     }
-    if (permissions.includes('canCreateOperator')) {
+    if (permissions.includes('canCreateOperator') && role !== 'operator') {
       if (this.featureFlagService.getFeature('enableOperators')) {
         let item = navItems.filter(item => item.displayName === 'Operators');
         items = [...items, ...item];
